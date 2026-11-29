@@ -189,7 +189,7 @@ object ThermalStations {
             note(s,when { !active()->"disabled"; ready->"ready"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && !WorkshopFuel.sufficient(s.state().getItem(FUEL),HearthProcesses.duration(candidate,stock.count),s.level(),s.pos())->"fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
             val metadata=s.state().data().copy()
             val process=candidate?.process ?: when {
-                !s.state().getItem(ADDITIVE).isEmpty -> "alloy"
+                !s.blockState().`is`(TemperContent.block("charcoal_hearth")) -> "alloy"
                 HearthProcesses.refinable(stock) -> "refine"
                 else -> "heat"
             }

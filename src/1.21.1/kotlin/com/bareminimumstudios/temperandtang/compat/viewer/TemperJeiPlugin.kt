@@ -43,7 +43,6 @@ class TemperJeiPlugin:IModPlugin {
     override fun registerRecipeCatalysts(registration:IRecipeCatalystRegistration) {
         if(!enabled())return
         for(kind in WorkshopCategory.entries)registration.addRecipeCatalyst(kind.icon(),types.getValue(kind))
-        registration.addRecipeCatalyst(ItemStack(TemperContent.item("alloy_forge")),types.getValue(WorkshopCategory.ALLOYING))
         registration.addRecipeCatalyst(ItemStack(TemperContent.item("nether_alloy_forge")),types.getValue(WorkshopCategory.ALLOYING))
     }
     private class Category(val kind:WorkshopCategory,val categoryIcon:IDrawable):IRecipeCategory<WorkshopDisplay> {

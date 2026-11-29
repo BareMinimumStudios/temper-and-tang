@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
+    "particle": "#white",
     "white": "minecraft:block/white_concrete"
   },
   "elements": [

@@ -29,7 +29,11 @@ In a separate scripted Epic Fight test, two sword attack animations each dealt 9
 
 The staged 0.8.0 JARs loaded in separate Fabric 0.19.5 and NeoForge 26.3.0.115 test worlds with Java 25 and the required libraries. Both runs verified 64 crafting and 15 cooking recipes, the tin and silver mining gates, bronze and steel alloying, direct netherite alloying, heat and fuel costs, timed strikes, quenching, finishing and craftsmanship persistence. They also checked cancellation, reclaiming the lava bucket, one drop per workstation, all four multiblock facings, and 10 diamond and 10 netherite upgrade routes. The progression diagnostic passed again after datapack reload on both loaders.
 
-These 26.3 runs exercised the server station logic and recipe graph. They did not include a graphical client playthrough or a world conversion from 1.21.1. The optional JEI workshop view on 26.3 uses the integrated server's recipe manager.
+## In-game checks (26.3)
+
+- Hidden Fabric and NeoForge clients loaded dedicated test copies and opened all six Diegesis workstations. The captures exercised the bellows, pattern search, shaping and finishing strikes, and the tongs and water animation. Hot iron was seeded for the shaping capture so the visual checks could be repeated.
+- JEI loaded all six Temper & Tang categories in singleplayer on both loaders. The screens exercised ingredient counts, station icons, workpiece layouts and progress animations. The workshop view uses the integrated server's recipe manager.
+- The model reload checks covered the added particle texture references. Visual checks do not cover conversion of a 1.21.1 world.
 
 ## In-game checks (1.21.1)
 

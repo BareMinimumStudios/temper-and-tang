@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
+    "particle": "#metal",
     "metal": "minecraft:block/iron_block"
   },
   "elements": [

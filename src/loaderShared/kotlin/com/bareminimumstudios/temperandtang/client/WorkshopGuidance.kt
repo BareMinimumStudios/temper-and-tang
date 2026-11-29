@@ -32,8 +32,9 @@ object WorkshopGuidance {
     fun caption(view:StationView,action:String,finishStatus:String?=null):Component {
         val state=view.state();val data=state.data()
         val status=finishStatus?:data.stringOrEmpty("status").ifEmpty {"stock"}
+        val process=data.stringOrEmpty("process").ifEmpty {"heat"}
         val input=when(action) {
-            "heat"->if(!state.getItem(ThermalStations.STOCK).isEmpty && data.stringOrEmpty("process") in listOf("refine","alloy"))item(data.stringOrEmpty("target"))else state.getItem(ThermalStations.STOCK)
+            "heat"->if(!state.getItem(ThermalStations.STOCK).isEmpty && process in listOf("refine","alloy"))item(data.stringOrEmpty("target"))else state.getItem(ThermalStations.STOCK)
             "quench"->state.getItem(ThermalStations.STOCK)
             "finish"->state.getItem(FinishingStation.WEAPON)
             else->item(data.stringOrEmpty("target"))
@@ -43,7 +44,7 @@ object WorkshopGuidance {
         val name=if(shown.isEmpty)Component.translatable("temperandtang.guide.choose_stock")else shown.hoverName
         val stage=when(action){"heat"->1;"strike"->2;"quench"->3;else->4}
         val help=expanded[view]==true
-        val header=Component.translatable("temperandtang.short.header",WorkshopText.style(Component.translatable("temperandtang.guide."+if(action=="heat")data.stringOrEmpty("process").ifEmpty {"heat"}else action),WorkshopText.STAGE,true),WorkshopText.number(stage),WorkshopText.style(name,WorkshopText.TEXT,true),WorkshopText.style(Component.translatable(if(help)"temperandtang.short.hide" else "temperandtang.short.help"),WorkshopText.STAGE))
+        val header=Component.translatable("temperandtang.short.header",WorkshopText.style(Component.translatable("temperandtang.guide."+if(action=="heat")process else action),WorkshopText.STAGE,true),WorkshopText.number(stage),WorkshopText.style(name,WorkshopText.TEXT,true),WorkshopText.style(Component.translatable(if(help)"temperandtang.short.hide" else "temperandtang.short.help"),WorkshopText.STAGE))
         val paid=action=="finish" && !state.getItem(FinishingStation.FINISHED).isEmpty
         val waiting=action=="finish" && !paid && !state.getOutput("result").isEmpty
         val required=if(action=="finish")TemperAndTang.config.requiredStrikes.get() else if(action=="strike")state.getControl("required").toInt() else 0
@@ -55,9 +56,10 @@ object WorkshopGuidance {
             action=="heat" && status=="heating" || action=="quench" && status=="quenching"->Component.translatable("temperandtang.short.progress",WorkshopText.number(state.getControl("progress").toInt()))
             status=="ready" && data.booleanOrFalse("refining_failed")->Component.translatable("temperandtang.short.refining_failed")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
+            action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")
             action=="quench" && status=="stock"->Component.translatable("temperandtang.short.workpiece")
             action=="finish"->Component.translatable("temperandtang.short.finish_"+status)
-            status=="idle"->Component.translatable("temperandtang.short.start_"+if(action=="heat")data.stringOrEmpty("process").ifEmpty {"heat"}else action,key("SPACE"))
+            status=="idle"->Component.translatable("temperandtang.short.start_"+if(action=="heat")process else action,key("SPACE"))
             status=="fuel"->Component.translatable("temperandtang.short.fuel_needed")
             status=="water"->Component.translatable("temperandtang.short.water_needed")
             else->Component.translatable("temperandtang.short."+status)
@@ -70,11 +72,11 @@ object WorkshopGuidance {
         if(!busy) {
             val needs:Component=when(action) {
                 "strike"->if(data.booleanOrFalse("reforging"))Component.translatable("temperandtang.short.reforge_needs")else ingredients((0..8).map {item(data.stringOrEmpty("ghost_$it"))})
-                "heat"->if(data.stringOrEmpty("process")=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && data.stringOrEmpty("process")!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
+                "heat"->if(process=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && process!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
                 "quench"->Component.translatable("temperandtang.short.water")
                 else->Component.translatable("temperandtang.short.finish_cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get()),state.getItem(FinishingStation.MATERIAL).takeUnless {it.isEmpty}?.hoverName?:Component.translatable("temperandtang.short.treatment"))
             }
-            text.append(Component.literal("\n")).append(WorkshopText.style(if(action=="heat" && data.stringOrEmpty("process")!="heat")needs else Component.translatable("temperandtang.short.needs",needs),WorkshopText.MUTED))
+            text.append(Component.literal("\n")).append(WorkshopText.style(if(action=="heat" && process!="heat")needs else Component.translatable("temperandtang.short.needs",needs),WorkshopText.MUTED))
             if(action=="strike" && !data.booleanOrFalse("reforging"))text.append(WorkshopText.style(Component.translatable("temperandtang.patterns.hint"),WorkshopText.STAGE))
         }
         if(help) {

@@ -22,6 +22,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Preserve modern equipment components, crafted material, and finishing through smithing upgrades.
 - Update 26.3 tin and silver ore data and keep workshop multiblocks to one drop when broken.
+- Keep the pattern list clear of the workstation instructions, show alloying prompts on both forges, and supply missing model particle textures.
+- Show each forge once in JEI's alloying station list.
 
 ## [0.7.3] - 2026-11-29
 

@@ -83,7 +83,7 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
         pendingRelease=button
         if(button!=0)return true
         if(x<left || x>=left+width || y<top || y>=top+52+rows*24){close();return true}
-        if(y>=top+44) {
+        if(y>=top+44 && y<top+44+rows*24) {
             val row=((y-top-44)/24).toInt()
             if(row in 0 until rows)matches().getOrNull(offset+row)?.let {plan->
                 view.sendAction("select_pattern",CompoundTag().also {it.putString("pattern",plan.id.toString())});close()
@@ -93,8 +93,14 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
     }
     override fun render(g:WorkshopGraphics,mouseX:Int,mouseY:Int,partial:Float) {
         if(!open)return
-        val mc=Minecraft.getInstance();width=minOf(320,mc.window.guiScaledWidth-24);rows=((mc.window.guiScaledHeight-100)/24).coerceIn(1,10)
-        left=(mc.window.guiScaledWidth-width)/2;top=(mc.window.guiScaledHeight-52-rows*24)/2
+        val mc=Minecraft.getInstance()
+        val window=mc.window
+        width=minOf(320,window.guiScaledWidth-24)
+        val topMargin=44
+        val bottomMargin=30
+        rows=((window.guiScaledHeight-topMargin-bottomMargin-52)/24).coerceIn(1,10)
+        left=(window.guiScaledWidth-width)/2
+        top=topMargin+((window.guiScaledHeight-topMargin-bottomMargin-52-rows*24)/2).coerceAtLeast(0)
         g.fill(left-1,top-1,left+width+1,top+53+rows*24,0xFF9C855C.toInt())
         g.fill(left,top,left+width,top+52+rows*24,0xF01B1B1B.toInt())
         g.workshopText(mc.font,Component.translatable("temperandtang.patterns.title"),left+8,top+7,0xEBCB8B)

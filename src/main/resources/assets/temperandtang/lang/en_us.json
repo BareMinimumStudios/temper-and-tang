@@ -190,6 +190,7 @@
   "temperandtang.short.ready_strike": "Take the workpiece to the trough.",
   "temperandtang.short.ready_quench": "Take the equipment and empty bucket.",
   "temperandtang.short.stock": "Add metal.",
+  "temperandtang.short.alloy_stock": "Add metal and an alloy ingredient.",
   "temperandtang.short.workpiece": "Add the workpiece.",
   "temperandtang.short.pattern": "Follow the ghost pattern.",
   "temperandtang.short.hot": "Heat the metal first.",

@@ -5,6 +5,7 @@
     128
   ],
   "textures": {
+    "particle": "#1",
     "1": "temperandtang:block/workshop_six/blacksmith_bellows"
   },
   "elements": [

@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
+    "particle": "#metal",
     "metal": "minecraft:block/netherite_block",
     "gold": "minecraft:block/gold_block",
     "heat": "temperandtang:block/workshop_six/blacksmith_forge_lava"
