@@ -20,7 +20,7 @@ A good weapon begins with good work. Strike accuracy, material and smithing expe
 
 For **Minecraft 1.21.1**, on **Fabric and NeoForge**. Install it on the server and every client.
 
-**Current revision: 0.7.2, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
+**Current revision: 0.7.3, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
 
 ## Heat, shape, quench, finish
 
@@ -66,7 +66,7 @@ Helmets, chestplates, leggings and boots use the same heating, shaping, quenchin
 
 Armor accepts **Tempered** for more durability or **Lightened** for quicker movement at a durability cost. Keen and Weighted are weapon finishes. Existing unstamped armor stays unchanged until you process it.
 
-Supported Epic Knights armor uses its native item and a matching reusable blueprint. Ordinary supported Simply Swords and Simply More weapons use their native patterns; unique and legendary weapons are excluded. These are optional integrations: the workshop has its own tin, bronze and steel equipment and does not require another smithing mod.
+Supported Epic Knights armor uses its native item and a matching reusable blueprint. Ordinary supported Simply Swords and Simply More weapons use their native patterns; unique and legendary weapons are excluded. On NeoForge, Epic Fight's spear has a steel-core route to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades. These are optional integrations: the workshop has its own tin, bronze and steel equipment and does not require another smithing mod.
 
 Supported steel-to-diamond and diamond-to-netherite upgrades carry workmanship and finishing forward. Enchantments remain an extra enhancement. See [compatibility](docs/COMPATIBILITY.md) for the supported scope.
 
@@ -84,7 +84,7 @@ Required libraries are installed separately. EMI and JEI show workshop recipes, 
 
 Tune timing, mastery, quality, finishing and hot-metal handling in `config/temperandtang/config.json5`. Recipe costs and accepted materials can be changed with datapacks. Common `c:` tags cover metals, ores, tools and armor; workshop tags cover blueprints, finishing materials and stations.
 
-[Configuration](docs/CONFIGURATION.md) · [Datapack and API guide](docs/API.md) · [Compatibility](docs/COMPATIBILITY.md)
+[Configuration](docs/CONFIGURATION.md) · [Datapack quick start](docs/WORKSHOP_COMPAT.md) · [API reference](docs/API.md) · [Compatibility](docs/COMPATIBILITY.md)
 
 ## Project
 
@@ -92,6 +92,6 @@ Tune timing, mastery, quality, finishing and hot-metal handling in `config/tempe
 
 [Source](https://github.com/BareMinimumStudios/temper-and-tang) · [Issues](https://github.com/BareMinimumStudios/temper-and-tang/issues) · [Documentation](docs/README.md) · [Development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
 
-[Modrinth page copy](docs/MODRINTH.md) · [CurseForge page copy](docs/CURSEFORGE.md)
+[Modrinth and CurseForge page copy](docs/MOD_PAGE.md)
 
 The project uses the [Bare Minimum License v1.1](LICENSE). Supplied artwork is credited in [Third-party notices](THIRD_PARTY_NOTICES.txt).

@@ -7,7 +7,7 @@
 5. Check the README and page copy against the current screenshots and behavior.
 6. Keep code and artwork credits with the distribution.
 
-The page drafts are `docs/MODRINTH.md`, `docs/CURSEFORGE.md` and `docs/CURSEFORGE.html`. The banner/icon are in `docs/branding`, and actual gameplay captures are in `docs/images`. Upload the media to the chosen platform or use the committed raw media URLs after pushing the files. There are no invented live project-download links in the drafts.
+Use `docs/MOD_PAGE.md` for both Modrinth and CurseForge. The banner/icon are in `docs/branding`, and actual gameplay captures are in `docs/images`. Upload the media to the chosen platform or use the committed raw media URLs after pushing the files. There are no invented live project-download links in the drafts.
 
 Publishing and pushing are separate actions. Keep tokens outside the repository. The workflow can prepare a draft release when explicitly requested; local staging never publishes by itself.
 

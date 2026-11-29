@@ -1,6 +1,7 @@
-# Temper & Tang 0.7.2
+# Temper & Tang 0.7.3
 
-A maintenance update for Minecraft 1.21.1 on Fabric and NeoForge.
+Epic Fight's spear now has a steel-core shaping pattern on NeoForge. Shape the spear using steel, then take it to the smithing table with a diamond and a Diamond Upgrade Smithing Template.
 
-- The shaping anvil reuses its slot list and checks for cold metal in a single pass.
-- The alloy forges select the highest-priority matching recipe without sorting the full recipe list.
+Cataclysm armor keeps its craftsmanship and finish through native smithing upgrades, including for unbreakable armor.
+
+This release also updates the project to Bare Minimum License v1.1.

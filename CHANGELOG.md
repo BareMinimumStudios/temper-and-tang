@@ -6,6 +6,13 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-11-29
+
+### Fixed
+
+- Add a steel-core shaping route for Epic Fight's spear so its diamond upgrade can be completed in survival on NeoForge.
+- Rebuild craftsmanship bonuses for Cataclysm's unbreakable armor after native smithing upgrades.
+
 ### Changed
 
 - Update the project license to Bare Minimum License v1.1.
@@ -265,7 +272,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.2...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.3...main
+[0.7.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/6353020...v0.7.2
 [0.7.1]: https://github.com/BareMinimumStudios/temper-and-tang/compare/c3e08b9...6353020
 [0.7.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/bdf5f37...c3e08b9

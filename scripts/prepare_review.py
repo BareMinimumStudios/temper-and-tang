@@ -55,8 +55,7 @@ Choose one JAR from `builds`: Fabric or NeoForge for Minecraft 1.21.1. Install J
 
 ## Prepare the project pages
 
-- [Modrinth copy](docs/MODRINTH.md)
-- [CurseForge copy](docs/CURSEFORGE.md), also provided as HTML
+- [Modrinth and CurseForge copy](docs/MOD_PAGE.md)
 - [Icon and banner](docs/branding/README.md)
 - Screenshots in `docs/images`
 - [Release notes](RELEASE_NOTES.md)

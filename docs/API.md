@@ -1,5 +1,7 @@
 # Compatibility API and common tags
 
+For a copyable datapack layout and item examples, see the [workshop compatibility quick start](WORKSHOP_COMPAT.md).
+
 
 
 Material conventions use `c:` tags on both Fabric and NeoForge 1.21.1:

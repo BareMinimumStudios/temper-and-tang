@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.smithing
 import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
@@ -50,7 +51,12 @@ object GearTransfer {
         return result
     }
     fun rebaseUpgrade(result:ItemStack,base:ItemStack):ItemStack {
-        if(result.isEmpty || !GearSupport.supported(result))return result
+        if(result.isEmpty)return result
+        // Cataclysm's native smithing armor can be unbreakable while still carrying armor stats.
+        val unbreakableCataclysmArmor = BuiltInRegistries.ITEM.getKey(result.item).namespace=="cataclysm" &&
+            GearSupport.armor(result) && result.has(DataComponents.UNBREAKABLE) && result.maxDamage>0 &&
+            !result.`is`(GearSupport.EXCLUDED) && !result.`is`(TemperAndTangApi.EXCLUDED_WEAPONS)
+        if(!unbreakableCataclysmArmor && !GearSupport.supported(result))return result
         val root=Craftsmanship.root(result)
         if(!root.contains("craftsmanship") && !root.contains("finish"))return result
         val previous=base.item.defaultInstance

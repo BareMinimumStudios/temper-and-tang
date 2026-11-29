@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.*
 import net.minecraft.world.item.component.ItemAttributeModifiers
 import net.minecraft.world.item.crafting.*
@@ -63,6 +64,41 @@ object ProgressionVerification {
         TemperAndTang.logger.info("SILVER_ROUTE_PASSED: ore/raw refinement, iron mining gate, common silver stock, {} Epic Knights blueprint patterns",silverPlans.size)
         val template=ItemStack(TemperContent.item("diamond_upgrade_smithing_template"))
         check(manager.recipes.none {it.value().getResultItem(registry).item==template.item}) {"Structure-only diamond template has a manufacturing recipe"}
+        if(TemperAndTang.modLoaded("cataclysm")) {
+            val outputs=listOf("ignitium_chestplate","cursium_chestplate","monstrous_helm")
+            for(output in outputs) {
+                val id=ResourceLocation.parse("cataclysm:smithing/$output")
+                val recipe=manager.byKey(id).orElseThrow().value() as SmithingTransformRecipe
+                val ingredients=recipe as SmithingIngredientsAccess
+                val original=ingredients.temperBase().items.first()
+                val base=Craftsmanship.apply(
+                    CraftMaterials.stamp(original,ForgeMaterial.NETHERITE),
+                    CraftRoll(CraftGrade.SUPERIOR,.9,.85,.5,10),"UpgradeFixture","fixture"
+                )
+                val finished=WeaponFinishes.preview(base,Finish.TEMPERED)
+                check(!finished.isEmpty)
+                finished.damageValue=7
+                finished.set(DataComponents.CUSTOM_NAME,Component.literal("Forged armor"))
+                val input=SmithingRecipeInput(ingredients.temperTemplate().items.first(),finished,ingredients.temperAddition().items.first())
+                check(recipe.matches(input,level)) {"Cataclysm's native upgrade no longer matches: $id"}
+                val upgraded=recipe.assemble(input,registry)
+                check(BuiltInRegistries.ITEM.getKey(upgraded.item).toString()=="cataclysm:$output")
+                check(Craftsmanship.grade(upgraded)==CraftGrade.SUPERIOR &&
+                    Craftsmanship.root(upgraded).getString("finish")==Finish.TEMPERED.key &&
+                    upgraded.damageValue==7 && upgraded.get(DataComponents.CUSTOM_NAME)==finished.get(DataComponents.CUSTOM_NAME)) {
+                    "Cataclysm's native upgrade lost craftsmanship, finish, wear, or name: $id"
+                }
+                val defaults=upgraded.item.defaultInstance
+                check(Craftsmanship.root(upgraded).getInt("origin_durability")==defaults.maxDamage) {"Wrong durability baseline: $id"}
+                check(upgraded.get(DataComponents.UNBREAKABLE)==defaults.get(DataComponents.UNBREAKABLE)) {"Unbreakability changed: $id"}
+                val modifiers=upgraded.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
+                check(modifiers.modifiers().any {it.attribute()==Attributes.ARMOR &&
+                    it.modifier().id().namespace==TemperAndTang.MOD_ID && it.modifier().id().path.startsWith("craft_armor_")}) {
+                    "Cataclysm's upgraded armor has no craftsmanship armor bonus: $id"
+                }
+            }
+            TemperAndTang.logger.info("CATACLYSM_SMITHING_PASSED: {} native upgrades retained quality, finish, wear, name and unbreakability; armor bonuses rebuilt",outputs.size)
+        }
         var upgrades=0;var native=0
         for(holder in manager.getAllRecipesFor(RecipeType.SMITHING)) {
             val recipe=holder.value();val output=recipe.getResultItem(registry);val id=BuiltInRegistries.ITEM.getKey(output.item)

@@ -19,6 +19,12 @@ The timed workshop diagnostic runs eleven batches in parallel: normal heating, r
 
 Separate standalone checks on both loaders pass with only the required libraries. The optional equipment test sets are restored after those runs.
 
+## NeoForge 0.7.3 compatibility
+
+The packaged build passed the progression diagnostic on a separate NeoForge 1.21.1 server with Epic Fight 21.17.3.1, Cataclysm 3.33, Simply Swords and Epic Knights. Epic Fight's diamond spear had an obtainable steel-core pattern with the test recipe removed. Three native Cataclysm smithing recipes (Ignitium chestplate, Cursium chestplate and Monstrous Helm) retained quality, finish, wear, name and native unbreakability, and picked up the correct armor bonus.
+
+In a separate scripted Epic Fight test, two sword attack animations each dealt 9 damage with an unmodified fixture and 11 with the same fixture carrying a +2 craftsmanship-style damage modifier. This exercises the hit path on a server. Player input timing, attack-speed changes, special moves and custom weapon abilities still need client playtesting.
+
 ## In-game checks
 
 The hidden client captures its own framebuffer and silent game-audio file. It does not record or control the desktop.

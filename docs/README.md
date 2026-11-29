@@ -14,4 +14,4 @@ For revision **0.7.2**, Minecraft **1.21.1**, Fabric and NeoForge.
 - [Verification](VERIFICATION.md)
 - [Release preparation](RELEASING.md)
 
-Page copy: [Modrinth](MODRINTH.md) · [CurseForge Markdown](CURSEFORGE.md) · [CurseForge HTML](CURSEFORGE.html)
+[Shared Modrinth and CurseForge page copy](MOD_PAGE.md)

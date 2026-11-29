@@ -122,6 +122,13 @@ jobs:
             fzzy-config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
             ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}' || 'kotlin-for-forge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}' }}
             ${{ matrix.loader == 'fabric' && 'fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}' || '' }}
+            simplyswords(optional){modrinth:simply-swords}{curseforge:simply-swords}
+            simplymore(optional){modrinth:simplymore}{curseforge:simply-more}
+            magistuarmory(optional){modrinth:epic-knights-shields-armor-and-weapons}{curseforge:epic-knights-armor-and-weapons}
+            emi(optional){modrinth:emi}{curseforge:emi}
+            jei(optional){modrinth:jei}{curseforge:jei}
+            ${{ matrix.loader == 'neoforge' && 'epicfight(optional){modrinth:vu3NZ5Ma}{curseforge:epic-fight-mod}' || '' }}
+            ${{ matrix.loader == 'neoforge' && 'cataclysm(optional){modrinth:46KJle7n}{curseforge:lendercataclysm}' || '' }}
           fail-mode: fail
 
   github:

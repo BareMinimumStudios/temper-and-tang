@@ -43,7 +43,11 @@ object EquipmentProgression {
                     if(e.isJsonArray)return JsonArray().also {out->e.asJsonArray.forEach {out.add(steel(it))}}
                     if(!e.isJsonObject)return e.deepCopy()
                     val o=e.asJsonObject
-                    return if(o.get("item")?.asString=="minecraft:iron_ingot" || o.get("tag")?.asString=="c:ingots/iron") {
+                    val ingredientItem=o.get("item")?.asString
+                    // The native spear uses an iron sword as its head instead of iron ingots.
+                    val epicFightSpearHead=id.toString()=="epicfight:iron_spear" &&
+                        item.toString()=="epicfight:iron_spear" && ingredientItem=="minecraft:iron_sword"
+                    return if(ingredientItem=="minecraft:iron_ingot" || o.get("tag")?.asString=="c:ingots/iron" || epicFightSpearHead) {
                         replaced=true;JsonObject().also {it.addProperty("tag","c:ingots/steel")}
                     } else o.deepCopy()
                 }

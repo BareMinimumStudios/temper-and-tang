@@ -29,25 +29,19 @@ Choose a pattern at the shaping anvil and strike as the marker crosses the green
 
 Craftsmanship runs from **Rough** to **Masterwork**. Strike accuracy matters most, with smithing mastery and luck also playing a part. Quality can affect durability, mining speed, weapon damage and handling, or armor protection.
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.gif" alt="Quenching the hot workpiece, finishing the sword, and checking its craftsmanship" width="864">
-</p>
-
 ## From bronze to netherite
 
 Tin, bronze, and steel have their own swords, tools, and armor. Bronze lets you mine iron. Use the **Alloy Forge** to combine copper and tin for bronze or iron and coal or charcoal for steel. Silver is available for compatible recipes, and new Overworld generation for tin and silver can be toggled separately.
 
 Find a Diamond Upgrade Smithing Template in a structure chest to upgrade steel gear. The **Nether Alloy Forge** makes netherite ingots from gold and netherite scraps for the final smithing upgrade. Supported upgrades carry craftsmanship and finishing forward.
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-and-upgrade.gif" alt="Completing an alloy batch and upgrading a steel sword at the smithing table" width="864">
-</p>
-
 ## Installation and compatibility
 
 Install the matching mod and libraries on every client and the server. Both loaders require **Diegesis** and **Fzzy Config**. Fabric also needs **Fabric API** and **Fabric Language Kotlin**. NeoForge needs **Kotlin for Forge**.
 
-EMI and JEI show recipes, blueprints, and upgrades, with animated previews for refining and alloying. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item.
+EMI and JEI show recipes, blueprints, and upgrades, with animated previews for refining and alloying. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
+
+[Datapack quick start for pack makers and mod authors](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/WORKSHOP_COMPAT.md)
 
 ## Links and support
 
