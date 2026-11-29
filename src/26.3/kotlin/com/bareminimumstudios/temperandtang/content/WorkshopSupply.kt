@@ -57,7 +57,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
     }
 
     internal fun tickHeating(world: ServerLevel) {
-        if (stock.isEmpty) return
+        if (stock.isEmpty || !heating.needsDetachedTick()) return
         val context = offline ?: run {
             val type = Diegesis.stationFor(blockState).orElse(null) ?: return
             val state = StationState(type.schema())
