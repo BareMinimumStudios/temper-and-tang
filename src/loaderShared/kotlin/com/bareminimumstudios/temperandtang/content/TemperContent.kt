@@ -41,7 +41,7 @@ object TemperContent {
         "bronze_nugget" to { Item(itemProperties("bronze_nugget")) },
         "smithing_flux" to { Item(itemProperties("smithing_flux")) },
         "blank_blueprint" to { Item(itemProperties("blank_blueprint")) },
-        "smithing_blueprint" to { Item(itemProperties("smithing_blueprint").stacksTo(1)) },
+        "smithing_blueprint" to { Item(itemProperties("smithing_blueprint")) },
         "smithing_tongs" to { SmithingTongsItem(itemProperties("smithing_tongs").durability(256).stacksTo(1)) },
         "wooden_tongs" to { SmithingTongsItem(itemProperties("wooden_tongs").durability(24).stacksTo(1), wooden = true) },
         "smithing_hammer" to { SmithingHammerItem(itemProperties("smithing_hammer").durability(384).stacksTo(1)) },

@@ -14,6 +14,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Keep fuel and the quenching bucket in their stations when you close the workshop.
 - Let cooled ingots and nuggets stack with matching furnace output.
+- Stack duplicate smithing blueprints while keeping different patterns separate.
 
 ## [0.8.0] - 2026-11-29
 

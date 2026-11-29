@@ -375,6 +375,12 @@ object CraftVerification {
                         if(TemperAndTang.config.blueprintMastery.get()>0)check(Blueprints.blank(blueprint.state.getItem(T.BLUEPRINT)))
                         SmithingProgress.get(source.server).award(blueprint.player.uuid,1000)
                         blueprint.press("scribe");check(Blueprints.pattern(blueprint.state.getItem(T.BLUEPRINT))==specialized.id.toString())
+                        val written = blueprint.state.getItem(T.BLUEPRINT)
+                        val outputName = specialized.recipe.workshopResult(source.level.registryAccess()).hoverName
+                        val matching = Blueprints.make(specialized.id.toString(), outputName)
+                        val different = Blueprints.make("temperandtang:other_pattern", outputName)
+                        check(written.maxStackSize == 64 && ItemStack.isSameItemSameComponents(written, matching))
+                        check(!ItemStack.isSameItemSameComponents(written, different))
                         blueprint.close();check(blueprint.count(TemperContent.item("smithing_blueprint"))==1)
                         phase=5
                         TemperAndTang.logger.info("TEMPER_CRAFT_THERMAL_PASSED: batch heat/fuel, random targets, missed-beat penalties, anti-spam, committed grade, quench preservation, paid armor reforging, mastery and reusable blueprints")
