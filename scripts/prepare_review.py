@@ -6,15 +6,13 @@ import shutil
 import subprocess
 import sys
 import zipfile
-from verify_artifacts import ROOT, artifacts
+from verify_artifacts import EXPECTED_VERSION, MINECRAFT_TARGET, ROOT, TARGET_JAVA, artifacts
 
 
 def main():
     builds = artifacts()
-    version = next(line.split("=", 1)[1].strip() for line in
-                   (ROOT / "gradle.properties").read_text().splitlines()
-                   if line.startswith("mod_version="))
-    out = ROOT / "build" / "review" / version
+    version = EXPECTED_VERSION
+    out = ROOT / "build" / "review" / MINECRAFT_TARGET / version
     out.mkdir(parents=True, exist_ok=True)
     included = []
 
@@ -45,11 +43,11 @@ def main():
         if out / relative in included:
             showcase_links.append(f"[{label}]({relative.as_posix()})")
     showcase_header = "\n" + " · ".join(showcase_links) + "\n" if showcase_links else ""
-    start.write_text("# Temper & Tang: review package\n" + showcase_header + """
+    start.write_text("# Temper & Tang: review package\n" + showcase_header + f"""
 
 ## Try the build
 
-Choose one JAR from `builds`: Fabric or NeoForge for Minecraft 1.21.1. Install Java 21 and the separate libraries listed in [Installation](docs/INSTALLATION.md). Use a backed-up test profile. The package does not install or change any profile or configuration.
+Choose one JAR from `builds`: Fabric or NeoForge for Minecraft {MINECRAFT_TARGET}. Install Java {TARGET_JAVA} and the separate libraries listed in [Installation](docs/INSTALLATION.md). Use a backed-up test profile. The package does not install or change any profile or configuration.
 
 [Workshop guide](docs/THERMAL_WORKSHOP.md) explains the complete starter route and controls. [Metallurgy](docs/METALLURGY.md) covers tin, bronze, iron, steel, silver and the template upgrades. [Verification](docs/VERIFICATION.md) records what has been tested and its limits.
 
@@ -67,7 +65,7 @@ The source repository has the build and release workflows. Publishing and pushin
     included.append(start)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     metadata = out / "PACKAGE.json"
-    metadata.write_text(json.dumps({"version": version, "minecraft": "1.21.1", "sourceCommit": commit,
+    metadata.write_text(json.dumps({"version": version, "minecraft": MINECRAFT_TARGET, "sourceCommit": commit,
                                    "loaders": sorted(builds), "published": False}, indent=2) + "\n", encoding="utf-8")
     included.append(metadata)
     sums = out / "SHA256SUMS.txt"

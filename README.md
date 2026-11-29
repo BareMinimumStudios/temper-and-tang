@@ -2,11 +2,11 @@
 
 <img src="docs/branding/banner.png" alt="Temper &amp; Tang" width="100%">
 
-![Minecraft 1.21.1](https://img.shields.io/badge/MINECRAFT-1.21.1-D7B16A?style=for-the-badge&labelColor=252322)
+![Minecraft 1.21.1 and 26.3](https://img.shields.io/badge/MINECRAFT-1.21.1%20%7C%2026.3-D7B16A?style=for-the-badge&labelColor=252322)
 ![Fabric and NeoForge](https://img.shields.io/badge/LOADERS-Fabric_%2B_NeoForge-91B7BC?style=for-the-badge&labelColor=252322)
 [![License: BML 1.1](https://img.shields.io/badge/LICENSE-BML_1.1-D7B16A?style=for-the-badge&labelColor=252322)](LICENSE)
 
-Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client & Server
+Minecraft 1.21.1 and 26.3 · Fabric + NeoForge · Client & Server
 
 [Getting started](docs/THERMAL_WORKSHOP.md) · [Metals and progression](docs/METALLURGY.md) · [Configuration](docs/CONFIGURATION.md) · [Report an issue](https://github.com/BareMinimumStudios/temper-and-tang/issues)
 
@@ -18,9 +18,9 @@ Temper & Tang brings the work of a blacksmith into the world. Stoke the hearth, 
 
 A good weapon begins with good work. Strike accuracy, material and smithing experience influence its craftsmanship. Luck still plays a part, but a masterwork takes practice. Rough equipment remains usable, and enchantments can add something extra afterward.
 
-For **Minecraft 1.21.1**, on **Fabric and NeoForge**. Install it on the server and every client. A Minecraft 26.3 port for both loaders is in development.
+Available for **Minecraft 1.21.1 and 26.3** on **Fabric and NeoForge**. Install the matching build on the server and every client.
 
-**Current revision: 0.7.3, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
+**Current revision: 0.8.0, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
 
 ## Heat, shape, quench, finish
 
@@ -66,19 +66,19 @@ Helmets, chestplates, leggings and boots use the same heating, shaping, quenchin
 
 Armor accepts **Tempered** for more durability or **Lightened** for quicker movement at a durability cost. Keen and Weighted are weapon finishes. Existing unstamped armor stays unchanged until you process it.
 
-Supported Epic Knights armor uses its native item and a matching reusable blueprint. Ordinary supported Simply Swords and Simply More weapons use their native patterns; unique and legendary weapons are excluded. On NeoForge, Epic Fight's spear has a steel-core route to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades. These are optional integrations: the workshop has its own tin, bronze and steel equipment and does not require another smithing mod.
+Supported Epic Knights armor uses its native item and a matching reusable blueprint. Ordinary supported Simply Swords and Simply More weapons use their native patterns; unique and legendary weapons are excluded. On 1.21.1 NeoForge, Epic Fight's spear has a steel-core route to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades. These are optional integrations: the workshop has its own tin, bronze and steel equipment and does not require another smithing mod.
 
 Supported steel-to-diamond and diamond-to-netherite upgrades carry workmanship and finishing forward. Enchantments remain an extra enhancement. See [compatibility](docs/COMPATIBILITY.md) for the supported scope.
 
 ## Install
 
-Use Java 21 and the build for your loader. Both sides need Temper & Tang and its required libraries:
+Use Java 21 for 1.21.1 or Java 25 for 26.3, and pick the build for your loader. Both sides need Temper & Tang and its required libraries:
 
 | Both loaders | Fabric also needs | NeoForge also needs |
 | --- | --- | --- |
 | Diegesis 1.0.0-beta.19 and a matching 1.21.1 build of Fzzy Config | Fabric API and Fabric Language Kotlin | Kotlin for Forge |
 
-Required libraries are installed separately. EMI and JEI show workshop recipes, blueprints and smithing upgrades, including animated refining and alloying previews. Equipment integrations are optional. Check the [installation guide](docs/INSTALLATION.md) for the tested versions.
+Required libraries are installed separately. On 1.21.1, EMI and JEI show workshop recipes, blueprints and smithing upgrades. The 26.3 JEI integration uses the local world’s recipe manager. Equipment integrations are optional. Check the [installation guide](docs/INSTALLATION.md) for the tested versions.
 
 ## Make it fit your pack
 

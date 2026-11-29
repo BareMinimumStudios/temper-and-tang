@@ -95,6 +95,17 @@ def artifacts():
             assert "assets/temperandtang/models/block/finishing_anvil.json" in files
             assert not any(n.startswith("com/bareminimumstudios/temperandtang/qa/") for n in files)
             assert "HiddenWindowMixin" not in z.read("temperandtang.mixins.json").decode()
+            if MINECRAFT_TARGET == "26.3":
+                for metal in ("tin", "silver"):
+                    assert f"data/temperandtang/worldgen/feature/{metal}_ore.json" in files
+                for metal in ("tin", "bronze", "steel"):
+                    assert f"assets/temperandtang/equipment/{metal}.json" in files
+                    assert f"assets/temperandtang/items/{metal}_sword.json" in files
+                assert "RecipeRoutingMixin" in mixins["mixins"]
+                hearth_loot = json.loads(z.read("data/temperandtang/loot_table/blocks/charcoal_hearth.json"))
+                conditions = hearth_loot["pools"][0]["condition"]["terms"]
+                assert any(term.get("type") == "minecraft:match_block" and term.get("state") == {"part": "0"}
+                           for term in conditions)
             for n in files:
                 if n.endswith(".json"): json.loads(z.read(n))
             found[loader] = p

@@ -11,7 +11,7 @@
 <a href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=252322&amp;color=805036" alt="Stars" height="28"></a>
 </p>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client &amp; Server</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 and 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
 Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hammer blow at a time. **Temper & Tang** gives smithing its own workshop, from your first bronze pickaxe to the netherite gear you carry into the End.
 
@@ -37,11 +37,11 @@ Find a Diamond Upgrade Smithing Template in a structure chest to upgrade steel g
 
 ## Installation and compatibility
 
-The current release is for Minecraft 1.21.1. A Minecraft 26.3 port for Fabric and NeoForge is in development.
+Use Java 21 for Minecraft 1.21.1 or Java 25 for Minecraft 26.3.
 
 Install the matching mod and libraries on every client and the server. Both loaders require **Diegesis** and **Fzzy Config**. Fabric also needs **Fabric API** and **Fabric Language Kotlin**. NeoForge needs **Kotlin for Forge**.
 
-EMI and JEI show recipes, blueprints, and upgrades, with animated previews for refining and alloying. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
+On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3, the custom JEI view uses your local world’s recipe manager. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On 1.21.1 NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
 
 [Datapack quick start for pack makers and mod authors](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/WORKSHOP_COMPAT.md)
 

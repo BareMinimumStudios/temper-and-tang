@@ -1,7 +1,7 @@
 # Prepare a release
 
 1. Review the version and release notes.
-2. Run `scripts/build.ps1 -Minecraft 1.21.1` or `scripts/build.sh -PminecraftTarget=1.21.1` with Java 21. The 26.3 development target uses Java 25 and remains pending runtime verification.
+2. Run `scripts/build.ps1 -Minecraft 1.21.1` or `scripts/build.sh -PminecraftTarget=1.21.1` with Java 21. For 26.3, use `-Minecraft 26.3` or `-PminecraftTarget=26.3` with Java 25.
 3. Check both servers and clients, with optional integrations present and absent. Include recipe reload, saved equipment, cancellation and simultaneous station use when their code changes.
 4. Review the staged JARs in `build/release/<minecraft version>`, their manifest and SHA-256 sums.
 5. Check the README and page copy against the current screenshots and behavior.

@@ -6,9 +6,22 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- Port the full standalone workshop to Minecraft 26.3 on Fabric and NeoForge with Java 25.
+- Forge a steel-core vanilla spear and upgrade it to diamond and netherite through the normal template progression.
+
 ### Changed
 
-- Separate build and publishing inputs by Minecraft version. The 26.3 port is in development for Fabric and NeoForge.
+- Select the Minecraft version when building or publishing. Both targets stage separately and keep the same loader-specific version names.
+- Fetch the anvil pattern list from the server so the picker works with the recipes loaded in the current world.
+
+### Fixed
+
+- Preserve modern equipment components, crafted material, and finishing through smithing upgrades.
+- Update 26.3 tin and silver ore data and keep workshop multiblocks to one drop when broken.
 
 ## [0.7.3] - 2026-11-29
 
@@ -276,7 +289,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.0%2B26.3...main
+[0.8.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.3...v0.8.0%2B26.3
 [0.7.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/6353020...v0.7.2
 [0.7.1]: https://github.com/BareMinimumStudios/temper-and-tang/compare/c3e08b9...6353020

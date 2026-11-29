@@ -1,6 +1,6 @@
 # Development
 
-Use the checked-in Gradle wrapper with Java 21 for Minecraft 1.21.1 or Java 25 for the 26.3 development target. Shared Kotlin rules live in `src/main/kotlin`. Integration shared by both loaders lives in `src/loaderShared/kotlin`; loader entrypoints live in their corresponding source folders.
+Use the checked-in Gradle wrapper with Java 21 for Minecraft 1.21.1 or Java 25 for the 26.3 target. Shared Kotlin rules live in `src/main/kotlin`. Integration shared by both loaders lives in `src/loaderShared/kotlin`; loader entrypoints live in their corresponding source folders.
 
 Run `scripts/build.ps1 -Clean` or `scripts/build.sh` for tests, loader builds, resource verification and local release staging. Dependency versions are pinned in `libraries.toml`. `scripts/update-gradle.ps1` checks the official stable Gradle release and updates the wrapper with its checksum. Review and test dependency updates before committing them.
 
@@ -10,12 +10,8 @@ A passing server does not establish that the stations look or feel right. Check 
 
 Prepare release files locally with `scripts/prepare_release.py`. Publishing and pushing are separate actions. See [verification](docs/VERIFICATION.md) and [release preparation](docs/RELEASING.md).
 
-## Minecraft 26.3 port
+## Minecraft 26.3
 
-Build configuration and dependency resolution are in place for both loaders. To reproduce the current compiler diagnostics with Java 25, run:
+Run `scripts/build.ps1 -Minecraft 26.3` or `scripts/build.sh -PminecraftTarget=26.3` with Java 25. Both builds stage under `build/release/26.3`. Shared workshop rules remain in the common source tree. Version-specific sources handle registry loading, equipment, NBT, rendering and native recipe APIs.
 
-```powershell
-.\gradlew.bat -PminecraftTarget=26.3 compileFabric263Kotlin compileNeoforge263Kotlin --continue
-```
-
-The remaining migrations cover component-based equipment registration, recipe and NBT APIs, client rendering and input, and updated mixin targets. The next validation step is to load each packaged JAR in a disposable 26.3 client and server, then test the whole workshop flow and recipe viewers. A 26.3 upload requires its own verified artifacts. EMI is only configured for the 1.21.1 target.
+Keep the [verification record](docs/VERIFICATION.md) with the release. EMI is only configured for 1.21.1.

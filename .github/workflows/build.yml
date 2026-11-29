@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        minecraft: ['1.21.1']
+        minecraft: ['1.21.1', '26.3']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

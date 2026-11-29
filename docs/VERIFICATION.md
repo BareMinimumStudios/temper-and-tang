@@ -1,6 +1,6 @@
 # Verification
 
-The current build targets Minecraft 1.21.1 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
+The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
 ## Automated checks
 
@@ -25,7 +25,13 @@ The packaged build passed the progression diagnostic on a separate NeoForge 1.21
 
 In a separate scripted Epic Fight test, two sword attack animations each dealt 9 damage with an unmodified fixture and 11 with the same fixture carrying a +2 craftsmanship-style damage modifier. This exercises the hit path on a server. Player input timing, attack-speed changes, special moves and custom weapon abilities still need client playtesting.
 
-## In-game checks
+## Minecraft 26.3 dedicated server checks
+
+The staged 0.8.0 JARs loaded in separate Fabric 0.19.5 and NeoForge 26.3.0.115 test worlds with Java 25 and the required libraries. Both runs verified 64 crafting and 15 cooking recipes, the tin and silver mining gates, bronze and steel alloying, direct netherite alloying, heat and fuel costs, timed strikes, quenching, finishing and craftsmanship persistence. They also checked cancellation, reclaiming the lava bucket, one drop per workstation, all four multiblock facings, and 10 diamond and 10 netherite upgrade routes. The progression diagnostic passed again after datapack reload on both loaders.
+
+These 26.3 runs exercised the server station logic and recipe graph. They did not include a graphical client playthrough or a world conversion from 1.21.1. The optional JEI workshop view on 26.3 uses the integrated server's recipe manager.
+
+## In-game checks (1.21.1)
 
 The hidden client captures its own framebuffer and silent game-audio file. It does not record or control the desktop.
 
