@@ -29,11 +29,9 @@ object HotMetalHandling {
         var exposed=false
         fun normalize(stack:ItemStack):ItemStack {
             if(stack.isEmpty) return stack
-            val until=ThermalState.data(stack).longOrZero("hot_until")
-            if(until<=0) return stack
-            if(now>=until) return ThermalState.airCooled(stack,level)
-            exposed=true
-            return stack
+            val thermal = ThermalState.data(stack)
+            if (thermal.longOrZero("hot_until") > now) exposed = true
+            return ThermalState.normalize(stack, level, thermal)
         }
         for(i in 0 until player.inventory.containerSize) {
             val before=player.inventory.getItem(i)

@@ -17,11 +17,11 @@ object TemperContent {
         "bronze_block" to { Block(blockProperties("bronze_block", copperBlock())) },
         "steel_block" to { Block(blockProperties("steel_block", Blocks.IRON_BLOCK)) },
         "raw_tin_block" to { Block(blockProperties("raw_tin_block", Blocks.RAW_IRON_BLOCK)) },
-        "alloy_forge" to { WorkshopBlock(blockProperties("alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"alloy_forge") },
-        "nether_alloy_forge" to { WorkshopBlock(blockProperties("nether_alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"nether_alloy_forge") },
-        "charcoal_hearth" to { WorkshopBlock(blockProperties("charcoal_hearth", Blocks.FURNACE).lightLevel { 0 }.noOcclusion(),"hearth") },
+        "alloy_forge" to { SupplyWorkshopBlock(blockProperties("alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"alloy_forge") },
+        "nether_alloy_forge" to { SupplyWorkshopBlock(blockProperties("nether_alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"nether_alloy_forge") },
+        "charcoal_hearth" to { SupplyWorkshopBlock(blockProperties("charcoal_hearth", Blocks.FURNACE).lightLevel { 0 }.noOcclusion(),"hearth") },
         "shaping_anvil" to { WorkshopBlock(blockProperties("shaping_anvil", Blocks.ANVIL).noOcclusion(),"forge") },
-        "quenching_trough" to { WorkshopBlock(blockProperties("quenching_trough", Blocks.OAK_PLANKS).noOcclusion(),"trough") },
+        "quenching_trough" to { SupplyWorkshopBlock(blockProperties("quenching_trough", Blocks.OAK_PLANKS).noOcclusion(),"trough") },
         "finishing_anvil" to { WorkshopBlock(blockProperties("finishing_anvil", Blocks.ANVIL).noOcclusion(),"finishing") },
     )
     val items: Map<String, () -> Item> = linkedMapOf(

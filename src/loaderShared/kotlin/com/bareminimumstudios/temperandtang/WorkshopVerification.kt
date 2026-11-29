@@ -22,6 +22,7 @@ import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -70,6 +71,36 @@ object WorkshopVerification {
             add("nether_alloy_forge",ItemStack(Items.IRON_INGOT),ItemStack(Items.CHARCOAL),ItemStack(Items.LAVA_BUCKET),steel,1,240)
             add("nether_alloy_forge",ItemStack(Items.COPPER_INGOT,3),ItemStack(tin),ItemStack(Items.BLAZE_ROD),bronze,4,200)
             add("nether_alloy_forge",ItemStack(Items.NETHERITE_SCRAP,4),ItemStack(Items.GOLD_INGOT,4),ItemStack(Items.CHARCOAL),Items.NETHERITE_INGOT,1,1200)
+            for ((name, slot, item) in listOf(
+                Triple("charcoal_hearth", T.FUEL, Items.COAL),
+                Triple("quenching_trough", T.WATER, Items.WATER_BUCKET),
+            )) {
+                val pos = BlockPos.containing(source.position).above(8)
+                val level = source.level
+                val original = level.getBlockState(pos)
+                check(original.isAir)
+                level.setBlock(pos, TemperContent.block(name).defaultBlockState(), 3)
+                try {
+                    val first = CraftVerification.Fixture(source, name, pos)
+                    val supply = ItemStack(item)
+                    first.put(slot, supply)
+                    first.close()
+                    check(first.count(item) == 0) { "Unused supply was returned instead of retained: $name" }
+                    val state = level.getBlockState(pos)
+                    val saved = checkNotNull(level.getBlockEntity(pos)).saveWithFullMetadata(level.registryAccess())
+                    val restored = checkNotNull(BlockEntity.loadStatic(pos, state, saved, level.registryAccess()))
+                    level.setBlockEntity(restored)
+                    val reopened = CraftVerification.Fixture(source, name, pos)
+                    try {
+                        check(ItemStack.matches(reopened.state.getItem(slot), supply)) { "Unused supply disappeared on reopen: $name" }
+                        reopened.put(slot, ItemStack.EMPTY)
+                    } finally {
+                        reopened.close()
+                    }
+                } finally {
+                    level.setBlock(pos, original, 3)
+                }
+            }
             val reject=CraftVerification.Fixture(source,"alloy_forge")
             try {reject.put(T.STOCK,ItemStack(Items.NETHERITE_SCRAP,4));reject.put(T.ADDITIVE,ItemStack(Items.GOLD_INGOT,4));reject.put(T.FUEL,ItemStack(Items.COAL));reject.press("heat");check(reject.state.getControl("progress")==0f && reject.state.getItem(T.FUEL).count==1 && reject.take().isEmpty)}finally{reject.close()}
             val cancel=CraftVerification.Fixture(source,"alloy_forge")
@@ -121,9 +152,13 @@ object WorkshopVerification {
                 val region=AABB(root).inflate(5.0);check(level.getEntitiesOfClass(ItemEntity::class.java,region).isEmpty())
                 val loot=Block.getDrops(state,level,root,null)
                 check(loot.sumOf {if(it.item==Item.byBlock(block))it.count else 0}==1){"Root loot invalid for $name: $loot table=${block.lootTable}"}
+                val supply = level.getBlockEntity(root) as WorkshopSupply
+                supply.set(0, ItemStack(Items.COAL, 2))
                 level.destroyBlock(occupied.last(),true)
                 check(occupied.all {level.getBlockState(it).isAir}){"Orphaned station part"}
-                val drops=level.getEntitiesOfClass(ItemEntity::class.java,region);check(drops.sumOf {if(it.item.item==Item.byBlock(block))it.item.count else 0}==1){"Station did not drop exactly once: $name $facing drops=$drops tileDrops=${blockDropsEnabled(level)}"};drops.forEach {it.discard()}
+                val drops=level.getEntitiesOfClass(ItemEntity::class.java,region);check(drops.sumOf {if(it.item.item==Item.byBlock(block))it.item.count else 0}==1){"Station did not drop exactly once: $name $facing drops=$drops tileDrops=${blockDropsEnabled(level)}"}
+                check(drops.filter { it.item.`is`(Items.COAL) }.sumOf { it.item.count } == 2) { "Stored fuel was lost or duplicated on break: $name" }
+                drops.forEach {it.discard()}
             }finally{occupied.forEach {if(level.getBlockState(it).`is`(block))level.removeBlock(it,false)}}
         }
     }

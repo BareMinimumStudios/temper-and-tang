@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.*
 import net.minecraft.world.phys.shapes.BooleanOp
 
 /** A single owned station spanning real occupied cells; every part anchors to the same session. */
-class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(properties.pushReaction(PushReaction.BLOCK)) {
+open class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(properties.pushReaction(PushReaction.BLOCK)) {
     private val scale=when(kind){"hearth","alloy_forge","nether_alloy_forge"->2.0;else->1.0}
     val width=if(scale>1)2 else 1
     val height=if(kind == "alloy_forge" || kind == "nether_alloy_forge")2 else 1

@@ -38,10 +38,26 @@ object ThermalState {
     fun heated(stack:ItemStack,level:Level):ItemStack=stack.copy().also {result->
         update(result) {it.putInt("version",1);it.putLong("hot_until",level.gameTime+TemperAndTang.config.workingHeatTicks.get());it.putString("stage","hot")}
     }
-    fun normalize(stack:ItemStack,level:Level):ItemStack=if(data(stack).longOrZero("hot_until")>0 && !hot(stack,level))airCooled(stack,level) else stack
+    fun normalize(stack: ItemStack, level: Level, thermal: CompoundTag = data(stack)): ItemStack {
+        val until = thermal.longOrZero("hot_until")
+        return if ((until > 0 && until <= level.gameTime) || (until <= 0 && !blank(stack) && !thermal.isEmpty))
+            airCooled(stack, level)
+        else stack
+    }
+
     fun airCooled(stack: ItemStack, level: Level): ItemStack {
         val result = stack.copy()
-        update(result) { it.remove("hot_until"); it.putString("stage", if (blank(result)) "unquenched" else "cold") }
+        if (blank(result)) {
+            update(result) { it.remove("hot_until"); it.putString("stage", "unquenched") }
+        } else {
+            val all = result.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: return result
+            val root = all.compoundOrEmpty("temperandtang")
+            if (!root.contains("thermal")) return result
+            root.remove("thermal")
+            if (root.isEmpty) all.remove("temperandtang") else all.put("temperandtang", root)
+            if (all.isEmpty) result.remove(DataComponents.CUSTOM_DATA)
+            else result.set(DataComponents.CUSTOM_DATA, CustomData.of(all))
+        }
         return result
     }
     fun unquenched(weapon: ItemStack, level: Level): ItemStack {
@@ -62,6 +78,6 @@ object ThermalState {
             if (!base.isEmpty) result.set(DataComponents.CUSTOM_DATA, CustomData.of(base))
             return airCooled(result,level)
         }
-        return airCooled(stack, level).also { result -> update(result) { it.putString("stage", "quenched") } }
+        return airCooled(stack, level)
     }
 }

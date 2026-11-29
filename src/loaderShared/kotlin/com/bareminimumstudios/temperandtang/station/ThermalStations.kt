@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 import net.minecraft.nbt.ListTag
 
@@ -36,6 +37,15 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 
 object ThermalStations {
+    private fun bindSupply(station: StationContext, slot: String) {
+        if (station.isClientSide || station.state().isBound(slot)) return
+        val level = station.level()
+        if (!level.getBlockState(station.pos()).`is`(station.blockState().block)) return
+        val supply = level.getBlockEntity(station.pos()) as? WorkshopSupply
+            ?: WorkshopSupply(station.pos(), station.blockState()).also { level.setBlockEntity(it) }
+        station.state().bindSlots(slot, supply)
+    }
+
     val STOCK = SlotRef.of("stock")
     val ADDITIVE = SlotRef.of("additive")
     val FUEL = SlotRef.of("fuel")
@@ -65,7 +75,7 @@ object ThermalStations {
             .anchor(WorkshopBlock::anchor)
             .schema(StationSchema.builder()
                 .slots("stock",1,SlotRules.DEFAULT.maxStack(8).accepts { if(name=="charcoal_hearth")WorkshopPlans.heatable(it) else WorkshopPlans.stock(it) })
-                .slots("fuel",1,SlotRules.DEFAULT.accepts(WorkshopFuel::accepts))
+                .slots("fuel",1,SlotRules.DEFAULT.kept().accepts(WorkshopFuel::accepts))
                 .slots("additive",1,SlotRules.DEFAULT.maxStack(8).accepts {name!="charcoal_hearth" && it.`is`(TemperAndTangApi.ALLOY_ADDITIVES)})
                 .control("heat",ControlSpec.button()).control("progress",ControlSpec.range(0f,100f,0f).locked())
                 .control("fuel_cost",ControlSpec.range(0f,64f,1f).locked()).output("result").build())
@@ -99,7 +109,7 @@ object ThermalStations {
             .anchor(WorkshopBlock::anchor)
             .schema(StationSchema.builder()
                 .slots("stock",1,SlotRules.DEFAULT.maxStack(8).accepts { ThermalState.pending(it) || WorkshopPlans.metal(it) })
-                .slots("water",1,SlotRules.DEFAULT.maxStack(1).accepts { it.`is`(Items.WATER_BUCKET) || it.`is`(Items.BUCKET) })
+                .slots("water",1,SlotRules.DEFAULT.kept().maxStack(1).accepts { it.`is`(Items.WATER_BUCKET) || it.`is`(Items.BUCKET) })
                 .control("quench",ControlSpec.button()).control("progress",ControlSpec.range(0f,100f,0f).locked())
                 .output("result").build())
             .exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { Trough() }.register()
@@ -109,7 +119,10 @@ object ThermalStations {
             if(s.blockState().`is`(TemperContent.block("charcoal_hearth")))return if(s.state().getItem(ADDITIVE).isEmpty)WorkshopPlans.heating(stock,s.level())else null
             return HearthProcesses.alloy(stock,s.state().getItem(ADDITIVE),s.level())?.takeIf {!it.requiresAdvanced || s.blockState().`is`(TemperContent.block("nether_alloy_forge"))}
         }
-        override fun onOpen(s:StationContext,player:Player)=WorkshopRecovery.opened(s,player)
+        override fun onOpen(s:StationContext,player:Player) {
+            bindSupply(s, "fuel")
+            WorkshopRecovery.opened(s,player)
+        }
         override fun onClose(s:StationContext,player:Player)=WorkshopRecovery.closed(s,player)
         private var start = -1L
         private var end = -1L
@@ -429,7 +442,10 @@ object ThermalStations {
         }
     }
     private class Trough : StationLogic {
-        override fun onOpen(s:StationContext,player:Player)=WorkshopRecovery.opened(s,player)
+        override fun onOpen(s:StationContext,player:Player) {
+            bindSupply(s, "water")
+            WorkshopRecovery.opened(s,player)
+        }
         override fun onClose(s:StationContext,player:Player)=WorkshopRecovery.closed(s,player)
         private var start = -1L
         private var end = -1L

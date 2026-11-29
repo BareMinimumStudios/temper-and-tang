@@ -10,6 +10,11 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Craft Wooden Tongs from two planks and a stick to handle hot metal before your first bronze alloy.
 
+### Fixed
+
+- Keep fuel and the quenching bucket in their stations when you close the workshop.
+- Let cooled ingots and nuggets stack with matching furnace output.
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

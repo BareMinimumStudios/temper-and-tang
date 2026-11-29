@@ -38,6 +38,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.neoforged.neoforge.registries.DeferredRegister
 
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 @Mod(TemperAndTang.MOD_ID)
 class TemperNeoForge(bus: IEventBus) {
     private val armorMaterials = DeferredRegister.create(Registries.ARMOR_MATERIAL,TemperAndTang.MOD_ID)
@@ -68,6 +69,9 @@ class TemperNeoForge(bus: IEventBus) {
             val block = blocks.register(name, Supplier<Block> { factory() })
             items.register(name, Supplier<Item> { BlockItem(block.get(), Item.Properties()) })
         }
+        val blockEntities = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TemperAndTang.MOD_ID)
+        blockEntities.register("workshop_supply", Supplier { WorkshopSupply.createType() })
+        blockEntities.register(bus)
         TemperContent.items.forEach { (name, factory) -> items.register(name, Supplier<Item> { factory() }) }
         NeoForge.EVENT_BUS.addListener { event: LootTableLoadEvent -> TemplateLoot.pool(event.name)?.let {event.table.addPool(it.build())} }
         NeoForge.EVENT_BUS.addListener { event: RegisterCommandsEvent -> TemperCommands.register(event.dispatcher) }

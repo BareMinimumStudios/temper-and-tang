@@ -31,6 +31,7 @@ import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.levelgen.GenerationStep
 
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 object TemperFabric : ModInitializer {
     override fun onInitialize() {
         Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, TemperAndTang.id("tin_enabled"), OreGenerationFilter.TIN)
@@ -46,6 +47,7 @@ object TemperFabric : ModInitializer {
             val block = Registry.register(BuiltInRegistries.BLOCK, TemperAndTang.id(name), factory())
             Registry.register(BuiltInRegistries.ITEM, TemperAndTang.id(name), BlockItem(block, itemProperties(name).useBlockDescriptionPrefix()))
         }
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, TemperAndTang.id("workshop_supply"), WorkshopSupply.createType())
         TemperContent.items.forEach { (name, factory) -> Registry.register(BuiltInRegistries.ITEM, TemperAndTang.id(name), factory()) }
         for(tab in listOf(CreativeModeTabs.INGREDIENTS,CreativeModeTabs.TOOLS_AND_UTILITIES,CreativeModeTabs.COMBAT,CreativeModeTabs.FUNCTIONAL_BLOCKS,CreativeModeTabs.BUILDING_BLOCKS))
             CreativeModeTabEvents.modifyOutputEvent(tab).register {entries ->

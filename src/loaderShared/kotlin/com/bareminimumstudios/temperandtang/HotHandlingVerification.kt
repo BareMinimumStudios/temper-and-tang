@@ -73,6 +73,19 @@ object HotHandlingVerification {
         check(!ThermalState.hot(result,level) && !ThermalState.pending(result) && result.damageValue==7 && result.hoverName.string=="Cooling preservation")
         check(result.get(DataComponents.CUSTOM_DATA)?.copyTag()?.stringOrEmpty("foreign_mod")=="keep")
         check(cold.inventoryMenu.carried.count==8 && !ThermalState.hot(cold.inventoryMenu.carried,level) && cold.health==cold.maxHealth)
+        check(ItemStack.isSameItemSameComponents(cold.inventoryMenu.carried, ItemStack(Items.IRON_INGOT))) {
+            "Cooled iron cannot stack with furnace iron"
+        }
+        val legacy = ItemStack(Items.IRON_NUGGET).also { stack ->
+            val thermal = CompoundTag().also { it.putString("stage", "cold") }
+            val root = CompoundTag().also { it.put("thermal", thermal) }
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().also { it.put("temperandtang", root) }))
+        }
+        cold.inventory.setItem(2, legacy)
+        HotMetalHandling.process(cold)
+        check(ItemStack.isSameItemSameComponents(cold.inventory.getItem(2), ItemStack(Items.IRON_NUGGET))) {
+            "Previously cooled nuggets still carry thermal metadata"
+        }
         val blank=player();blank.inventory.setItem(1,expired(ThermalState.unquenched(ItemStack(Items.IRON_SWORD),level)))
         HotMetalHandling.process(blank)
         check(ThermalState.blank(blank.inventory.getItem(1)) && !ThermalState.hot(blank.inventory.getItem(1),level)) { "Air cooling bypassed standalone quenching" }

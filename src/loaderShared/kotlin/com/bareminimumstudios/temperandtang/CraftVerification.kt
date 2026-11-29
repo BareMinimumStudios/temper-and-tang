@@ -64,7 +64,7 @@ import net.minecraft.world.level.block.Blocks
 
 /** Explicit isolated diagnostics: no connected player's inventory, mastery, blocks or clock are changed. */
 object CraftVerification {
-    internal class Fixture(val source:CommandSourceStack,name:String) {
+    internal class Fixture(val source:CommandSourceStack,name:String, private val stationPos: BlockPos? = null) {
         val type=Diegesis.stationType(TemperAndTang.id(name)).orElseThrow()
         val state=StationState(type.schema())
         val player=object:WorkshopFixturePlayer(source.level,BlockPos.ZERO,GameProfile(UUID.randomUUID(),"SmithFixture")) {
@@ -76,8 +76,8 @@ object CraftVerification {
             override fun type()=type
             override fun state()=state
             override fun level()=source.level
-            override fun pos()=BlockPos.containing(source.position)
-            override fun blockState()=TemperContent.block(name).defaultBlockState()
+            override fun pos()=stationPos ?: BlockPos.containing(source.position)
+            override fun blockState()=stationPos?.let(source.level::getBlockState) ?: TemperContent.block(name).defaultBlockState()
             override fun facing()=Direction.NORTH
             override fun users()=listOf(player)
             override fun effect(effect:ResourceLocation,node:String?,data:CompoundTag) {if(effect==TemperAndTang.id("hammer_strike"))sparks++}
