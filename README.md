@@ -6,85 +6,44 @@
 ![Fabric and NeoForge](https://img.shields.io/badge/LOADERS-Fabric_%2B_NeoForge-91B7BC?style=for-the-badge&labelColor=252322)
 [![License: BML 1.1](https://img.shields.io/badge/LICENSE-BML_1.1-D7B16A?style=for-the-badge&labelColor=252322)](LICENSE)
 
-Minecraft 1.21.1 and 26.3 · Fabric + NeoForge · Client & Server
+Client & Server
 
 [Getting started](docs/THERMAL_WORKSHOP.md) · [Metals and progression](docs/METALLURGY.md) · [Configuration](docs/CONFIGURATION.md) · [Report an issue](https://github.com/BareMinimumStudios/temper-and-tang/issues)
 
 </div>
 
-## A place at the anvil
+Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a pattern, shape it with timed hammer blows, then quench and finish the workpiece. Accuracy, material and mastery influence the result, from **Rough** to **Masterwork**.
 
-Temper & Tang brings the work of a blacksmith into the world. Stoke the hearth, lay hot metal on the anvil, strike to the rhythm, then lower the shaped workpiece into water. Finish the cooled equipment to suit the way you use it.
+## Your first forge
 
-A good weapon begins with good work. Strike accuracy, material and smithing experience influence its craftsmanship. Luck still plays a part, but a masterwork takes practice. Rough equipment remains usable, and enchantments can add something extra afterward.
+1. **Craft Wooden Tongs** from two planks and a stick. Hold them in either hand to carry hot metal. Metal Tongs last longer.
+2. **Heat or refine** at the Charcoal Hearth. The hearth and both alloy forges keep working with the GUI closed while their chunk is ticking. If a batch runs out of fuel, add more to resume. Finished work stays in the station until you collect it.
+3. **Shape a weapon, tool or piece of armor.** Press **F** to find a pattern and see its ingredients. Press **Space** as the marker crosses the green band. Advanced recipes can require a reusable blueprint, and copies of the same pattern stack together.
+4. **Quench and finish.** Dip the workpiece in the water barrel, then apply a finishing material at the finishing anvil. Choose a finish that suits the gear, from added durability to quicker handling.
 
-Available for **Minecraft 1.21.1 and 26.3** on **Fabric and NeoForge**. Install the matching build on the server and every client.
+<p align="center">
+<img src="docs/images/heat-and-shape.gif" alt="Shaping a sword, pickaxe, and helmet" width="864">
+</p>
 
-**Current revision: 0.8.1, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
+## Metals and equipment
 
-## Heat, shape, quench, finish
+Tin, bronze and steel each have a sword, four tools and a full armor set. Alloy copper and tin into bronze so you can mine iron. Use iron and coal or charcoal to make steel. Structure-found smithing templates unlock steel-to-diamond upgrades. Combine gold and scraps in the Nether Alloy Forge for the final netherite upgrade. Supported upgrades carry craftsmanship and finishing forward.
 
-### Stoke the hearth
+Silver is available for compatible recipes. Tin and silver generate in new Overworld chunks and can be toggled independently. See the [metallurgy guide](docs/METALLURGY.md) for mining tiers and recipe details.
 
-Refine raw metal or bring ingots back to working heat. The bellows feed the coals as the stock warms. Hold tongs in either hand when moving hot metal.
+## Install and configure
 
-### Make each strike count
-
-Find a pattern with **F**, check its ingredients, and lay them out on the anvil. Keep your cursor empty, then press **Space** as the marker reaches the green band. Tougher materials have tighter timing and can ask for several strikes in a phrase.
-
-### Keep the pattern
-
-Some advanced equipment needs a matching blueprint. Choose the pattern, insert a blank blueprint and press **B** once you have the required mastery. The finished blueprint is reusable.
-
-### Take the workpiece to water
-
-The result of shaping is an **Unquenched Workpiece**, not usable equipment. It carries the equipment you are making and the quality you earned. Take it with tongs, add water to the barrel, and quench it. If it cools before you get there, reheat it at the hearth.
-
-### Give it a finish
-
-Bring the cooled equipment, hammer and a finishing material to the finishing anvil. Choose durability, a sharper edge, heavier blows or quicker handling. Most finishes cost two experience levels. Better timing strengthens the treatment; a new finish replaces the old one.
-
-## Choose your metal
-
-Tin, bronze and steel each have a sword, four tools and a full armor set. Tin keeps a pale silver-white finish, bronze has warm coppery tones, and steel is darker and stronger.
-
-Silver has its own ore, raw metal, ingots, nuggets and storage blocks. Its cool color stands apart from tin. Common material tags let compatible equipment recipes use it directly.
-
-The main route is **copper + tin → bronze → iron → steel → diamond → netherite**. Alloy copper and tin for bronze, then iron and coal or charcoal for steel. Diamond gear comes from upgrading steel at a smithing table with a structure-found template. The Nether Alloy Forge combines gold ingots and netherite scraps into netherite and can also run ordinary alloys.
-
-Tin veins start from Y 20 to 80 and peak near Y 50. Silver veins start from Y −16 to 30 and are most common around Y −1 to 15. Both appear in new Overworld chunks and have separate World Generation toggles. See the [metallurgy guide](docs/METALLURGY.md) for recipes, mining requirements and the full route.
-
-## Five grades of craftsmanship
-
-**Rough · Serviceable · Fine · Superior · Masterwork**
-
-Quality affects durability and the stats that matter to the equipment: damage and handling for weapons, protection for armor, mining speed for tools. The tooltip keeps the grade, finish, material and trait together. Hold **Shift** for the details and maker's mark.
-
-## Forge your armor
-
-Helmets, chestplates, leggings and boots use the same heating, shaping, quenching and finishing loop. Armor patterns take more strikes than a basic sword. Craftsmanship changes durability and protection, with toughness bonuses where the base armor has toughness. Material and traits can add movement trade-offs.
-
-Armor accepts **Tempered** for more durability or **Lightened** for quicker movement at a durability cost. Keen and Weighted are weapon finishes. Existing unstamped armor stays unchanged until you process it.
-
-Supported Epic Knights armor uses its native item and a matching reusable blueprint. Ordinary supported Simply Swords and Simply More weapons use their native patterns; unique and legendary weapons are excluded. On 1.21.1 NeoForge, Epic Fight's spear has a steel-core route to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades. These are optional integrations: the workshop has its own tin, bronze and steel equipment and does not require another smithing mod.
-
-Supported steel-to-diamond and diamond-to-netherite upgrades carry workmanship and finishing forward. Enchantments remain an extra enhancement. See [compatibility](docs/COMPATIBILITY.md) for the supported scope.
-
-## Install
-
-Use Java 21 for 1.21.1 or Java 25 for 26.3, and pick the build for your loader. Both sides need Temper & Tang and its required libraries:
+Choose the Fabric or NeoForge build for your Minecraft version. Use **Java 21 with 1.21.1** or **Java 25 with 26.3**. Install Temper & Tang and its required libraries on each client and the server.
 
 | Both loaders | Fabric also needs | NeoForge also needs |
 | --- | --- | --- |
-| Diegesis 1.0.0-beta.19 and a matching 1.21.1 build of Fzzy Config | Fabric API and Fabric Language Kotlin | Kotlin for Forge |
+| Diegesis and Fzzy Config | Fabric API and Fabric Language Kotlin | Kotlin for Forge |
 
-Required libraries are installed separately. On 1.21.1, EMI and JEI show workshop recipes, blueprints and smithing upgrades. The 26.3 JEI integration uses the local world’s recipe manager. Equipment integrations are optional. Check the [installation guide](docs/INSTALLATION.md) for the tested versions.
+Use the [installation guide](docs/INSTALLATION.md) to find matching dependency versions. EMI and JEI show workshop recipes on 1.21.1. On 26.3, the custom JEI categories use the integrated server in singleplayer. Optional equipment support depends on your loader and Minecraft version. See the [compatibility guide](docs/COMPATIBILITY.md) for supported items and upgrade paths.
 
-## Make it fit your pack
+Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-Tune timing, mastery, quality, finishing and hot-metal handling in `config/temperandtang/config.json5`. Recipe costs and accepted materials can be changed with datapacks. Common `c:` tags cover metals, ores, tools and armor; workshop tags cover blueprints, finishing materials and stations.
-
-[Configuration](docs/CONFIGURATION.md) · [Datapack quick start](docs/WORKSHOP_COMPAT.md) · [API reference](docs/API.md) · [Compatibility](docs/COMPATIBILITY.md)
+**Current version: 0.8.1.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

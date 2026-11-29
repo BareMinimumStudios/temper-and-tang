@@ -6,7 +6,7 @@ The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Chec
 
 - Both loader builds and 30 rule/motion tests pass.
 - Resource checks cover additive common tags, separate tin/silver categories, recipe counts and serializers, station bindings and the front-facing pattern grid.
-- Every registered block has a blockstate and inventory model. The model audit checks 310 model files, parent/texture links, UV bounds, geometry and scene references.
+- Every registered block has a blockstate and inventory model. The model audit checks parent and texture links, UV bounds, geometry and scene references.
 - Distribution checks inspect the actual JARs, dependency declarations, recipe-viewer entrypoints, icon, public API and license packaging.
 
 Run `scripts/build.ps1 -Clean` or `scripts/build.sh` for the reproducible local checks.
@@ -34,6 +34,7 @@ The staged 0.8.0 JARs loaded in separate Fabric 0.19.5 and NeoForge 26.3.0.115 t
 - Hidden Fabric and NeoForge clients loaded dedicated test copies and opened all six Diegesis workstations. The captures exercised the bellows, pattern search, shaping and finishing strikes, and the tongs and water animation. Hot iron was seeded for the shaping capture so the visual checks could be repeated.
 - JEI loaded all six Temper & Tang categories in singleplayer on both loaders. The screens exercised ingredient counts, station icons, workpiece layouts and progress animations. The workshop view uses the integrated server's recipe manager.
 - The model reload checks covered the added particle texture references. Visual checks do not cover conversion of a 1.21.1 world.
+- The 0.8.1 verification covered unattended forge batches, paused progress after saving and restoring a station, refueling, and pickup without duplicate output. In-game captures also checked the hammer, fuel and water bucket previews on empty slots.
 
 ## In-game checks (1.21.1)
 

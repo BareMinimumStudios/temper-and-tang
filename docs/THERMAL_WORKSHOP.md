@@ -2,9 +2,9 @@
 
 ## Set up the workshop
 
-Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. That gets your hammer, tongs and shaping anvil under way without needing an iron pickaxe.
+Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from two planks and one stick so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
 
-Use your recipe viewer for the station and material recipes. Leave room around the blocks: the hearth uses a 2x2 footprint, and the alloy forges also need the space above them. Both alloy forges have the same shape, with darker colors on the Nether version.
+Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer, fuel and water bucket slots. Leave room around the blocks: the hearth uses a 2x2 footprint, and the alloy forges also need the space above them. Both alloy forges have the same shape, with darker colors on the Nether version.
 
 | Key | What it does |
 | --- | --- |
@@ -18,11 +18,13 @@ Use your recipe viewer for the station and material recipes. Leave room around t
 
 Put refined ingots or supported raw metal in the charcoal hearth, add furnace fuel and work the bellows with Space. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
 
-Hold tongs in either hand when moving hot metal. Working heat fades with time. Choose the shaping pattern before moving your stock if you want more time at the anvil.
+Hold tongs in either hand when moving hot metal. Working heat fades with time, and cooled metal can stack with matching furnace output. Choose the shaping pattern before moving your stock if you want more time at the anvil.
 
 ## Make an alloy
 
 The regular alloy forge makes bronze and steel. It takes the main metal, a second ingredient and fuel in separate slots. Three copper plus one tin make four bronze; iron plus coal or charcoal makes steel. Carbon is a steel ingredient, separate from the fuel used to run the batch.
+
+The hearth and both forges keep working with the GUI closed while their chunk is ticking. If fuel runs out, the batch pauses and resumes when you add more. Finished work stays in the station for pickup.
 
 The Nether alloy forge runs the same ordinary alloys and also combines four scrap with four gold into one netherite ingot. It needs a scrap in its own crafting recipe, so plan for that extra piece. A lava bucket works as fuel and leaves an empty bucket behind.
 
@@ -30,7 +32,7 @@ The Nether alloy forge runs the same ordinary alloys and also combines four scra
 
 At the shaping anvil, press F and search for the equipment you want. The list shows the required ingredients. Place them as the pattern shows, then add your hammer. Extra equipment patterns may also need a matching blueprint.
 
-To scribe a blueprint, select the pattern, place a blank blueprint in its slot and press B. The default requirement is mastery level 1. The scribed blueprint can select its pattern and remains reusable after forging. Ordinary standalone tin, bronze and steel patterns do not require it.
+To scribe a blueprint, select the pattern, place a blank blueprint in its slot and press B. The default requirement is mastery level 1. The scribed blueprint can select its pattern and remains reusable after forging. Copies of the same pattern stack in your inventory. Ordinary standalone tin, bronze and steel patterns do not require it.
 
 ## Shape the metal
 

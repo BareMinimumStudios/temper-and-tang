@@ -17,12 +17,12 @@ Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hamm
 
 ## From hot metal to finished gear
 
-**Heat and shape.** Refine ore or bring ingots to working heat at the Charcoal Hearth. Carry hot stock with tongs.
+**Heat and shape.** Refine raw metal or reheat an ingot at the Charcoal Hearth. Make Wooden Tongs from two planks and a stick to carry hot metal before you have bronze.
 
-Choose a pattern at the shaping anvil and strike as the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Advanced patterns can require a reusable blueprint.
+Find a weapon, tool, or armor pattern with **F**. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer, fuel, and water bucket.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.gif" alt="Heating metal at the hearth and landing timed anvil strikes" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.gif" alt="Shaping a sword, pickaxe, and helmet at the anvil" width="864">
 </p>
 
 **Quench and finish.** Dip the hot workpiece in a water-filled barrel. Finish it for more durability, harder hits, or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
@@ -31,10 +31,11 @@ Choose a pattern at the shaping anvil and strike as the marker crosses the green
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.gif" alt="Quenching a hot workpiece and finishing the sword at the anvil" width="864">
 </p>
 
-
 Craftsmanship runs from **Rough** to **Masterwork**. Strike accuracy matters most, with smithing mastery and luck also playing a part. Quality can affect durability, mining speed, weapon damage and handling, or armor protection.
 
 ## From bronze to netherite
+
+The Charcoal Hearth and both alloy forges keep working with the GUI closed while their chunk is ticking. Add fuel to resume a paused batch. Finished metal stays in the station for pickup.
 
 Tin, bronze, and steel have their own swords, tools, and armor. Bronze lets you mine iron. Use the **Alloy Forge** to combine copper and tin for bronze or iron and coal or charcoal for steel. Silver is available for compatible recipes, and new Overworld generation for tin and silver can be toggled separately.
 
@@ -46,7 +47,7 @@ Use Java 21 for Minecraft 1.21.1 or Java 25 for Minecraft 26.3.
 
 Install the matching mod and libraries on every client and the server. Both loaders require **Diegesis** and **Fzzy Config**. Fabric also needs **Fabric API** and **Fabric Language Kotlin**. NeoForge needs **Kotlin for Forge**.
 
-On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3, the custom JEI view uses your local world’s recipe manager. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On 1.21.1 NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
+On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3, the custom JEI categories work in singleplayer. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On 1.21.1 NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
 
 [Datapack quick start for pack makers and mod authors](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/WORKSHOP_COMPAT.md)
 
