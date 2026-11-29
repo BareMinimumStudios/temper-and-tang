@@ -6,22 +6,12 @@
     " S "
   ],
   "key": {
-    "N": [
-      {
-        "tag": "c:nuggets/bronze"
-      },
-      {
-        "tag": "c:nuggets/iron"
-      }
-    ],
-    "I": [
-      {
-        "tag": "c:ingots/bronze"
-      },
-      {
-        "tag": "c:ingots/iron"
-      }
-    ],
+    "N": {
+      "tag": "temperandtang:smithing_tongs_nuggets"
+    },
+    "I": {
+      "tag": "temperandtang:smithing_tongs_ingots"
+    },
     "S": {
       "tag": "c:rods/wooden"
     }

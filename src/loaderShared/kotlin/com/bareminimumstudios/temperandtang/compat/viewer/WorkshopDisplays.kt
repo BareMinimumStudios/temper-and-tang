@@ -1,8 +1,22 @@
 package com.bareminimumstudios.temperandtang.compat.viewer
 
+import com.bareminimumstudios.temperandtang.platform.workshopAddition
+
+import com.bareminimumstudios.temperandtang.platform.workshopBase
+
+import com.bareminimumstudios.temperandtang.platform.workshopTemplate
+
+import com.bareminimumstudios.temperandtang.platform.workshopCookTime
+import com.bareminimumstudios.temperandtang.platform.recipeId
+import com.bareminimumstudios.temperandtang.platform.recipesOfType
+import com.bareminimumstudios.temperandtang.platform.viewerRecipes
+import com.bareminimumstudios.temperandtang.platform.variants
+import com.bareminimumstudios.temperandtang.platform.workshopIngredient
+import com.bareminimumstudios.temperandtang.platform.workshopIngredients
+import com.bareminimumstudios.temperandtang.platform.workshopResult
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
-import com.bareminimumstudios.temperandtang.mixin.SmithingIngredientsAccess
 import com.bareminimumstudios.temperandtang.smithing.*
 import java.util.Locale
 import net.minecraft.core.registries.BuiltInRegistries
@@ -21,24 +35,25 @@ data class WorkshopDisplay(val id:ResourceLocation,val category:WorkshopCategory
 /** Shared, read-only projection of the synchronized server recipe graph; viewers never mint outputs or transfer items. */
 object WorkshopDisplays {
     fun collect(level:Level):List<WorkshopDisplay> {
+        val recipes = level.viewerRecipes() ?: return emptyList()
         val out=mutableListOf<WorkshopDisplay>();val registry=level.registryAccess()
         fun id(kind:String,source:ResourceLocation)=TemperAndTang.id("viewer/$kind/"+source.namespace+"/"+source.path)
         fun list(item:Item,count:Int=1)=listOf(ItemStack(item,count))
-        for(holder in level.recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
-            val recipe=holder.value();val inputs=recipe.ingredients.firstOrNull()?.items?.filter(HearthProcesses::refinable)?:continue
-            if(inputs.isEmpty() || !WorkshopPlans.stock(recipe.getResultItem(registry)))continue
-            out+=WorkshopDisplay(id("refining",holder.id()),WorkshopCategory.REFINING,listOf(inputs,list(Items.CHARCOAL,ThermalRules.coalCost(recipe.cookingTime))),recipe.getResultItem(registry).copy(),emptyList(),"Smelt ore normally, then heat the ingots at a hearth.")
+        for(holder in recipes.recipesOfType(RecipeType.SMELTING)) {
+            val recipe=holder.value();val inputs=recipe.workshopIngredient().variants().filter(HearthProcesses::refinable)
+            if(inputs.isEmpty() || !WorkshopPlans.stock(recipe.workshopResult(registry)))continue
+            out+=WorkshopDisplay(id("refining",holder.recipeId()),WorkshopCategory.REFINING,listOf(inputs,list(Items.CHARCOAL,ThermalRules.coalCost(recipe.workshopCookTime()))),recipe.workshopResult(registry).copy(),emptyList(),"Smelt ore normally, then heat the ingots at a hearth.")
         }
-        for(holder in level.recipeManager.getAllRecipesFor(AlloyRecipes.TYPE)) {
+        for(holder in recipes.recipesOfType(AlloyRecipes.TYPE)) {
             val recipe=holder.value();val advanced=recipe.requiresAdvanced
-            out+=WorkshopDisplay(id("alloying",holder.id()),WorkshopCategory.ALLOYING,listOf(recipe.primary.items.map {it.copyWithCount(recipe.primaryCount)},recipe.additive.items.map {it.copyWithCount(recipe.additiveCount)},list(Items.CHARCOAL,ThermalRules.coalCost(recipe.cookingTime))),recipe.result.copy(),listOf(ItemStack(TemperContent.item(if(advanced)"nether_alloy_forge"else"alloy_forge"))),if(advanced)"Requires the Nether Alloy Forge."else"Works in either forge.","Charcoal shown as fuel example; any furnace fuel works. Carbon for steel is separate.")
+            out+=WorkshopDisplay(id("alloying",holder.recipeId()),WorkshopCategory.ALLOYING,listOf(recipe.primary.variants().map {it.copyWithCount(recipe.primaryCount)},recipe.additive.variants().map {it.copyWithCount(recipe.additiveCount)},list(Items.CHARCOAL,ThermalRules.coalCost(recipe.cookingTime))),recipe.result.copy(),listOf(ItemStack(TemperContent.item(if(advanced)"nether_alloy_forge"else"alloy_forge"))),if(advanced)"Requires the Nether Alloy Forge."else"Works in either forge.","Charcoal shown as fuel example; any furnace fuel works. Carbon for steel is separate.")
         }
         for(plan in WorkshopPlans.forming(level)) {
-            val result=plan.recipe.getResultItem(registry).copy()
+            val result=plan.recipe.workshopResult(registry).copy()
             val steel=plan.id.path.startsWith("steel_core/")
             val shown=if(steel)WorkshopVariants.steel(result)else result
             out+=WorkshopDisplay(id("blueprint",plan.id),WorkshopCategory.BLUEPRINTS,listOf(list(TemperContent.item("blank_blueprint"))),Blueprints.make(plan.id.toString(),shown.hoverName),emptyList(),"Choose pattern; press B to scribe.","Smithing mastery "+TemperAndTang.config.blueprintMastery.get()+" required. Reusable.")
-            val inputs=plan.recipe.ingredients.map {it.items.flatMap {item->WorkshopVariants.alternatives(item.copy())}}.toMutableList()
+            val inputs=(plan.recipe as ShapingRecipe).workshopIngredients().map {it?.variants().orEmpty().flatMap {item->WorkshopVariants.alternatives(item.copy())}}.toMutableList()
             val base=plan.recipe as ShapingRecipe
             val grid=MutableList<List<ItemStack>>(9){emptyList()};val offset=(3-base.width)/2
             for(y in 0 until base.height)for(x in 0 until base.width)grid[y*3+x+offset]=inputs.getOrElse(y*base.width+x){emptyList()}
@@ -54,10 +69,10 @@ object WorkshopDisplays {
             val material=TemperContent.item(when(finish){Finish.TEMPERED->"tempering_compound";Finish.KEEN->"honing_compound";Finish.WEIGHTED->"balance_weight";Finish.LIGHTENED->"lightweight_grip"})
             out+=WorkshopDisplay(id("finishing_"+finish.key+(if(WorkshopVariants.key(gear)=="steel_core")"_steel_core"else""),BuiltInRegistries.ITEM.getKey(gear.item)),WorkshopCategory.FINISHING,listOf(listOf(gear),list(material)),preview,listOf(ItemStack(TemperContent.item("smithing_hammer"))),"Strike, then pay "+TemperAndTang.config.experienceLevels.get()+" levels.","One treatment; quality and wear are preserved.")
         }
-        for(holder in level.recipeManager.getAllRecipesFor(RecipeType.SMITHING)) {
+        for(holder in recipes.recipesOfType(RecipeType.SMITHING)) {
             val recipe=holder.value() as? SteelUpgradeRecipe?:continue
-            val native=recipe.base as SmithingIngredientsAccess
-            out+=WorkshopDisplay(id("upgrading",holder.id()),WorkshopCategory.UPGRADING,listOf(native.temperTemplate().items.toList(),native.temperBase().items.map {WorkshopVariants.steel(it)},native.temperAddition().items.toList()),recipe.getResultItem(registry).copy(),emptyList(),"Requires a steel-forged weapon.","Keeps quality, name, enchantments and wear.")
+            val native=recipe.base
+            out+=WorkshopDisplay(id("upgrading",holder.recipeId()),WorkshopCategory.UPGRADING,listOf(native.workshopTemplate().variants().toList(),native.workshopBase().variants().map {WorkshopVariants.steel(it)},native.workshopAddition().variants().toList()),recipe.workshopResult(registry).copy(),emptyList(),"Requires a steel-forged weapon.","Keeps quality, name, enchantments and wear.")
         }
         return out
     }

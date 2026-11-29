@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import net.msrandom.stubs.GenerateStubApi
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -11,6 +13,7 @@ require(minecraftTarget in setOf("1.21.1", "26.3")) { "Unsupported Minecraft tar
 val modern = minecraftTarget == "26.3"
 val targetSuffix = minecraftTarget.replace(".", "")
 val javaVersion = if (modern) 25 else 21
+val fabricLoaderVersion = if (modern) "0.19.5" else libs.versions.fabric.loader.get()
 val fabricApiVersion = if (modern) "0.167.0+26.3" else libs.versions.fabric.api.get()
 val fabricKotlinVersion = if (modern) "1.14.2+kotlin.2.4.21" else libs.versions.fabric.language.kotlin.get()
 val neoforgeVersion = if (modern) "26.3.0.115" else libs.versions.neoforge.loader.get()
@@ -46,12 +49,12 @@ cloche {
     }
     common {
         if (!modern) mappings { official(); parchment(libs.versions.parchment) }
-        mixins.from("src/main/resources/temperandtang.mixins.json")
+        mixins.from(if (modern) "src/26.3/resources/temperandtang.mixins.json" else "src/main/resources/temperandtang.mixins.json")
         sourceSet.resources.exclude("temperandtang.mixins.json")
     }
     fabric("fabric:$minecraftTarget") {
         minecraftVersion = minecraftTarget
-        loaderVersion = libs.versions.fabric.loader
+        loaderVersion = fabricLoaderVersion
         includedClient()
         runs { server(); client() }
         dependencies {
@@ -155,13 +158,59 @@ tasks.withType<Jar>().matching { it.name == "fabric${targetSuffix}Jar" || it.nam
 
 // Build 26.3 item and equipment definitions from the shared models and textures.
 if (modern) {
-    val assets = layout.projectDirectory.dir("src/main/resources/assets/temperandtang")
+    val sharedResources = layout.projectDirectory.dir("src/main/resources")
+    val assets = sharedResources.dir("assets/temperandtang")
+    val legacyFeatures = layout.projectDirectory.dir("src/main/resources/data/temperandtang/worldgen/configured_feature")
     val generated = layout.buildDirectory.dir("generated/modernEquipment")
-    val generateEquipmentAssets by tasks.registering {
-        inputs.dir(assets.dir("models/item"))
-        inputs.dir(assets.dir("textures/models/armor"))
+    val generateEquipmentAssets = tasks.register("generateEquipmentAssets") {
+        inputs.dir(sharedResources)
         outputs.dir(generated)
         doLast {
+            sharedResources.asFile.copyRecursively(generated.get().asFile, overwrite = true)
+            val featureOutput = generated.get().dir("data/temperandtang/worldgen/feature").asFile
+            featureOutput.mkdirs()
+            legacyFeatures.asFile.listFiles().orEmpty().filter { it.extension == "json" }.forEach { feature ->
+                val legacy = JsonSlurper().parse(feature) as Map<*, *>
+                val configuration = legacy["config"] as Map<*, *>
+                val targets = (configuration["targets"] as List<*>).map { entry ->
+                    val target = entry as Map<*, *>
+                    mapOf("target" to target["target"], "state" to (target["state"] as Map<*, *>)["Name"])
+                }
+                val converted = configuration.toMutableMap().apply {
+                    put("type", legacy["type"])
+                    put("targets", targets)
+                }
+                featureOutput.resolve(feature.name).writeText(JsonOutput.toJson(converted) + "\n")
+            }
+            fun modernLoot(value: Any?): Any? = when (value) {
+                is List<*> -> value.map(::modernLoot)
+                is Map<*, *> -> {
+                    val converted = linkedMapOf<Any?, Any?>()
+                    for ((key, entry) in value) {
+                        when (key) {
+                            "conditions" -> {
+                                val terms = (entry as List<*>).map(::modernLoot)
+                                converted["condition"] = if (terms.size == 1) terms.first()
+                                    else mapOf("type" to "minecraft:all_of", "terms" to terms)
+                            }
+                            "functions" -> converted["modifier"] = modernLoot(entry)
+                            "condition", "function" -> converted["type"] = entry
+                            else -> converted[key] = modernLoot(entry)
+                        }
+                    }
+                    if (converted["type"] == "minecraft:block_state_property") {
+                        converted["type"] = "minecraft:match_block"
+                        converted["blocks"] = converted.remove("block")
+                        converted["state"] = converted.remove("properties")
+                    }
+                    if (converted["type"] == "minecraft:match_tool") "minecraft:tool/can_silk_touch" else converted
+                }
+                else -> value
+            }
+            val loot = generated.get().dir("data/temperandtang/loot_table/blocks").asFile
+            loot.listFiles().orEmpty().filter { it.extension == "json" }.forEach { table ->
+                table.writeText(JsonOutput.toJson(modernLoot(JsonSlurper().parse(table))) + "\n")
+            }
             val root = generated.get().dir("assets/temperandtang").asFile
             val items = root.resolve("items").apply { mkdirs() }
             val equipment = root.resolve("equipment").apply { mkdirs() }
@@ -183,5 +232,14 @@ if (modern) {
             }
         }
     }
-    sourceSets.main { resources.srcDir(generateEquipmentAssets) }
+    sourceSets.main { resources.setSrcDirs(listOf(generateEquipmentAssets)) }
+}
+
+
+// The shared Kotlin rules are game-independent. Cloche's stub compiler plugin
+// targets Kotlin 2.2, while Java 25 class output needs the updated compiler.
+if (modern) {
+    configurations.matching { it.name.startsWith("kotlinCompilerPluginClasspath") }.configureEach {
+        exclude(group = "net.msrandom", module = "kmp-actual-stubs-compiler-plugin")
+    }
 }

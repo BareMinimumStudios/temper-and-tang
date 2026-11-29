@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 
 object ThermalClient {
     fun initialize() {
@@ -32,11 +32,17 @@ object ThermalClient {
         private val quench=QuenchPresentation()
         private val bellows=BellowsPresentation()
         private var patterns:PatternPicker?=null
+        private var requestedPatterns = false
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
         override fun onOpen(view:StationView) {ghostIds.fill(null);lastCaption=null;if(action=="strike")hammer.sync(view);refresh(view)}
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {if(action=="strike")hammer.sync(view);refresh(view)}
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {
+            if (effect == TemperAndTang.id("pattern_list") && requestedPatterns && view.isFocused) {
+                requestedPatterns = false
+                patterns = PatternPicker(view, data)
+                view.showOverlay(patterns)
+            }
             if(action=="strike")hammer.effect(effect,data)
             if(action=="quench")quench.effect(effect,data)
         }
@@ -46,21 +52,23 @@ object ThermalClient {
             if(action=="strike")hammer.frame(view,deltaSeconds)
             if(action=="quench")quench.frame(view,deltaSeconds)
         }
-        override fun onClose(view:StationView) {patterns?.close();patterns=null}
+        override fun onClose(view:StationView) {patterns?.close();patterns=null;requestedPatterns=false}
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             patterns?.let {if(it.open)return it.key(keyCode)}
-            if(action=="strike" && keyCode==GLFW.GLFW_KEY_F && view.isFocused && view.state().data().stringOrEmpty("status")!="work" && view.state().getOutput("result").isEmpty && !view.state().data().booleanOrFalse("reforging")) {
-                patterns=PatternPicker(view);view.showOverlay(patterns!!);return true
+            if(action=="strike" && keyCode==InputConstants.KEY_F && view.isFocused && view.state().data().stringOrEmpty("status")!="work" && view.state().getOutput("result").isEmpty && !view.state().data().booleanOrFalse("reforging")) {
+                requestedPatterns = true
+                view.sendAction("list_patterns", CompoundTag())
+                return true
             }
-            if(keyCode==GLFW.GLFW_KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
+            if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             val command=when {
-                keyCode==GLFW.GLFW_KEY_SPACE -> action
-                action=="strike" && keyCode==GLFW.GLFW_KEY_LEFT -> "previous"
-                action=="strike" && keyCode==GLFW.GLFW_KEY_RIGHT -> "next"
-                action=="strike" && keyCode==GLFW.GLFW_KEY_B -> "scribe"
-                action=="strike" && keyCode==GLFW.GLFW_KEY_TAB -> "category"
-                action=="strike" && keyCode==GLFW.GLFW_KEY_R -> "mode"
+                keyCode==InputConstants.KEY_SPACE -> action
+                action=="strike" && keyCode==InputConstants.KEY_LEFT -> "previous"
+                action=="strike" && keyCode==InputConstants.KEY_RIGHT -> "next"
+                action=="strike" && keyCode==InputConstants.KEY_B -> "scribe"
+                action=="strike" && keyCode==InputConstants.KEY_TAB -> "category"
+                action=="strike" && keyCode==InputConstants.KEY_R -> "mode"
                 else -> return false
             }
             if (!view.isFocused) return false

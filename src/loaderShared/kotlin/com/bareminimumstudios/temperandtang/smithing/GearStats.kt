@@ -1,5 +1,8 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.buildLike
+import com.bareminimumstudios.temperandtang.platform.keepEntry
+
 import com.bareminimumstudios.temperandtang.platform.armorSlot
 import com.bareminimumstudios.temperandtang.platform.isMiningTool
 
@@ -36,7 +39,7 @@ object GearStats {
         result.set(DataComponents.MAX_DAMAGE,maximum)
         val old=input.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
         val original=old.modifiers().filterNot {it.modifier().id().namespace==TemperAndTang.MOD_ID && (it.modifier().id().path.startsWith("craft_") || it.modifier().id().path.startsWith("finish_"))}
-        val builder=ItemAttributeModifiers.builder();original.forEach {builder.add(it.attribute(),it.modifier(),it.slot())}
+        val builder=ItemAttributeModifiers.builder();original.forEach {builder.keepEntry(it)}
         if(grade!=null || material!=ForgeMaterial.NEUTRAL || trait!=ForgeTrait.NONE) {
             val grouped=original.filter {it.modifier().operation()==AttributeModifier.Operation.ADD_VALUE}.groupBy {it.attribute() to it.slot()}
             for((key,entries) in grouped) {
@@ -62,7 +65,7 @@ object GearStats {
             val slot=when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
             builder.add(Attributes.MOVEMENT_SPEED,AttributeModifier(TemperAndTang.id("finish_movement_"+slot.name.lowercase(Locale.ROOT)),TemperAndTang.config.lightenedArmorSpeed.get()*strength,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),slot)
         }
-        result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.build().withTooltip(old.showInTooltip()))
+        result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.buildLike(old))
         return result
     }
 }

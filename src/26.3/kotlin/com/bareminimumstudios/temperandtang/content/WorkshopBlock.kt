@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.content
 
+import com.bareminimumstudios.temperandtang.platform.workshopMessage
+
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
@@ -9,6 +11,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.state.*
 import net.minecraft.world.level.block.state.properties.*
@@ -17,7 +20,7 @@ import net.minecraft.world.phys.shapes.*
 import net.minecraft.world.phys.shapes.BooleanOp
 
 /** A single owned station spanning real occupied cells; every part anchors to the same session. */
-class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(properties.pushReaction(PushReaction.BLOCK)) {
+class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(properties.pushReaction(PushReaction.IMMOVEABLE)) {
     private val scale=when(kind){"hearth","alloy_forge","nether_alloy_forge"->2.0;else->1.0}
     val width=if(scale>1)2 else 1
     val height=if(kind == "alloy_forge" || kind == "nether_alloy_forge")2 else 1
@@ -49,8 +52,8 @@ class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(prop
         super.setPlacedBy(level,pos,state,placer,stack)
         if(!level.isClientSide)for(i in 1 until cells.size)level.setBlock(pos.offset(offset(i,state.getValue(FACING))),state.setValue(PART,i),3)
     }
-    override fun onRemove(state:BlockState,level:Level,pos:BlockPos,next:BlockState,moving:Boolean){
-        if(!level.isClientSide && !next.`is`(this)){
+    override fun affectNeighborsAfterRemoval(state:BlockState,level:ServerLevel,pos:BlockPos,moving:Boolean){
+        if(!level.getBlockState(pos).`is`(this)){
             val root=root(pos,state)
             if(state.getValue(PART)==0){
                 for(i in 1 until cells.size){val p=root.offset(offset(i,state.getValue(FACING)));val s=level.getBlockState(p)
@@ -58,7 +61,7 @@ class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(prop
                 }
             }else{val main=level.getBlockState(root);if(main.`is`(this) && main.getValue(PART)==0 && main.getValue(FACING)==state.getValue(FACING))level.destroyBlock(root,true)}
         }
-        super.onRemove(state,level,pos,next,moving)
+        super.affectNeighborsAfterRemoval(state,level,pos,moving)
     }
     override fun playerWillDestroy(level:Level,pos:BlockPos,state:BlockState,player:Player):BlockState {
         if(!level.isClientSide && player.isCreative && state.getValue(PART)!=0){val p=root(pos,state);val main=level.getBlockState(p);if(main.`is`(this) && main.getValue(PART)==0)level.destroyBlock(p,false)}
@@ -75,7 +78,7 @@ class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(prop
             val root=block.root(pos,state);val facing=state.getValue(FACING)
             val missing=block.cells.indices.drop(1).filter {i->val p=root.offset(block.offset(i,facing));val current=level.getBlockState(p);!(current.`is`(block) && current.getValue(PART)==i && current.getValue(FACING)==facing)}
             if(missing.any {i->val p=root.offset(block.offset(i,facing));!level.isInWorldBounds(p) || !level.getBlockState(p).canBeReplaced()}){
-                if(!level.isClientSide)player?.displayClientMessage(Component.translatable("temperandtang.station.clear_space"),true)
+                if(!level.isClientSide)player?.workshopMessage(Component.translatable("temperandtang.station.clear_space"),true)
                 return false
             }
             if(!level.isClientSide)for(i in missing)level.setBlock(root.offset(block.offset(i,facing)),state.setValue(PART,i),3)

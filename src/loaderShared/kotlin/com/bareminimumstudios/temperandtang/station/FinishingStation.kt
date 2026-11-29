@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.platform.workshopMessage
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
@@ -72,7 +74,7 @@ object FinishingStation {
             if(!state.getItem(FINISHED).isEmpty || !job.ready || !valid(s))return false
             val config=TemperAndTang.config
             if(!player.isCreative && player.experienceLevel<config.experienceLevels.get()) {
-                player.displayClientMessage(Component.translatable("temperandtang.station.experience",config.experienceLevels.get()),true);return false
+                player.workshopMessage(Component.translatable("temperandtang.station.experience",config.experienceLevels.get()),true);return false
             }
             val finish=WeaponFinishes.ingredient(state.getItem(MATERIAL))?:return false
             val result=WeaponFinishes.preview(state.getItem(WEAPON),finish,job.accuracy)

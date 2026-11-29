@@ -1,5 +1,18 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
+import com.bareminimumstudios.temperandtang.platform.repairableWith
+import com.bareminimumstudios.temperandtang.platform.storageItems
+
+import com.bareminimumstudios.temperandtang.platform.assembleWorkshop
+import com.bareminimumstudios.temperandtang.platform.recipeById
+import com.bareminimumstudios.temperandtang.platform.recipeId
+import com.bareminimumstudios.temperandtang.platform.recipesOfType
+import com.bareminimumstudios.temperandtang.platform.serverRecipes
+import com.bareminimumstudios.temperandtang.platform.variants
+import com.bareminimumstudios.temperandtang.platform.workshopIngredients
+import com.bareminimumstudios.temperandtang.platform.workshopResult
+
 import com.bareminimumstudios.temperandtang.platform.decodeStack
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 
@@ -54,7 +67,7 @@ object CraftVerification {
     internal class Fixture(val source:CommandSourceStack,name:String) {
         val type=Diegesis.stationType(TemperAndTang.id(name)).orElseThrow()
         val state=StationState(type.schema())
-        val player=object:Player(source.level,BlockPos.ZERO,0f,GameProfile(UUID.randomUUID(),"SmithFixture")) {
+        val player=object:WorkshopFixturePlayer(source.level,BlockPos.ZERO,GameProfile(UUID.randomUUID(),"SmithFixture")) {
             override fun isSpectator()=false
             override fun isCreative()=false
         }.also {it.experienceLevel=10}
@@ -76,7 +89,7 @@ object CraftVerification {
         fun tick()=logic.tick(context)
         fun take()=logic.takeOutput(context,player,"result")
         fun close() {logic.onClose(context,player);ActionHandler.returnItems(context,logic,player,true)}
-        fun count(item:Item)=player.inventory.items.filter {it.item==item}.sumOf {it.count}
+        fun count(item:Item)=player.inventory.storageItems().filter {it.item==item}.sumOf {it.count}
         fun aim()=state.getControl("target")==0f
     }
     fun verifyRefiningCancellation(source:CommandSourceStack) {
@@ -91,7 +104,7 @@ object CraftVerification {
         val untouched=prepared()
         untouched.close()
         check(untouched.count(billet)==1 && untouched.count(Items.NETHERITE_SCRAP)==0)
-        check(untouched.player.inventory.items.single {it.item==TemperContent.item("smithing_hammer")}.damageValue==0)
+        check(untouched.player.inventory.storageItems().single {it.item==TemperContent.item("smithing_hammer")}.damageValue==0)
         val started=prepared()
         started.press("strike")
         check(started.state.getControl("progress")==1f) {"First refinement strike was rejected"}
@@ -102,7 +115,7 @@ object CraftVerification {
         check(!started.logic.mayPlace(started.context,started.player,T.HAMMER,ItemStack(Items.STICK)))
         started.close()
         check(started.count(billet)==0 && started.count(Items.NETHERITE_INGOT)==0 && started.count(Items.NETHERITE_SCRAP)==4) {"Cancelled refinement did not recover exactly four scrap"}
-        check(started.player.inventory.items.single {it.item==TemperContent.item("smithing_hammer")}.damageValue==1)
+        check(started.player.inventory.storageItems().single {it.item==TemperContent.item("smithing_hammer")}.damageValue==1)
         started.close()
         check(started.count(Items.NETHERITE_SCRAP)==4 && started.count(billet)==0) {"Repeated closure duplicated refinement inputs"}
         for(f in listOf(untouched,started))SmithingProgress.get(source.server).forgetFixture(f.player.uuid)
@@ -127,7 +140,7 @@ object CraftVerification {
         for(stack in stacks) {
             check(GearSupport.supported(stack)) {"Gear is not supported: "+BuiltInRegistries.ITEM.getKey(stack.item)}
             stack.damageValue=3;stack.set(DataComponents.CUSTOM_NAME,Component.literal("Craft preservation"))
-            stack.enchant(source.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.UNBREAKING),2)
+            stack.enchant(source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING),2)
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(CompoundTag().also {it.putString("foreign_fixture","keep")}))
             for(grade in CraftGrade.entries) {
                 val quality=Craftsmanship.apply(stack,CraftRoll(grade,1.0,1.0,0.5,10),"SmithFixture","fixture")
@@ -175,8 +188,8 @@ object CraftVerification {
         check(!GearSupport.supported(ItemStack(Items.WOODEN_SWORD)) && !GearSupport.supported(ItemStack(Items.LEATHER_CHESTPLATE)))
         val diamond=Craftsmanship.apply(CraftTraits.stamp(CraftMaterials.stamp(ItemStack(Items.DIAMOND_SWORD),ForgeMaterial.DIAMOND),ForgeTrait.STURDY),CraftRoll(CraftGrade.MASTERWORK,1.0,0.9,0.5,10),"SmithFixture","fixture")
         val finished=WeaponFinishes.preview(diamond,Finish.TEMPERED)
-        val recipe=source.server.recipeManager.byKey(ResourceLocation.parse("minecraft:netherite_sword_smithing")).orElseThrow().value() as SmithingTransformRecipe
-        val upgrade=recipe.assemble(SmithingRecipeInput(ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),finished,ItemStack(Items.NETHERITE_INGOT)),source.registryAccess())
+        val recipe=source.server.recipeManager.recipeById(ResourceLocation.parse("minecraft:netherite_sword_smithing")).orElseThrow().value() as SmithingTransformRecipe
+        val upgrade=recipe.assembleWorkshop(SmithingRecipeInput(ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),finished,ItemStack(Items.NETHERITE_INGOT)),source.registryAccess())
         check(upgrade.item==Items.NETHERITE_SWORD && Craftsmanship.grade(upgrade)==CraftGrade.MASTERWORK)
         check(CraftMaterials.recorded(upgrade)==ForgeMaterial.NETHERITE && CraftTraits.recorded(upgrade)==ForgeTrait.STURDY){"Upgrade lost or retained the wrong material/trait"}
         check(Craftsmanship.root(upgrade).intOrZero("origin_durability")==Items.NETHERITE_SWORD.defaultInstance.maxDamage) {"Upgrade retained the old material baseline"}
@@ -187,11 +200,11 @@ object CraftVerification {
                 helmet.damageValue=3
                 val made=Craftsmanship.apply(CraftTraits.stamp(CraftMaterials.stamp(helmet,ForgeMaterial.STEEL),ForgeTrait.REINFORCED),CraftRoll(CraftGrade.MASTERWORK,1.0,.9,.5,10),"SmithFixture","native-upgrade")
                 val base=WeaponFinishes.preview(made,Finish.TEMPERED)
-                val holder=source.server.recipeManager.byKey(ResourceLocation.parse("magistuarmory:ceremonialarmet")).orElseThrow()
+                val holder=source.server.recipeManager.recipeById(ResourceLocation.parse("magistuarmory:ceremonialarmet")).orElseThrow()
                 val native=holder.value() as SmithingTransformRecipe
                 val input=SmithingRecipeInput(ItemStack(itemById(ResourceLocation.parse("magistuarmory:gilding_template"))),base,ItemStack(Items.GOLD_INGOT))
                 check(native.matches(input,source.level))
-                val gilded=native.assemble(input,source.registryAccess())
+                val gilded=native.assembleWorkshop(input,source.registryAccess())
                 check(Craftsmanship.root(gilded).intOrZero("origin_durability")==gilded.item.defaultInstance.maxDamage){"Native gilding used the old armor baseline"}
                 check(CraftMaterials.recorded(gilded)==ForgeMaterial.STEEL && CraftTraits.recorded(gilded)==ForgeTrait.REINFORCED && Craftsmanship.grade(gilded)==CraftGrade.MASTERWORK && gilded.damageValue==3){"Native gilding lost its recorded steel or craftsmanship"}
                 check(Craftsmanship.root(gilded).stringOrEmpty("finish")==Finish.TEMPERED.key)
@@ -256,8 +269,8 @@ object CraftVerification {
         val routed=TemperAndTang.config.thermalEnabled.get() && TemperAndTang.config.recipeIntegration.get()
         if(routed)check(patterns>0 && armor>0)
         else {
-            check(source.server.recipeManager.byKey(ResourceLocation.parse("minecraft:iron_sword")).orElseThrow().value().type==RecipeType.CRAFTING)
-            check(source.server.recipeManager.byKey(TemperAndTang.id("bronze_sword")).orElseThrow().value().type==RecipeType.CRAFTING)
+            check(source.server.recipeManager.recipeById(ResourceLocation.parse("minecraft:iron_sword")).orElseThrow().value().type==RecipeType.CRAFTING)
+            check(source.server.recipeManager.recipeById(TemperAndTang.id("bronze_sword")).orElseThrow().value().type==RecipeType.CRAFTING)
         }
         if(routed && TemperAndTang.modLoaded("magistuarmory") && TemperAndTang.config.epicKnights.get())check(knights>0) {"Epic Knights patterns are missing"}
         if(routed && TemperAndTang.modLoaded("simplyswords") && TemperAndTang.config.simplySwords.get())check(swords>0) {"Simply Swords patterns are missing"}
@@ -290,7 +303,7 @@ object CraftVerification {
             } else if(phase==1 && p.aim()) {
                 p.press("strike");p.close()
                 check(p.count(Items.IRON_SWORD)==1 && p.count(material)==2 && p.player.experienceLevel==10)
-                check(p.player.inventory.items.first {it.item==hammer}.damageValue==0)
+                check(p.player.inventory.storageItems().first {it.item==hammer}.damageValue==0)
                 phase=2;TemperAndTang.logger.info("TEMPER_CRAFT_FINISHING_PASSED: scored strikes, tiny sparks, XP recovery, tool/material costs, duplicate refusal and partial cancellation")
             }
             phase==2
@@ -303,7 +316,7 @@ object CraftVerification {
         fun make(name:String)=Fixture(source,name).also {fixtures.add(it)}
         val hearth=make("charcoal_hearth");val shaper=make("shaping_anvil");val trough=make("quenching_trough");val reforge=make("shaping_anvil");val blueprint=make("shaping_anvil")
         val level=source.level;val plans=WorkshopPlans.forming(level)
-        val plan=plans.first {it.recipe.getResultItem(level.registryAccess()).item==TemperContent.item("bronze_sword")}
+        val plan=plans.first {it.recipe.workshopResult(level.registryAccess()).item==TemperContent.item("bronze_sword")}
         val hammer=TemperContent.item("smithing_hammer");val bronze=TemperContent.item("bronze_ingot")
         hearth.put(T.STOCK,ItemStack(bronze,8));hearth.press("heat");check(hearth.take().isEmpty)
         hearth.put(T.FUEL,ItemStack(Items.CHARCOAL,4));hearth.press("heat");val left=hearth.state.getItem(T.FUEL).count
@@ -332,7 +345,7 @@ object CraftVerification {
                         grade=Craftsmanship.grade(contents);accuracy=Craftsmanship.data(contents).intOrZero("accuracy")
                         check(grade!=null && accuracy<1000 && grade!=CraftGrade.MASTERWORK)
                         contents.damageValue=3;contents.set(DataComponents.CUSTOM_NAME,Component.literal("Craft persistence"))
-                        contents.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.UNBREAKING),2)
+                        contents.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING),2)
                         shaped=ThermalState.unquenched(contents,level)
                         trough.put(T.STOCK,decodeStack(level.registryAccess(),shaped.encodeStack(level.registryAccess()) as CompoundTag));trough.press("quench");check(trough.take().isEmpty)
                         trough.put(T.WATER,ItemStack(Items.WATER_BUCKET));trough.press("quench")
@@ -354,7 +367,7 @@ object CraftVerification {
                         check(output.item==Items.IRON_CHESTPLATE && output.hoverName.string=="Reforged armor" && Craftsmanship.grade(output)!=null)
                         check(reforge.state.getItem(T.FLUX).count==1 && reforge.state.getItem(T.HAMMER).damageValue==TemperAndTang.config.shapingStrikes.get()+2)
                         check(SmithingProgress.get(source.server).xp(reforge.player.uuid)==5L)
-                        val specialized=plans.firstOrNull {GearSupport.blueprint(it.recipe.getResultItem(level.registryAccess()))}?:plan
+                        val specialized=plans.firstOrNull {GearSupport.blueprint(it.recipe.workshopResult(level.registryAccess()))}?:plan
                         var tries=0
                         while(blueprint.state.data().stringOrEmpty("pattern_id")!=specialized.id.toString() && tries++<plans.size+1)blueprint.press("next")
                         check(blueprint.state.data().stringOrEmpty("pattern_id")==specialized.id.toString())
@@ -376,7 +389,7 @@ object CraftVerification {
         val key=source.server to "metallurgy";check(key !in jobs)
         val level=source.level
         val fixtures=mutableListOf<Fixture>()
-        fun make()=Fixture(source,"alloy_forge").also {fixtures.add(it)}
+        fun make(alloy: Boolean = true) = Fixture(source, if (alloy) "alloy_forge" else "charcoal_hearth").also { fixtures.add(it) }
         val bronze=TemperContent.item("bronze_ingot");val tin=TemperContent.item("tin_ingot");val steel=TemperContent.item("steel_ingot")
         val bridgeId=ResourceLocation.fromNamespaceAndPath("magistuarmory","furnace/steel_ingot_blasting")
         val example=JsonParser.parseString("""{"type":"minecraft:blasting","ingredient":{"item":"minecraft:iron_ingot"},"result":{"id":"magistuarmory:steel_ingot"},"cookingtime":40,"experience":0.5}""")
@@ -390,31 +403,31 @@ object CraftVerification {
         check(WorkshopRecipes.apply(mapOf(bridgeId to custom))[bridgeId]==custom){"Custom steel recipe was overwritten"}
         check(bridgeId !in WorkshopRecipes.apply(emptyMap())){"Removed steel recipe was recreated"}
         var nativeSteelUses=0
-        for(holder in level.recipeManager.recipes) {
-            if(holder.id().namespace!="magistuarmory")continue
+        for(holder in level.serverRecipes().recipes) {
+            if(holder.recipeId().namespace!="magistuarmory")continue
             val recipe=holder.value() as? CraftingRecipe?:continue
             val base=if(recipe is ShapingRecipe)recipe.base else recipe
             val shaped=base as? ShapedRecipe
             val width=shaped?.width?:3;val height=shaped?.height?:3
             var replaced=false
-            val grid=recipe.ingredients.map {ingredient ->
+            val grid=recipe.workshopIngredients().map {ingredient ->
                 when {
-                    ingredient.isEmpty->ItemStack.EMPTY
+                    ingredient == null || ingredient.isEmpty->ItemStack.EMPTY
                     ingredient.test(ItemStack(steel))->{replaced=true;ItemStack(steel)}
                     ingredient.test(ItemStack(TemperContent.item("steel_nugget")))->{replaced=true;ItemStack(TemperContent.item("steel_nugget"))}
-                    else->ingredient.items.first().copy()
+                    else->ingredient.variants().first().copy()
                 }
             }.toMutableList()
             if(!replaced)continue
             while(grid.size<width*height)grid.add(ItemStack.EMPTY)
             val input=CraftingInput.of(width,height,grid)
-            check(recipe.matches(input,level) && !recipe.assemble(input,source.registryAccess()).isEmpty){"Native steel recipe rejects common workshop metal: ${holder.id()}"}
+            check(recipe.matches(input,level) && !recipe.assembleWorkshop(input,source.registryAccess()).isEmpty){"Native steel recipe rejects common workshop metal: ${holder.recipeId()}"}
             nativeSteelUses++
         }
         if(TemperAndTang.modLoaded("magistuarmory"))check(nativeSteelUses>0)
         TemperAndTang.logger.info("TEMPER_METALLURGY_COMPAT_PASSED: {} native recipes accept workshop steel/nuggets; removed/custom recipe identities respected",nativeSteelUses)
-        val plans=level.recipeManager.getAllRecipesFor(AlloyRecipes.TYPE)
-        check(plans.any {it.id()==TemperAndTang.id("bronze_alloy")} && plans.any {it.id()==TemperAndTang.id("steel_alloy")})
+        val plans=level.serverRecipes().recipesOfType(AlloyRecipes.TYPE)
+        check(plans.any {it.recipeId()==TemperAndTang.id("bronze_alloy")} && plans.any {it.recipeId()==TemperAndTang.id("steel_alloy")})
         for(holder in plans) {
             val r=holder.value();val ops=source.registryAccess().createSerializationContext(JsonOps.INSTANCE)
             val json=AlloyRecipes.SERIALIZER.codec().codec().encodeStart(ops,r).getOrThrow()
@@ -432,7 +445,7 @@ object CraftVerification {
         check(steelPick.isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()) && !steelPick.isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()))
         for(name in WorkshopCatalog.items.keys) {
             val gear=ItemStack(TemperContent.item(name));check(GearSupport.supported(gear)) {"Unsupported catalog item $name"}
-            val metal=name.substringBefore('_');check(gear.item.isValidRepairItem(gear,ItemStack(if(metal=="iron")Items.IRON_INGOT else TemperContent.item(metal+"_ingot")))) {"No common-tag repair for $name"}
+            val metal=name.substringBefore('_');check(gear.repairableWith(ItemStack(if(metal=="iron")Items.IRON_INGOT else TemperContent.item(metal+"_ingot")))) {"No common-tag repair for $name"}
         }
         check(HearthProcesses.alloy(ItemStack(Items.COPPER_INGOT,4),ItemStack(tin,2),level)==null)
         check(HearthProcesses.alloy(ItemStack(Items.COPPER_INGOT,9),ItemStack(tin,3),level)==null)
@@ -440,7 +453,7 @@ object CraftVerification {
         check(HearthProcesses.refine(ItemStack(Items.RAW_IRON,9),level)==null)
         val outcomes=mutableListOf<Triple<Fixture,Item,Int>>()
         fun run(input:ItemStack,additive:ItemStack,result:Item,count:Int):Fixture {
-            val f=make();f.put(T.STOCK,input);if(!additive.isEmpty)f.put(T.ADDITIVE,additive)
+            val f=make(!additive.isEmpty);f.put(T.STOCK,input);if(!additive.isEmpty)f.put(T.ADDITIVE,additive)
             f.put(T.FUEL,ItemStack(Items.CHARCOAL,8));val cost=f.state.getControl("fuel_cost").toInt()
             f.press("heat");repeat(5){f.press("heat")};check(f.state.getItem(T.FUEL).count==8-cost)
             outcomes.add(Triple(f,result,count));return f

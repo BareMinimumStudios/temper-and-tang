@@ -49,11 +49,19 @@ object WorkshopRecipes {
     }
     private fun workable(raw:JsonElement):Boolean {
         if(raw.isJsonArray)return raw.asJsonArray.any(::workable)
-        if(!raw.isJsonObject)return false
-        val obj=raw.asJsonObject
-        val tag=obj.get("tag")?.asString
-        if(tag!=null)return tag.startsWith("c:ingots/") || tag.startsWith("c:plates/") || tag.startsWith("c:nuggets/") || tag=="c:gems/diamond" || tag=="temperandtang:heatable_stock" || tag in setOf("magistuarmory:small_plates/steel","magistuarmory:chains/steel","magistuarmory:chainmails/steel","magistuarmory:rings/steel","magistuarmory:lamellar_rows/steel")
-        val id=ResourceLocation.tryParse(obj.get("item")?.asString?:return false)?:return false
+        val value=when {
+            raw.isJsonPrimitive && raw.asJsonPrimitive.isString -> raw.asString
+            raw.isJsonObject -> raw.asJsonObject.get("item")?.asString
+                ?: raw.asJsonObject.get("tag")?.asString?.let { "#$it" }
+            else -> null
+        } ?: return false
+        if (value.startsWith("#")) {
+            val tag=value.removePrefix("#")
+            return tag.startsWith("c:ingots/") || tag.startsWith("c:plates/") || tag.startsWith("c:nuggets/") ||
+                tag=="c:gems/diamond" || tag=="temperandtang:heatable_stock" ||
+                tag in setOf("minecraft:copper_tool_materials","minecraft:iron_tool_materials","minecraft:gold_tool_materials","minecraft:diamond_tool_materials","minecraft:netherite_tool_materials","magistuarmory:small_plates/steel","magistuarmory:chains/steel","magistuarmory:chainmails/steel","magistuarmory:rings/steel","magistuarmory:lamellar_rows/steel")
+        }
+        val id=ResourceLocation.tryParse(value)?:return false
         val stack=ItemStack(itemById(id))
         return GearSupport.supported(stack) || WorkshopPlans.stock(stack) || id.toString() in setOf("minecraft:iron_ingot","minecraft:gold_ingot","minecraft:diamond","minecraft:netherite_ingot")
     }

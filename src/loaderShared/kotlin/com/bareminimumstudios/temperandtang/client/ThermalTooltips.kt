@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.workshopShiftDown
+
 import com.bareminimumstudios.temperandtang.platform.decodeStack
 
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
@@ -9,14 +11,13 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.smithing.*
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.ChatFormatting
 
 object ThermalTooltips {
-    fun append(stack:ItemStack,lines:MutableList<Component>,details:Boolean=Screen.hasShiftDown()) {
+    fun append(stack:ItemStack,lines:MutableList<Component>,details:Boolean=workshopShiftDown()) {
         // Replace only our legacy lore display; leave foreign lore and saved components intact.
         lines.removeAll {(it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.")==true}
         val level=Minecraft.getInstance().level?:return

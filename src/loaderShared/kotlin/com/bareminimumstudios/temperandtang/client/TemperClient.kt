@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 
 /** Client feedback only. Both input routes use the same server-authoritative strike checks. */
 object TemperClient {
@@ -43,8 +43,8 @@ object TemperClient {
             }
         }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-            if(keyCode==GLFW.GLFW_KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
-            if (keyCode != GLFW.GLFW_KEY_SPACE || !view.isFocused) return false
+            if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
+            if (keyCode != InputConstants.KEY_SPACE || !view.isFocused) return false
             if (Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) {
                 view.showCaption(Component.translatable("temperandtang.station.empty_cursor"), 3f)
                 return true

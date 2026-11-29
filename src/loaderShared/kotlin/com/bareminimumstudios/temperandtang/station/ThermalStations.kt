@@ -1,5 +1,16 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.platform.encodeStack
+import net.minecraft.nbt.ListTag
+
+import com.bareminimumstudios.temperandtang.platform.workshopMessage
+import com.bareminimumstudios.temperandtang.platform.workshopServer
+
+import com.bareminimumstudios.temperandtang.platform.recipeById
+import com.bareminimumstudios.temperandtang.platform.recipeId
+import com.bareminimumstudios.temperandtang.platform.serverRecipes
+import com.bareminimumstudios.temperandtang.platform.workshopResult
+
 import com.bareminimumstudios.temperandtang.platform.longOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
@@ -130,9 +141,9 @@ object ThermalStations {
             val candidate = resolve(s,stock) ?: return
             val duration = HearthProcesses.duration(candidate,stock.count)
             val fuel = s.state().getItem(FUEL)
-            if (!WorkshopFuel.sufficient(fuel,duration) || !WorkshopFuel.remainder(fuel).isEmpty && fuel.count!=1) { note(s,"fuel"); return }
+            if (!WorkshopFuel.sufficient(fuel,duration,s.level(),s.pos()) || !WorkshopFuel.remainder(fuel).isEmpty && fuel.count!=1) { note(s,"fuel"); return }
             plan = candidate; input = stock.copy(); supplement=s.state().getItem(ADDITIVE).copy(); start = s.level().gameTime; end = start + duration
-            s.state().setItem(FUEL,WorkshopFuel.spend(fuel,duration))
+            s.state().setItem(FUEL,WorkshopFuel.spend(fuel,duration,s.level(),s.pos()))
             sound(s,SoundEvents.FIRECHARGE_USE,0.45f,0.85f)
             updateOutputs(s)
         }
@@ -145,7 +156,7 @@ object ThermalStations {
             }
             if (start >= 0) {
                 val candidate = plan
-                if (candidate == null || !snapshot(stock,input) || !snapshot(s.state().getItem(ADDITIVE),supplement) || candidate.nativeRecipe?.let { s.level().recipeManager.byKey(it.id()).orElse(null)?.value() !== it.value() } == true) {
+                if (candidate == null || !snapshot(stock,input) || !snapshot(s.state().getItem(ADDITIVE),supplement) || candidate.nativeRecipe?.let { s.level().serverRecipes().recipeById(it.recipeId()).orElse(null)?.value() !== it.value() } == true) {
                     reset(s)
                 } else if (s.level().gameTime >= end) {
                     val hot = ThermalState.heated(candidate.output,s.level())
@@ -174,8 +185,8 @@ object ThermalStations {
                 }
                 preview
             } else plan
-            s.state().setControl("fuel_cost",candidate?.let { WorkshopFuel.cost(s.state().getItem(FUEL),HearthProcesses.duration(it,stock.count)).toFloat() } ?: 0f)
-            note(s,when { !active()->"disabled"; ready->"ready"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && !WorkshopFuel.sufficient(s.state().getItem(FUEL),HearthProcesses.duration(candidate,stock.count))->"fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
+            s.state().setControl("fuel_cost",candidate?.let { WorkshopFuel.cost(s.state().getItem(FUEL),HearthProcesses.duration(it,stock.count),s.level(),s.pos()).toFloat() } ?: 0f)
+            note(s,when { !active()->"disabled"; ready->"ready"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && !WorkshopFuel.sufficient(s.state().getItem(FUEL),HearthProcesses.duration(candidate,stock.count),s.level(),s.pos())->"fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
             val metadata=s.state().data().copy()
             val process=candidate?.process ?: when {
                 !s.state().getItem(ADDITIVE).isEmpty -> "alloy"
@@ -229,7 +240,7 @@ object ThermalStations {
             index=plans.indexOfFirst {it.id==previous}.takeIf {it>=0}?:plans.indexOfFirst {it.id==TemperAndTang.id("bronze_sword")}.takeIf {it>=0}?:0
             reset(s)
         }
-        private fun target(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && !committedTarget.isEmpty)committedTarget else if(!s.state().getItem(GEAR).isEmpty)s.state().getItem(GEAR) else plan()?.recipe?.getResultItem(s.level().registryAccess())?:ItemStack.EMPTY
+        private fun target(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && !committedTarget.isEmpty)committedTarget else if(!s.state().getItem(GEAR).isEmpty)s.state().getItem(GEAR) else plan()?.recipe?.workshopResult(s.level().registryAccess())?:ItemStack.EMPTY
         private fun required(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && committedCost>0)committedCost else if(!s.state().getItem(GEAR).isEmpty) TemperAndTang.config.shapingStrikes.get()+if(GearSupport.armor(s.state().getItem(GEAR)))2 else 0 else plan()?.required()?:6
         private fun status(s:StationContext):String {
             if(!active())return "disabled"
@@ -244,7 +255,7 @@ object ThermalStations {
             } else {
                 val selected=plan()?:return "unsupported"
                 if(!selected.current(s.level()))return "reload"
-                val target=selected.recipe.getResultItem(s.level().registryAccess())
+                val target=selected.recipe.workshopResult(s.level().registryAccess())
                 if(GearSupport.blueprint(target) && Blueprints.pattern(s.state().getItem(BLUEPRINT))!=selected.id.toString())return "blueprint"
                 if(!selected.matches(stocks(s),s.level()))return "pattern"
                 if(!selected.hot(stocks(s),s.level()))return "hot"
@@ -274,6 +285,26 @@ object ThermalStations {
         }
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
+            if (action == "list_patterns") {
+                if (s.isClientSide || !active() || player.isSpectator || reforgeMode || work != null) return
+                refresh(s)
+                val entries = ListTag()
+                val registries = s.level().registryAccess()
+                for (plan in plans.take(1024)) {
+                    val result = plan.recipe.workshopResult(registries)
+                    if (result.isEmpty) continue
+                    entries.add(CompoundTag().also {
+                        it.putString("id", plan.id.toString())
+                        it.put("result", result.encodeStack(registries))
+                        it.putString("ingredients", plan.ghosts.filterNot(ItemStack::isEmpty).joinToString(" ") { stack ->
+                            BuiltInRegistries.ITEM.getKey(stack.item).toString()
+                        })
+                        it.putBoolean("blueprint", plan.requiresBlueprint)
+                    })
+                }
+                s.effect(TemperAndTang.id("pattern_list"), "pattern", CompoundTag().also { it.put("patterns", entries) })
+                return
+            }
             if(action=="select_pattern") {
                 if(s.isClientSide || !active() || player.isSpectator || reforgeMode || work!=null || !s.state().getItem(WORKPIECE).isEmpty)return
                 val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
@@ -288,7 +319,7 @@ object ThermalStations {
             if(plans.isEmpty())refresh(s)
             if(control=="mode") {
                 if(stocks(s).any {!it.isEmpty} || !s.state().getItem(GEAR).isEmpty) {
-                    player.displayClientMessage(Component.translatable("temperandtang.craft.clear_mode"),true);return
+                    player.workshopMessage(Component.translatable("temperandtang.craft.clear_mode"),true);return
                 }
                 reforgeMode=!reforgeMode;reset(s);updateOutputs(s);return
             }
@@ -299,7 +330,7 @@ object ThermalStations {
                     val direction=if(control=="previous")-1 else 1
                     for(i in 1..plans.size) {
                         val candidate=Math.floorMod(index+direction*i,plans.size)
-                        val armor=GearSupport.armor(plans[candidate].recipe.getResultItem(s.level().registryAccess()))
+                        val armor=GearSupport.armor(plans[candidate].recipe.workshopResult(s.level().registryAccess()))
                         if(category==0 || category==1 && !armor || category==2 && armor) {index=candidate;break}
                     }
                 }
@@ -308,11 +339,11 @@ object ThermalStations {
             if(control=="scribe") {
                 val selected=plan()?:return
                 if(!Blueprints.blank(s.state().getItem(BLUEPRINT)))return
-                val mastery=player.server?.let {SmithingProgress.get(it).level(player.uuid)}?:0
+                val mastery=player.workshopServer()?.let {SmithingProgress.get(it).level(player.uuid)}?:0
                 if(mastery<TemperAndTang.config.blueprintMastery.get()) {
-                    player.displayClientMessage(Component.translatable("temperandtang.thermal.blueprint_mastery",TemperAndTang.config.blueprintMastery.get()),true);return
+                    player.workshopMessage(Component.translatable("temperandtang.thermal.blueprint_mastery",TemperAndTang.config.blueprintMastery.get()),true);return
                 }
-                s.state().setItem(BLUEPRINT,Blueprints.make(selected.id.toString(),selected.recipe.getResultItem(s.level().registryAccess()).hoverName))
+                s.state().setItem(BLUEPRINT,Blueprints.make(selected.id.toString(),selected.recipe.workshopResult(s.level().registryAccess()).hoverName))
                 sound(s,SoundEvents.BOOK_PAGE_TURN,0.6f,1f);reset(s);updateOutputs(s);return
             }
             if(control!="strike")return
@@ -344,7 +375,7 @@ object ThermalStations {
                 s.state().setItem(HAMMER,if(worn.damageValue>=worn.maxDamage)ItemStack.EMPTY else worn)
                 committedTarget=if(plan()?.polishing==true)result.copy()else resultTarget;committedCost=hammerCost
                 s.state().setItem(WORKPIECE,result)
-                player.server?.let {SmithingProgress.get(it).award(player.uuid,CraftRules.earnedXp(job.accuracy,reforging))}
+                player.workshopServer()?.let {SmithingProgress.get(it).award(player.uuid,CraftRules.earnedXp(job.accuracy,reforging))}
 
             }
             updateOutputs(s)
@@ -386,8 +417,8 @@ object ThermalStations {
             val refining=plan()?.recipe as? PrecisionRefiningRecipe
             data.putBoolean("precision_refining",refining!=null)
             data.putInt("refining_accuracy",((refining?.minimumAccuracy?:0.0)*100).toInt())
-            data.putBoolean("refining_failed",refining!=null && !actual.isEmpty && actual.item!=refining.getResultItem(s.level().registryAccess()).item)
-            player(s)?.let {p->p.server?.let {server->val mastery=SmithingProgress.get(server);data.putInt("mastery",mastery.level(p.uuid));data.putLong("mastery_xp",mastery.xp(p.uuid))}}
+            data.putBoolean("refining_failed",refining!=null && !actual.isEmpty && actual.item!=refining.workshopResult(s.level().registryAccess()).item)
+            player(s)?.let {p->p.workshopServer()?.let {server->val mastery=SmithingProgress.get(server);data.putInt("mastery",mastery.level(p.uuid));data.putLong("mastery_xp",mastery.xp(p.uuid))}}
             if(data!=before)state.setData(data)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {

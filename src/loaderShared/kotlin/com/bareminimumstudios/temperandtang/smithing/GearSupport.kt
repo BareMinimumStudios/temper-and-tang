@@ -36,7 +36,7 @@ object GearSupport {
     }
     fun steelCore(stack:ItemStack):Boolean {
         val id=BuiltInRegistries.ITEM.getKey(stack.item)
-        return id.namespace!="minecraft" && id.path.startsWith("iron_") && supported(stack) &&
+        return (id.namespace!="minecraft" || id.toString()=="minecraft:iron_spear") && id.path.startsWith("iron_") && supported(stack) &&
             !BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(id.namespace,"steel_"+id.path.removePrefix("iron_")))
     }
     fun blueprint(stack:ItemStack)=BuiltInRegistries.ITEM.getKey(stack.item).namespace=="magistuarmory"

@@ -1,5 +1,8 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
+import com.bareminimumstudios.temperandtang.platform.repairableWith
+
 import com.bareminimumstudios.temperandtang.platform.decodeStack
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 
@@ -28,7 +31,7 @@ object HotHandlingVerification {
     fun verify(source:CommandSourceStack) {
         if(!TemperAndTang.config.hotMetalHandling.get() || !TemperAndTang.config.thermalEnabled.get()) return
         val level=source.level
-        fun player(creative:Boolean=false)=object:Player(level,BlockPos.ZERO,0f,GameProfile(UUID.randomUUID(),"HandlingFixture")) {
+        fun player(creative:Boolean=false)=object:WorkshopFixturePlayer(level,BlockPos.ZERO,GameProfile(UUID.randomUUID(),"HandlingFixture")) {
             override fun isSpectator()=false
             override fun isCreative()=creative
         }.also { it.health=it.maxHealth }
@@ -75,7 +78,7 @@ object HotHandlingVerification {
         check(ThermalState.blank(blank.inventory.getItem(1)) && !ThermalState.hot(blank.inventory.getItem(1),level)) { "Air cooling bypassed standalone quenching" }
         val breaking=player();breaking.inventory.setItem(1,hot());breaking.setItemSlot(EquipmentSlot.OFFHAND,tongs().also {it.damageValue=it.maxDamage-1})
         HotMetalHandling.process(breaking);check(breaking.offhandItem.isEmpty && breaking.health==breaking.maxHealth)
-        val repaired=tongs();check(repaired.item.isValidRepairItem(repaired,ItemStack(Items.IRON_INGOT)))
+        val repaired=tongs();check(repaired.repairableWith(ItemStack(Items.IRON_INGOT)))
         val saved=decodeStack(level.registryAccess(),tongs().also {it.damageValue=17}.encodeStack(level.registryAccess()) as CompoundTag)
         check(saved.damageValue==17 && HotMetalHandling.isTongs(saved))
         TemperAndTang.logger.info("TEMPER_HANDLING_VERIFY_PASSED: owned main/offhand tongs, stack/cursor protection, bounded wear/burns, immunity, cooling, blank preservation, repair and persistence")

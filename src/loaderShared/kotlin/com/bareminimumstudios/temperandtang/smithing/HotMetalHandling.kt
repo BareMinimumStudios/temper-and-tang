@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.workshopMessage
+
 import com.bareminimumstudios.temperandtang.platform.longOrZero
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -58,7 +60,7 @@ object HotMetalHandling {
             exposure.burn=now
             val damage=TemperAndTang.config.hotMetalDamage.get().toFloat()
             if(damage>0f) player.hurt(player.damageSources().hotFloor(),damage)
-            player.displayClientMessage(Component.translatable("temperandtang.thermal.burn_warning"),true)
+            player.workshopMessage(Component.translatable("temperandtang.thermal.burn_warning"),true)
         }
     }
     fun clear() { exposures.clear() }

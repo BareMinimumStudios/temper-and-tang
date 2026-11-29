@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.chunkContaining
+import com.bareminimumstudios.temperandtang.platform.chunkAlreadyForced
+import com.bareminimumstudios.temperandtang.platform.blockDropsEnabled
+
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.content.*
@@ -16,7 +20,6 @@ import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.*
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.ChunkPos
-import net.minecraft.world.level.GameRules
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
@@ -34,8 +37,8 @@ object WorkshopVerification {
     fun start(source:CommandSourceStack) {
         check(source.server !in jobs && source.server !in warming)
         val origin=BlockPos.containing(source.position).offset(2048,0,2048).atY(280)
-        val chunks=(0..2).flatMap {n->Direction.Plane.HORIZONTAL.map {f->ChunkPos(origin.offset(n*12,0,f.ordinal*12))}}.distinct()
-        forced[source.server]=chunks.filter {!source.level.forcedChunks.contains(it.toLong())}
+        val chunks=(0..2).flatMap {n->Direction.Plane.HORIZONTAL.map {f->chunkContaining(origin.offset(n*12,0,f.ordinal*12))}}.distinct()
+        forced[source.server]=chunks.filter {!chunkAlreadyForced(source.level,it)}
         forced.getValue(source.server).forEach {source.level.setChunkForced(it.x,it.z,true)}
         warming[source.server]=source to (source.level.gameTime+40)
     }
@@ -52,7 +55,7 @@ object WorkshopVerification {
                 check(f.state.data().stringOrEmpty("status")=="heating"){"$station rejected fuel/recipe: ${f.state.data()}"}
                 val remaining=f.state.getItem(T.FUEL)
                 val remainder=WorkshopFuel.remainder(fuel)
-                check(if(remainder.isEmpty)remaining.count==fuel.count-WorkshopFuel.cost(fuel,duration) else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}
+                check(if(remainder.isEmpty)remaining.count==fuel.count-WorkshopFuel.cost(fuel,duration,source.level,BlockPos.containing(f.source.position)) else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}
                 f.press("heat");check(ItemStack.matches(remaining,f.state.getItem(T.FUEL))){"Repeated start spent fuel twice"}
             }
             val tin=TemperContent.item("tin_ingot");val bronze=TemperContent.item("bronze_ingot");val steel=TemperContent.item("steel_ingot")
@@ -120,7 +123,7 @@ object WorkshopVerification {
                 check(loot.sumOf {if(it.item==Item.byBlock(block))it.count else 0}==1){"Root loot invalid for $name: $loot table=${block.lootTable}"}
                 level.destroyBlock(occupied.last(),true)
                 check(occupied.all {level.getBlockState(it).isAir}){"Orphaned station part"}
-                val drops=level.getEntitiesOfClass(ItemEntity::class.java,region);check(drops.sumOf {if(it.item.item==Item.byBlock(block))it.item.count else 0}==1){"Station did not drop exactly once: $name $facing drops=$drops tileDrops=${level.gameRules.getBoolean(GameRules.RULE_DOBLOCKDROPS)}"};drops.forEach {it.discard()}
+                val drops=level.getEntitiesOfClass(ItemEntity::class.java,region);check(drops.sumOf {if(it.item.item==Item.byBlock(block))it.item.count else 0}==1){"Station did not drop exactly once: $name $facing drops=$drops tileDrops=${blockDropsEnabled(level)}"};drops.forEach {it.discard()}
             }finally{occupied.forEach {if(level.getBlockState(it).`is`(block))level.removeBlock(it,false)}}
         }
     }

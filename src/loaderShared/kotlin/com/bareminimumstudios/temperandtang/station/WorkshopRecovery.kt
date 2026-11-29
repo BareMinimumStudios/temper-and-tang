@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.platform.workshopServer
+
 import com.bareminimumstudios.temperandtang.mixin.PlayerListSaveAccess
 import com.pockyl.diegesis.api.station.StationContext
 import com.pockyl.diegesis.impl.server.StationManager
@@ -17,10 +19,10 @@ object WorkshopRecovery {
         if(!station.isClientSide && player is ServerPlayer)active[player]=Unit
     }
     fun stopping(server:MinecraftServer) {
-        for(player in active.keys.filter {it.server===server}.toList())
+        for(player in active.keys.filter {it.workshopServer()===server}.toList())
             StationManager.get(server).close(player,false)
     }
-    fun clear(server:MinecraftServer) {active.keys.removeIf {it.server===server}}
+    fun clear(server:MinecraftServer) {active.keys.removeIf {it.workshopServer()===server}}
     fun closed(station:StationContext,player:Player) {
         val owner=player as? ServerPlayer?:return
         active.remove(owner)
@@ -46,6 +48,6 @@ object WorkshopRecovery {
             }
         }
         // Logout callbacks may follow vanilla's normal save; persist the returned inventory explicitly.
-        if(owner.hasDisconnected())(owner.server.playerList as PlayerListSaveAccess).temperSaveWorkshopOwner(owner)
+        if(owner.hasDisconnected())(owner.workshopServer()?.playerList as? PlayerListSaveAccess)?.temperSaveWorkshopOwner(owner)
     }
 }

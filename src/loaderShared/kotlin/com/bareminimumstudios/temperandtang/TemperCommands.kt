@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.canVerifyWorkshop
+
 import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
@@ -28,7 +30,7 @@ import net.minecraft.world.item.enchantment.Enchantments
 
 object TemperCommands {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
-        dispatcher.register(Commands.literal("temperandtang").requires {it.hasPermission(2)}.then(Commands.literal("verify_progression").executes {context->
+        dispatcher.register(Commands.literal("temperandtang").requires {it.canVerifyWorkshop()}.then(Commands.literal("verify_progression").executes {context->
             try {ProgressionVerification.run(context.source);context.source.sendSuccess({Component.literal("Progression verification passed.")},false);1}
             catch(failure:Exception){TemperAndTang.logger.error("PROGRESSION_VERIFY_FAILED",failure);context.source.sendFailure(Component.literal("Progression verification failed: "+failure.message));0}
         }))
@@ -40,15 +42,15 @@ object TemperCommands {
                 context.source.sendSuccess({if(level>=20) Component.translatable("temperandtang.craft.mastery_max",level,data.xp(player.uuid)) else Component.translatable("temperandtang.craft.mastery_status",level,data.xp(player.uuid),CraftRules.nextLevelXp(level))},false)
                 1
             })
-            .then(Commands.literal("verify_workshops").requires {it.hasPermission(2)}.executes {context -> WorkshopVerification.start(context.source);1})
-            .then(Commands.literal("verify_refining").requires {it.hasPermission(2)}.executes {context -> CraftVerification.startRefining(context.source);1})
-            .then(Commands.literal("verify_metallurgy").requires {it.hasPermission(2)}.executes {context -> CraftVerification.startMetallurgy(context.source);1})
-            .then(Commands.literal("verify_thermal").requires {it.hasPermission(2)}.executes { context -> ThermalVerification.start(context.source); 1 })
-            .then(Commands.literal("verify_station").requires {it.hasPermission(2)}.executes { context ->
+            .then(Commands.literal("verify_workshops").requires {it.canVerifyWorkshop()}.executes {context -> WorkshopVerification.start(context.source);1})
+            .then(Commands.literal("verify_refining").requires {it.canVerifyWorkshop()}.executes {context -> CraftVerification.startRefining(context.source);1})
+            .then(Commands.literal("verify_metallurgy").requires {it.canVerifyWorkshop()}.executes {context -> CraftVerification.startMetallurgy(context.source);1})
+            .then(Commands.literal("verify_thermal").requires {it.canVerifyWorkshop()}.executes { context -> ThermalVerification.start(context.source); 1 })
+            .then(Commands.literal("verify_station").requires {it.canVerifyWorkshop()}.executes { context ->
                 StationVerification.start(context.source)
                 1
             })
-            .then(Commands.literal("verify").requires {it.hasPermission(2)}.executes { context ->
+            .then(Commands.literal("verify").requires {it.canVerifyWorkshop()}.executes { context ->
                 try {
                     verify(context.source)
                     RecipeVerification.verify(context.source)
@@ -70,7 +72,7 @@ object TemperCommands {
         (TemperContent.items.keys + TemperContent.blocks.keys).forEach { check(TemperContent.item(it) != Items.AIR) { "Missing item $it" } }
         val original = ItemStack(Items.IRON_SWORD)
         original.damageValue = 10
-        original.enchant(source.server.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS), 2)
+        original.enchant(source.server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 2)
         original.set(DataComponents.CUSTOM_NAME, Component.literal("Preserved name"))
         val foreign = CompoundTag().also { it.putString("other_mod", "preserved") }
         original.set(DataComponents.CUSTOM_DATA, CustomData.of(foreign))

@@ -1,0 +1,18 @@
+package com.bareminimumstudios.temperandtang.platform
+
+import com.mojang.authlib.GameProfile
+import net.minecraft.commands.CommandSourceStack
+import net.minecraft.core.BlockPos
+import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
+
+internal fun Player.workshopServer() = server
+internal fun Player.workshopMessage(message: Component, overlay: Boolean) = displayClientMessage(message, overlay)
+internal fun CommandSourceStack.canVerifyWorkshop() = hasPermission(2)
+internal fun Inventory.storageItems() = items
+internal fun ItemStack.repairableWith(other: ItemStack) = item.isValidRepairItem(this, other)
+internal abstract class WorkshopFixturePlayer(level: Level, pos: BlockPos, profile: GameProfile) : Player(level, pos, 0f, profile)

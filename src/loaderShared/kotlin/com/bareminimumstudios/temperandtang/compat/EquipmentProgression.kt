@@ -35,23 +35,24 @@ object EquipmentProgression {
                 GearSupport.supported(ItemStack(itemById(item))) &&
                 BuiltInRegistries.ITEM.containsKey(TemperAndTang.id("steel_"+item.path.removePrefix("diamond_")))) {
                 recipes[id]=upgrade("temperandtang:steel_"+item.path.removePrefix("diamond_"),output,false)
-            } else if(item.namespace!="minecraft" && item.path.startsWith("diamond_") && enabled(item.namespace) && supported(item)) {
+            } else if(item.path.startsWith("diamond_") && enabled(item.namespace) && supported(item)) {
                 val base=ResourceLocation.fromNamespaceAndPath(item.namespace,(if(nativeSteel(item))"steel_"else"iron_")+item.path.removePrefix("diamond_"))
                 if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(),output,!nativeSteel(item))
             }
-            if(item.namespace!="minecraft" && item.path.startsWith("iron_") && enabled(item.namespace) && supported(item) && !nativeSteel(item)) {
+            val vanillaSpear = item.toString() == "minecraft:iron_spear"
+            if((item.namespace!="minecraft" || vanillaSpear) && item.path.startsWith("iron_") && enabled(item.namespace) && supported(item) && !nativeSteel(item)) {
                 val copy=recipe.deepCopy();var replaced=false
                 fun steel(e:JsonElement):JsonElement {
                     if(e.isJsonArray)return JsonArray().also {out->e.asJsonArray.forEach {out.add(steel(it))}}
-                    if(!e.isJsonObject)return e.deepCopy()
-                    val o=e.asJsonObject
-                    val ingredientItem=o.get("item")?.asString
+                    val o = e.takeIf(JsonElement::isJsonObject)?.asJsonObject
+                    val ingredient = e.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
+                    val ingredientItem=o?.get("item")?.asString ?: ingredient
                     // The native spear uses an iron sword as its head instead of iron ingots.
                     val epicFightSpearHead=id.toString()=="epicfight:iron_spear" &&
                         item.toString()=="epicfight:iron_spear" && ingredientItem=="minecraft:iron_sword"
-                    return if(ingredientItem=="minecraft:iron_ingot" || o.get("tag")?.asString=="c:ingots/iron" || epicFightSpearHead) {
+                    return if(ingredientItem=="minecraft:iron_ingot" || o?.get("tag")?.asString=="c:ingots/iron" || ingredient in setOf("#c:ingots/iron","#minecraft:iron_tool_materials") || epicFightSpearHead) {
                         replaced=true;JsonObject().also {it.addProperty("tag","c:ingots/steel")}
-                    } else o.deepCopy()
+                    } else e.deepCopy()
                 }
                 copy.getAsJsonObject("key")?.let {key->for((name,value) in key.entrySet().toList())key.add(name,steel(value))}
                 copy.getAsJsonArray("ingredients")?.let {copy.add("ingredients",steel(it))}

@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
+
 import com.bareminimumstudios.temperandtang.platform.itemById
 
 import com.bareminimumstudios.temperandtang.smithing.*
@@ -35,7 +37,7 @@ object RangedVerification {
         val raw=ItemStack(itemById(id));check(GearSupport.supported(raw))
         check(!GearSupport.supported(ItemStack(itemById(ResourceLocation.fromNamespaceAndPath("magistuarmory","longbow")))))
         check(RangedCraftsmanship.damageMultiplier(raw)==1.0)
-        val owner=object:Player(level,BlockPos(0,500,0),0f,GameProfile(UUID.randomUUID(),"RangedFixture")) {
+        val owner=object:WorkshopFixturePlayer(level,BlockPos(0,500,0),GameProfile(UUID.randomUUID(),"RangedFixture")) {
             override fun isSpectator()=false
             override fun isCreative()=false
         }
@@ -50,7 +52,7 @@ object RangedVerification {
             val duration=pull.invoke(raw.item,gear,owner) as Int;timings+=duration
             val original=pull.invoke(raw.item,raw,owner) as Int
             check(duration==floor(RangedCraftsmanship.chargingSeconds(original/20f,gear)*20).toInt())
-            val enchanted=gear.copy();enchanted.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.QUICK_CHARGE),1)
+            val enchanted=gear.copy();enchanted.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.QUICK_CHARGE),1)
             check((pull.invoke(raw.item,enchanted,owner) as Int)<duration)
             val arrow=Arrow(level,0.0,500.0,0.0,ItemStack(Items.ARROW),gear)
             arrow.baseDamage=3.0;arrow.isCritArrow=true

@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.componentChanges
+import com.bareminimumstudios.temperandtang.platform.buildLike
+import com.bareminimumstudios.temperandtang.platform.keepEntry
+
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
@@ -17,13 +21,13 @@ object GearTransfer {
     @Suppress("UNCHECKED_CAST")
     fun inherit(result:ItemStack,base:ItemStack?):ItemStack {
         if(base==null || result.isEmpty)return result
-        val authored=result.componentsPatch.entrySet().map {it.key}.toSet()
-        for((type,value) in base.componentsPatch.entrySet()) {
-            if(!value.isPresent || type in authored)continue
+        val authored=result.componentChanges().keys
+        for((type,value) in base.componentChanges()) {
+            if(value==null || type in authored)continue
             val id=BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type)?:continue
             val shouldCopy = if (id.namespace == "minecraft") id.path in portable else id.namespace != TemperAndTang.MOD_ID
             if (shouldCopy)
-                result.set(type as DataComponentType<Any>,value.get())
+                result.set(type as DataComponentType<Any>,value)
         }
         val foreign=base.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();foreign.remove("temperandtang")
         foreign.merge(result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag())
@@ -46,8 +50,8 @@ object GearTransfer {
         }
         if(additions.isNotEmpty()) {
             val builder=ItemAttributeModifiers.builder()
-            (native.modifiers()+additions).forEach {builder.add(it.attribute(),it.modifier(),it.slot())}
-            result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.build().withTooltip(native.showInTooltip()))
+            (native.modifiers()+additions).forEach {builder.keepEntry(it)}
+            result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.buildLike(native))
         }
         result.damageValue=base.damageValue
         return result
@@ -68,11 +72,11 @@ object GearTransfer {
         val oldIds=oldDefault.modifiers().map {it.attribute() to it.modifier().id()}.toSet()
         val inherited=result.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
         val builder=ItemAttributeModifiers.builder()
-        defaults.modifiers().forEach {builder.add(it.attribute(),it.modifier(),it.slot())}
+        defaults.modifiers().forEach {builder.keepEntry(it)}
         inherited.modifiers().filterNot {
             (it.attribute() to it.modifier().id()) in oldIds || it.modifier().id().namespace=="temperandtang" && (it.modifier().id().path.startsWith("craft_") || it.modifier().id().path.startsWith("finish_"))
-        }.forEach {builder.add(it.attribute(),it.modifier(),it.slot())}
-        result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.build().withTooltip(inherited.showInTooltip()))
+        }.forEach {builder.keepEntry(it)}
+        result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.buildLike(inherited))
         val oldRaw=if(root.contains("origin_durability"))root.intOrZero("origin_durability") else root.intOrZero("base_durability")
         val foreignAdjustment=oldRaw-previous.getOrDefault(DataComponents.MAX_DAMAGE,previous.maxDamage)
         val newRaw=(next.getOrDefault(DataComponents.MAX_DAMAGE,next.maxDamage).toLong()+foreignAdjustment).coerceIn(1,Int.MAX_VALUE.toLong()).toInt()

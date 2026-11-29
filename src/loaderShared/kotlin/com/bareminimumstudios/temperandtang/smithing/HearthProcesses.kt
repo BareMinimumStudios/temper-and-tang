@@ -1,5 +1,11 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.assembleWorkshop
+import com.bareminimumstudios.temperandtang.platform.workshopCookTime
+import com.bareminimumstudios.temperandtang.platform.recipeId
+import com.bareminimumstudios.temperandtang.platform.recipesOfType
+import com.bareminimumstudios.temperandtang.platform.serverRecipes
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.TagKey
@@ -11,8 +17,8 @@ import net.minecraft.world.level.Level
 
 object HearthProcesses {
     private val alloyPriority = compareBy<RecipeHolder<AlloyRecipe>>(
-        { if (it.id().namespace == TemperAndTang.MOD_ID) 0 else 1 },
-        { it.id().toString() }
+        { if (it.recipeId().namespace == TemperAndTang.MOD_ID) 0 else 1 },
+        { it.recipeId().toString() }
     )
 
     val REFINABLE=TagKey.create(Registries.ITEM,TemperAndTang.id("refinable_stock"))
@@ -21,17 +27,17 @@ object HearthProcesses {
     fun refine(stack:ItemStack,level:Level):WorkshopPlans.Heating? {
         if(!refinable(stack))return null
         val input=SingleRecipeInput(stack.copyWithCount(1))
-        val holder=level.recipeManager.getRecipeFor(RecipeType.SMELTING,input,level).orElse(null)?:return null
-        val result=holder.value().assemble(input,level.registryAccess())
+        val holder=level.serverRecipes().getRecipeFor(RecipeType.SMELTING,input,level).orElse(null)?:return null
+        val result=holder.value().assembleWorkshop(input,level.registryAccess())
         if(!WorkshopPlans.stock(result) || result.count.toLong()*stack.count>minOf(8,result.maxStackSize))return null
-        return WorkshopPlans.Heating(result.copyWithCount(result.count*stack.count),holder.value().cookingTime,holder,process="refine")
+        return WorkshopPlans.Heating(result.copyWithCount(result.count*stack.count),holder.value().workshopCookTime(),holder,process="refine")
     }
     fun alloy(primary: ItemStack, additive: ItemStack, level: Level): WorkshopPlans.Heating? {
         if (!WorkshopPlans.stock(primary) || additive.isEmpty) return null
         val input = AlloyInput(primary, additive)
         var selected: RecipeHolder<AlloyRecipe>? = null
         var selectedBatch: AlloyBatch? = null
-        for (holder in level.recipeManager.getAllRecipesFor(AlloyRecipes.TYPE)) {
+        for (holder in level.serverRecipes().recipesOfType(AlloyRecipes.TYPE)) {
             if (selected != null && alloyPriority.compare(holder, selected) >= 0) continue
             val recipe = holder.value()
             if (!recipe.matches(input, level) || !WorkshopPlans.stock(recipe.result)) continue

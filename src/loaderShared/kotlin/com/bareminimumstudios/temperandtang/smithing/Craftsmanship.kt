@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.workshopServer
+
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
@@ -35,7 +37,7 @@ object Craftsmanship {
         return GearStats.rebuild(result)
     }
     fun forge(input:ItemStack,accuracy:Double,player:Player,recipe:String,inputs:List<ItemStack> = emptyList()):ItemStack {
-        val level=player.server?.let {SmithingProgress.get(it).level(player.uuid)}?:0
+        val level=player.workshopServer()?.let {SmithingProgress.get(it).level(player.uuid)}?:0
         val roll=CraftRules.roll(accuracy,level,ForgeRandom.nextDouble(),TemperAndTang.config.qualityLuck.get(),TemperAndTang.config.qualityMastery.get())
         val material=CraftMaterials.choose(input,inputs)
         val trait=if(TemperAndTang.config.traitPower.get()>0)ForgeTraitRules.roll(accuracy,material,CraftTraits.family(input),ForgeRandom.nextDouble())else ForgeTrait.NONE

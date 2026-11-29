@@ -1,5 +1,14 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.assembleWorkshop
+import com.bareminimumstudios.temperandtang.platform.recipeById
+import com.bareminimumstudios.temperandtang.platform.recipeId
+import com.bareminimumstudios.temperandtang.platform.recipesOfType
+import com.bareminimumstudios.temperandtang.platform.serverRecipes
+import com.bareminimumstudios.temperandtang.platform.variants
+import com.bareminimumstudios.temperandtang.platform.workshopIngredients
+import com.bareminimumstudios.temperandtang.platform.workshopResult
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.BuiltInRegistries
@@ -27,15 +36,15 @@ object WorkshopPlans {
         return Heating(stack.copy(),(TemperAndTang.config.heatingTicks.get()*factor).toInt())
     }
     data class Forming(val id:ResourceLocation,val recipe:Recipe<*>,val native:Boolean,val ghosts:List<ItemStack>,val hits:Int,val polishing:Boolean=false) {
-        val requiresBlueprint get()=GearSupport.blueprint(recipe.getResultItem(RegistryAccess.EMPTY))
+        val requiresBlueprint get()=GearSupport.blueprint(recipe.workshopResult(RegistryAccess.EMPTY))
         @Suppress("UNCHECKED_CAST")
         fun matches(grid:List<ItemStack>,level:Level)=(recipe as CraftingRecipe).matches(CraftingInput.of(3,3,grid),level)
         fun assemble(grid:List<ItemStack>,level:Level):ItemStack {
-            val result=(recipe as CraftingRecipe).assemble(CraftingInput.of(3,3,grid),level.registryAccess())
+            val result=(recipe as CraftingRecipe).assembleWorkshop(CraftingInput.of(3,3,grid),level.registryAccess())
             return GearTransfer.inherit(result,grid.filter(GearSupport::supported).singleOrNull())
         }
         fun remainders(grid:List<ItemStack>)=(recipe as CraftingRecipe).getRemainingItems(CraftingInput.of(3,3,grid)).toList()
-        fun current(level:Level)=level.recipeManager.byKey(id).orElse(null)?.value()===recipe
+        fun current(level:Level)=level.serverRecipes().recipeById(id).orElse(null)?.value()===recipe
         fun hot(grid: List<ItemStack>, level: Level): Boolean {
             var foundMetal = false
             for (stack in grid) {
@@ -54,24 +63,24 @@ object WorkshopPlans {
     }
     fun forming(level:Level):List<Forming> {
         val result=mutableListOf<Forming>()
-        for(holder in level.recipeManager.getAllRecipesFor(ThermalRecipes.TYPE)) {
-            val recipe=holder.value();val output=recipe.getResultItem(level.registryAccess())
+        for(holder in level.serverRecipes().recipesOfType(ThermalRecipes.TYPE)) {
+            val recipe=holder.value() as? ShapingRecipe ?: continue;val output=recipe.workshopResult(level.registryAccess())
             val refining=recipe is PrecisionRefiningRecipe
             if(!GearSupport.supported(output) && !refining)continue
-            val ghosts=ghostGrid(recipe.ingredients,recipe.width,recipe.height)?:continue
+            val ghosts=ghostGrid(recipe.workshopIngredients(),recipe.width,recipe.height)?:continue
             if(ghosts.none(::metal))continue
             val id=BuiltInRegistries.ITEM.getKey(output.item).path
             val hits=TemperAndTang.config.shapingStrikes.get()+(if(GearSupport.armor(output))2 else 0)+(if("netherite" in id || "diamond" in id)2 else 0)
-            result.add(Forming(holder.id(),recipe,false,ghosts,(recipe as? PrecisionRefiningRecipe)?.strikes?:hits,refining))
+            result.add(Forming(holder.recipeId(),recipe,false,ghosts,(recipe as? PrecisionRefiningRecipe)?.strikes?:hits,refining))
         }
         return result.sortedBy {it.id.toString()}
     }
-    private fun ghostGrid(ingredients:List<Ingredient>,width:Int,height:Int):List<ItemStack>? {
-        if(width !in 1..3 || height !in 1..3 || ingredients.any {!it.isEmpty && it.items.isEmpty()})return null
+    private fun ghostGrid(ingredients:List<Ingredient?>,width:Int,height:Int):List<ItemStack>? {
+        if(width !in 1..3 || height !in 1..3 || ingredients.any {it != null && it.variants().isEmpty()})return null
         val grid=MutableList(9){ItemStack.EMPTY};val offset=(3-width)/2
         for(y in 0 until height)for(x in 0 until width) {
             val ingredient=ingredients.getOrNull(y*width+x)?:continue
-            if(!ingredient.isEmpty)grid[y*3+x+offset]=ingredient.items.first().copyWithCount(1)
+            if(!ingredient.isEmpty)grid[y*3+x+offset]=ingredient.variants().first().copyWithCount(1)
         }
         return grid
     }

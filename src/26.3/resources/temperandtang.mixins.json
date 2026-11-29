@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.bareminimumstudios.temperandtang.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "RecipeManagerMixin",
+    "RecipeRoutingMixin",
+    "SmithingUpgradeMixin",
+    "PlayerListSaveAccess",
+    "CrossbowQualityMixin",
+    "ArrowQualityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "WorkpieceRenderMixin",
+    "WorkshopCaptionMixin",
+    "PatternInputMixin"
+  ]
+}

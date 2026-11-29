@@ -16,6 +16,7 @@ import com.bareminimumstudios.temperandtang.smithing.SteelUpgrades
 import com.bareminimumstudios.temperandtang.smithing.ThermalRecipes
 import com.bareminimumstudios.temperandtang.station.WorkshopRecovery
 import java.util.function.Supplier
+import net.minecraft.client.Minecraft
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.CreativeModeTabs
@@ -67,7 +68,7 @@ class TemperNeoForge(bus: IEventBus) {
         NeoForge.EVENT_BUS.addListener { event: ServerTickEvent.Post -> HotMetalHandling.tick(event.server); StationVerification.tick(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppingEvent -> WorkshopRecovery.stopping(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppedEvent -> StationVerification.stop(event.server); WorkshopRecovery.clear(event.server); HotMetalHandling.clear() }
-        bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { TemperClient.initialize(); NeoForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
+        bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { localServerRecipes = { Minecraft.getInstance().singleplayerServer?.recipeManager }; TemperClient.initialize(); NeoForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
         blocks.register(bus)
         items.register(bus)
         bus.addListener { event: FMLCommonSetupEvent -> event.enqueueWork { TemperAndTang.initialize { ModList.get().isLoaded(it) } } }
