@@ -129,6 +129,9 @@ object ThermalStations {
         private var plan: WorkshopPlans.Heating? = null
         private var input = ItemStack.EMPTY
         private var completed = false
+        private var alloyTicks = 0
+        private var burnRemaining = 0
+        private var fuelPaused = false
         private var supplement=ItemStack.EMPTY
         private var previewSupplement=ItemStack.EMPTY
         private var committing=false
@@ -137,6 +140,7 @@ object ThermalStations {
         private var previewTick = -20L
         private fun reset(s: StationContext) {
             start = -1; end = -1; completed = false; plan = null
+            alloyTicks = 0; burnRemaining = 0; fuelPaused = false
             s.state().setControl("progress",0f); s.state().setOutput("result",ItemStack.EMPTY)
         }
         override fun onSlotChanged(s: StationContext, slot: SlotRef) {
@@ -146,6 +150,17 @@ object ThermalStations {
                 if(!snapshot(stamped,s.state().getItem(STOCK)))s.state().setItem(STOCK,stamped)
             }
         }
+        private fun burnAvailable(s: StationContext, fuel: ItemStack): Int {
+            if (!WorkshopFuel.accepts(fuel) || (fuel.count != 1 && !WorkshopFuel.remainder(fuel).isEmpty)) return 0
+            return WorkshopFuel.burnTime(fuel, s.level(), s.pos())
+        }
+
+        private fun ignite(s: StationContext, fuel: ItemStack, burn: Int) {
+            burnRemaining = burn
+            val remainder = WorkshopFuel.remainder(fuel)
+            s.state().setItem(FUEL, if (remainder.isEmpty) fuel.copy().also { it.shrink(1) } else remainder)
+        }
+
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) { if (action == "heat") onButton(s,player,action) }
         override fun onButton(s: StationContext, player: Player, control: String) {
             if (s.isClientSide || control != "heat" || !active() || player.isSpectator || start >= 0 || completed) return
@@ -154,9 +169,15 @@ object ThermalStations {
             val candidate = resolve(s,stock) ?: return
             val duration = HearthProcesses.duration(candidate,stock.count)
             val fuel = s.state().getItem(FUEL)
-            if (!WorkshopFuel.sufficient(fuel,duration,s.level(),s.pos()) || !WorkshopFuel.remainder(fuel).isEmpty && fuel.count!=1) { note(s,"fuel"); return }
+            val burn = burnAvailable(s, fuel)
+            val alloying = candidate.process == "alloy"
+            if (burn <= 0 || (!alloying && burn.toLong() * fuel.count < duration)) {
+                note(s, "fuel")
+                return
+            }
             plan = candidate; input = stock.copy(); supplement=s.state().getItem(ADDITIVE).copy(); start = s.level().gameTime; end = start + duration
-            s.state().setItem(FUEL,WorkshopFuel.spend(fuel,duration,s.level(),s.pos()))
+            if (alloying) ignite(s, fuel, burn)
+            else s.state().setItem(FUEL, WorkshopFuel.spend(fuel, duration, s.level(), s.pos()))
             sound(s,SoundEvents.FIRECHARGE_USE,0.45f,0.85f)
             updateOutputs(s)
         }
@@ -171,19 +192,35 @@ object ThermalStations {
                 val candidate = plan
                 if (candidate == null || !snapshot(stock,input) || !snapshot(s.state().getItem(ADDITIVE),supplement) || candidate.nativeRecipe?.let { s.level().serverRecipes().recipeById(it.recipeId()).orElse(null)?.value() !== it.value() } == true) {
                     reset(s)
-                } else if (s.level().gameTime >= end) {
-                    val hot = ThermalState.heated(candidate.output,s.level())
-                    committing=true
-                    try {
-                        if(candidate.additiveCost>0)s.state().setItem(ADDITIVE,s.state().getItem(ADDITIVE).copy().also {it.shrink(candidate.additiveCost)})
-                        s.state().setItem(STOCK,hot)
-                    } finally {committing=false}
-                    input = hot.copy(); supplement=s.state().getItem(ADDITIVE).copy(); completed = true; start = -1
-                    s.state().setControl("progress",100f)
-                    sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.5f,1.2f)
                 } else {
-                    s.state().setControl("progress",100f * (s.level().gameTime-start).toFloat()/(end-start).toFloat())
-                    if (s.level().gameTime % 40L == 0L) sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.25f,1f)
+                    val duration = end - start
+                    val worked = if (candidate.process == "alloy") {
+                        if (burnRemaining == 0) {
+                            val fuel = s.state().getItem(FUEL)
+                            val burn = burnAvailable(s, fuel)
+                            if (burn > 0) ignite(s, fuel, burn)
+                        }
+                        fuelPaused = burnRemaining == 0
+                        if (!fuelPaused && s.level().gameTime > start) {
+                            burnRemaining--
+                            alloyTicks++
+                        }
+                        alloyTicks.toLong()
+                    } else s.level().gameTime - start
+                    if (worked >= duration) {
+                        val hot = ThermalState.heated(candidate.output,s.level())
+                        committing=true
+                        try {
+                            if(candidate.additiveCost>0)s.state().setItem(ADDITIVE,s.state().getItem(ADDITIVE).copy().also {it.shrink(candidate.additiveCost)})
+                            s.state().setItem(STOCK,hot)
+                        } finally {committing=false}
+                        input = hot.copy(); supplement=s.state().getItem(ADDITIVE).copy(); completed = true; start = -1
+                        s.state().setControl("progress",100f)
+                        sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.5f,1.2f)
+                    } else {
+                        s.state().setControl("progress",100f * worked / duration)
+                        if (!fuelPaused && s.level().gameTime % 40L == 0L) sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.25f,1f)
+                    }
                 }
             }
             updateOutputs(s)
@@ -199,7 +236,8 @@ object ThermalStations {
                 preview
             } else plan
             s.state().setControl("fuel_cost",candidate?.let { WorkshopFuel.cost(s.state().getItem(FUEL),HearthProcesses.duration(it,stock.count),s.level(),s.pos()).toFloat() } ?: 0f)
-            note(s,when { !active()->"disabled"; ready->"ready"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && !WorkshopFuel.sufficient(s.state().getItem(FUEL),HearthProcesses.duration(candidate,stock.count),s.level(),s.pos())->"fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
+            note(s,when { !active()->"disabled"; ready->"ready"; start>=0 && fuelPaused->"fuel_paused"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && (if (candidate.process == "alloy") burnAvailable(s, s.state().getItem(FUEL)) <= 0
+                else !WorkshopFuel.sufficient(s.state().getItem(FUEL), HearthProcesses.duration(candidate, stock.count), s.level(), s.pos())) -> "fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
             val metadata=s.state().data().copy()
             val process=candidate?.process ?: when {
                 !s.blockState().`is`(TemperContent.block("charcoal_hearth")) -> "alloy"

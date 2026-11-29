@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3
 
 /** Loader hooks honor ordinary furnace fuels; alloy carbon remains a separate recipe ingredient. */
 object WorkshopFuel {
-    private fun burnTime(stack: ItemStack, level: Level, pos: BlockPos): Int {
+    fun burnTime(stack: ItemStack, level: Level, pos: BlockPos): Int {
         val server = level as? ServerLevel ?: return 0
         if (!accepts(stack)) return 0
         val block = server.getBlockState(pos)

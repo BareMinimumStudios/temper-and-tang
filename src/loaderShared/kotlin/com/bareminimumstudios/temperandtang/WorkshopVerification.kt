@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3
 
 /** Explicit isolated workshop checks; run in a disposable verification world. */
 object WorkshopVerification {
-    private data class Case(val fixture:CraftVerification.Fixture,val expected:Item,val count:Int,val duration:Int,val fuel:ItemStack)
+    private data class Case(val fixture:CraftVerification.Fixture,val expected:Item,val count:Int,val duration:Int,val fuel:ItemStack, val refill: Boolean)
     private data class Job(val source:CommandSourceStack,val started:Long,val cases:List<Case>)
     private val jobs=mutableMapOf<MinecraftServer,Job>()
     private val forced=mutableMapOf<MinecraftServer,List<ChunkPos>>()
@@ -48,15 +48,16 @@ object WorkshopVerification {
         val cases=mutableListOf<Case>()
         try {
             try {geometry(source)}finally{release(source.server)}
-            fun add(station:String,primary:ItemStack,additive:ItemStack,fuel:ItemStack,expected:Item,count:Int,duration:Int) {
+            fun add(station:String,primary:ItemStack,additive:ItemStack,fuel:ItemStack,expected:Item,count:Int,duration:Int, refill: Boolean = false) {
                 val f=CraftVerification.Fixture(source,station)
-                cases+=Case(f,expected,count,duration,fuel.copy())
+                cases+=Case(f,expected,count,duration,fuel.copy(),refill)
                 check(f.type.schema().slotGroups().getValue("stock").rules().accepts().test(primary)){"Stock slot rejects valid $station input: $primary"}
                 f.put(T.STOCK,primary);f.put(T.ADDITIVE,additive);f.put(T.FUEL,fuel);f.press("heat")
                 check(f.state.data().stringOrEmpty("status")=="heating"){"$station rejected fuel/recipe: ${f.state.data()}"}
                 val remaining=f.state.getItem(T.FUEL)
+                val consumed = if (station == "charcoal_hearth") WorkshopFuel.cost(fuel, duration, source.level, BlockPos.containing(f.source.position)) else 1
                 val remainder=WorkshopFuel.remainder(fuel)
-                check(if(remainder.isEmpty)remaining.count==fuel.count-WorkshopFuel.cost(fuel,duration,source.level,BlockPos.containing(f.source.position)) else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}
+                check(if(remainder.isEmpty)remaining.count==fuel.count-consumed else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}
                 f.press("heat");check(ItemStack.matches(remaining,f.state.getItem(T.FUEL))){"Repeated start spent fuel twice"}
             }
             val tin=TemperContent.item("tin_ingot");val bronze=TemperContent.item("bronze_ingot");val steel=TemperContent.item("steel_ingot")
@@ -66,7 +67,7 @@ object WorkshopVerification {
                 add("charcoal_hearth",input,ItemStack.EMPTY,ItemStack(Items.COAL),ingot,1,HearthProcesses.duration(checkNotNull(WorkshopPlans.heating(input,source.level)),1))
             }
             add("alloy_forge",ItemStack(Items.COPPER_INGOT,3),ItemStack(tin),ItemStack(Items.OAK_PLANKS,2),bronze,4,200)
-            add("alloy_forge",ItemStack(Items.IRON_INGOT),ItemStack(Items.COAL),ItemStack(Items.STICK,4),steel,1,240)
+            add("alloy_forge",ItemStack(Items.IRON_INGOT),ItemStack(Items.COAL),ItemStack(Items.STICK),steel,1,240,refill=true)
             add("alloy_forge",ItemStack(Items.IRON_INGOT),ItemStack(Items.CHARCOAL),ItemStack(Items.COAL_BLOCK),steel,1,240)
             add("nether_alloy_forge",ItemStack(Items.IRON_INGOT),ItemStack(Items.CHARCOAL),ItemStack(Items.LAVA_BUCKET),steel,1,240)
             add("nether_alloy_forge",ItemStack(Items.COPPER_INGOT,3),ItemStack(tin),ItemStack(Items.BLAZE_ROD),bronze,4,200)
@@ -117,7 +118,14 @@ object WorkshopVerification {
         val job=jobs[server]?:return
         try {
             job.cases.forEach {it.fixture.tick()}
-            if(job.source.level.gameTime-job.started<1202)return
+            val elapsed = job.source.level.gameTime - job.started
+            if (elapsed == 160L) {
+                val refill = job.cases.single { it.refill }.fixture
+                check(refill.state.data().stringOrEmpty("status") == "fuel_paused")
+                check(refill.state.getControl("progress") in 1f..90f && refill.take().isEmpty)
+                refill.put(T.FUEL, ItemStack(Items.STICK, 3))
+            }
+            if(elapsed<1202)return
             for(case in job.cases){val f=case.fixture;val result=f.take();check(result.item==case.expected && result.count==case.count){"Unexpected alloy result: $result"};check(f.take().isEmpty){"Output could be taken twice"};check(f.state.getItem(T.STOCK).isEmpty && f.state.getItem(T.ADDITIVE).isEmpty){"Alloy inputs not consumed exactly"}}
             jobs.remove(server);job.cases.forEach {it.fixture.close()}
             TemperAndTang.logger.info("WORKSHOP_VERIFY_PASSED: eleven timed batches including raw iron/tin/silver and silver ore refining; both carbon types; wood/stick/block/blaze/lava fuels; bucket returned; direct netherite; no duplicate output; cancellation; four-facing multiblocks")

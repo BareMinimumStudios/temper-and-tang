@@ -10,6 +10,7 @@ object WorkshopFuel {
     var burnTime:(ItemStack)->Int={AbstractFurnaceBlockEntity.getFuel()[it.item]?:0}
     var remainder:(ItemStack)->ItemStack={if(it.item.hasCraftingRemainingItem())ItemStack(it.item.craftingRemainingItem!!)else ItemStack.EMPTY}
     fun accepts(stack:ItemStack)=!stack.isEmpty && burnTime(stack)>0
+    fun burnTime(stack: ItemStack, level: Level, pos: BlockPos): Int = burnTime(stack)
     fun cost(stack:ItemStack,ticks:Int,level:Level,pos:BlockPos):Int {val burn=burnTime(stack);return if(burn<=0)0 else ((ticks.toLong()+burn-1)/burn).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()}
     fun sufficient(stack:ItemStack,ticks:Int,level:Level,pos:BlockPos)=cost(stack,ticks,level,pos).let { it > 0 && stack.count >= it }
     fun spend(stack:ItemStack,ticks:Int,level:Level,pos:BlockPos):ItemStack {

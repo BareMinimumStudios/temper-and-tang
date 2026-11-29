@@ -239,6 +239,8 @@
   "temperandtang.short.treatment_weighted": "Finishing Anvil \u00b7 Weapons",
   "temperandtang.short.treatment_lightened": "Finishing Anvil \u00b7 Weapons / armor",
   "temperandtang.short.fuel_needed": "Add enough furnace fuel.",
+  "temperandtang.short.alloy_fuel": "Add furnace fuel.",
+  "temperandtang.short.fuel_paused": "Paused at %s%%. Add fuel to resume.",
   "temperandtang.short.water_needed": "Add a water bucket.",
   "temperandtang.short.cost": "Cost: %s XP levels",
   "temperandtang.config.materialDifficulty": "Material difficulty",

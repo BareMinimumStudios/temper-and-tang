@@ -60,13 +60,14 @@ object WorkshopGuidance {
             action=="quench" && status=="stock"->Component.translatable("temperandtang.short.workpiece")
             action=="finish"->Component.translatable("temperandtang.short.finish_"+status)
             status=="idle"->Component.translatable("temperandtang.short.start_"+if(action=="heat")process else action,key("SPACE"))
-            status=="fuel"->Component.translatable("temperandtang.short.fuel_needed")
+            status=="fuel_paused"->Component.translatable("temperandtang.short.fuel_paused", WorkshopText.number(state.getControl("progress").toInt()))
+            status=="fuel"->Component.translatable(if(process=="alloy") "temperandtang.short.alloy_fuel" else "temperandtang.short.fuel_needed")
             status=="water"->Component.translatable("temperandtang.short.water_needed")
             else->Component.translatable("temperandtang.short."+status)
         }
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text=Component.empty().append(WorkshopText.style(header,WorkshopText.MUTED)).append(Component.literal("\n")).append(WorkshopText.style(message,color))
-        val busy=working || status in listOf("heating","quenching","ready") || paid || waiting
+        val busy=working || status in listOf("heating","quenching","ready","fuel_paused") || paid || waiting
         if(working && action=="strike" && data.booleanOrFalse("precision_refining"))text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.refining_accuracy",WorkshopText.number(data.intOrZero("refining_accuracy"))),WorkshopText.MUTED))
         if(working && action=="finish")text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get())),WorkshopText.MUTED))
         if(!busy) {

@@ -10,6 +10,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Craft Wooden Tongs from two planks and a stick to handle hot metal before your first bronze alloy.
 
+### Changed
+
+- Alloy forges consume fuel as they work and resume when refueled.
+
 ### Fixed
 
 - Keep fuel and the quenching bucket in their stations when you close the workshop.
