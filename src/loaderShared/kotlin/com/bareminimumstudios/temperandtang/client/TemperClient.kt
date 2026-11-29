@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.station.FinishingStation
@@ -11,6 +12,7 @@ import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import com.mojang.blaze3d.platform.InputConstants
 
@@ -26,6 +28,7 @@ object TemperClient {
         private val hammer=HammerPresentation(true)
         override fun onOpen(view: StationView) {
             view.setInventoryFilter { stack -> WeaponFinishes.accepts(stack) || WeaponFinishes.ingredient(stack) != null || FinishingStation.isHammer(stack) }
+            view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
             hammer.sync(view)
             refresh(view)
         }

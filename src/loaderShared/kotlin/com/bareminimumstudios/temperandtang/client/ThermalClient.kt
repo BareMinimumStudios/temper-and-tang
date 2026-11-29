@@ -35,7 +35,19 @@ object ThermalClient {
         private var requestedPatterns = false
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
-        override fun onOpen(view:StationView) {ghostIds.fill(null);lastCaption=null;if(action=="strike")hammer.sync(view);refresh(view)}
+        override fun onOpen(view: StationView) {
+            ghostIds.fill(null)
+            lastCaption = null
+            when (action) {
+                "heat" -> view.node("fuel").ifPresent { it.setGhostItems(listOf(ItemStack(Items.CHARCOAL))) }
+                "quench" -> view.node("water").ifPresent { it.setGhostItems(listOf(ItemStack(Items.WATER_BUCKET))) }
+                "strike" -> {
+                    view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
+                    hammer.sync(view)
+                }
+            }
+            refresh(view)
+        }
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {if(action=="strike")hammer.sync(view);refresh(view)}
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {
             if (effect == TemperAndTang.id("pattern_list") && requestedPatterns && view.isFocused) {

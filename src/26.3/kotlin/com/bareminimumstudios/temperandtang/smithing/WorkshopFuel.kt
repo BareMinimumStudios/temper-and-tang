@@ -31,13 +31,4 @@ object WorkshopFuel {
     }
     fun remainder(stack: ItemStack): ItemStack = stack.item.craftingRemainder?.create() ?: ItemStack.EMPTY
     fun accepts(stack: ItemStack) = !stack.isEmpty && stack.has(DataComponents.COOKING_FUEL)
-    fun cost(stack:ItemStack,ticks:Int,level:Level,pos:BlockPos):Int {val burn=burnTime(stack,level,pos);return if(burn<=0)0 else ((ticks.toLong()+burn-1)/burn).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()}
-    fun sufficient(stack:ItemStack,ticks:Int,level:Level,pos:BlockPos)=cost(stack,ticks,level,pos).let { it > 0 && stack.count >= it }
-    fun spend(stack:ItemStack,ticks:Int,level:Level,pos:BlockPos):ItemStack {
-        require(sufficient(stack,ticks,level,pos))
-        val count=cost(stack,ticks,level,pos);val rest=remainder(stack)
-        // Container fuels are nonstackable in ordinary gameplay. Reject ambiguous custom stacks rather than lose containers.
-        require(rest.isEmpty || stack.count==1 && count==1)
-        return if(rest.isEmpty)stack.copy().also {it.shrink(count)} else rest
-    }
 }
