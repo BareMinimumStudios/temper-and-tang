@@ -460,8 +460,8 @@ object CraftVerification {
         val outcomes=mutableListOf<Triple<Fixture,Item,Int>>()
         fun run(input:ItemStack,additive:ItemStack,result:Item,count:Int):Fixture {
             val f=make(!additive.isEmpty);f.put(T.STOCK,input);if(!additive.isEmpty)f.put(T.ADDITIVE,additive)
-            f.put(T.FUEL,ItemStack(Items.CHARCOAL,8));val cost=f.state.getControl("fuel_cost").toInt()
-            f.press("heat");repeat(5){f.press("heat")};check(f.state.getItem(T.FUEL).count==8-(if(additive.isEmpty)cost else 1))
+            f.put(T.FUEL,ItemStack(Items.CHARCOAL,8))
+            f.press("heat");repeat(5){f.press("heat")};check(f.state.getItem(T.FUEL).count==7)
             outcomes.add(Triple(f,result,count));return f
         }
         val alloy=run(ItemStack(Items.COPPER_INGOT,6),ItemStack(tin,3),bronze,8)

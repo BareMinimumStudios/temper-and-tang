@@ -55,16 +55,16 @@ object WorkshopVerification {
                 f.put(T.STOCK,primary);f.put(T.ADDITIVE,additive);f.put(T.FUEL,fuel);f.press("heat")
                 check(f.state.data().stringOrEmpty("status")=="heating"){"$station rejected fuel/recipe: ${f.state.data()}"}
                 val remaining=f.state.getItem(T.FUEL)
-                val consumed = if (station == "charcoal_hearth") WorkshopFuel.cost(fuel, duration, source.level, BlockPos.containing(f.source.position)) else 1
                 val remainder=WorkshopFuel.remainder(fuel)
-                check(if(remainder.isEmpty)remaining.count==fuel.count-consumed else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}
+                check(if(remainder.isEmpty)remaining.count==fuel.count-1 else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}
                 f.press("heat");check(ItemStack.matches(remaining,f.state.getItem(T.FUEL))){"Repeated start spent fuel twice"}
             }
             val tin=TemperContent.item("tin_ingot");val bronze=TemperContent.item("bronze_ingot");val steel=TemperContent.item("steel_ingot")
             add("charcoal_hearth",ItemStack(Items.IRON_INGOT),ItemStack.EMPTY,ItemStack(Items.OAK_PLANKS,2),Items.IRON_INGOT,1,HearthProcesses.duration(checkNotNull(WorkshopPlans.heating(ItemStack(Items.IRON_INGOT),source.level)),1))
             for((raw,ingot) in listOf(Items.RAW_IRON to Items.IRON_INGOT,TemperContent.item("raw_tin") to tin,TemperContent.item("raw_silver") to TemperContent.item("silver_ingot"),TemperContent.item("silver_ore") to TemperContent.item("silver_ingot"))) {
                 val input=ItemStack(raw)
-                add("charcoal_hearth",input,ItemStack.EMPTY,ItemStack(Items.COAL),ingot,1,HearthProcesses.duration(checkNotNull(WorkshopPlans.heating(input,source.level)),1))
+                val refill = raw == Items.RAW_IRON
+                add("charcoal_hearth",input,ItemStack.EMPTY,ItemStack(if (refill) Items.STICK else Items.COAL),ingot,1,HearthProcesses.duration(checkNotNull(WorkshopPlans.heating(input,source.level)),1),refill=refill)
             }
             add("alloy_forge",ItemStack(Items.COPPER_INGOT,3),ItemStack(tin),ItemStack(Items.OAK_PLANKS,2),bronze,4,200)
             add("alloy_forge",ItemStack(Items.IRON_INGOT),ItemStack(Items.COAL),ItemStack(Items.STICK),steel,1,240,refill=true)
@@ -120,10 +120,14 @@ object WorkshopVerification {
             job.cases.forEach {it.fixture.tick()}
             val elapsed = job.source.level.gameTime - job.started
             if (elapsed == 160L) {
-                val refill = job.cases.single { it.refill }.fixture
-                check(refill.state.data().stringOrEmpty("status") == "fuel_paused")
-                check(refill.state.getControl("progress") in 1f..90f && refill.take().isEmpty)
-                refill.put(T.FUEL, ItemStack(Items.STICK, 3))
+                for (case in job.cases.filter { it.refill }) {
+                    val fixture = case.fixture
+                    val burn = WorkshopFuel.burnTime(case.fuel, fixture.context.level(), fixture.context.pos())
+                    val pausedProgress = 100f * burn / case.duration
+                    check(fixture.state.data().stringOrEmpty("status") == "fuel_paused")
+                    check(fixture.state.getControl("progress") == pausedProgress && fixture.take().isEmpty)
+                    fixture.put(T.FUEL, ItemStack(Items.STICK, 3))
+                }
             }
             if(elapsed<1202)return
             for(case in job.cases){val f=case.fixture;val result=f.take();check(result.item==case.expected && result.count==case.count){"Unexpected alloy result: $result"};check(f.take().isEmpty){"Output could be taken twice"};check(f.state.getItem(T.STOCK).isEmpty && f.state.getItem(T.ADDITIVE).isEmpty){"Alloy inputs not consumed exactly"}}

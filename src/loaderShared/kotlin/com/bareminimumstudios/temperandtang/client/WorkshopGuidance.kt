@@ -61,7 +61,7 @@ object WorkshopGuidance {
             action=="finish"->Component.translatable("temperandtang.short.finish_"+status)
             status=="idle"->Component.translatable("temperandtang.short.start_"+if(action=="heat")process else action,key("SPACE"))
             status=="fuel_paused"->Component.translatable("temperandtang.short.fuel_paused", WorkshopText.number(state.getControl("progress").toInt()))
-            status=="fuel"->Component.translatable(if(process=="alloy") "temperandtang.short.alloy_fuel" else "temperandtang.short.fuel_needed")
+            status=="fuel"->Component.translatable("temperandtang.short.fuel_needed")
             status=="water"->Component.translatable("temperandtang.short.water_needed")
             else->Component.translatable("temperandtang.short."+status)
         }
@@ -84,7 +84,7 @@ object WorkshopGuidance {
             text.append(Component.literal("\n"))
             val extra=if(working)Component.translatable("temperandtang.short.rhythm_help")else when(action) {
                 "strike"->Component.translatable("temperandtang.guide.pattern_keys",key("← / →"),key("TAB"),key("B"),key("R"))
-                "heat"->Component.translatable("temperandtang.short.heat_help").append("\n").append(Component.translatable("temperandtang.short.alloy_help"))
+                "heat"->Component.translatable(if (view.node("furnace_body").isPresent) "temperandtang.short.alloy_help" else "temperandtang.short.heat_help")
                 "quench"->Component.translatable("temperandtang.short.quench_help")
                 else->Component.translatable("temperandtang.short.finish_help")
             }
