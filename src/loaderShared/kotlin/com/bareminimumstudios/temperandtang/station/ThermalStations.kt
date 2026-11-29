@@ -12,6 +12,8 @@ import com.bareminimumstudios.temperandtang.platform.recipeId
 import com.bareminimumstudios.temperandtang.platform.serverRecipes
 import com.bareminimumstudios.temperandtang.platform.workshopResult
 
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
+import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.longOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
@@ -37,13 +39,15 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 
 object ThermalStations {
-    private fun bindSupply(station: StationContext, slot: String) {
-        if (station.isClientSide || station.state().isBound(slot)) return
+    private fun stationSupply(station: StationContext): WorkshopSupply? {
         val level = station.level()
-        if (!level.getBlockState(station.pos()).`is`(station.blockState().block)) return
-        val supply = level.getBlockEntity(station.pos()) as? WorkshopSupply
+        if (station.isClientSide || !level.getBlockState(station.pos()).`is`(station.blockState().block)) return null
+        return level.getBlockEntity(station.pos()) as? WorkshopSupply
             ?: WorkshopSupply(station.pos(), station.blockState()).also { level.setBlockEntity(it) }
-        station.state().bindSlots(slot, supply)
+    }
+
+    private fun bindSupply(station: StationContext, slot: String) {
+        if (!station.state().isBound(slot)) stationSupply(station)?.let { station.state().bindSlots(slot, it) }
     }
 
     val STOCK = SlotRef.of("stock")
@@ -74,12 +78,17 @@ object ThermalStations {
         for(name in listOf("charcoal_hearth","alloy_forge","nether_alloy_forge")) Diegesis.station(TemperAndTang.id(name)).block { TemperContent.block(name) }
             .anchor(WorkshopBlock::anchor)
             .schema(StationSchema.builder()
-                .slots("stock",1,SlotRules.DEFAULT.maxStack(8).accepts { if(name=="charcoal_hearth")WorkshopPlans.heatable(it) else WorkshopPlans.stock(it) })
+                .slots("stock",1,SlotRules.DEFAULT.kept().maxStack(8).accepts { if(name=="charcoal_hearth")WorkshopPlans.heatable(it) else WorkshopPlans.stock(it) })
                 .slots("fuel",1,SlotRules.DEFAULT.kept().accepts(WorkshopFuel::accepts))
-                .slots("additive",1,SlotRules.DEFAULT.maxStack(8).accepts {name!="charcoal_hearth" && it.`is`(TemperAndTangApi.ALLOY_ADDITIVES)})
+                .slots("additive",1,SlotRules.DEFAULT.kept().maxStack(8).accepts {name!="charcoal_hearth" && it.`is`(TemperAndTangApi.ALLOY_ADDITIVES)})
                 .control("heat",ControlSpec.button()).control("progress",ControlSpec.range(0f,100f,0f).locked())
                 .control("fuel_cost",ControlSpec.range(0f,64f,1f).locked()).output("result").build())
-            .hidesBlocks(WorkshopBlock::span).exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { Hearth() }.register()
+            .hidesBlocks(WorkshopBlock::span).exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { station ->
+                stationSupply(station)?.let { supply ->
+                    supply.bindHeatingSlots(station.state())
+                    supply.heating
+                } ?: Hearth()
+            }.register()
         Diegesis.station(TemperAndTang.id("shaping_anvil")).block { TemperContent.block("shaping_anvil") }
             .blocks(Blocks.ANVIL,Blocks.CHIPPED_ANVIL,Blocks.DAMAGED_ANVIL)
             .anchor(WorkshopBlock::anchor)
@@ -114,7 +123,48 @@ object ThermalStations {
                 .output("result").build())
             .exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { Trough() }.register()
     }
-    private class Hearth : StationLogic {
+    internal class Hearth(private val changed: () -> Unit = {}) : StationLogic {
+        private var pendingLoad: CompoundTag? = null
+        private var lastTick = Long.MIN_VALUE
+
+        fun loadBatch(batch: CompoundTag) {
+            pendingLoad = batch.takeUnless { it.isEmpty }
+        }
+
+        fun saveBatch(): CompoundTag = pendingLoad ?: CompoundTag().also {
+            if (completed) it.putBoolean("completed", true)
+            if (start >= 0) {
+                it.putBoolean("working", true)
+                it.putInt("heated_ticks", heatedTicks)
+                it.putInt("burn_remaining", burnRemaining)
+                plan?.let { recipe ->
+                    it.putString("process", recipe.process)
+                    it.putString("output", BuiltInRegistries.ITEM.getKey(recipe.output.item).toString())
+                }
+            }
+        }
+
+        private fun restore(s: StationContext) {
+            val saved = pendingLoad ?: return
+            pendingLoad = null
+            input = s.state().getItem(STOCK).copy()
+            supplement = s.state().getItem(ADDITIVE).copy()
+            completed = saved.booleanOrFalse("completed") && !input.isEmpty
+            if (!completed && saved.booleanOrFalse("working")) {
+                val recipe = resolve(s, input) ?: return
+                if (recipe.process != saved.stringOrEmpty("process") ||
+                    BuiltInRegistries.ITEM.getKey(recipe.output.item).toString() != saved.stringOrEmpty("output")) return
+                start = s.level().gameTime
+                val duration = HearthProcesses.duration(recipe, input.count)
+                end = start + duration
+                heatedTicks = saved.intOrZero("heated_ticks").coerceIn(0, duration - 1)
+                burnRemaining = saved.intOrZero("burn_remaining").coerceAtLeast(0)
+                fuelPaused = burnRemaining == 0
+                plan = recipe
+                s.state().setControl("progress", 100f * heatedTicks / duration)
+            }
+        }
+
         private fun resolve(s:StationContext,stock:ItemStack):WorkshopPlans.Heating? {
             if(s.blockState().`is`(TemperContent.block("charcoal_hearth")))return if(s.state().getItem(ADDITIVE).isEmpty)WorkshopPlans.heating(stock,s.level())else null
             return HearthProcesses.alloy(stock,s.state().getItem(ADDITIVE),s.level())?.takeIf {!it.requiresAdvanced || s.blockState().`is`(TemperContent.block("nether_alloy_forge"))}
@@ -122,6 +172,7 @@ object ThermalStations {
         override fun onOpen(s:StationContext,player:Player) {
             bindSupply(s, "fuel")
             WorkshopRecovery.opened(s,player)
+            updateOutputs(s)
         }
         override fun onClose(s:StationContext,player:Player)=WorkshopRecovery.closed(s,player)
         private var start = -1L
@@ -141,6 +192,7 @@ object ThermalStations {
         private fun reset(s: StationContext) {
             start = -1; end = -1; completed = false; plan = null
             heatedTicks = 0; burnRemaining = 0; fuelPaused = false
+            changed()
             s.state().setControl("progress",0f); s.state().setOutput("result",ItemStack.EMPTY)
         }
         override fun onSlotChanged(s: StationContext, slot: SlotRef) {
@@ -176,15 +228,32 @@ object ThermalStations {
             }
             plan = candidate; input = stock.copy(); supplement=s.state().getItem(ADDITIVE).copy(); start = s.level().gameTime; end = start + duration
             ignite(s, fuel, burn)
+            changed()
             sound(s,SoundEvents.FIRECHARGE_USE,0.45f,0.85f)
             updateOutputs(s)
         }
         override fun tick(s: StationContext) {
             if (s.isClientSide) return
+            val tick = s.level().gameTime
+            if (tick == lastTick) {
+                s.state().pollStorages()
+                updateOutputs(s)
+                return
+            }
+            lastTick = tick
+            restore(s)
             val stock = s.state().getItem(STOCK)
-            if (!active()) { reset(s); note(s,"disabled"); return }
-            if (completed && !ThermalState.hot(stock,s.level())) {
-                s.state().setItem(STOCK,ThermalState.airCooled(stock,s.level())); reset(s)
+            if (!active()) {
+                if (start >= 0 || completed) reset(s)
+                note(s, "disabled")
+                return
+            }
+            if (completed) {
+                val cooled = ThermalState.normalize(stock, s.level())
+                if (cooled !== stock) {
+                    s.state().setItem(STOCK, cooled)
+                    input = cooled.copy()
+                }
             }
             if (start >= 0) {
                 val candidate = plan
@@ -201,6 +270,7 @@ object ThermalStations {
                     if (!fuelPaused && s.level().gameTime > start) {
                         burnRemaining--
                         heatedTicks++
+                        if (heatedTicks % 20 == 0) changed()
                     }
                     if (heatedTicks >= duration) {
                         val hot = ThermalState.heated(candidate.output,s.level())
@@ -222,7 +292,14 @@ object ThermalStations {
         }
         override fun updateOutputs(s: StationContext) {
             val stock = s.state().getItem(STOCK)
-            val ready = active() && completed && snapshot(stock,input) && ThermalState.hot(stock,s.level())
+            restore(s)
+            val ready = active() && completed && snapshot(stock,input)
+            val progress = when {
+                ready -> 100f
+                start >= 0 -> 100f * heatedTicks / (end - start)
+                else -> 0f
+            }
+            s.state().setControl("progress", progress)
             s.state().setOutput("result",if (ready) stock.copy() else ItemStack.EMPTY)
             val candidate = if (start < 0 && !completed) {
                 if (!snapshot(stock,previewStock) || !snapshot(s.state().getItem(ADDITIVE),previewSupplement) || s.level().gameTime-previewTick >= 20) {
@@ -231,7 +308,7 @@ object ThermalStations {
                 preview
             } else plan
             s.state().setControl("fuel_cost",candidate?.let { WorkshopFuel.cost(s.state().getItem(FUEL),HearthProcesses.duration(it,stock.count),s.level(),s.pos()).toFloat() } ?: 0f)
-            note(s,when { !active()->"disabled"; ready->"ready"; start>=0 && fuelPaused->"fuel_paused"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && burnAvailable(s, s.state().getItem(FUEL)) <= 0 -> "fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
+            note(s,when { !active()->"disabled"; ready->if (ThermalState.hot(stock,s.level())) "ready" else "ready_cold"; start>=0 && fuelPaused->"fuel_paused"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && burnAvailable(s, s.state().getItem(FUEL)) <= 0 -> "fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
             val metadata=s.state().data().copy()
             val process=candidate?.process ?: when {
                 !s.blockState().`is`(TemperContent.block("charcoal_hearth")) -> "alloy"
@@ -244,8 +321,8 @@ object ThermalStations {
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock = s.state().getItem(STOCK)
-            if (s.isClientSide || player.isSpectator || output != "result" || !active() || !completed || !snapshot(stock,input) || !ThermalState.hot(stock,s.level())) return ItemStack.EMPTY
-            val result = stock.copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
+            if (s.isClientSide || player.isSpectator || output != "result" || !active() || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            val result = ThermalState.normalize(stock,s.level()).copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             return result
         }
     }

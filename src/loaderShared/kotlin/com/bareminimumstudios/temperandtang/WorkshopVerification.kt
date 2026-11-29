@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3
 /** Explicit isolated workshop checks; run in a disposable verification world. */
 object WorkshopVerification {
     private data class Case(val fixture:CraftVerification.Fixture,val expected:Item,val count:Int,val duration:Int,val fuel:ItemStack, val refill: Boolean)
-    private data class Job(val source:CommandSourceStack,val started:Long,val cases:List<Case>)
+    private data class Job(val source:CommandSourceStack,val started:Long,val cases:List<Case>, val unattended: BlockPos)
     private val jobs=mutableMapOf<MinecraftServer,Job>()
     private val forced=mutableMapOf<MinecraftServer,List<ChunkPos>>()
     private fun release(server:MinecraftServer){forced.remove(server)?.forEach {server.overworld().setChunkForced(it.x,it.z,false)}}
@@ -38,7 +38,8 @@ object WorkshopVerification {
     fun start(source:CommandSourceStack) {
         check(source.server !in jobs && source.server !in warming)
         val origin=BlockPos.containing(source.position).offset(2048,0,2048).atY(280)
-        val chunks=(0..2).flatMap {n->Direction.Plane.HORIZONTAL.map {f->chunkContaining(origin.offset(n*12,0,f.ordinal*12))}}.distinct()
+        val chunks=((0..2).flatMap {n->Direction.Plane.HORIZONTAL.map {f->chunkContaining(origin.offset(n*12,0,f.ordinal*12))}} +
+            chunkContaining(BlockPos.containing(source.position))).distinct()
         forced[source.server]=chunks.filter {!chunkAlreadyForced(source.level,it)}
         forced.getValue(source.server).forEach {source.level.setChunkForced(it.x,it.z,true)}
         warming[source.server]=source to (source.level.gameTime+40)
@@ -47,7 +48,7 @@ object WorkshopVerification {
         check(source.server !in jobs){"Workshop verification already running"}
         val cases=mutableListOf<Case>()
         try {
-            try {geometry(source)}finally{release(source.server)}
+            geometry(source)
             fun add(station:String,primary:ItemStack,additive:ItemStack,fuel:ItemStack,expected:Item,count:Int,duration:Int, refill: Boolean = false) {
                 val f=CraftVerification.Fixture(source,station)
                 cases+=Case(f,expected,count,duration,fuel.copy(),refill)
@@ -106,12 +107,22 @@ object WorkshopVerification {
             try {reject.put(T.STOCK,ItemStack(Items.NETHERITE_SCRAP,4));reject.put(T.ADDITIVE,ItemStack(Items.GOLD_INGOT,4));reject.put(T.FUEL,ItemStack(Items.COAL));reject.press("heat");check(reject.state.getControl("progress")==0f && reject.state.getItem(T.FUEL).count==1 && reject.take().isEmpty)}finally{reject.close()}
             val cancel=CraftVerification.Fixture(source,"alloy_forge")
             cancel.put(T.STOCK,ItemStack(Items.IRON_INGOT));cancel.put(T.ADDITIVE,ItemStack(Items.CHARCOAL));cancel.put(T.FUEL,ItemStack(Items.OAK_PLANKS));cancel.press("heat");cancel.close()
-            check(cancel.count(Items.IRON_INGOT)==1 && cancel.count(Items.CHARCOAL)==1 && cancel.count(steel)==0){"Cancel created metal or lost inputs"}
+            check(cancel.state.getItem(T.STOCK).`is`(Items.IRON_INGOT) &&
+                cancel.state.getItem(T.ADDITIVE).`is`(Items.CHARCOAL) && cancel.take().isEmpty)
             val hearth=CraftVerification.Fixture(source,"charcoal_hearth")
             try {check(!hearth.type.schema().slotGroups().getValue("additive").rules().accepts().test(ItemStack(tin)))}finally{hearth.close()}
-            jobs[source.server]=Job(source,source.level.gameTime,cases)
+            val unattended = BlockPos.containing(source.position).above(10)
+            check(source.level.getBlockState(unattended).isAir)
+            source.level.setBlock(unattended, TemperContent.block("alloy_forge").defaultBlockState(), 3)
+            val detached = CraftVerification.Fixture(source, "alloy_forge", unattended)
+            detached.put(T.STOCK, ItemStack(Items.COPPER_INGOT, 3))
+            detached.put(T.ADDITIVE, ItemStack(tin))
+            detached.put(T.FUEL, ItemStack(Items.STICK))
+            detached.press("heat")
+            detached.close()
+            jobs[source.server]=Job(source,source.level.gameTime,cases,unattended)
             TemperAndTang.logger.info("WORKSHOP_VERIFY_STARTED: counted alloys, normal fuels, lava container, cancellation and occupied station geometry")
-        }catch(e:Exception){cases.forEach {it.fixture.close()};TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e);source.sendFailure(Component.literal(e.message?:"Workshop verification failed"))}
+        }catch(e:Exception){release(source.server);cases.forEach {it.fixture.close()};TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e);source.sendFailure(Component.literal(e.message?:"Workshop verification failed"))}
     }
     fun tick(server:MinecraftServer) {
         warming[server]?.let {(source,ready)->if(source.level.gameTime>=ready){warming.remove(server);begin(source)}}
@@ -120,6 +131,18 @@ object WorkshopVerification {
             job.cases.forEach {it.fixture.tick()}
             val elapsed = job.source.level.gameTime - job.started
             if (elapsed == 160L) {
+                val detached = CraftVerification.Fixture(job.source, "alloy_forge", job.unattended)
+                check(detached.state.data().stringOrEmpty("status") == "fuel_paused" &&
+                    detached.state.getControl("progress") == 50f) { "The closed forge did not pause as expected: ${detached.state.data()} at ${detached.state.getControl("progress")}%" }
+                detached.close()
+                val level = job.source.level
+                val state = level.getBlockState(job.unattended)
+                val saved = checkNotNull(level.getBlockEntity(job.unattended)).saveWithFullMetadata(level.registryAccess())
+                level.setBlockEntity(checkNotNull(BlockEntity.loadStatic(job.unattended, state, saved, level.registryAccess())))
+                val restored = CraftVerification.Fixture(job.source, "alloy_forge", job.unattended)
+                check(restored.state.getControl("progress") == 50f)
+                restored.put(T.FUEL, ItemStack(Items.STICK))
+                restored.close()
                 for (case in job.cases.filter { it.refill }) {
                     val fixture = case.fixture
                     val burn = WorkshopFuel.burnTime(case.fuel, fixture.context.level(), fixture.context.pos())
@@ -129,12 +152,20 @@ object WorkshopVerification {
                     fixture.put(T.FUEL, ItemStack(Items.STICK, 3))
                 }
             }
+            if (elapsed == 320L) {
+                val completed = CraftVerification.Fixture(job.source, "alloy_forge", job.unattended)
+                val result = completed.take()
+                check(result.item == TemperContent.item("bronze_ingot") && result.count == 4 && completed.take().isEmpty)
+                completed.close()
+                job.source.level.removeBlock(job.unattended, false)
+            }
             if(elapsed<1202)return
             for(case in job.cases){val f=case.fixture;val result=f.take();check(result.item==case.expected && result.count==case.count){"Unexpected alloy result: $result"};check(f.take().isEmpty){"Output could be taken twice"};check(f.state.getItem(T.STOCK).isEmpty && f.state.getItem(T.ADDITIVE).isEmpty){"Alloy inputs not consumed exactly"}}
             jobs.remove(server);job.cases.forEach {it.fixture.close()}
+            release(server)
             TemperAndTang.logger.info("WORKSHOP_VERIFY_PASSED: eleven timed batches including raw iron/tin/silver and silver ore refining; both carbon types; wood/stick/block/blaze/lava fuels; bucket returned; direct netherite; no duplicate output; cancellation; four-facing multiblocks")
             job.source.sendSuccess({Component.literal("Workshop verification passed.")},false)
-        }catch(e:Exception){jobs.remove(server);job.cases.forEach {it.fixture.close()};TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e)}
+        }catch(e:Exception){jobs.remove(server);job.cases.forEach {it.fixture.close()};job.source.level.removeBlock(job.unattended, false);release(server);TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e)}
     }
     fun stop(server:MinecraftServer){release(server);warming.remove(server);jobs.remove(server)?.cases?.forEach {it.fixture.close()}}
     private fun geometry(source:CommandSourceStack){

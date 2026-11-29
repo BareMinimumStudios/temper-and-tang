@@ -183,6 +183,7 @@
   "temperandtang.short.hide": "H hide",
   "temperandtang.short.header": "%s \u00b7 %s/4 \u2014 %s  [%s]",
   "temperandtang.short.take": "Take your finished equipment.",
+  "temperandtang.short.take_cooled": "Take the cooled workpiece.",
   "temperandtang.short.pay": "Click the result to finish \u00b7 %s XP levels.",
   "temperandtang.short.xp_missing": "Need %s XP levels to finish.",
   "temperandtang.short.strike": "%s on %s \u00b7 %s/%s blows \u00b7 %s%% accuracy",

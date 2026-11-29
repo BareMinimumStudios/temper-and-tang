@@ -12,7 +12,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- The Charcoal Hearth and both alloy forges consume fuel as they work and resume when refueled.
+- The Charcoal Hearth and both alloy forges consume fuel as they work and keep running with the workshop closed. Refueling resumes paused batches.
 
 ### Fixed
 

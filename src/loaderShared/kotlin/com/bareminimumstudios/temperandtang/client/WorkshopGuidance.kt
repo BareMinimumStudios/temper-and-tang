@@ -55,6 +55,7 @@ object WorkshopGuidance {
             working->Component.translatable("temperandtang.short.strike",key("SPACE"),WorkshopText.style(Component.translatable("temperandtang.guide.green"),WorkshopText.BENEFIT),WorkshopText.number(state.getControl("progress").toInt()),WorkshopText.number(required),WorkshopText.accuracy(state.getControl("accuracy").toInt()))
             action=="heat" && status=="heating" || action=="quench" && status=="quenching"->Component.translatable("temperandtang.short.progress",WorkshopText.number(state.getControl("progress").toInt()))
             status=="ready" && data.booleanOrFalse("refining_failed")->Component.translatable("temperandtang.short.refining_failed")
+            status=="ready_cold"->Component.translatable("temperandtang.short.take_cooled")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
             action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")
             action=="quench" && status=="stock"->Component.translatable("temperandtang.short.workpiece")
@@ -67,7 +68,7 @@ object WorkshopGuidance {
         }
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text=Component.empty().append(WorkshopText.style(header,WorkshopText.MUTED)).append(Component.literal("\n")).append(WorkshopText.style(message,color))
-        val busy=working || status in listOf("heating","quenching","ready","fuel_paused") || paid || waiting
+        val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
         if(working && action=="strike" && data.booleanOrFalse("precision_refining"))text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.refining_accuracy",WorkshopText.number(data.intOrZero("refining_accuracy"))),WorkshopText.MUTED))
         if(working && action=="finish")text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get())),WorkshopText.MUTED))
         if(!busy) {

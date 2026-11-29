@@ -473,7 +473,7 @@ object CraftVerification {
         run(ItemStack(TemperContent.item("bronze_blend"),4),ItemStack.EMPTY,bronze,4)
         run(ThermalState.heated(ItemStack(Items.IRON_INGOT),level),ItemStack(Items.CHARCOAL),steel,1)
         val closed=make();closed.put(T.STOCK,ItemStack(Items.COPPER_INGOT,3));closed.put(T.ADDITIVE,ItemStack(tin));closed.put(T.FUEL,ItemStack(Items.COAL));closed.press("heat");closed.close()
-        check(closed.count(Items.COPPER_INGOT)==3 && closed.count(tin)==1 && closed.count(bronze)==0 && closed.count(Items.COAL)==0)
+        check(closed.state.getItem(T.STOCK).count==3 && closed.state.getItem(T.ADDITIVE).count==1 && closed.take().isEmpty)
         val changed=make();changed.put(T.STOCK,ItemStack(Items.COPPER_INGOT,3));changed.put(T.ADDITIVE,ItemStack(tin));changed.put(T.FUEL,ItemStack(Items.COAL));changed.press("heat");changed.put(T.ADDITIVE,ItemStack(Items.CHARCOAL))
         val missing=make();missing.put(T.STOCK,ItemStack(Items.COPPER_INGOT,3));missing.put(T.ADDITIVE,ItemStack(tin));missing.press("heat");check(missing.state.getControl("progress")==0f && missing.take().isEmpty)
         val collected=mutableSetOf<Fixture>();val start=level.gameTime
