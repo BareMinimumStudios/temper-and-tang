@@ -52,7 +52,7 @@ def artifacts():
             for name in ("AlloyRecipe", "AlloyRecipes", "HearthProcesses"):
                 assert f"com/bareminimumstudios/temperandtang/smithing/{name}.class" in files
             assert "com/bareminimumstudios/temperandtang/content/WorkshopCatalog.class" in files
-            for name in ("bronze_alloy", "steel_alloy", "smithing_tongs_from_bronze"):
+            for name in ("bronze_alloy", "steel_alloy", "smithing_tongs_from_bronze", "wooden_tongs"):
                 assert f"data/temperandtang/recipe/{name}.json" in files
             for metal in ("tin", "bronze", "steel"):
                 for part in ("pickaxe", "helmet", "sword"):

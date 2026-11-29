@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "temperandtang:smithing_tongs"
+    "temperandtang:smithing_tongs",
+    "temperandtang:wooden_tongs"
   ]
 }

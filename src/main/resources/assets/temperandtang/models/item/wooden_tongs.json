@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:item/smithing_tongs",
+  "textures": {
+    "1": "minecraft:block/oak_planks"
+  }
+}

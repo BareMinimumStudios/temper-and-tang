@@ -43,6 +43,7 @@ object TemperContent {
         "blank_blueprint" to { Item(itemProperties("blank_blueprint")) },
         "smithing_blueprint" to { Item(itemProperties("smithing_blueprint").stacksTo(1)) },
         "smithing_tongs" to { SmithingTongsItem(itemProperties("smithing_tongs").durability(256).stacksTo(1)) },
+        "wooden_tongs" to { SmithingTongsItem(itemProperties("wooden_tongs").durability(24).stacksTo(1), wooden = true) },
         "smithing_hammer" to { SmithingHammerItem(itemProperties("smithing_hammer").durability(384).stacksTo(1)) },
         "tempering_compound" to { FinishingMaterialItem(Finish.TEMPERED, itemProperties("tempering_compound")) },
         "honing_compound" to { FinishingMaterialItem(Finish.KEEN, itemProperties("honing_compound")) },

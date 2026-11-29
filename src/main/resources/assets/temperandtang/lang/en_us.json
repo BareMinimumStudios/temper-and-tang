@@ -79,6 +79,7 @@
   "temperandtang.thermal.cooled_ready": "Take the cooled workpiece and empty bucket. Continue with polishing or finishing.",
   "temperandtang.thermal.tooltip.native_hot": "Hot metal: hold Smithing Tongs and work promptly.",
   "item.temperandtang.smithing_tongs": "Smithing Tongs",
+  "item.temperandtang.wooden_tongs": "Wooden Tongs",
   "temperandtang.tooltip.tongs": "Hold in either hand to handle hot metal safely.",
   "temperandtang.tooltip.tongs_wear": "Uses 1 durability per %s seconds of handling, regardless of stack count.",
   "temperandtang.thermal.burn_warning": "Hot metal! Hold Smithing Tongs in either hand.",
