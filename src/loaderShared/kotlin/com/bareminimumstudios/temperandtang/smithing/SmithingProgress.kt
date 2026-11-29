@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.keys
+import com.bareminimumstudios.temperandtang.platform.longOrZero
+
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.MinecraftServer
@@ -18,8 +22,8 @@ class SmithingProgress : SavedData() {
     }
     companion object {
         fun load(tag:CompoundTag,provider:HolderLookup.Provider)=SmithingProgress().also {data->
-            val entries=tag.getCompound("experience")
-            entries.allKeys.forEach {key->runCatching {UUID.fromString(key)}.getOrNull()?.let {data.experience[it]=entries.getLong(key).coerceIn(0,1_000_000_000L)}}
+            val entries=tag.compoundOrEmpty("experience")
+            entries.keys().forEach {key->runCatching {UUID.fromString(key)}.getOrNull()?.let {data.experience[it]=entries.longOrZero(key).coerceIn(0,1_000_000_000L)}}
         }
         fun get(server:MinecraftServer):SmithingProgress=server.overworld().dataStorage.computeIfAbsent(Factory(::SmithingProgress,::load,null),"temperandtang_smithing")
     }

@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.itemById
+
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.mojang.authlib.GameProfile
 import java.util.UUID
@@ -30,8 +32,8 @@ object RangedVerification {
         check(RangedCraftsmanship.chargingSeconds(2f,vanilla)==2f)
         val id=ResourceLocation.fromNamespaceAndPath("magistuarmory","heavy_crossbow")
         if(!BuiltInRegistries.ITEM.containsKey(id) || !TemperAndTang.config.epicKnights.get())return
-        val raw=ItemStack(BuiltInRegistries.ITEM.get(id));check(GearSupport.supported(raw))
-        check(!GearSupport.supported(ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("magistuarmory","longbow")))))
+        val raw=ItemStack(itemById(id));check(GearSupport.supported(raw))
+        check(!GearSupport.supported(ItemStack(itemById(ResourceLocation.fromNamespaceAndPath("magistuarmory","longbow")))))
         check(RangedCraftsmanship.damageMultiplier(raw)==1.0)
         val owner=object:Player(level,BlockPos(0,500,0),0f,GameProfile(UUID.randomUUID(),"RangedFixture")) {
             override fun isSpectator()=false

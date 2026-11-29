@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.armorSlot
+import com.bareminimumstudios.temperandtang.platform.isStarterEquipment
+import com.bareminimumstudios.temperandtang.platform.isTieredEquipment
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
 import net.minecraft.core.component.DataComponents
@@ -14,7 +18,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers
 object GearSupport {
     val INCLUDED=TagKey.create(Registries.ITEM,TemperAndTang.id("forgeable_equipment"))
     val EXCLUDED=TagKey.create(Registries.ITEM,TemperAndTang.id("excluded_equipment"))
-    fun armor(stack:ItemStack)=stack.item is ArmorItem && stack.item !is AnimalArmorItem
+    fun armor(stack:ItemStack)=stack.armorSlot()!=null
     fun ranged(stack:ItemStack)=stack.item is CrossbowItem && (BuiltInRegistries.ITEM.getKey(stack.item).toString()=="magistuarmory:heavy_crossbow" || stack.`is`(INCLUDED))
     fun weapon(stack:ItemStack)=ranged(stack) || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY).modifiers().any {it.attribute()==Attributes.ATTACK_DAMAGE && it.modifier().amount()>0}
     fun supported(stack:ItemStack):Boolean {
@@ -26,10 +30,9 @@ object GearSupport {
         if(stack.`is`(INCLUDED))return true
         if(id.path.startsWith("wooden_") || id.path.startsWith("stone_"))return false
         val item=stack.item
-        if(item is TieredItem && item.tier in listOf(Tiers.WOOD,Tiers.STONE))return false
-        if(item is ArmorItem && item.material==ArmorMaterials.LEATHER)return false
+        if(stack.isStarterEquipment())return false
         if(id.toString() in setOf("minecraft:turtle_helmet","minecraft:wolf_armor"))return false
-        return ranged(stack) || item is TieredItem || armor(stack) || weapon(stack) || item is ShieldItem || stack.`is`(TemperAndTangApi.FINISHABLE_WEAPONS) || TemperAndTangApi.acceptsCustom(stack)
+        return ranged(stack) || stack.isTieredEquipment() || armor(stack) || weapon(stack) || item is ShieldItem || stack.`is`(TemperAndTangApi.FINISHABLE_WEAPONS) || TemperAndTangApi.acceptsCustom(stack)
     }
     fun steelCore(stack:ItemStack):Boolean {
         val id=BuiltInRegistries.ITEM.getKey(stack.item)

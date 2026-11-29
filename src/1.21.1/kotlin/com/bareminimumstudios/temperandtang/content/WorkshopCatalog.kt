@@ -45,7 +45,7 @@ object WorkshopCatalog {
     }
     val items:Map<String,()->Item> = buildMap {
         for((name,tier) in listOf("tin" to TinTier,"bronze" to BronzeTier,"steel" to SteelTier)) {
-            if(name!="bronze")put("${name}_sword") {SwordItem(tier,Item.Properties().attributes(SwordItem.createAttributes(tier,3,-2.4f)))}
+            put("${name}_sword") {SwordItem(tier,Item.Properties().attributes(SwordItem.createAttributes(tier,3,-2.4f)))}
             put("${name}_pickaxe") {PickaxeItem(tier,Item.Properties().attributes(PickaxeItem.createAttributes(tier,1f,-2.8f)))}
             put("${name}_axe") {AxeItem(tier,Item.Properties().attributes(AxeItem.createAttributes(tier,6f,-3.1f)))}
             put("${name}_shovel") {ShovelItem(tier,Item.Properties().attributes(ShovelItem.createAttributes(tier,1.5f,-3f)))}

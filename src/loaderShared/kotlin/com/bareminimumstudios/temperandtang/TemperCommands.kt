@@ -1,5 +1,8 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.itemById
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.CraftRules
 import com.bareminimumstudios.temperandtang.smithing.Finish
@@ -13,7 +16,6 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -77,7 +79,7 @@ object TemperCommands {
             check(!result.isEmpty) { "No result for $finish" }
             check(result.damageValue == original.damageValue) { "Finishing repaired damage" }
             check(result.get(DataComponents.CUSTOM_NAME) == original.get(DataComponents.CUSTOM_NAME)) { "Custom name lost" }
-            check(result.get(DataComponents.CUSTOM_DATA)?.copyTag()?.getString("other_mod") == "preserved") { "Foreign data lost" }
+            check(result.get(DataComponents.CUSTOM_DATA)?.copyTag()?.stringOrEmpty("other_mod") == "preserved") { "Foreign data lost" }
             check(result.get(DataComponents.ENCHANTMENTS) == original.get(DataComponents.ENCHANTMENTS)) { "Enchantment lost" }
             check(result.get(DataComponents.MAX_DAMAGE) == FinishRules.maximumDurability(original.getOrDefault(DataComponents.MAX_DAMAGE, original.maxDamage), FinishRules.effect(finish, TemperAndTang.config.balance())))
             val ops = source.server.registryAccess().createSerializationContext(JsonOps.INSTANCE)
@@ -95,7 +97,7 @@ object TemperCommands {
         }
         if (TemperAndTang.modLoaded("simplyswords") && TemperAndTang.config.simplySwords.get()) {
             val swordId = ResourceLocation.fromNamespaceAndPath("simplyswords", "iron_longsword")
-            val sword = ItemStack(BuiltInRegistries.ITEM.get(swordId))
+            val sword = ItemStack(itemById(swordId))
             check(WeaponFinishes.accepts(sword)) { "Simply Swords weapon not accepted" }
             TemperAndTang.logger.info("TEMPER_COMPAT_VERIFY_PASSED: Simply Swords acceptance through standalone equipment support")
         }

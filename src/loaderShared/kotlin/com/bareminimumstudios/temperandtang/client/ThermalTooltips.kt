@@ -1,5 +1,12 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.decodeStack
+
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.longOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.smithing.*
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
@@ -14,18 +21,18 @@ object ThermalTooltips {
         lines.removeAll {(it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.")==true}
         val level=Minecraft.getInstance().level?:return
         if(ThermalState.hot(stack,level)) {
-            val seconds=((ThermalState.data(stack).getLong("hot_until")-level.gameTime+19)/20).coerceAtLeast(0)
+            val seconds=((ThermalState.data(stack).longOrZero("hot_until")-level.gameTime+19)/20).coerceAtLeast(0)
             lines.add(WorkshopText.style(Component.translatable("temperandtang.short.hot_item",WorkshopText.number(seconds)),WorkshopText.STAGE))
         }
         if(ThermalState.blank(stack))lines.add(Component.translatable("temperandtang.short.unquenched").withStyle(ChatFormatting.GRAY))
         if(ThermalState.blank(stack) && !details){lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED));return}
-        val shown=if(ThermalState.blank(stack))ItemStack.parseOptional(level.registryAccess(),ThermalState.data(stack).getCompound("weapon"))else stack
+        val shown=if(ThermalState.blank(stack))decodeStack(level.registryAccess(),ThermalState.data(stack).compoundOrEmpty("weapon"))else stack
         val grade=Craftsmanship.grade(shown)
         if(grade!=null) {
             val color=when(grade) {CraftGrade.ROUGH->0xA29A91;CraftGrade.SERVICEABLE->0xE4E2DB;CraftGrade.FINE->0x7FC78C;CraftGrade.SUPERIOR->0x69B8EB;CraftGrade.MASTERWORK->0xE6BC63}
             lines.add(WorkshopText.style(Component.translatable("temperandtang.quality."+grade.key),color))
         }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").withStyle(ChatFormatting.DARK_GRAY))
-        val finish=Finish.entries.firstOrNull {it.key==Craftsmanship.root(shown).getString("finish")}
+        val finish=Finish.entries.firstOrNull {it.key==Craftsmanship.root(shown).stringOrEmpty("finish")}
         if(finish!=null)lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish",
             WorkshopText.style(Component.translatable("temperandtang.finish_name."+finish.key),WorkshopText.QUANTITY),
             Component.translatable("temperandtang.finish_benefit."+finish.key)),WorkshopText.MUTED).withStyle {it.withItalic(false)})
@@ -36,8 +43,8 @@ object ThermalTooltips {
         if(details && GearSupport.ranged(shown) && (grade!=null || Craftsmanship.root(shown).contains("finish")))lines.add(WorkshopDescriptions.ranged(shown))
         if(details && grade!=null) {
             val craft=Craftsmanship.data(shown)
-            lines.add(Component.translatable("temperandtang.craft.item_accuracy",craft.getInt("accuracy")/10).withStyle(ChatFormatting.GRAY))
-            lines.add(Component.translatable("temperandtang.craft.maker",craft.getString("maker"),craft.getInt("mastery")).withStyle(ChatFormatting.GRAY))
+            lines.add(Component.translatable("temperandtang.craft.item_accuracy",craft.intOrZero("accuracy")/10).withStyle(ChatFormatting.GRAY))
+            lines.add(Component.translatable("temperandtang.craft.maker",craft.stringOrEmpty("maker"),craft.intOrZero("mastery")).withStyle(ChatFormatting.GRAY))
         }
         if(Blueprints.filled(stack)) {
             lines.add(Component.translatable("temperandtang.short.reusable").withStyle(ChatFormatting.GRAY))

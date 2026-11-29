@@ -129,11 +129,11 @@ tasks.matching { !modern && it.name.startsWith("accessWidenFabric1211") }.config
 kotlin {
     jvmToolchain(javaVersion)
     sourceSets.named("fabric$targetSuffix") {
-        kotlin.srcDirs("src/fabric/1.21.1/kotlin", "src/loaderShared/kotlin", "src/$minecraftTarget/kotlin")
+        kotlin.srcDirs("src/fabric/$minecraftTarget/kotlin", "src/loaderShared/kotlin", "src/$minecraftTarget/kotlin")
         if (modern) kotlin.exclude("**/TemperEmiPlugin.kt")
     }
     sourceSets.named("neoforge$targetSuffix") {
-        kotlin.srcDirs("src/neoforge/1.21.1/kotlin", "src/loaderShared/kotlin", "src/$minecraftTarget/kotlin")
+        kotlin.srcDirs("src/neoforge/$minecraftTarget/kotlin", "src/loaderShared/kotlin", "src/$minecraftTarget/kotlin")
         if (modern) kotlin.exclude("**/TemperEmiPlugin.kt")
     }
     @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
@@ -151,4 +151,37 @@ tasks.withType<Test>().configureEach { useJUnitPlatform() }
 tasks.withType<Jar>().matching { it.name == "fabric${targetSuffix}Jar" || it.name == "neoforge${targetSuffix}Jar" }.configureEach {
     from(rootProject.file("LICENSE")) { into("META-INF/licenses"); rename { "temperandtang-LICENSE" } }
     from(rootProject.file("THIRD_PARTY_NOTICES.txt")) { into("META-INF/licenses") }
+}
+
+// Build 26.3 item and equipment definitions from the shared models and textures.
+if (modern) {
+    val assets = layout.projectDirectory.dir("src/main/resources/assets/temperandtang")
+    val generated = layout.buildDirectory.dir("generated/modernEquipment")
+    val generateEquipmentAssets by tasks.registering {
+        inputs.dir(assets.dir("models/item"))
+        inputs.dir(assets.dir("textures/models/armor"))
+        outputs.dir(generated)
+        doLast {
+            val root = generated.get().dir("assets/temperandtang").asFile
+            val items = root.resolve("items").apply { mkdirs() }
+            val equipment = root.resolve("equipment").apply { mkdirs() }
+            assets.dir("models/item").asFile.listFiles().orEmpty().filter { it.extension == "json" }.forEach { model ->
+                val id = model.nameWithoutExtension
+                items.resolve(model.name).writeText(
+                    """{"model":{"type":"minecraft:model","model":"temperandtang:item/$id"}}""" + "\n"
+                )
+            }
+            for (metal in listOf("tin", "bronze", "steel")) {
+                equipment.resolve("$metal.json").writeText(
+                    """{"layers":{"humanoid":[{"texture":"temperandtang:$metal"}],"humanoid_leggings":[{"texture":"temperandtang:$metal"}]}}""" + "\n"
+                )
+                for ((layer, source) in listOf("humanoid" to 1, "humanoid_leggings" to 2)) {
+                    val texture = root.resolve("textures/entity/equipment/$layer/$metal.png")
+                    texture.parentFile.mkdirs()
+                    assets.file("textures/models/armor/${metal}_layer_$source.png").asFile.copyTo(texture, overwrite = true)
+                }
+            }
+        }
+    }
+    sourceSets.main { resources.srcDir(generateEquipmentAssets) }
 }

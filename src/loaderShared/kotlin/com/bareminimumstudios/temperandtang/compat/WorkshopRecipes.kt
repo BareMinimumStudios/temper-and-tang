@@ -1,10 +1,11 @@
 package com.bareminimumstudios.temperandtang.compat
+
+import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.GearSupport
 import com.bareminimumstudios.temperandtang.smithing.WorkshopPlans
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import net.minecraft.core.registries.BuiltInRegistries
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.ItemStack
 
@@ -37,7 +38,7 @@ object WorkshopRecipes {
             if(type !in listOf("minecraft:crafting_shaped","minecraft:crafting_shapeless"))continue
             val output=recipe.getAsJsonObject("result")?:continue
             val item=ResourceLocation.tryParse(output.get("id")?.asString?:continue)?:continue
-            val stack=ItemStack(BuiltInRegistries.ITEM.get(item),output.get("count")?.asInt?:1)
+            val stack=ItemStack(itemById(item),output.get("count")?.asInt?:1)
             if(!GearSupport.supported(stack))continue
             val ingredients=if(recipe.has("key"))recipe.getAsJsonObject("key").entrySet().map {it.value} else recipe.getAsJsonArray("ingredients")?.toList()?:continue
             if(ingredients.none(::workable))continue
@@ -53,7 +54,7 @@ object WorkshopRecipes {
         val tag=obj.get("tag")?.asString
         if(tag!=null)return tag.startsWith("c:ingots/") || tag.startsWith("c:plates/") || tag.startsWith("c:nuggets/") || tag=="c:gems/diamond" || tag=="temperandtang:heatable_stock" || tag in setOf("magistuarmory:small_plates/steel","magistuarmory:chains/steel","magistuarmory:chainmails/steel","magistuarmory:rings/steel","magistuarmory:lamellar_rows/steel")
         val id=ResourceLocation.tryParse(obj.get("item")?.asString?:return false)?:return false
-        val stack=ItemStack(BuiltInRegistries.ITEM.get(id))
+        val stack=ItemStack(itemById(id))
         return GearSupport.supported(stack) || WorkshopPlans.stock(stack) || id.toString() in setOf("minecraft:iron_ingot","minecraft:gold_ingot","minecraft:diamond","minecraft:netherite_ingot")
     }
 }

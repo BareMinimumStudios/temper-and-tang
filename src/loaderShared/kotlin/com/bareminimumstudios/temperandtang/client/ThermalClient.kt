@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
+import com.bareminimumstudios.temperandtang.platform.itemById
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
@@ -7,7 +11,6 @@ import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.pockyl.diegesis.api.client.*
 import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -47,7 +50,7 @@ object ThermalClient {
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             patterns?.let {if(it.open)return it.key(keyCode)}
-            if(action=="strike" && keyCode==GLFW.GLFW_KEY_F && view.isFocused && view.state().data().getString("status")!="work" && view.state().getOutput("result").isEmpty && !view.state().data().getBoolean("reforging")) {
+            if(action=="strike" && keyCode==GLFW.GLFW_KEY_F && view.isFocused && view.state().data().stringOrEmpty("status")!="work" && view.state().getOutput("result").isEmpty && !view.state().data().booleanOrFalse("reforging")) {
                 patterns=PatternPicker(view);view.showOverlay(patterns!!);return true
             }
             if(keyCode==GLFW.GLFW_KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
@@ -71,12 +74,12 @@ object ThermalClient {
             val ready=!visibleState.getOutput("result").isEmpty
             view.node("result").ifPresent {it.setVisible(ready)}
             if(action=="strike") {
-                val reforging=visibleState.data().getBoolean("reforging")
+                val reforging=visibleState.data().booleanOrFalse("reforging")
                 for(i in 0..8)view.node("grid_"+i).ifPresent {it.setVisible(!reforging && !ready)}
                 view.node("gear").ifPresent {it.setVisible(reforging && !ready)}
                 view.node("flux").ifPresent {it.setVisible(reforging)}
                 for(key in listOf("previous","next","category","scribe","blueprint"))view.node(key).ifPresent {it.setVisible(!reforging && !ready)}
-                val working=visibleState.data().getString("status")=="work"
+                val working=visibleState.data().stringOrEmpty("status")=="work"
                 for(key in listOf("previous","next","category","scribe","mode"))view.node(key).ifPresent {it.setVisible(!ready && !working && (key=="mode" || !reforging))}
                 for(key in listOf("timing_rail","timing_band","timing_marker"))view.node(key).ifPresent {it.setVisible(working && !ready)}
                 view.node("timing_band").ifPresent {it.scaleTo(RhythmTrack.bandWidth(view.state().getControl("perfect_window").coerceAtLeast(1f))/2f,0.05f)}
@@ -86,7 +89,7 @@ object ThermalClient {
                 view.node("blueprint").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("blank_blueprint"))))}
             } else {
                 view.node("stock").ifPresent {it.setVisible(!ready)}
-                val status=visibleState.data().getString("status")
+                val status=visibleState.data().stringOrEmpty("status")
                 if(action=="heat") {
                     val furnace=view.node("furnace_body").isPresent
                     view.node("fuel").ifPresent {it.setVisible(!furnace || status!="heating")}
@@ -108,10 +111,10 @@ object ThermalClient {
             }
             if(action!="strike")return
             for(i in 0..8) {
-                val id=data.getString("ghost_"+i)
+                val id=data.stringOrEmpty("ghost_"+i)
                 if(ghostIds[i]==id)continue
                 ghostIds[i]=id
-                val ghost=ResourceLocation.tryParse(id)?.let { ItemStack(BuiltInRegistries.ITEM.get(it)) }
+                val ghost=ResourceLocation.tryParse(id)?.let { ItemStack(itemById(it)) }
                 view.node("grid_"+i).ifPresent { it.setGhostItems(if(ghost==null || ghost.isEmpty) emptyList() else listOf(ghost)) }
             }
 

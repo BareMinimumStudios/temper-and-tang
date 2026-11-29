@@ -1,5 +1,11 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.decodeStack
+import com.bareminimumstudios.temperandtang.platform.encodeStack
+
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.mojang.authlib.GameProfile
@@ -30,7 +36,7 @@ object HotHandlingVerification {
         fun hot(count:Int=8)=ThermalState.heated(ItemStack(Items.IRON_INGOT,count),level)
         fun expired(stack:ItemStack):ItemStack=stack.copy().also {
             val all=it.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag()
-            all.getCompound("temperandtang").getCompound("thermal").putLong("hot_until",(level.gameTime-1).coerceAtLeast(1))
+            all.compoundOrEmpty("temperandtang").compoundOrEmpty("thermal").putLong("hot_until",(level.gameTime-1).coerceAtLeast(1))
             it.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
         }
         check(HotMetalHandling.isTongs(tongs())) { "Own tongs tag is not bound" }
@@ -62,7 +68,7 @@ object HotHandlingVerification {
         HotMetalHandling.process(cold)
         val result=cold.inventory.getItem(1)
         check(!ThermalState.hot(result,level) && !ThermalState.pending(result) && result.damageValue==7 && result.hoverName.string=="Cooling preservation")
-        check(result.get(DataComponents.CUSTOM_DATA)?.copyTag()?.getString("foreign_mod")=="keep")
+        check(result.get(DataComponents.CUSTOM_DATA)?.copyTag()?.stringOrEmpty("foreign_mod")=="keep")
         check(cold.inventoryMenu.carried.count==8 && !ThermalState.hot(cold.inventoryMenu.carried,level) && cold.health==cold.maxHealth)
         val blank=player();blank.inventory.setItem(1,expired(ThermalState.unquenched(ItemStack(Items.IRON_SWORD),level)))
         HotMetalHandling.process(blank)
@@ -70,7 +76,7 @@ object HotHandlingVerification {
         val breaking=player();breaking.inventory.setItem(1,hot());breaking.setItemSlot(EquipmentSlot.OFFHAND,tongs().also {it.damageValue=it.maxDamage-1})
         HotMetalHandling.process(breaking);check(breaking.offhandItem.isEmpty && breaking.health==breaking.maxHealth)
         val repaired=tongs();check(repaired.item.isValidRepairItem(repaired,ItemStack(Items.IRON_INGOT)))
-        val saved=ItemStack.parseOptional(level.registryAccess(),tongs().also {it.damageValue=17}.save(level.registryAccess()) as CompoundTag)
+        val saved=decodeStack(level.registryAccess(),tongs().also {it.damageValue=17}.encodeStack(level.registryAccess()) as CompoundTag)
         check(saved.damageValue==17 && HotMetalHandling.isTongs(saved))
         TemperAndTang.logger.info("TEMPER_HANDLING_VERIFY_PASSED: owned main/offhand tongs, stack/cursor protection, bounded wear/burns, immunity, cooling, blank preservation, repair and persistence")
     }

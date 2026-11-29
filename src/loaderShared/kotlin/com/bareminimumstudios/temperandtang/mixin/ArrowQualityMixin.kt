@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.mixin
 
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
+
 import com.bareminimumstudios.temperandtang.smithing.RangedCraftsmanship
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.projectile.AbstractArrow
@@ -26,6 +28,6 @@ abstract class ArrowQualityMixin {
     @Inject(method=["readAdditionalSaveData"],at=[At("TAIL")])
     private fun temperLoad(tag:CompoundTag,ci:CallbackInfo) {
         // Legacy projectiles already contain their final damage; never multiply a restored arrow again.
-        temperPowerApplied=!tag.contains("temperandtang_power_applied") || tag.getBoolean("temperandtang_power_applied")
+        temperPowerApplied=!tag.contains("temperandtang_power_applied") || tag.booleanOrFalse("temperandtang_power_applied")
     }
 }

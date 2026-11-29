@@ -1,5 +1,8 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.platform.longOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
 import com.bareminimumstudios.temperandtang.content.TemperContent
@@ -221,7 +224,7 @@ object ThermalStations {
             for(key in listOf("progress","clean","accuracy","misses","beat","target","phase","last_score"))s.state().setControl(key,0f)
         }
         private fun refresh(s:StationContext) {
-            val previous=plan()?.id?:ResourceLocation.tryParse(s.state().data().getString("pattern_id"))
+            val previous=plan()?.id?:ResourceLocation.tryParse(s.state().data().stringOrEmpty("pattern_id"))
             plans=WorkshopPlans.forming(s.level())
             index=plans.indexOfFirst {it.id==previous}.takeIf {it>=0}?:plans.indexOfFirst {it.id==TemperAndTang.id("bronze_sword")}.takeIf {it>=0}?:0
             reset(s)
@@ -273,7 +276,7 @@ object ThermalStations {
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
             if(action=="select_pattern") {
                 if(s.isClientSide || !active() || player.isSpectator || reforgeMode || work!=null || !s.state().getItem(WORKPIECE).isEmpty)return
-                val chosen=plans.indexOfFirst {it.id.toString()==data.getString("pattern")}
+                val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
                 if(chosen<0 || !plans[chosen].current(s.level()))return
                 index=chosen;category=0;reset(s);updateOutputs(s);return
             }
@@ -355,7 +358,7 @@ object ThermalStations {
             })reset(s)
             for (slot in shapingStockSlots) {
                 val stack=s.state().getItem(slot)
-                if(ThermalState.data(stack).getLong("hot_until")>0 && !ThermalState.hot(stack,s.level())) {s.state().setItem(slot,ThermalState.airCooled(stack,s.level()));reset(s)}
+                if(ThermalState.data(stack).longOrZero("hot_until")>0 && !ThermalState.hot(stack,s.level())) {s.state().setItem(slot,ThermalState.airCooled(stack,s.level()));reset(s)}
             }
             if(status(s)!="work" && s.state().getItem(WORKPIECE).isEmpty && work!=null)reset(s)
             work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,player(s)))
@@ -430,7 +433,7 @@ object ThermalStations {
                         sound(s,SoundEvents.BUCKET_EMPTY,0.4f,0.9f)
                     } else reset(s)
                 } else s.state().setControl("progress",100f*(s.level().gameTime-start).toFloat()/(end-start).toFloat())
-            } else if (!completed && ThermalState.data(stock).getLong("hot_until")>0 && !ThermalState.hot(stock,s.level())) {
+            } else if (!completed && ThermalState.data(stock).longOrZero("hot_until")>0 && !ThermalState.hot(stock,s.level())) {
                 s.state().setItem(STOCK,ThermalState.airCooled(stock,s.level()))
             }
             updateOutputs(s)

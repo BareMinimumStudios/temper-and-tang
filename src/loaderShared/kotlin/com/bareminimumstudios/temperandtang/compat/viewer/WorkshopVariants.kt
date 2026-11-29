@@ -1,4 +1,6 @@
 package com.bareminimumstudios.temperandtang.compat.viewer
+
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.smithing.*
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.component.DataComponents
@@ -11,7 +13,7 @@ object WorkshopVariants {
     fun key(stack:ItemStack)=if(Blueprints.filled(stack))Blueprints.pattern(stack)else if(ironFamily(stack) && CraftMaterials.recorded(stack)==ForgeMaterial.STEEL)"steel_core"else "normal"
     fun steel(stack:ItemStack):ItemStack {
         val result=CraftMaterials.stamp(stack,ForgeMaterial.STEEL)
-        val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.getCompound("temperandtang")
+        val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.compoundOrEmpty("temperandtang")
         root.putInt("origin_durability",stack.maxDamage);all.put("temperandtang",root);result.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
         return GearStats.rebuild(result)
     }

@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.content.*
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
@@ -47,7 +49,7 @@ object WorkshopVerification {
                 cases+=Case(f,expected,count,duration,fuel.copy())
                 check(f.type.schema().slotGroups().getValue("stock").rules().accepts().test(primary)){"Stock slot rejects valid $station input: $primary"}
                 f.put(T.STOCK,primary);f.put(T.ADDITIVE,additive);f.put(T.FUEL,fuel);f.press("heat")
-                check(f.state.data().getString("status")=="heating"){"$station rejected fuel/recipe: ${f.state.data()}"}
+                check(f.state.data().stringOrEmpty("status")=="heating"){"$station rejected fuel/recipe: ${f.state.data()}"}
                 val remaining=f.state.getItem(T.FUEL)
                 val remainder=WorkshopFuel.remainder(fuel)
                 check(if(remainder.isEmpty)remaining.count==fuel.count-WorkshopFuel.cost(fuel,duration) else ItemStack.isSameItemSameComponents(remaining,remainder)){"Fuel count/container lost"}

@@ -1,5 +1,12 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
+import com.bareminimumstudios.temperandtang.platform.floatOrZero
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.itemById
+import com.bareminimumstudios.temperandtang.platform.longOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.CraftMaterials
@@ -50,7 +57,7 @@ class HammerPresentation(private val finishing:Boolean) {
     private fun surface(view:StationView):Float=if(finishing)14.4f else if(view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.4f else 16.4f
     private var lastTimingProbe=0
     private fun acknowledgeTiming(view:StationView) {
-        val nonce=view.state().data().getInt("timing_probe")
+        val nonce=view.state().data().intOrZero("timing_probe")
         if(view.isFocused && nonce!=0 && nonce!=lastTimingProbe) {
             lastTimingProbe=nonce
             view.sendAction("timing_ack",CompoundTag().also {it.putInt("nonce",nonce)})
@@ -62,10 +69,10 @@ class HammerPresentation(private val finishing:Boolean) {
         val period=state.getControl("period").coerceAtLeast(1f)
         val rawUntil=state.getControl("target").takeIf {it>0f}?:((.5f-state.getControl("phase"))*period)
         val mc=Minecraft.getInstance()
-        val ping=if(state.data().contains("rhythm_ping"))state.data().getInt("rhythm_ping")else mc.player?.uuid?.let {mc.connection?.getPlayerInfo(it)?.latency}?:0
+        val ping=if(state.data().contains("rhythm_ping"))state.data().intOrZero("rhythm_ping")else mc.player?.uuid?.let {mc.connection?.getPlayerInfo(it)?.latency}?:0
         val until=rawUntil-RhythmLatency.ticks(ping,TemperAndTang.config.latencyCompensationTicks.get())
         if(state.getControl("target")>0f || state.getControl("phase")>0f)beatArmed=true
-        val id=state.data().getLong("rhythm_target")
+        val id=state.data().longOrZero("rhythm_target")
         if(!initialized){marker=until;initialized=true}
         else if(id!=0L && noteId!=0L && id!=noteId)marker+=(id-noteId).toFloat()
         noteId=id
@@ -74,19 +81,19 @@ class HammerPresentation(private val finishing:Boolean) {
 
     fun effect(effect:ResourceLocation,data:CompoundTag) {
         if(effect!=TemperAndTang.id("hammer_strike"))return
-        if(pending.size<40)pending.addLast(Strike(data.getFloat("pitch"),data.getBoolean("sparks"),data.getFloat("accuracy")))
+        if(pending.size<40)pending.addLast(Strike(data.floatOrZero("pitch"),data.booleanOrFalse("sparks"),data.floatOrZero("accuracy")))
     }
     fun frame(view:StationView,dt:Float) {
         acknowledgeTiming(view)
         val state=view.state();val ready=!state.getOutput("result").isEmpty
         val input=if(finishing)state.getItem(FinishingStation.WEAPON) else state.getItem(ThermalStations.GEAR)
-        val working=if(finishing)!input.isEmpty && !state.getItem(FinishingStation.HAMMER).isEmpty && WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))!=null else state.data().getString("status")=="work"
+        val working=if(finishing)!input.isEmpty && !state.getItem(FinishingStation.HAMMER).isEmpty && WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))!=null else state.data().stringOrEmpty("status")=="work"
         if(working && !wasWorking){initialized=false;sync(view)}
         if(!working){marker=0f;initialized=false;beatArmed=false}
         wasWorking=working
         if(strike==null && pending.isNotEmpty()){strike=pending.removeFirst();elapsed=0f;impacted=false}
         val show=working || busy
-        val refining=!finishing && state.data().getBoolean("precision_refining")
+        val refining=!finishing && state.data().booleanOrFalse("precision_refining")
         val refiningBed=if(view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.25f else 16f
         val contactY=if(refining)refiningBed+3f*.42f else surface(view)
         val workpieceY=if(refining)refiningBed+.42f else contactY-.15f
@@ -104,16 +111,16 @@ class HammerPresentation(private val finishing:Boolean) {
         view.node("hammer").ifPresent {it.setVisible(!show)}
         view.node("impact").ifPresent {it.moveTo(0f,contactY,0f,0f)}
         run {
-            val reforging=state.data().getBoolean("reforging")
+            val reforging=state.data().booleanOrFalse("reforging")
             val progress=state.getControl("progress").toInt()
             val visibleHits=(progress-pending.size-if(strike!=null && !impacted)1 else 0).coerceAtLeast(0)
             val existing=finishing || reforging
-            val id=if(existing && !input.isEmpty)BuiltInRegistries.ITEM.getKey(input.item).toString() else if(finishing)cachedItem else state.data().getString("target")
+            val id=if(existing && !input.isEmpty)BuiltInRegistries.ITEM.getKey(input.item).toString() else if(finishing)cachedItem else state.data().stringOrEmpty("target")
             if(id.isNotEmpty())cachedItem=id
-            val targetItem=ResourceLocation.tryParse(id)?.let {BuiltInRegistries.ITEM.get(it)}?:Items.AIR
+            val targetItem=ResourceLocation.tryParse(id)?.let {itemById(it)}?:Items.AIR
             val required=if(finishing)TemperAndTang.config.requiredStrikes.get()else state.getControl("required").toInt().coerceAtLeast(1)
             val ratio=visibleHits.toFloat()/required
-            val stage=if(existing)id else if(state.data().getBoolean("precision_refining"))"refining_billet" else when {ratio<.35f->"shaping_billet";ratio<.7f->if(WorkpieceForms.plate(targetItem))"armor_plate" else "drawn_stock";else->WorkpieceForms.model(targetItem)}
+            val stage=if(existing)id else if(state.data().booleanOrFalse("precision_refining"))"refining_billet" else when {ratio<.35f->"shaping_billet";ratio<.7f->if(WorkpieceForms.plate(targetItem))"armor_plate" else "drawn_stock";else->WorkpieceForms.model(targetItem)}
             if(!existing) {
                 val stocks=(0..8).map {state.getItem(ThermalStations.grid(it))}.filter(WorkshopPlans::metal)
                 if(stocks.isNotEmpty())workMaterial=CraftMaterials.choose(ItemStack(targetItem),stocks)
@@ -122,7 +129,7 @@ class HammerPresentation(private val finishing:Boolean) {
             }
             val key=(if(existing)"item:" else "stock:"+workMaterial.key+":")+stage
             if(key!=lastTarget){
-                val visual=if(existing)ResourceLocation.tryParse(id)?.let {Visual.ofItem(BuiltInRegistries.ITEM.get(it))} else Visual.ofModel(TemperAndTang.id("diegesis/materials/"+workMaterial.key+"/"+stage)).asEmissive()
+                val visual=if(existing)ResourceLocation.tryParse(id)?.let {Visual.ofItem(itemById(it))} else Visual.ofModel(TemperAndTang.id("diegesis/materials/"+workMaterial.key+"/"+stage)).asEmissive()
                 visual?.let {v->view.node("workpiece_display").ifPresent {it.setVisual(v.withAnchor(Vector3f(8f,8f,8f)));it.rotateTo(if(existing)0f else -90f,0f,0f,0f)}}
                 lastTarget=key
             }
@@ -205,10 +212,10 @@ class QuenchPresentation {
     val busy get()=elapsed>=0f && elapsed<duration
     fun effect(effect:ResourceLocation,data:CompoundTag) {
         if(effect!=TemperAndTang.id("quench_started"))return
-        elapsed=0f;duration=(data.getInt("ticks")/20f).coerceAtLeast(.5f);hiss=false
+        elapsed=0f;duration=(data.intOrZero("ticks")/20f).coerceAtLeast(.5f);hiss=false
     }
     fun frame(view:StationView,dt:Float) {
-        val status=view.state().data().getString("status")
+        val status=view.state().data().stringOrEmpty("status")
         if(busy && status !in listOf("quenching","ready"))elapsed=-1f
         if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration)
         val u=if(busy)(elapsed/duration).coerceIn(0f,1f) else 0f

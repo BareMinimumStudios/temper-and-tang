@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.doubleOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
@@ -10,10 +14,10 @@ import net.minecraft.world.item.component.CustomData
 
 /** Tags are the integration contract. Unrecognized third-party materials keep their authored base stats. */
 object CraftMaterials {
-    fun recorded(stack:ItemStack)=ForgeMaterial.parse(Craftsmanship.root(stack).getString("material"))
+    fun recorded(stack:ItemStack)=ForgeMaterial.parse(Craftsmanship.root(stack).stringOrEmpty("material"))
     fun power(stack:ItemStack):Double {
         val root=Craftsmanship.root(stack)
-        return (if(root.contains("material_power"))root.getDouble("material_power") else TemperAndTang.config.materialPower.get()).takeIf {it.isFinite()}?.coerceIn(0.0,1.0)?:0.0
+        return (if(root.contains("material_power"))root.doubleOrZero("material_power") else TemperAndTang.config.materialPower.get()).takeIf {it.isFinite()}?.coerceIn(0.0,1.0)?:0.0
     }
     fun identify(stack:ItemStack):ForgeMaterial {
         if(stack.isEmpty)return ForgeMaterial.NEUTRAL
@@ -33,7 +37,7 @@ object CraftMaterials {
             .maxByOrNull {it.value.sumOf(ItemStack::getCount)}?.key?:recorded(output).takeUnless {it==ForgeMaterial.NEUTRAL}?:inputs.filter(GearSupport::supported).singleOrNull()?.let {recorded(it).takeUnless {m->m==ForgeMaterial.NEUTRAL}?:identify(it)}?:ForgeMaterial.NEUTRAL
     }
     fun stamp(input:ItemStack,material:ForgeMaterial):ItemStack {
-        val result=input.copy();val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.getCompound("temperandtang")
+        val result=input.copy();val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.compoundOrEmpty("temperandtang")
         root.putString("material",material.key);root.putDouble("material_power",TemperAndTang.config.materialPower.get());all.put("temperandtang",root);result.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
         return result
     }

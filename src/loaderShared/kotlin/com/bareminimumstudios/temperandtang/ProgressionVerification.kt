@@ -1,5 +1,11 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.decodeStack
+import com.bareminimumstudios.temperandtang.platform.encodeStack
+
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.mixin.SmithingIngredientsAccess
@@ -40,7 +46,7 @@ object ProgressionVerification {
             check(plans.any {it.recipe.getResultItem(registry).item==item}) {"Missing tin shaping recipe: $part"}
             val refined=Craftsmanship.apply(CraftMaterials.stamp(stack,ForgeMaterial.TIN),CraftRoll(CraftGrade.FINE,.8,.8,.5,10),"TinFixture","temperandtang:tin_"+part)
             check(!refined.isEmpty && Craftsmanship.grade(refined)==CraftGrade.FINE)
-            val restored=ItemStack.parseOptional(registry,refined.save(registry) as CompoundTag)
+            val restored=decodeStack(registry,refined.encodeStack(registry) as CompoundTag)
             check(CraftMaterials.recorded(restored)==ForgeMaterial.TIN && restored.maxDamage==refined.maxDamage)
         }
         val tinPick=ItemStack(TemperContent.item("tin_pickaxe"))
@@ -84,12 +90,12 @@ object ProgressionVerification {
                 val upgraded=recipe.assemble(input,registry)
                 check(BuiltInRegistries.ITEM.getKey(upgraded.item).toString()=="cataclysm:$output")
                 check(Craftsmanship.grade(upgraded)==CraftGrade.SUPERIOR &&
-                    Craftsmanship.root(upgraded).getString("finish")==Finish.TEMPERED.key &&
+                    Craftsmanship.root(upgraded).stringOrEmpty("finish")==Finish.TEMPERED.key &&
                     upgraded.damageValue==7 && upgraded.get(DataComponents.CUSTOM_NAME)==finished.get(DataComponents.CUSTOM_NAME)) {
                     "Cataclysm's native upgrade lost craftsmanship, finish, wear, or name: $id"
                 }
                 val defaults=upgraded.item.defaultInstance
-                check(Craftsmanship.root(upgraded).getInt("origin_durability")==defaults.maxDamage) {"Wrong durability baseline: $id"}
+                check(Craftsmanship.root(upgraded).intOrZero("origin_durability")==defaults.maxDamage) {"Wrong durability baseline: $id"}
                 check(upgraded.get(DataComponents.UNBREAKABLE)==defaults.get(DataComponents.UNBREAKABLE)) {"Unbreakability changed: $id"}
                 val modifiers=upgraded.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
                 check(modifiers.modifiers().any {it.attribute()==Attributes.ARMOR &&
@@ -119,7 +125,7 @@ object ProgressionVerification {
             check(upgraded.item==output.item && upgraded.damageValue==7)
             check(Craftsmanship.grade(upgraded)==CraftGrade.SUPERIOR && CraftMaterials.recorded(upgraded)==ForgeMaterial.DIAMOND)
             check(upgraded.get(DataComponents.CUSTOM_NAME)==marked.get(DataComponents.CUSTOM_NAME))
-            check(Craftsmanship.root(upgraded).getInt("origin_durability")==output.item.defaultInstance.maxDamage)
+            check(Craftsmanship.root(upgraded).intOrZero("origin_durability")==output.item.defaultInstance.maxDamage)
             upgrades++
         }
         check(upgrades>=9){"Missing vanilla diamond upgrade families"}
@@ -145,7 +151,7 @@ object ProgressionVerification {
             val result=recipe.assemble(input,registry)
             check(result.item==output.item && result.damageValue==7 && Craftsmanship.grade(result)==CraftGrade.SUPERIOR && CraftMaterials.recorded(result)==ForgeMaterial.NETHERITE)
             check(result.get(DataComponents.CUSTOM_NAME)==marked.get(DataComponents.CUSTOM_NAME))
-            check(Craftsmanship.root(result).getInt("origin_durability")==output.item.defaultInstance.maxDamage)
+            check(Craftsmanship.root(result).intOrZero("origin_durability")==output.item.defaultInstance.maxDamage)
             netheriteUpgrades++
         }
         check(netheriteUpgrades>=9){"Missing diamond-to-netherite upgrade families"}
@@ -168,7 +174,7 @@ object ProgressionVerification {
             val mods=gear.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY).modifiers()
             val mining=mods.firstOrNull {it.modifier().id()==TemperAndTang.id("craft_mining_speed")}?.modifier()?.amount()?:0.0
             check(abs(mining-(grade.mining*TemperAndTang.config.qualityPower.get()+ForgeMaterial.IRON.speed*TemperAndTang.config.materialPower.get()))<.00001)
-            val saved=gear.save(registry);val loaded=ItemStack.parseOptional(registry,saved as CompoundTag)
+            val saved=gear.encodeStack(registry);val loaded=decodeStack(registry,saved as CompoundTag)
             check(Craftsmanship.grade(loaded)==grade && loaded.maxDamage==gear.maxDamage)
         }
         TemperAndTang.logger.info("PROGRESSION_VERIFY_PASSED: five grades, bronze mining, {} diamond upgrades ({} native), preserved steel quality, excluded unique/runic gear, counted furnace alloy and direct netherite output",upgrades,native)

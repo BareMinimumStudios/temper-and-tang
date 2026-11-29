@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.compat
 
+import com.bareminimumstudios.temperandtang.platform.itemById
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.GearSupport
 import com.google.gson.*
@@ -30,7 +32,7 @@ object EquipmentProgression {
                 continue
             }
             if(item.namespace=="minecraft" && item.path.startsWith("diamond_") &&
-                GearSupport.supported(ItemStack(BuiltInRegistries.ITEM.get(item))) &&
+                GearSupport.supported(ItemStack(itemById(item))) &&
                 BuiltInRegistries.ITEM.containsKey(TemperAndTang.id("steel_"+item.path.removePrefix("diamond_")))) {
                 recipes[id]=upgrade("temperandtang:steel_"+item.path.removePrefix("diamond_"),output,false)
             } else if(item.namespace!="minecraft" && item.path.startsWith("diamond_") && enabled(item.namespace) && supported(item)) {
@@ -60,7 +62,7 @@ object EquipmentProgression {
             }
         }
     }
-    private fun supported(id:ResourceLocation)=GearSupport.supported(ItemStack(BuiltInRegistries.ITEM.get(id)))
+    private fun supported(id:ResourceLocation)=GearSupport.supported(ItemStack(itemById(id)))
     private fun nativeSteel(id:ResourceLocation)=BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(id.namespace,"steel_"+id.path.substringAfter('_')))
     private fun enabled(namespace:String)=when(namespace){"simplyswords"->TemperAndTang.config.simplySwords.get();"magistuarmory"->TemperAndTang.config.epicKnights.get();"simplymore"->TemperAndTang.config.simplyMore.get();else->true}
 }

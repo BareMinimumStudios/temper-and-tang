@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.pockyl.diegesis.api.state.StationState
 import com.pockyl.diegesis.api.station.StationContext
@@ -31,7 +33,7 @@ object WorkshopRhythm {
         }
         fun acknowledge(s:StationContext,player:Player,data:CompoundTag) {
             val owner=player as? ServerPlayer?:return
-            if(s.isClientSide || nonce==0 || data.getInt("nonce")!=nonce || s.users().none {it.uuid==owner.uuid})return
+            if(s.isClientSide || nonce==0 || data.intOrZero("nonce")!=nonce || s.users().none {it.uuid==owner.uuid})return
             val measured=((System.nanoTime()-sent)/1_000_000L).coerceIn(0,5000).toInt()
             best=minOf(best,measured);timings[owner]=TimingSample(best,System.nanoTime());samples++;nonce=0
             val state=s.state().data().copy();state.putInt("rhythm_ping",best);s.state().setData(state)

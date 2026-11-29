@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.longOrZero
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
 import net.minecraft.network.chat.Component
@@ -25,7 +27,7 @@ object HotMetalHandling {
         var exposed=false
         fun normalize(stack:ItemStack):ItemStack {
             if(stack.isEmpty) return stack
-            val until=ThermalState.data(stack).getLong("hot_until")
+            val until=ThermalState.data(stack).longOrZero("hot_until")
             if(until<=0) return stack
             if(now>=until) return ThermalState.airCooled(stack,level)
             exposed=true

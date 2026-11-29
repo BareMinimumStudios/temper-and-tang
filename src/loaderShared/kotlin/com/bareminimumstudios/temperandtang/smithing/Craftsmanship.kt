@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
@@ -9,14 +13,14 @@ import net.minecraft.world.item.Rarity
 import net.minecraft.world.item.component.CustomData
 
 object Craftsmanship {
-    fun root(stack:ItemStack)=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompound("temperandtang")
-    fun data(stack:ItemStack)=root(stack).getCompound("craftsmanship")
-    fun grade(stack:ItemStack)=CraftGrade.parse(data(stack).getString("grade"))
+    fun root(stack:ItemStack)=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().compoundOrEmpty("temperandtang")
+    fun data(stack:ItemStack)=root(stack).compoundOrEmpty("craftsmanship")
+    fun grade(stack:ItemStack)=CraftGrade.parse(data(stack).stringOrEmpty("grade"))
     fun apply(input:ItemStack,roll:CraftRoll,maker:String,recipe:String):ItemStack {
         if(!GearSupport.supported(input))return ItemStack.EMPTY
         val result=input.copy()
-        val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.getCompound("temperandtang")
-        if(!root.contains("origin_durability"))root.putInt("origin_durability",if(root.contains("base_durability")) root.getInt("base_durability") else input.getOrDefault(DataComponents.MAX_DAMAGE,input.maxDamage))
+        val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.compoundOrEmpty("temperandtang")
+        if(!root.contains("origin_durability"))root.putInt("origin_durability",if(root.contains("base_durability")) root.intOrZero("base_durability") else input.getOrDefault(DataComponents.MAX_DAMAGE,input.maxDamage))
         root.put("craftsmanship",CompoundTag().also {
             it.putInt("version",1);it.putString("grade",roll.grade.name);it.putInt("accuracy",(roll.accuracy*1000).toInt())
             it.putDouble("effective",roll.effective);it.putDouble("luck",roll.luck);it.putInt("mastery",roll.mastery)
@@ -25,7 +29,7 @@ object Craftsmanship {
         all.put("temperandtang",root);result.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
         if(!root.contains("origin_rarity"))root.putString("origin_rarity",input.getOrDefault(DataComponents.RARITY,Rarity.COMMON).name)
         all.put("temperandtang",root);result.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
-        val origin=runCatching {Rarity.valueOf(root.getString("origin_rarity"))}.getOrDefault(Rarity.COMMON)
+        val origin=runCatching {Rarity.valueOf(root.stringOrEmpty("origin_rarity"))}.getOrDefault(Rarity.COMMON)
         val rarity=when(roll.grade) {CraftGrade.FINE->Rarity.UNCOMMON;CraftGrade.SUPERIOR->Rarity.RARE;CraftGrade.MASTERWORK->Rarity.EPIC;else->Rarity.COMMON}
         result.set(DataComponents.RARITY,if(rarity.ordinal>origin.ordinal)rarity else origin)
         return GearStats.rebuild(result)

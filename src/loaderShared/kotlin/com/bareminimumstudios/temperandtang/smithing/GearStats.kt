@@ -1,5 +1,12 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.armorSlot
+import com.bareminimumstudios.temperandtang.platform.isMiningTool
+
+import com.bareminimumstudios.temperandtang.platform.doubleOrZero
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import java.util.Locale
 import net.minecraft.core.component.DataComponents
@@ -7,8 +14,6 @@ import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.EquipmentSlotGroup
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.item.ArmorItem
-import net.minecraft.world.item.DiggerItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ShieldItem
 import net.minecraft.world.item.component.ItemAttributeModifiers
@@ -17,13 +22,13 @@ import net.minecraft.world.item.component.ItemAttributeModifiers
 object GearStats {
     fun rebuild(input:ItemStack):ItemStack {
         val result=input.copy();val root=Craftsmanship.root(result);val grade=Craftsmanship.grade(result)
-        val finish=Finish.entries.firstOrNull {it.key==root.getString("finish")}
-        val base=(if(root.contains("origin_durability"))root.getInt("origin_durability") else if(root.contains("base_durability"))root.getInt("base_durability") else input.getOrDefault(DataComponents.MAX_DAMAGE,input.maxDamage)).coerceAtLeast(1)
+        val finish=Finish.entries.firstOrNull {it.key==root.stringOrEmpty("finish")}
+        val base=(if(root.contains("origin_durability"))root.intOrZero("origin_durability") else if(root.contains("base_durability"))root.intOrZero("base_durability") else input.getOrDefault(DataComponents.MAX_DAMAGE,input.maxDamage)).coerceAtLeast(1)
         val scale=TemperAndTang.config.qualityPower.get()
         val material=CraftMaterials.recorded(input);val materialPower=CraftMaterials.power(input)
         val trait=CraftTraits.recorded(input);val traitPower=CraftTraits.power(input)
         val craftMax=(base*(1+(grade?.durability?:0.0)*scale+material.durability*materialPower+trait.durability*traitPower)).toLong().coerceIn(1,Int.MAX_VALUE.toLong()).toInt()
-        val precision=if(root.contains("finish_accuracy"))root.getDouble("finish_accuracy").coerceIn(0.0,1.0) else 1.0
+        val precision=if(root.contains("finish_accuracy"))root.doubleOrZero("finish_accuracy").coerceIn(0.0,1.0) else 1.0
         val strength=0.5+precision*0.5
         val effect=finish?.let {FinishRules.effect(it,TemperAndTang.config.balance()).let {effect->FinishEffect(effect.damage*strength,effect.speed*strength,effect.durability*strength)}}
         val maximum=if(effect!=null)FinishRules.maximumDurability(craftMax,effect) else craftMax
@@ -44,17 +49,17 @@ object GearStats {
         val handling=(grade?.speed?:0.0)*scale+material.speed*materialPower+trait.speed*traitPower
         if(GearSupport.weapon(input) && !GearSupport.ranged(input) && handling!=0.0)builder.add(Attributes.ATTACK_SPEED,AttributeModifier(TemperAndTang.id("craft_handling_speed"),handling,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
         val mining=(grade?.mining?:0.0)*scale+material.speed*materialPower+trait.mining*traitPower
-        if(input.item is DiggerItem && mining!=0.0)builder.add(Attributes.BLOCK_BREAK_SPEED,AttributeModifier(TemperAndTang.id("craft_mining_speed"),mining,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
+        if(input.isMiningTool() && mining!=0.0)builder.add(Attributes.BLOCK_BREAK_SPEED,AttributeModifier(TemperAndTang.id("craft_mining_speed"),mining,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
         val movement=material.movement*materialPower+trait.movement*traitPower
-        if(movement!=0.0 && (input.item is ArmorItem || input.item is ShieldItem)) {
-            val slot=if(input.item is ShieldItem)EquipmentSlotGroup.HAND else when((input.item as ArmorItem).equipmentSlot) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
+        if(movement!=0.0 && (input.armorSlot()!=null || input.item is ShieldItem)) {
+            val slot=if(input.item is ShieldItem)EquipmentSlotGroup.HAND else when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
             builder.add(Attributes.MOVEMENT_SPEED,AttributeModifier(TemperAndTang.id("craft_movement_"+slot.name.lowercase(Locale.ROOT)),movement,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),slot)
         }
         if(effect!=null && GearSupport.weapon(input) && !GearSupport.ranged(input)) {
             if(effect.damage!=0.0)builder.add(Attributes.ATTACK_DAMAGE,AttributeModifier(TemperAndTang.id("finish_damage"),effect.damage,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
             if(effect.speed!=0.0)builder.add(Attributes.ATTACK_SPEED,AttributeModifier(TemperAndTang.id("finish_speed"),effect.speed,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
-        } else if(finish==Finish.LIGHTENED && input.item is ArmorItem) {
-            val slot=when((input.item as ArmorItem).equipmentSlot) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
+        } else if(finish==Finish.LIGHTENED && input.armorSlot()!=null) {
+            val slot=when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
             builder.add(Attributes.MOVEMENT_SPEED,AttributeModifier(TemperAndTang.id("finish_movement_"+slot.name.lowercase(Locale.ROOT)),TemperAndTang.config.lightenedArmorSpeed.get()*strength,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),slot)
         }
         result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.build().withTooltip(old.showInTooltip()))
