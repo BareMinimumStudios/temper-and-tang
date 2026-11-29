@@ -4,7 +4,7 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.*

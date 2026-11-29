@@ -4,7 +4,7 @@ import com.bareminimumstudios.temperandtang.smithing.GearSupport
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.function.Predicate
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack

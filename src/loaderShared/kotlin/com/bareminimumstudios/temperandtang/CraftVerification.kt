@@ -23,7 +23,7 @@ import net.minecraft.core.registries.*
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.world.entity.EquipmentSlotGroup
 import net.minecraft.world.entity.ai.attributes.*

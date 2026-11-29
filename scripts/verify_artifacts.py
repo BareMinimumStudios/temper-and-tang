@@ -1,12 +1,16 @@
 """Verify actual distributable metadata, API payload and license packaging."""
 from pathlib import Path
-import json, zipfile, tomllib, re
+import json, zipfile, tomllib, re, os
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_VERSION = re.search(r"^mod_version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1].strip()
+MINECRAFT_TARGET = os.environ.get("TEMPER_MINECRAFT_TARGET", "1.21.1")
+if MINECRAFT_TARGET not in {"1.21.1", "26.3"}:
+    raise SystemExit(f"Unsupported Minecraft target: {MINECRAFT_TARGET}")
+TARGET_JAVA = 25 if MINECRAFT_TARGET == "26.3" else 21
+EXPECTED_VERSION = os.environ.get("TEMPER_BUILD_VERSION") or re.search(r"^mod_version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1].strip()
 
 def artifacts():
     found = {}
-    for p in sorted((ROOT / "build/libs").glob("*.jar")):
+    for p in sorted((ROOT / "build/libs").glob(f"TemperAndTang-{EXPECTED_VERSION}-*-{MINECRAFT_TARGET}.jar")):
         if p.name.endswith(("-sources.jar", "-dev.jar")): continue
         with zipfile.ZipFile(p) as z:
             files = set(z.namelist())
@@ -15,11 +19,14 @@ def artifacts():
                 m = json.loads(z.read("fabric.mod.json"))
                 assert m["id"] == "temperandtang"
                 assert m["version"] == EXPECTED_VERSION
+                assert f">={MINECRAFT_TARGET} " in m["depends"]["minecraft"]
+                assert m["depends"]["java"] == f">={TARGET_JAVA}"
                 assert "diegesis" in m["depends"] and "fzzy_config" in m["depends"]
                 assert m["icon"] == "assets/temperandtang/icon.png"
                 assert m["icon"] in files
                 assert m["entrypoints"]["main"] and m["entrypoints"]["client"]
-                assert m["entrypoints"]["emi"] and m["entrypoints"]["jei_mod_plugin"]
+                assert m["entrypoints"]["jei_mod_plugin"]
+                assert bool(m["entrypoints"].get("emi")) == (MINECRAFT_TARGET == "1.21.1")
                 loader = "fabric"
             elif "META-INF/neoforge.mods.toml" in files:
                 m = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
@@ -27,10 +34,13 @@ def artifacts():
                 assert m["mods"][0]["version"] == EXPECTED_VERSION
                 assert m["mods"][0]["logoFile"] == "assets/temperandtang/icon.png"
                 assert m["mods"][0]["logoFile"] in files
-                deps = {x["modId"] for x in m["dependencies"]["temperandtang"]}
-                assert {"diegesis", "fzzy_config", "kotlinforforge"} <= deps
+                deps = {x["modId"]: x for x in m["dependencies"]["temperandtang"]}
+                assert deps["minecraft"]["versionRange"].startswith(f"[{MINECRAFT_TARGET},")
+                assert {"diegesis", "fzzy_config", "kotlinforforge"} <= deps.keys()
                 loader = "neoforge"
             if loader is None: continue
+            main_class = z.read("com/bareminimumstudios/temperandtang/TemperAndTang.class")
+            assert int.from_bytes(main_class[6:8], "big") == TARGET_JAVA + 44, p.name
             assert loader not in found, f"Multiple {loader} distributions: clean the build directory"
             assert "META-INF/licenses/temperandtang-LICENSE" in files
             assert "META-INF/licenses/THIRD_PARTY_NOTICES.txt" in files

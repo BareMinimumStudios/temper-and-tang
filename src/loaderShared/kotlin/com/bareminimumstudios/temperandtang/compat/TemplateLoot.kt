@@ -1,7 +1,7 @@
 package com.bareminimumstudios.temperandtang.compat
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.level.storage.loot.LootPool
 import net.minecraft.world.level.storage.loot.entries.LootItem
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition

@@ -1,7 +1,7 @@
 """Stage only verified loader JARs. Never uploads or publishes anything."""
 from pathlib import Path
 import hashlib, json, re, shutil
-from verify_artifacts import EXPECTED_VERSION, ROOT, artifacts
+from verify_artifacts import EXPECTED_VERSION, MINECRAFT_TARGET, ROOT, TARGET_JAVA, artifacts
 files = artifacts()
 changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 heading = re.search(rf"^## (?:{re.escape(EXPECTED_VERSION)}|\[{re.escape(EXPECTED_VERSION)}\])(?:[ \t]+[-—][^\n]*)?[ \t]*$", changelog, re.M)
@@ -10,14 +10,14 @@ if heading is None:
 notes = re.split(r"^## |^\[[^\n]+\]:", changelog[heading.end():], maxsplit=1, flags=re.M)[0].strip()
 if not notes:
     raise SystemExit(f"Empty changelog section for {EXPECTED_VERSION}")
-out = ROOT / "build/release"
+out = ROOT / "build/release" / MINECRAFT_TARGET
 out.mkdir(parents=True, exist_ok=True)
 # Keep the upload directory limited to this version; retain old builds locally.
 current = {source.name for source in files.values()}
 for old in out.glob("TemperAndTang-*.jar"):
     if old.name in current:
         continue
-    archive = ROOT / "build/release-history" / old.name
+    archive = ROOT / "build/release-history" / MINECRAFT_TARGET / old.name
     archive.parent.mkdir(parents=True, exist_ok=True)
     if archive.exists():
         assert archive.read_bytes() == old.read_bytes(), f"Archive collision: {old.name}"
@@ -28,8 +28,8 @@ manifest = []
 for loader, source in files.items():
     target = out / source.name
     shutil.copy2(source, target)
-    manifest.append({"loader": loader, "minecraft": "1.21.1", "file": target.name,
-                     "version": f"{EXPECTED_VERSION}+1.21.1-{loader}", "changelog": "CHANGELOG.md",
+    manifest.append({"loader": loader, "minecraft": MINECRAFT_TARGET, "java": TARGET_JAVA, "file": target.name,
+                     "version": f"{EXPECTED_VERSION}+{MINECRAFT_TARGET}-{loader}", "changelog": "CHANGELOG.md",
                      "sha256": hashlib.sha256(target.read_bytes()).hexdigest()})
 (out / "CHANGELOG.md").write_text(notes + "\n", encoding="utf-8")
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

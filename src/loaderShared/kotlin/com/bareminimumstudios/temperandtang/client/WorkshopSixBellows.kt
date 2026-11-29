@@ -2,7 +2,7 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.pockyl.diegesis.api.client.MeshShape
 import com.pockyl.diegesis.api.client.StationView
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import kotlin.math.*
 
 /** Split Workshop Six bellows: fixed stand/nozzle, hinged boards, flexible textured leather. */

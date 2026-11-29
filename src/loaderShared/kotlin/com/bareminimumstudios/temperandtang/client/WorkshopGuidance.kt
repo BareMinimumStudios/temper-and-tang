@@ -6,7 +6,7 @@ import com.bareminimumstudios.temperandtang.smithing.*
 import com.pockyl.diegesis.api.client.StationView
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import java.util.WeakHashMap
 

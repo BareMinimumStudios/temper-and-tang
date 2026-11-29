@@ -5,7 +5,7 @@ import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.*

@@ -5,7 +5,7 @@ import com.bareminimumstudios.temperandtang.smithing.WorkshopPlans
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.ItemStack
 
 /** Standalone recipe routing; item identities, authored patterns and load conditions remain with their owners. */

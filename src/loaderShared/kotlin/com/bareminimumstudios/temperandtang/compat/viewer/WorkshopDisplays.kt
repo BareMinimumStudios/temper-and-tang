@@ -6,7 +6,7 @@ import com.bareminimumstudios.temperandtang.mixin.SmithingIngredientsAccess
 import com.bareminimumstudios.temperandtang.smithing.*
 import java.util.Locale
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.*
 import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level

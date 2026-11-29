@@ -3,7 +3,7 @@ import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
 import com.google.gson.JsonElement
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.crafting.RecipeManager
 import org.spongepowered.asm.mixin.Mixin
 import org.spongepowered.asm.mixin.injection.At

@@ -4,7 +4,7 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.GearSupport
 import com.google.gson.*
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.ItemStack
 
 /** Transform only recipes actually present after datapacks; never restore a removed native pattern. */

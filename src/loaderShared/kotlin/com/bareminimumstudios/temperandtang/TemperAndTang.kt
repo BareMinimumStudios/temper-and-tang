@@ -2,7 +2,7 @@ package com.bareminimumstudios.temperandtang
 import com.bareminimumstudios.temperandtang.station.FinishingStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import me.fzzyhmstrs.fzzy_config.api.ConfigApi
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import org.slf4j.LoggerFactory
 
 object TemperAndTang {

@@ -3,6 +3,12 @@ name: Build and publish
 on:
   workflow_dispatch:
     inputs:
+      minecraft:
+        description: Minecraft version
+        type: choice
+        options: ['1.21.1', '26.3']
+        default: '1.21.1'
+        required: true
       target:
         description: Destination (prepare only builds and stages the jars)
         type: choice
@@ -39,7 +45,7 @@ jobs:
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ inputs.minecraft == '26.3' && '25' || '21' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -62,11 +68,11 @@ jobs:
       - name: Build, test, and verify both jars
         run: |
           chmod +x gradlew scripts/build.sh
-          scripts/build.sh
+          scripts/build.sh "-PminecraftTarget=${{ inputs.minecraft }}"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: temper-and-tang-release
-          path: build/release/
+          path: build/release/${{ inputs.minecraft }}/
           if-no-files-found: error
 
   publish:
@@ -81,7 +87,7 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: temper-and-tang-release
-          path: build/release
+          path: build/release/${{ inputs.minecraft }}
       - name: Check credentials and prepared artifact
         env:
           TARGET: ${{ inputs.target }}
@@ -98,37 +104,37 @@ jobs:
             echo "::error::Set the CURSEFORGE_TOKEN repository secret."
             exit 1
           fi
-          cd build/release
+          cd build/release/${{ inputs.minecraft }}
           sha256sum --check SHA256SUMS.txt
           test -s CHANGELOG.md
-          test -s "TemperAndTang-$VERSION-$LOADER-1.21.1.jar"
-      - name: Publish ${{ matrix.loader }} for Minecraft 1.21.1
+          test -s "TemperAndTang-$VERSION-$LOADER-${{ inputs.minecraft }}.jar"
+      - name: Publish ${{ matrix.loader }} for Minecraft ${{ inputs.minecraft }}
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:
           modrinth-id: ${{ inputs.target != 'curseforge' && 'temper-and-tang' || '' }}
           modrinth-token: ${{ inputs.target != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
           curseforge-id: ${{ inputs.target != 'modrinth' && '1834462' || '' }}
           curseforge-token: ${{ inputs.target != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
-          name: ${{ needs.build.outputs.version }}+1.21.1-${{ matrix.loader }}
-          version: ${{ needs.build.outputs.version }}+1.21.1-${{ matrix.loader }}
+          name: ${{ needs.build.outputs.version }}+${{ inputs.minecraft }}-${{ matrix.loader }}
+          version: ${{ needs.build.outputs.version }}+${{ inputs.minecraft }}-${{ matrix.loader }}
           version-type: ${{ inputs.channel }}
-          files: build/release/TemperAndTang-${{ needs.build.outputs.version }}-${{ matrix.loader }}-1.21.1.jar
-          changelog-file: build/release/CHANGELOG.md
+          files: build/release/${{ inputs.minecraft }}/TemperAndTang-${{ needs.build.outputs.version }}-${{ matrix.loader }}-${{ inputs.minecraft }}.jar
+          changelog-file: build/release/${{ inputs.minecraft }}/CHANGELOG.md
           loaders: ${{ matrix.loader }}
-          game-versions: '1.21.1'
-          java: '21'
+          game-versions: '${{ inputs.minecraft }}'
+          java: ${{ inputs.minecraft == '26.3' && '25' || '21' }}
           dependencies: |
             diegesis(required){modrinth:diegesis-api}{curseforge:diegesis}
             fzzy-config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
             ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}' || 'kotlin-for-forge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}' }}
             ${{ matrix.loader == 'fabric' && 'fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}' || '' }}
-            simplyswords(optional){modrinth:simply-swords}{curseforge:simply-swords}
-            simplymore(optional){modrinth:simplymore}{curseforge:simply-more}
+            ${{ inputs.minecraft == '1.21.1' && 'simplyswords(optional){modrinth:simply-swords}{curseforge:simply-swords}' || '' }}
+            ${{ inputs.minecraft == '1.21.1' && 'simplymore(optional){modrinth:simplymore}{curseforge:simply-more}' || '' }}
             magistuarmory(optional){modrinth:epic-knights-shields-armor-and-weapons}{curseforge:epic-knights-armor-and-weapons}
-            emi(optional){modrinth:emi}{curseforge:emi}
+            ${{ inputs.minecraft == '1.21.1' && 'emi(optional){modrinth:emi}{curseforge:emi}' || '' }}
             jei(optional){modrinth:jei}{curseforge:jei}
-            ${{ matrix.loader == 'neoforge' && 'epicfight(optional){modrinth:vu3NZ5Ma}{curseforge:epic-fight-mod}' || '' }}
-            ${{ matrix.loader == 'neoforge' && 'cataclysm(optional){modrinth:46KJle7n}{curseforge:lendercataclysm}' || '' }}
+            ${{ matrix.loader == 'neoforge' && inputs.minecraft == '1.21.1' && 'epicfight(optional){modrinth:vu3NZ5Ma}{curseforge:epic-fight-mod}' || '' }}
+            ${{ matrix.loader == 'neoforge' && inputs.minecraft == '1.21.1' && 'cataclysm(optional){modrinth:46KJle7n}{curseforge:lendercataclysm}' || '' }}
           fail-mode: fail
 
   github:
@@ -141,9 +147,9 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: temper-and-tang-release
-          path: build/release
+          path: build/release/${{ inputs.minecraft }}
       - name: Verify release files
-        working-directory: build/release
+        working-directory: build/release/${{ inputs.minecraft }}
         run: |
           sha256sum --check SHA256SUMS.txt
           test -s CHANGELOG.md
@@ -151,12 +157,12 @@ jobs:
         uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075
         with:
           github-token: ${{ github.token }}
-          github-tag: v${{ needs.build.outputs.version }}
+          github-tag: v${{ needs.build.outputs.version }}+${{ inputs.minecraft }}
           github-commitish: ${{ github.sha }}
           github-prerelease: ${{ inputs.channel != 'release' }}
           name: Temper & Tang ${{ needs.build.outputs.version }}
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ inputs.channel }}
-          files: build/release/TemperAndTang-${{ needs.build.outputs.version }}-*-1.21.1.jar
-          changelog-file: build/release/CHANGELOG.md
+          files: build/release/${{ inputs.minecraft }}/TemperAndTang-${{ needs.build.outputs.version }}-*-${{ inputs.minecraft }}.jar
+          changelog-file: build/release/${{ inputs.minecraft }}/CHANGELOG.md
           fail-mode: fail

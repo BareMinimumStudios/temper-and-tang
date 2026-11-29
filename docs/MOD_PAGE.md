@@ -37,6 +37,8 @@ Find a Diamond Upgrade Smithing Template in a structure chest to upgrade steel g
 
 ## Installation and compatibility
 
+The current release is for Minecraft 1.21.1. A Minecraft 26.3 port for Fabric and NeoForge is in development.
+
 Install the matching mod and libraries on every client and the server. Both loaders require **Diegesis** and **Fzzy Config**. Fabric also needs **Fabric API** and **Fabric Language Kotlin**. NeoForge needs **Kotlin for Forge**.
 
 EMI and JEI show recipes, blueprints, and upgrades, with animated previews for refining and alloying. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.

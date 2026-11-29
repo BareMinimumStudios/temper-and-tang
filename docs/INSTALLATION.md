@@ -1,6 +1,6 @@
 # Install Temper & Tang
 
-Use Minecraft 1.21.1, Java 21, and one loader: Fabric or NeoForge. Put the matching Temper & Tang build in `mods` on the server and each client.
+Use Minecraft 1.21.1, Java 21, and one loader: Fabric or NeoForge. Put the matching Temper & Tang build in `mods` on the server and each client. The 26.3 port targets Java 25 and is still in development.
 
 | Library | Tested build |
 | --- | --- |

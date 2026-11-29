@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Separate build and publishing inputs by Minecraft version. The 26.3 port is in development for Fabric and NeoForge.
+
 ## [0.7.3] - 2026-11-29
 
 ### Fixed

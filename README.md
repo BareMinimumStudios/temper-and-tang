@@ -18,7 +18,7 @@ Temper & Tang brings the work of a blacksmith into the world. Stoke the hearth, 
 
 A good weapon begins with good work. Strike accuracy, material and smithing experience influence its craftsmanship. Luck still plays a part, but a masterwork takes practice. Rough equipment remains usable, and enchantments can add something extra afterward.
 
-For **Minecraft 1.21.1**, on **Fabric and NeoForge**. Install it on the server and every client.
+For **Minecraft 1.21.1**, on **Fabric and NeoForge**. Install it on the server and every client. A Minecraft 26.3 port for both loaders is in development.
 
 **Current revision: 0.7.3, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
 

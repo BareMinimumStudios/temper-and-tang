@@ -5,24 +5,27 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        minecraft: ['1.21.1']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.minecraft == '26.3' && '25' || '21' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew scripts/build.sh
-      - run: scripts/build.sh
+      - run: scripts/build.sh "-PminecraftTarget=${{ matrix.minecraft }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: temper-and-tang-1.21.1
-          path: build/release/
+          name: temper-and-tang-${{ matrix.minecraft }}
+          path: build/release/${{ matrix.minecraft }}/
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: verification-reports
+          name: verification-reports-${{ matrix.minecraft }}
           path: build/reports/

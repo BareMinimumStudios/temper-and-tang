@@ -9,6 +9,9 @@ param(
     [ValidateSet("alpha", "beta", "release")]
     [string]$Channel = "beta",
 
+    [ValidateSet("1.21.1", "26.3")]
+    [string]$Minecraft = "1.21.1",
+
     [switch]$Upload
 )
 
@@ -24,7 +27,7 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
 }
 
 $repository = "BareMinimumStudios/temper-and-tang"
-& gh workflow run publish.yml --repo $repository --ref main -f "target=$Target" -f "loader=$Loader" -f "channel=$Channel"
+& gh workflow run publish.yml --repo $repository --ref main -f "minecraft=$Minecraft" -f "target=$Target" -f "loader=$Loader" -f "channel=$Channel"
 if ($LASTEXITCODE -ne 0) {
     throw "GitHub did not accept the workflow dispatch."
 }

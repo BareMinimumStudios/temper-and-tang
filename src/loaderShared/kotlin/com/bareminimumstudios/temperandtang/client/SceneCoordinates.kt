@@ -1,7 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
 import com.pockyl.diegesis.api.client.StationView
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import org.joml.Vector3f
 
 /** Particle positions use the same composed transform as the model they leave. */

@@ -11,7 +11,7 @@ import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import org.lwjgl.glfw.GLFW
 
 /** Client feedback only. Both input routes use the same server-authoritative strike checks. */

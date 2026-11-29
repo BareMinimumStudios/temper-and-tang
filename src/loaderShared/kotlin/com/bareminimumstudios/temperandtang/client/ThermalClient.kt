@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.lwjgl.glfw.GLFW
@@ -98,7 +98,6 @@ object ThermalClient {
                     val water=visibleState.getItem(ThermalStations.WATER)
                     view.node("water_surface").ifPresent {it.setVisible(water.`is`(Items.WATER_BUCKET) || status in listOf("quenching","ready"))}
 
-
                 }
             }
             val state=view.state()
@@ -115,7 +114,6 @@ object ThermalClient {
                 val ghost=ResourceLocation.tryParse(id)?.let { ItemStack(BuiltInRegistries.ITEM.get(it)) }
                 view.node("grid_"+i).ifPresent { it.setGhostItems(if(ghost==null || ghost.isEmpty) emptyList() else listOf(ghost)) }
             }
-
 
         }
     }

@@ -2,7 +2,7 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.pockyl.diegesis.api.client.*
-import net.minecraft.resources.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import org.joml.Vector3f
 import kotlin.math.*
 
