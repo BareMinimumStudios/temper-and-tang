@@ -1,7 +1,9 @@
-# Temper & Tang 0.8.0
+# Temper & Tang 0.8.1
 
-The blacksmithing workshop now has Minecraft 26.3 builds for Fabric and NeoForge. Use Java 25 for 26.3 and Java 21 for 1.21.1. Each file is built for a specific game version and loader.
+Craft Wooden Tongs from two planks and a stick to handle hot metal before making bronze. The original Metal Tongs last longer.
 
-The vanilla spear follows the same steel, diamond, and netherite progression as the rest of the workshop. The steel-core pattern retains the iron spear's item identity and records its steel craftsmanship. Upgrades still require the same smithing templates.
+The Charcoal Hearth, Alloy Forge, and Nether Alloy Forge burn fuel one item at a time. Batches run with the GUI closed while the chunk is ticking. If fuel runs out, add more to resume. Finished work stays in the station for pickup, even after it cools. The quenching station keeps its bucket when you close it.
 
-The 1.21.1 builds retain their existing optional integrations. For 26.3, use matching dependency versions. JEI's custom workshop view uses the local world recipe manager, and EMI remains available on 1.21.1.
+Cooled metal stacks with matching furnace output, and duplicate blueprints for the same pattern stack together.
+
+Fabric and NeoForge builds are available for Minecraft 26.3 (Java 25) and 1.21.1 (Java 21).

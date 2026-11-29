@@ -20,7 +20,7 @@ A good weapon begins with good work. Strike accuracy, material and smithing expe
 
 Available for **Minecraft 1.21.1 and 26.3** on **Fabric and NeoForge**. Install the matching build on the server and every client.
 
-**Current revision: 0.8.0, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
+**Current revision: 0.8.1, in playtesting.** See the [playtest guide](docs/PLAYTESTING.md) for what to try and the [release notes](RELEASE_NOTES.md) for this revision.
 
 ## Heat, shape, quench, finish
 

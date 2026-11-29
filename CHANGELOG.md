@@ -6,13 +6,17 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-11-29
+
 ### Added
 
 - Craft Wooden Tongs from two planks and a stick to handle hot metal before your first bronze alloy.
 
 ### Changed
 
-- The Charcoal Hearth and both alloy forges consume fuel as they work and keep running with the workshop closed. Refueling resumes paused batches.
+- The Charcoal Hearth and both alloy forges burn one fuel item at a time and keep working with the GUI closed while their chunk is ticking. Refueling resumes paused batches.
+- Skip redundant station updates while idle and while the workshop GUI is open.
+- Rename the original Smithing Tongs to Metal Tongs.
 
 ### Fixed
 
@@ -305,7 +309,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.0%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.1%2B26.3...main
+[0.8.1]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.0%2B26.3...v0.8.1%2B26.3
 [0.8.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.3...v0.8.0%2B26.3
 [0.7.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/6353020...v0.7.2
