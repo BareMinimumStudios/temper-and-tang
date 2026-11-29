@@ -27,6 +27,11 @@ Choose a pattern at the shaping anvil and strike as the marker crosses the green
 
 **Quench and finish.** Dip the hot workpiece in a water-filled barrel. Finish it for more durability, harder hits, or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
 
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.gif" alt="Quenching a hot workpiece and finishing the sword at the anvil" width="864">
+</p>
+
+
 Craftsmanship runs from **Rough** to **Masterwork**. Strike accuracy matters most, with smithing mastery and luck also playing a part. Quality can affect durability, mining speed, weapon damage and handling, or armor protection.
 
 ## From bronze to netherite
