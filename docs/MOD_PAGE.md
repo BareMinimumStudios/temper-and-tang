@@ -17,7 +17,11 @@ Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hamm
 
 ## From hot metal to finished gear
 
-**Heat and shape.** Refine raw metal or reheat an ingot at the Charcoal Hearth. Make Wooden Tongs from three sticks to carry hot metal before you have bronze.
+**Heat and shape.** Refine raw metal or reheat an ingot at the Charcoal Hearth. Make Wooden Tongs from three sticks to carry hot metal before you have bronze. Metal Tongs last longer. The barrel animation shows whichever pair you're holding.
+
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
+</p>
 
 Find a weapon, tool, or armor pattern with **F**. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer, fuel, and water bucket.
 

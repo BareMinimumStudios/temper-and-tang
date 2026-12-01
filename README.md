@@ -25,6 +25,14 @@ Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a patter
 <img src="docs/images/heat-and-shape.gif" alt="Shaping a sword, pickaxe, and helmet" width="864">
 </p>
 
+<p align="center">
+<img src="docs/images/quench-and-finish.gif" alt="Quenching a hot workpiece and finishing the sword" width="864">
+</p>
+
+<p align="center">
+<img src="docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
+</p>
+
 ## Metals and equipment
 
 Tin, bronze and steel each have a sword, four tools and a full armor set. Alloy copper and tin into bronze so you can mine iron. Use iron and coal or charcoal to make steel. Structure-found smithing templates unlock steel-to-diamond upgrades. Combine gold and scraps in the Nether Alloy Forge for the final netherite upgrade. Supported upgrades carry craftsmanship and finishing forward.
@@ -43,7 +51,7 @@ Use the [installation guide](docs/INSTALLATION.md) to find matching dependency v
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Current version: 0.8.1.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Current version: 0.8.2.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

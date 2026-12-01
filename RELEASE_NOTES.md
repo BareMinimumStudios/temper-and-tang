@@ -1,9 +1,7 @@
-# Temper & Tang 0.8.1
+# Temper & Tang 0.8.2
 
-Craft Wooden Tongs from three sticks to handle hot metal before making bronze. The original Metal Tongs last longer.
+Wooden Tongs now use three sticks and have a dark oak finish with visible grain. Make a pair early to handle hot metal before you have bronze. Metal Tongs last longer.
 
-The Charcoal Hearth, Alloy Forge, and Nether Alloy Forge burn fuel one item at a time. Batches run with the GUI closed while the chunk is ticking. If fuel runs out, add more to resume. Finished work stays in the station for pickup, even after it cools. The quenching station keeps its bucket when you close it.
+The quenching station now shows the Wooden or Metal Tongs you're holding. The tongs and shaping pattern board disappear when you close their station interfaces.
 
-Cooled metal stacks with matching furnace output, and duplicate blueprints for the same pattern stack together.
-
-Fabric and NeoForge builds are available for Minecraft 26.3 (Java 25) and 1.21.1 (Java 21).
+For Minecraft 1.21.1 (Java 21) and 26.3 (Java 25) on Fabric and NeoForge.
