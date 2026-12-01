@@ -1,6 +1,6 @@
 {
   "parent": "temperandtang:diegesis/tong_right",
   "textures": {
-    "1": "minecraft:block/dark_oak_planks"
+    "1": "temperandtang:block/wooden_tongs"
   }
 }
