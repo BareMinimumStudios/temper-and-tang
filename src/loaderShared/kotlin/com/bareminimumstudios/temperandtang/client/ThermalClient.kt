@@ -40,7 +40,10 @@ object ThermalClient {
             lastCaption = null
             when (action) {
                 "heat" -> view.node("fuel").ifPresent { it.setGhostItems(listOf(ItemStack(Items.CHARCOAL))) }
-                "quench" -> view.node("water").ifPresent { it.setGhostItems(listOf(ItemStack(Items.WATER_BUCKET))) }
+                "quench" -> {
+                    quench.resetTongs()
+                    view.node("water").ifPresent { it.setGhostItems(listOf(ItemStack(Items.WATER_BUCKET))) }
+                }
                 "strike" -> {
                     view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
                     hammer.sync(view)

@@ -11,6 +11,7 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.CraftMaterials
 import com.bareminimumstudios.temperandtang.smithing.ForgeMaterial
+import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 import com.bareminimumstudios.temperandtang.smithing.RhythmLatency
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
@@ -206,6 +207,27 @@ class HammerPresentation(private val finishing:Boolean) {
 }
 
 class QuenchPresentation {
+    private var displayedWooden: Boolean? = null
+
+    fun resetTongs() {
+        displayedWooden = null
+    }
+
+    private fun updateTongs(view: StationView) {
+        val player = Minecraft.getInstance().player
+        val held = player?.let {
+            if (HotMetalHandling.isTongs(it.mainHandItem)) it.mainHandItem else it.offhandItem
+        }
+        val wooden = held?.item == TemperContent.item("wooden_tongs")
+        if (displayedWooden == wooden) return
+        displayedWooden = wooden
+        val prefix = if (wooden) "wooden_tong_" else "tong_"
+        for (side in listOf("left", "right")) {
+            val visual = Visual.ofModel(TemperAndTang.id("diegesis/" + prefix + side)).withAnchor(Vector3f())
+            view.node("tong_" + side).ifPresent { it.setVisual(visual) }
+        }
+    }
+
     private var elapsed=-1f
     private var duration=2f
     private var hiss=false
@@ -226,6 +248,7 @@ class QuenchPresentation {
             it.moveTo(grip.point.x-2.15f,grip.point.y-16.5f,grip.point.z-2.6f,0f)
             it.rotateTo(grip.angle,0f,0f,0f)
         }
+        if (view.isFocused) updateTongs(view)
         val closure=when {u<.08f->0f;u<.18f->Motion.ease((u-.08f)/.10f);u<.95f->1f;else->1f-Motion.ease((u-.95f)/.05f)}
         val open=6f*(1f-closure)
         view.node("tong_left").ifPresent {it.rotateTo(0f,-open,0f,0f)}

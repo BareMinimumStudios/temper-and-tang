@@ -2,7 +2,7 @@
 
 ## Set up the workshop
 
-Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from two planks and one stick so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
+Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
 
 Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer, fuel and water bucket slots. Leave room around the blocks: the hearth uses a 2x2 footprint, and the alloy forges also need the space above them. Both alloy forges have the same shape, with darker colors on the Nether version.
 

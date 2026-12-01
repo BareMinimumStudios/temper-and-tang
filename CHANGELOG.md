@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Craft darker Wooden Tongs from three sticks. The quenching animation shows the tongs you are holding.
+
 ### Fixed
 
 - Hide the shaping pattern board and quenching tongs when the station interface closes.
