@@ -64,7 +64,13 @@ object ThermalClient {
             if(action=="strike")hammer.frame(view,deltaSeconds)
             if(action=="quench")quench.frame(view,deltaSeconds)
         }
-        override fun onClose(view:StationView) {patterns?.close();patterns=null;requestedPatterns=false}
+        override fun onClose(view: StationView) {
+            patterns?.close()
+            patterns = null
+            requestedPatterns = false
+            if (action == "strike") view.node("pattern_board").ifPresent { it.setVisible(false) }
+            if (action == "quench") view.node("quench").ifPresent { it.setVisible(false) }
+        }
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             patterns?.let {if(it.open)return it.key(keyCode)}

@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Hide the shaping pattern board and quenching tongs when the station interface closes.
+
 ## [0.8.1] - 2026-11-29
 
 ### Added

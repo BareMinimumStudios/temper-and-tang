@@ -134,7 +134,7 @@ class HammerPresentation(private val finishing:Boolean) {
                 lastTarget=key
             }
             view.node("workpiece_display").ifPresent {it.setVisible(show && (existing || visibleHits>0) && (!ready || pending.isNotEmpty() || !impacted));it.moveTo(0f,workpieceY,0f,0f);it.setTint(if(existing)0xFFFFFFFF.toInt() else 0xFFFFF3E8.toInt())}
-            if(!finishing)view.node("pattern_board").ifPresent {it.setVisible(!show && !ready && !reforging);it.moveTo(0f,refiningBed,0f,0f)}
+            if(!finishing)view.node("pattern_board").ifPresent {it.setVisible(view.isFocused && !show && !ready && !reforging);it.moveTo(0f,refiningBed,0f,0f)}
             if(!finishing) {
                 val metals=(0..8).filter {WorkshopPlans.metal(state.getItem(ThermalStations.grid(it)))}
                 val columns=metals.size.coerceIn(1,3);val rows=(metals.size+columns-1)/columns
@@ -221,7 +221,11 @@ class QuenchPresentation {
         val u=if(busy)(elapsed/duration).coerceIn(0f,1f) else 0f
         val grip=Motion.tongGrip(u)
         val piece=Motion.quenchPiece(u)
-        view.node("quench").ifPresent {it.moveTo(grip.point.x-2.15f,grip.point.y-16.5f,grip.point.z-2.6f,0f);it.rotateTo(grip.angle,0f,0f,0f)}
+        view.node("quench").ifPresent {
+            it.setVisible(view.isFocused)
+            it.moveTo(grip.point.x-2.15f,grip.point.y-16.5f,grip.point.z-2.6f,0f)
+            it.rotateTo(grip.angle,0f,0f,0f)
+        }
         val closure=when {u<.08f->0f;u<.18f->Motion.ease((u-.08f)/.10f);u<.95f->1f;else->1f-Motion.ease((u-.95f)/.05f)}
         val open=6f*(1f-closure)
         view.node("tong_left").ifPresent {it.rotateTo(0f,-open,0f,0f)}
