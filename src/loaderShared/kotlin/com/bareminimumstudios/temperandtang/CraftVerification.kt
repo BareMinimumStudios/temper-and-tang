@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.platform.createPailFixtureCow
 import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
 import com.bareminimumstudios.temperandtang.platform.repairableWith
 import com.bareminimumstudios.temperandtang.platform.storageItems
@@ -47,6 +48,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.server.MinecraftServer
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.EquipmentSlotGroup
 import net.minecraft.world.entity.ai.attributes.*
 import net.minecraft.world.entity.ai.attributes.Attributes
@@ -335,6 +338,9 @@ object CraftVerification {
         val hit = BlockHitResult(Vec3.atCenterOf(waterPos), Direction.UP, waterPos, false)
         val filledPail = try {
             check(QuenchWater.fill(level, trough.player, hit, emptyPail) == null)
+            check(level.setBlockAndUpdate(waterPos, Blocks.LAVA.defaultBlockState()))
+            check(QuenchWater.fill(level, trough.player, hit, emptyPail) == null)
+            check(level.getBlockState(waterPos).`is`(Blocks.LAVA))
             check(level.setBlockAndUpdate(waterPos, Blocks.WATER.defaultBlockState()))
             checkNotNull(QuenchWater.fill(level, trough.player, hit, emptyPail)).also {
                 check(it.item == TemperContent.item("water_pail") && level.getBlockState(waterPos).isAir)
@@ -342,6 +348,27 @@ object CraftVerification {
         } finally {
             level.setBlockAndUpdate(waterPos, originalBlock)
         }
+        val below = waterPos.below()
+        val pourHit = BlockHitResult(Vec3.atCenterOf(below), Direction.UP, below, false)
+        try {
+            check(QuenchWater.pour(level, trough.player, pourHit, filledPail)) { "Pail could not pour water" }
+            check(level.getFluidState(waterPos).isSource && level.getBlockState(waterPos).`is`(Blocks.WATER))
+        } finally {
+            level.setBlockAndUpdate(waterPos, originalBlock)
+        }
+        val cow = createPailFixtureCow(level)
+        try {
+            val hand = InteractionHand.MAIN_HAND
+            trough.player.setItemInHand(hand, emptyPail.copy())
+            check(emptyPail.item.interactLivingEntity(emptyPail, trough.player, cow, hand) == InteractionResult.SUCCESS)
+            val milk = trough.player.getItemInHand(hand)
+            check(milk.item == TemperContent.item("milk_pail") && !QuenchWater.filled(milk))
+            check(milk.item.finishUsingItem(milk, level, trough.player).isEmpty) { "Drinking did not consume the milk pail" }
+        } finally {
+            trough.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
+            cow.discard()
+        }
+        TemperAndTang.logger.info("WOODEN_PAIL_LIQUIDS_PASSED: water pickup/pour, milk pickup/use, lava refusal")
         check(QuenchWater.remainder(ItemStack(Items.WATER_BUCKET)).`is`(Items.BUCKET))
         val hammer=TemperContent.item("smithing_hammer");val bronze=TemperContent.item("bronze_ingot")
         hearth.put(T.STOCK,ItemStack(bronze,8));hearth.press("heat");check(hearth.take().isEmpty)

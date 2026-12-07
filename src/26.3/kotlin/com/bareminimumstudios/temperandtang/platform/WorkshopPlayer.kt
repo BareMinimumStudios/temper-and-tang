@@ -8,6 +8,9 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.entity.EntitySpawnReason
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.level.Level
 import net.minecraft.server.permissions.Permissions
 import net.minecraft.world.level.GameType
@@ -23,3 +26,5 @@ internal abstract class WorkshopFixturePlayer(level: Level, pos: BlockPos, profi
     init { setPos(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble()) }
     override fun gameMode() = if (isCreative) GameType.CREATIVE else if (isSpectator) GameType.SPECTATOR else GameType.SURVIVAL
 }
+
+internal fun createPailFixtureCow(level: Level) = checkNotNull(BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("minecraft:cow")).orElseThrow().create(level, EntitySpawnReason.COMMAND) as? LivingEntity)

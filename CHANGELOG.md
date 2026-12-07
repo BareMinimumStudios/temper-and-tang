@@ -8,7 +8,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Craft a Wooden Pail before iron, fill it at a water source, and spend it on one quench.
+- Craft a Wooden Pail before iron, fill it at a water source, and spend it on one quench. Wooden Pails can also collect milk and bucketable modded liquid sources. Lava is excluded.
 
 ## [0.8.2] - 2026-12-01
 
