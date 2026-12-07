@@ -19,6 +19,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
+import com.bareminimumstudios.temperandtang.content.QuenchWater
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
 import com.bareminimumstudios.temperandtang.smithing.*
@@ -118,7 +119,7 @@ object ThermalStations {
             .anchor(WorkshopBlock::anchor)
             .schema(StationSchema.builder()
                 .slots("stock",1,SlotRules.DEFAULT.maxStack(8).accepts { ThermalState.pending(it) || WorkshopPlans.metal(it) })
-                .slots("water",1,SlotRules.DEFAULT.kept().maxStack(1).accepts { it.`is`(Items.WATER_BUCKET) || it.`is`(Items.BUCKET) })
+                .slots("water",1,SlotRules.DEFAULT.kept().maxStack(1).accepts { QuenchWater.filled(it) || it.`is`(Items.BUCKET) })
                 .control("quench",ControlSpec.button()).control("progress",ControlSpec.range(0f,100f,0f).locked())
                 .output("result").build())
             .exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { Trough() }.register()
@@ -577,10 +578,10 @@ object ThermalStations {
         override fun onButton(s: StationContext, player: Player, control: String) {
             if (s.isClientSide || !active() || player.isSpectator || control != "quench" || start>=0 || completed) return
             val stock = s.state().getItem(STOCK)
-            if (!ThermalState.hot(stock,s.level()) || !s.state().getItem(WATER).`is`(Items.WATER_BUCKET)) { updateOutputs(s); return }
+            if (!ThermalState.hot(stock,s.level()) || !QuenchWater.filled(s.state().getItem(WATER))) { updateOutputs(s); return }
             if (ThermalState.quenched(stock,s.level()).isEmpty) { note(s,"invalid"); return }
             input=stock.copy(); start=s.level().gameTime; end=start+TemperAndTang.config.quenchingTicks.get()
-            s.state().setItem(WATER,ItemStack(Items.BUCKET))
+            s.state().setItem(WATER,QuenchWater.remainder(s.state().getItem(WATER)))
             s.effect(TemperAndTang.id("quench_started"),"quench",CompoundTag().also {it.putInt("ticks",TemperAndTang.config.quenchingTicks.get())})
             updateOutputs(s)
         }
@@ -607,7 +608,7 @@ object ThermalStations {
             val stock=s.state().getItem(STOCK)
             val ready=active() && completed && snapshot(stock,input)
             s.state().setOutput("result",if (ready) stock.copy() else ItemStack.EMPTY)
-            note(s,when { !active()->"disabled";ready->"ready";start>=0->"quenching";stock.isEmpty->"stock";!ThermalState.hot(stock,s.level())->"cold";!s.state().getItem(WATER).`is`(Items.WATER_BUCKET)->"water";else->"idle" },stock)
+            note(s,when { !active()->"disabled";ready->"ready";start>=0->"quenching";stock.isEmpty->"stock";!ThermalState.hot(stock,s.level())->"cold";!QuenchWater.filled(s.state().getItem(WATER))->"water";else->"idle" },stock)
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock=s.state().getItem(STOCK)

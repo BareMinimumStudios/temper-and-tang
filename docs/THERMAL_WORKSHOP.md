@@ -42,7 +42,7 @@ The metal changes shape as you work. Accuracy, mastery and luck determine its cr
 
 ## Quench the workpiece
 
-Take the actual workpiece from the anvil and carry it with tongs. Put it in the water barrel, add a water bucket, and press Space. The tongs dip the metal; after quenching, take the equipment. The empty bucket remains.
+Take the actual workpiece from the anvil and carry it with tongs. Put it in the Water Barrel, add water, and press Space. Before iron, craft a Wooden Pail from two wooden slabs and one plank, then right-click a water source with it. Each filled pail is consumed by one quench. An iron bucket is reusable and stays in the barrel after quenching.
 
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 

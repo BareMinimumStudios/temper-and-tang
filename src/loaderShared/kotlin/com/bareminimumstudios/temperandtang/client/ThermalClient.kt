@@ -5,6 +5,7 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.QuenchWater
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.station.ThermalStations
@@ -42,7 +43,7 @@ object ThermalClient {
                 "heat" -> view.node("fuel").ifPresent { it.setGhostItems(listOf(ItemStack(Items.CHARCOAL))) }
                 "quench" -> {
                     quench.resetTongs()
-                    view.node("water").ifPresent { it.setGhostItems(listOf(ItemStack(Items.WATER_BUCKET))) }
+                    view.node("water").ifPresent { it.setGhostItems(listOf(ItemStack(Items.WATER_BUCKET), ItemStack(TemperContent.item("water_pail")))) }
                 }
                 "strike" -> {
                     view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
@@ -125,7 +126,7 @@ object ThermalClient {
                     view.node("fire").ifPresent {it.setEmitting(status=="heating")}
                 } else {
                     val water=visibleState.getItem(ThermalStations.WATER)
-                    view.node("water_surface").ifPresent {it.setVisible(water.`is`(Items.WATER_BUCKET) || status in listOf("quenching","ready"))}
+                    view.node("water_surface").ifPresent {it.setVisible(QuenchWater.filled(water) || status in listOf("quenching","ready"))}
 
                 }
             }

@@ -22,6 +22,7 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
+import com.bareminimumstudios.temperandtang.content.QuenchWater
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopCatalog
 import com.bareminimumstudios.temperandtang.smithing.*
@@ -60,7 +61,10 @@ import net.minecraft.world.item.crafting.ShapedRecipe
 import net.minecraft.world.item.crafting.SmithingRecipeInput
 import net.minecraft.world.item.crafting.SmithingTransformRecipe
 import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
 
 /** Explicit isolated diagnostics: no connected player's inventory, mastery, blocks or clock are changed. */
 object CraftVerification {
@@ -316,7 +320,29 @@ object CraftVerification {
         fun make(name:String)=Fixture(source,name).also {fixtures.add(it)}
         val hearth=make("charcoal_hearth");val shaper=make("shaping_anvil");val trough=make("quenching_trough");val reforge=make("shaping_anvil");val blueprint=make("shaping_anvil")
         val level=source.level;val plans=WorkshopPlans.forming(level)
-        val plan=plans.first {it.recipe.workshopResult(level.registryAccess()).item==TemperContent.item("bronze_sword")}
+        val plan=plans.first {it.recipe.workshopResult(level.registryAccess()).item==TemperContent.item("bronze_pickaxe")}
+        val pailRecipe = level.serverRecipes().recipeById(TemperAndTang.id("wooden_pail")).orElseThrow().value() as CraftingRecipe
+        val pailInput = CraftingInput.of(3, 2, listOf(
+            ItemStack(Items.OAK_SLAB), ItemStack.EMPTY, ItemStack(Items.OAK_SLAB),
+            ItemStack.EMPTY, ItemStack(Items.OAK_PLANKS), ItemStack.EMPTY
+        ))
+        check(pailRecipe.matches(pailInput, level))
+        val emptyPail = pailRecipe.assembleWorkshop(pailInput, level.registryAccess())
+        check(emptyPail.item == TemperContent.item("wooden_pail"))
+        val waterPos = BlockPos.containing(source.position).above(4)
+        val originalBlock = level.getBlockState(waterPos)
+        check(originalBlock.isAir) { "Run verify_thermal in a disposable world with clear space above the command" }
+        val hit = BlockHitResult(Vec3.atCenterOf(waterPos), Direction.UP, waterPos, false)
+        val filledPail = try {
+            check(QuenchWater.fill(level, trough.player, hit, emptyPail) == null)
+            check(level.setBlockAndUpdate(waterPos, Blocks.WATER.defaultBlockState()))
+            checkNotNull(QuenchWater.fill(level, trough.player, hit, emptyPail)).also {
+                check(it.item == TemperContent.item("water_pail") && level.getBlockState(waterPos).isAir)
+            }
+        } finally {
+            level.setBlockAndUpdate(waterPos, originalBlock)
+        }
+        check(QuenchWater.remainder(ItemStack(Items.WATER_BUCKET)).`is`(Items.BUCKET))
         val hammer=TemperContent.item("smithing_hammer");val bronze=TemperContent.item("bronze_ingot")
         hearth.put(T.STOCK,ItemStack(bronze,8));hearth.press("heat");check(hearth.take().isEmpty)
         hearth.put(T.FUEL,ItemStack(Items.CHARCOAL,4));hearth.press("heat");val left=hearth.state.getItem(T.FUEL).count
@@ -348,13 +374,18 @@ object CraftVerification {
                         contents.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING),2)
                         shaped=ThermalState.unquenched(contents,level)
                         trough.put(T.STOCK,decodeStack(level.registryAccess(),shaped.encodeStack(level.registryAccess()) as CompoundTag));trough.press("quench");check(trough.take().isEmpty)
-                        trough.put(T.WATER,ItemStack(Items.WATER_BUCKET));trough.press("quench")
-                        check(trough.state.getItem(T.WATER).`is`(Items.BUCKET));phase=3
+                        trough.put(T.WATER,filledPail);trough.press("quench")
+                        check(trough.state.getItem(T.WATER).isEmpty);phase=3
                     }
                 }
                 3->if(!trough.state.getOutput("result").isEmpty) {
-                    val result=trough.take();check(result.item==TemperContent.item("bronze_sword") && Craftsmanship.grade(result)==grade && result.damageValue==3 && result.isEnchanted && result.hoverName.string=="Craft persistence")
+                    val result=trough.take();check(result.item==TemperContent.item("bronze_pickaxe") && Craftsmanship.grade(result)==grade && result.damageValue==3 && result.isEnchanted && result.hoverName.string=="Craft persistence")
                     check(!ThermalState.pending(result) && trough.take().isEmpty && shaper.sparks==plan.required())
+                    val ore = Blocks.IRON_ORE.defaultBlockState()
+                    check(!ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(ore))
+                    check(result.isCorrectToolForDrops(ore))
+                    check(Block.getDrops(ore, level, waterPos, null, trough.player, result).any { it.`is`(Items.RAW_IRON) })
+                    TemperAndTang.logger.info("WOODEN_PAIL_PROGRESSION_PASSED: crafted without iron, filled at a source, consumed for one bronze pickaxe quench, and harvested raw iron")
                     val armor=Craftsmanship.apply(ItemStack(Items.IRON_CHESTPLATE),CraftRoll(CraftGrade.FINE,0.8,0.5,0.5,1),"Original","fixture")
                     armor.set(DataComponents.CUSTOM_NAME,Component.literal("Reforged armor"))
                     reforge.put(T.GEAR,ThermalState.heated(armor,level));reforge.put(T.HAMMER,ItemStack(hammer));reforge.press("strike");check(reforge.state.getControl("progress")==0f)

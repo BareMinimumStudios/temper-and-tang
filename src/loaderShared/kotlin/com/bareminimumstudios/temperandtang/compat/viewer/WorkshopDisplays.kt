@@ -59,7 +59,7 @@ object WorkshopDisplays {
             for(y in 0 until base.height)for(x in 0 until base.width)grid[y*3+x+offset]=inputs.getOrElse(y*base.width+x){emptyList()}
             val catalysts=mutableListOf(ItemStack(TemperContent.item("smithing_hammer")))
             if(plan.requiresBlueprint)catalysts+=Blueprints.make(plan.id.toString(),shown.hoverName)
-            if(!plan.polishing)grid+=list(Items.WATER_BUCKET)
+            if(!plan.polishing)grid.add(listOf(ItemStack(Items.WATER_BUCKET), ItemStack(TemperContent.item("water_pail"))))
             out+=WorkshopDisplay(id("forging",plan.id),WorkshopCategory.FORGING,grid,shown,catalysts,if(plan.polishing)"${plan.required()} strikes; ${((plan.recipe as PrecisionRefiningRecipe).minimumAccuracy*100).toInt()}% accuracy."else"Heat → strike → water quench.",if(plan.polishing)(plan.recipe as PrecisionRefiningRecipe).failure.let {"Failure recovers ${it.count} × ${it.hoverName.string}. Alloy ingredients are spent."}else if(steel)"Steel core; original weapon identity."else"Quality is rolled from timing and mastery.",true)
         }
         val supports=BuiltInRegistries.ITEM.map {ItemStack(it)}.filter(GearSupport::supported)+WorkshopVariants.examples()
