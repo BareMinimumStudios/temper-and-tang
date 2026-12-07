@@ -23,13 +23,13 @@ Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hamm
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
 </p>
 
-Find a weapon, tool, or armor pattern with **F**. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer, fuel, and water bucket.
+Find a weapon, tool, or armor pattern with **F**. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer and fuel.
 
 <p align="center" style="text-align: center;">
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.gif" alt="Shaping a sword, pickaxe, and helmet at the anvil" width="864">
 </p>
 
-**Quench and finish.** Dip the hot workpiece in a water-filled barrel. Finish it for more durability, harder hits, or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
+**Quench and finish.** Pour water into the barrel by right-clicking it, then dip the hot workpiece. A wooden pail supplies one quench and a reusable iron bucket supplies two. Finish it for more durability, harder hits, or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
 
 <p align="center" style="text-align: center;">
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.gif" alt="Quenching a hot workpiece and finishing the sword at the anvil" width="864">

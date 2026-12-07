@@ -21,7 +21,7 @@ object TemperContent {
         "nether_alloy_forge" to { SupplyWorkshopBlock(blockProperties("nether_alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"nether_alloy_forge") },
         "charcoal_hearth" to { SupplyWorkshopBlock(blockProperties("charcoal_hearth", Blocks.FURNACE).lightLevel { 0 }.noOcclusion(),"hearth") },
         "shaping_anvil" to { WorkshopBlock(blockProperties("shaping_anvil", Blocks.ANVIL).noOcclusion(),"forge") },
-        "quenching_trough" to { SupplyWorkshopBlock(blockProperties("quenching_trough", Blocks.OAK_PLANKS).noOcclusion(),"trough") },
+        "quenching_trough" to { QuenchingBarrelBlock(blockProperties("quenching_trough", Blocks.OAK_PLANKS).noOcclusion()) },
         "finishing_anvil" to { WorkshopBlock(blockProperties("finishing_anvil", Blocks.ANVIL).noOcclusion(),"finishing") },
     )
     val items: Map<String, () -> Item> = linkedMapOf(

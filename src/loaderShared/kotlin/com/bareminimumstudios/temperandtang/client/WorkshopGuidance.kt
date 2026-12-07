@@ -75,7 +75,7 @@ object WorkshopGuidance {
             val needs:Component=when(action) {
                 "strike"->if(data.booleanOrFalse("reforging"))Component.translatable("temperandtang.short.reforge_needs")else ingredients((0..8).map {item(data.stringOrEmpty("ghost_$it"))})
                 "heat"->if(process=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && process!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
-                "quench"->Component.translatable("temperandtang.short.water")
+                "quench"->Component.translatable("temperandtang.short.water", data.intOrZero("water_charges"))
                 else->Component.translatable("temperandtang.short.finish_cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get()),state.getItem(FinishingStation.MATERIAL).takeUnless {it.isEmpty}?.hoverName?:Component.translatable("temperandtang.short.treatment"))
             }
             text.append(Component.literal("\n")).append(WorkshopText.style(if(action=="heat" && process!="heat")needs else Component.translatable("temperandtang.short.needs",needs),WorkshopText.MUTED))

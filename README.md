@@ -19,7 +19,7 @@ Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a patter
 1. **Craft Wooden Tongs** from three sticks. Hold them in either hand to carry hot metal. Metal Tongs last longer.
 2. **Heat or refine** at the Charcoal Hearth. The hearth and both alloy forges keep working with the GUI closed while their chunk is ticking. If a batch runs out of fuel, add more to resume. Finished work stays in the station until you collect it.
 3. **Shape a weapon, tool or piece of armor.** Press **F** to find a pattern and see its ingredients. Press **Space** as the marker crosses the green band. Advanced recipes can require a reusable blueprint, and copies of the same pattern stack together.
-4. **Quench and finish.** Dip the workpiece in the water barrel, then apply a finishing material at the finishing anvil. Choose a finish that suits the gear, from added durability to quicker handling.
+4. **Quench and finish.** Right-click the Water Barrel with water, then open it and quench the workpiece. Apply a finishing material at the finishing anvil. Choose a finish that suits the gear, from added durability to quicker handling.
 
 <p align="center">
 <img src="docs/images/heat-and-shape.gif" alt="Shaping a sword, pickaxe, and helmet" width="864">

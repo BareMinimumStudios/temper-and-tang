@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "water": "temperandtang:block/quench_water"
+  },
+  "elements": [
+    {
+      "from": [
+        4.03,
+        14.41,
+        4.03
+      ],
+      "to": [
+        11.97,
+        14.41,
+        11.97
+      ],
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

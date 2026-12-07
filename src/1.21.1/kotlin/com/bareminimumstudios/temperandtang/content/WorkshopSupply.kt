@@ -12,6 +12,11 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.core.BlockPos
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -22,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 
-class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kind: String) : WorkshopBlock(properties, kind), EntityBlock {
+open class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kind: String) : WorkshopBlock(properties, kind), EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? =
         if (state.getValue(PART) == 0) WorkshopSupply(pos, state) else null
 
@@ -34,6 +39,21 @@ class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kin
     override fun onRemove(state: BlockState, level: Level, pos: BlockPos, next: BlockState, moving: Boolean) {
         if (!level.isClientSide && !next.`is`(this)) (level.getBlockEntity(pos) as? WorkshopSupply)?.drop()
         super.onRemove(state, level, pos, next, moving)
+    }
+}
+
+class QuenchingBarrelBlock(properties: BlockBehaviour.Properties) : SupplyWorkshopBlock(properties, "trough") {
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        super.createBlockStateDefinition(builder)
+        builder.add(BarrelWater.LEVEL)
+    }
+
+    override fun useItemOn(
+        stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player,
+        hand: InteractionHand, hit: BlockHitResult
+    ): ItemInteractionResult {
+        if (BarrelWater.fill(level, pos, player, hand)) return ItemInteractionResult.SUCCESS
+        return super.useItemOn(stack, state, level, pos, player, hand, hit)
     }
 }
 

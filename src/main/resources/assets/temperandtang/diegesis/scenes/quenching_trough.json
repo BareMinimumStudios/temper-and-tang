@@ -42,22 +42,6 @@
       "tooltip": "temperandtang.thermal.slot.stock"
     },
     {
-      "id": "water",
-      "pos": [
-        7.5,
-        15.3,
-        13
-      ],
-      "slot": {
-        "slot": "water",
-        "size": 2.0,
-        "idle_highlight": 0.12,
-        "item_size": 1.7,
-        "counts": "hover"
-      },
-      "tooltip": "temperandtang.thermal.slot.water"
-    },
-    {
       "id": "quench",
       "pos": [
         2.15,

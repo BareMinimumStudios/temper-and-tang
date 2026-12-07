@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Fill the Water Barrel by right-clicking it with water. A wooden pail supplies one quench and a reusable iron bucket supplies two. Removed the container slot from the barrel interface.
+
 ### Added
 
 - Craft a Wooden Pail before iron, fill it at a water source, and spend it on one quench. Wooden Pails can also collect milk and bucketable modded liquid sources. Lava is excluded.

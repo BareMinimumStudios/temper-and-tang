@@ -4,7 +4,7 @@
 
 Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
 
-Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer, fuel and water bucket slots. Leave room around the blocks: the hearth uses a 2x2 footprint, and the alloy forges also need the space above them. Both alloy forges have the same shape, with darker colors on the Nether version.
+Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer and fuel slots. Leave room around the blocks: the hearth uses a 2x2 footprint, and the alloy forges also need the space above them. Both alloy forges have the same shape, with darker colors on the Nether version.
 
 | Key | What it does |
 | --- | --- |
@@ -42,7 +42,7 @@ The metal changes shape as you work. Accuracy, mastery and luck determine its cr
 
 ## Quench the workpiece
 
-Take the actual workpiece from the anvil and carry it with tongs. Put it in the Water Barrel, add water, and press Space. Before iron, craft a Wooden Pail from two wooden slabs and one plank, then right-click a water source with it. Each filled pail is consumed by one quench. An iron bucket is reusable and stays in the barrel after quenching. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Drink the milk or pour the liquid to use up the pail. Lava requires a different container.
+Take the actual workpiece from the anvil and carry it with tongs. Right-click the Water Barrel in the world with a filled container, then open it to add the workpiece and press Space. A filled Wooden Pail adds one quench and is consumed. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The barrel holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Drink the milk or pour the liquid to use up the pail. Lava requires a different container.
 
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 

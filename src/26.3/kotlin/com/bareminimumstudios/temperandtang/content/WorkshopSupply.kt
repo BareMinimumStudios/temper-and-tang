@@ -13,6 +13,11 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -23,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 
-class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kind: String) : WorkshopBlock(properties, kind), EntityBlock {
+open class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kind: String) : WorkshopBlock(properties, kind), EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? =
         if (state.getValue(PART) == 0) WorkshopSupply(pos, state) else null
 
@@ -32,6 +37,21 @@ class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kin
             BlockEntityTicker { world, _, _, entity -> (entity as WorkshopSupply).tickHeating(world as ServerLevel) }
         else null
 
+}
+
+class QuenchingBarrelBlock(properties: BlockBehaviour.Properties) : SupplyWorkshopBlock(properties, "trough") {
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        super.createBlockStateDefinition(builder)
+        builder.add(BarrelWater.LEVEL)
+    }
+
+    override fun useItemOn(
+        stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player,
+        hand: InteractionHand, hit: BlockHitResult
+    ): InteractionResult {
+        if (BarrelWater.fill(level, pos, player, hand)) return InteractionResult.SUCCESS
+        return super.useItemOn(stack, state, level, pos, player, hand, hit)
+    }
 }
 
 class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, state), SlotStorage {

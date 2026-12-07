@@ -75,7 +75,6 @@ object WorkshopVerification {
             add("nether_alloy_forge",ItemStack(Items.NETHERITE_SCRAP,4),ItemStack(Items.GOLD_INGOT,4),ItemStack(Items.CHARCOAL),Items.NETHERITE_INGOT,1,1200)
             for ((name, slot, item) in listOf(
                 Triple("charcoal_hearth", T.FUEL, Items.COAL),
-                Triple("quenching_trough", T.WATER, Items.WATER_BUCKET),
             )) {
                 val pos = BlockPos.containing(source.position).above(8)
                 val level = source.level

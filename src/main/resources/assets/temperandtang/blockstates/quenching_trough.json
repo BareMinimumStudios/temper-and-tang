@@ -1,132 +1,342 @@
 {
-  "variants": {
-    "facing=north,part=0": {
-      "model": "temperandtang:block/quenching_trough",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "0"
+      },
+      "apply": {
+        "model": "temperandtang:block/quenching_trough",
+        "y": 0
+      }
     },
-    "facing=north,part=1": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "1"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=north,part=2": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "2"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=north,part=3": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "3"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=north,part=4": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "4"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=north,part=5": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "5"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=north,part=6": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "6"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=north,part=7": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "7"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 0
+      }
     },
-    "facing=east,part=0": {
-      "model": "temperandtang:block/quenching_trough",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "0"
+      },
+      "apply": {
+        "model": "temperandtang:block/quenching_trough",
+        "y": 90
+      }
     },
-    "facing=east,part=1": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "1"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=east,part=2": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "2"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=east,part=3": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "3"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=east,part=4": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "4"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=east,part=5": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "5"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=east,part=6": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "6"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=east,part=7": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "7"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 90
+      }
     },
-    "facing=south,part=0": {
-      "model": "temperandtang:block/quenching_trough",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "0"
+      },
+      "apply": {
+        "model": "temperandtang:block/quenching_trough",
+        "y": 180
+      }
     },
-    "facing=south,part=1": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "1"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=south,part=2": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "2"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=south,part=3": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "3"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=south,part=4": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "4"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=south,part=5": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "5"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=south,part=6": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "6"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=south,part=7": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "7"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 180
+      }
     },
-    "facing=west,part=0": {
-      "model": "temperandtang:block/quenching_trough",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "0"
+      },
+      "apply": {
+        "model": "temperandtang:block/quenching_trough",
+        "y": 270
+      }
     },
-    "facing=west,part=1": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "1"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
     },
-    "facing=west,part=2": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "2"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
     },
-    "facing=west,part=3": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "3"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
     },
-    "facing=west,part=4": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "4"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
     },
-    "facing=west,part=5": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "5"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
     },
-    "facing=west,part=6": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "6"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
     },
-    "facing=west,part=7": {
-      "model": "temperandtang:block/empty_workshop_part",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "part": "7"
+      },
+      "apply": {
+        "model": "temperandtang:block/empty_workshop_part",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "water_level": "1"
+      },
+      "apply": {
+        "model": "temperandtang:block/quench_water_1"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "water_level": "2"
+      },
+      "apply": {
+        "model": "temperandtang:block/quench_water_2"
+      }
     }
-  }
+  ]
 }
