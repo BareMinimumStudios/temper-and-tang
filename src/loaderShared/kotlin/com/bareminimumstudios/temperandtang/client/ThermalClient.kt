@@ -12,6 +12,7 @@ import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.pockyl.diegesis.api.client.*
 import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -128,6 +129,8 @@ object ThermalClient {
                     view.node("water_surface").ifPresent {
                         it.setVisible(view.isFocused && (charges > 0 || status == "quenching"))
                         it.moveTo(0f, if (charges < 2) -2.5f else 0f, 0f, 0f)
+                        val tint = Minecraft.getInstance().level?.let { level -> BiomeColors.getAverageWaterColor(level, view.pos()) } ?: 0x3F76E4
+                        it.setTint(0xFF000000.toInt() or tint)
                     }
 
                 }

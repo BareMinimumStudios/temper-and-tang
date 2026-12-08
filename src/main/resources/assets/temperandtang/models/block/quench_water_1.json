@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "water": "temperandtang:block/quench_water"
+    "water": "minecraft:block/water_still"
   },
   "elements": [
     {
@@ -23,7 +23,8 @@
             0,
             16,
             16
-          ]
+          ],
+          "tintindex": 0
         }
       }
     }

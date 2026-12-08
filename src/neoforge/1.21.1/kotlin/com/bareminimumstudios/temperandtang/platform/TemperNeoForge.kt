@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.Block
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModList
 import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
+import net.minecraft.client.renderer.BiomeColors
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.neoforge.common.NeoForge
@@ -78,6 +80,11 @@ class TemperNeoForge(bus: IEventBus) {
         NeoForge.EVENT_BUS.addListener { event: ServerTickEvent.Post -> HotMetalHandling.tick(event.server); StationVerification.tick(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppingEvent -> WorkshopRecovery.stopping(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppedEvent -> StationVerification.stop(event.server); WorkshopRecovery.clear(event.server); HotMetalHandling.clear() }
+        bus.addListener { event: RegisterColorHandlersEvent.Block ->
+            event.register({ _, level, pos, _ ->
+                if (level != null && pos != null) BiomeColors.getAverageWaterColor(level, pos) else 0x3F76E4
+            }, TemperContent.block("quenching_trough"))
+        }
         bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { TemperClient.initialize(); NeoForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
         blocks.register(bus)
         items.register(bus)

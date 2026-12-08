@@ -158,8 +158,7 @@
       "visual": {
         "model": "temperandtang:diegesis/trough_water",
         "translucent": true,
-        "double_sided": true,
-        "tint": "#B85D96C9"
+        "double_sided": true
       },
       "hidden": true,
       "pickable": false
