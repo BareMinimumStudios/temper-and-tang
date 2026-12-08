@@ -24,6 +24,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
 import com.bareminimumstudios.temperandtang.content.BarrelWater
+import com.bareminimumstudios.temperandtang.content.PailWear
 import com.bareminimumstudios.temperandtang.content.QuenchWater
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopCatalog
@@ -345,6 +346,23 @@ object CraftVerification {
         check(pailRecipe.matches(pailInput, level))
         val emptyPail = pailRecipe.assembleWorkshop(pailInput, level.registryAccess())
         check(emptyPail.item == TemperContent.item("wooden_pail"))
+        check(emptyPail.maxStackSize == 16)
+        val pailStack = emptyPail.copyWithCount(16)
+        val filledExample = ItemStack(TemperContent.item("water_pail"))
+        check(filledExample.maxStackSize == 1)
+        val splitRemainder = ItemUtils.createFilledResult(pailStack, trough.player, filledExample.copy())
+        check(splitRemainder.count == 15 && trough.count(filledExample.item) == 1)
+        var remaining = emptyPail
+        repeat(5) { index ->
+            val filled = PailWear.copy(remaining, filledExample.copy())
+            remaining = PailWear.emptyAfterUse(filled)
+            check(remaining.isEmpty == (index == 4))
+            if (!remaining.isEmpty) {
+                check(remaining.item == emptyPail.item && remaining.maxStackSize == 16)
+                check(!ItemStack.isSameItemSameComponents(remaining, emptyPail))
+            }
+        }
+
         val waterPos = BlockPos.containing(source.position).above(4)
         val originalBlock = level.getBlockState(waterPos)
         check(originalBlock.isAir) { "Run verify_thermal in a disposable world with clear space above the command" }
@@ -361,11 +379,23 @@ object CraftVerification {
         } finally {
             level.setBlockAndUpdate(waterPos, originalBlock)
         }
+        val snow = try {
+            check(level.setBlockAndUpdate(waterPos, Blocks.POWDER_SNOW.defaultBlockState()))
+            checkNotNull(QuenchWater.fill(level, trough.player, hit, emptyPail)).also {
+                check(it.item == TemperContent.item("powder_snow_pail") && level.getBlockState(waterPos).isAir)
+            }
+        } finally {
+            level.setBlockAndUpdate(waterPos, originalBlock)
+        }
         val below = waterPos.below()
         val pourHit = BlockHitResult(Vec3.atCenterOf(below), Direction.UP, below, false)
         try {
             check(QuenchWater.pour(level, trough.player, pourHit, filledPail)) { "Pail could not pour water" }
             check(level.getFluidState(waterPos).isSource && level.getBlockState(waterPos).`is`(Blocks.WATER))
+            check(level.setBlockAndUpdate(waterPos, originalBlock))
+            check(QuenchWater.pour(level, trough.player, pourHit, snow))
+            check(level.getBlockState(waterPos).`is`(Blocks.POWDER_SNOW))
+
         } finally {
             level.setBlockAndUpdate(waterPos, originalBlock)
         }
@@ -376,12 +406,12 @@ object CraftVerification {
             check(emptyPail.item.interactLivingEntity(emptyPail, trough.player, cow, hand) == InteractionResult.SUCCESS)
             val milk = trough.player.getItemInHand(hand)
             check(milk.item == TemperContent.item("milk_pail") && !QuenchWater.filled(milk))
-            check(milk.item.finishUsingItem(milk, level, trough.player).isEmpty) { "Drinking did not consume the milk pail" }
+            check(ItemStack.matches(milk.item.finishUsingItem(milk, level, trough.player), PailWear.emptyAfterUse(ItemStack(milk.item))))
         } finally {
             trough.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)
             cow.discard()
         }
-        TemperAndTang.logger.info("WOODEN_PAIL_LIQUIDS_PASSED: water pickup/pour, milk pickup/use, lava refusal")
+        TemperAndTang.logger.info("WOODEN_PAIL_LIQUIDS_PASSED: water and powder snow pickup/pour, milk pickup/use, lava refusal, 16 empty stacks and five-use wear")
         check(QuenchWater.remainder(ItemStack(Items.WATER_BUCKET)).`is`(Items.BUCKET))
         val hammer=TemperContent.item("smithing_hammer");val bronze=TemperContent.item("bronze_ingot")
         hearth.put(T.STOCK,ItemStack(bronze,8));hearth.press("heat");check(hearth.take().isEmpty)
@@ -418,7 +448,7 @@ object CraftVerification {
                         trough.put(T.STOCK,decodeStack(level.registryAccess(),shaped.encodeStack(level.registryAccess()) as CompoundTag));trough.press("quench");check(trough.take().isEmpty)
                         check(level.setBlockAndUpdate(barrelPos, barrelBlock.defaultBlockState()))
                         check("water" !in trough.type.schema().slotGroups())
-                        check(pourIntoBarrel(filledPail).isEmpty)
+                        check(ItemStack.matches(pourIntoBarrel(filledPail), PailWear.emptyAfterUse(filledPail)))
                         check(BarrelWater.charges(level,barrelPos)==1)
                         check(pourIntoBarrel(ItemStack(Items.WATER_BUCKET)).`is`(Items.WATER_BUCKET))
                         check(BarrelWater.charges(level,barrelPos)==1)
@@ -434,7 +464,7 @@ object CraftVerification {
                     check(!ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(ore))
                     check(result.isCorrectToolForDrops(ore))
                     check(Block.getDrops(ore, level, waterPos, null, trough.player, result).any { it.`is`(Items.RAW_IRON) })
-                    TemperAndTang.logger.info("WOODEN_PAIL_PROGRESSION_PASSED: crafted without iron, filled at a source, consumed for one bronze pickaxe quench, and harvested raw iron")
+                    TemperAndTang.logger.info("WOODEN_PAIL_PROGRESSION_PASSED: crafted without iron, filled at a source, supplied one bronze pickaxe quench, and harvested raw iron")
                     check(pourIntoBarrel(ItemStack(Items.WATER_BUCKET)).`is`(Items.BUCKET))
                     check(BarrelWater.charges(level,barrelPos)==2)
                     check(ItemStack.matches(pourIntoBarrel(filledPail),filledPail))

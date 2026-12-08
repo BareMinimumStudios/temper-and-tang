@@ -12,7 +12,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Craft a Wooden Pail before iron, fill it at a water source, and spend it on one quench. Wooden Pails can also collect milk and bucketable modded liquid sources. Lava is excluded.
+- Craft a Wooden Pail before iron, fill it at a water source, and use each fill for one quench. Empty pails stack to 16 and wear out after five uses. Powder snow and common bucket tags are supported. Wooden Pails can also collect milk and bucketable modded liquid sources. Lava is excluded.
 
 ## [0.8.2] - 2026-12-01
 

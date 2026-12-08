@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "temperandtang:wooden_pail",
+    "temperandtang:water_pail",
+    "temperandtang:milk_pail",
+    "temperandtang:powder_snow_pail",
+    "temperandtang:fluid_pail"
+  ]
+}

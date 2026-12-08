@@ -10,6 +10,8 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.BucketItem
+import net.minecraft.world.item.DispensibleContainerItem
+import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.MobBucketItem
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.block.LiquidBlock
@@ -28,7 +30,7 @@ object QuenchWater {
     fun filled(stack: ItemStack): Boolean = stack.`is`(Items.WATER_BUCKET) || stack.item == TemperContent.item("water_pail")
 
     fun remainder(stack: ItemStack): ItemStack =
-        if (stack.`is`(Items.WATER_BUCKET)) ItemStack(Items.BUCKET) else ItemStack.EMPTY
+        if (stack.`is`(Items.WATER_BUCKET)) ItemStack(Items.BUCKET) else PailWear.emptyAfterUse(stack)
 
     fun bucket(stack: ItemStack): BucketItem? {
         if (stack.item == TemperContent.item("water_pail")) return Items.WATER_BUCKET as BucketItem
@@ -40,10 +42,12 @@ object QuenchWater {
     }
 
     fun pour(level: Level, player: Player, hit: BlockHitResult, stack: ItemStack): Boolean {
-        val bucket = bucket(stack) ?: return false
+        val container = if (stack.item == TemperContent.item("powder_snow_pail"))
+            Items.POWDER_SNOW_BUCKET as DispensibleContainerItem
+        else bucket(stack) ?: return false
         val target = hit.blockPos.relative(hit.direction)
         if (!level.mayInteract(player, target) || !player.mayUseItemAt(target, hit.direction, stack)) return false
-        return !level.isClientSide && bucket.emptyContents(player, level, target, hit)
+        return !level.isClientSide && container.emptyContents(player, level, target, hit)
     }
 
     fun milk(level: Level, player: Player, target: LivingEntity, hand: InteractionHand): InteractionResult {
@@ -52,7 +56,9 @@ object QuenchWater {
         if (!level.isClientSide) {
             val sound = if (type.path == "goat") SoundEvents.GOAT_MILK else SoundEvents.COW_MILK
             level.playSound(null, target.blockPosition(), sound, SoundSource.NEUTRAL, 1f, 1f)
-            player.setItemInHand(hand, ItemStack(TemperContent.item("milk_pail")))
+            val empty = player.getItemInHand(hand)
+            val filled = PailWear.copy(empty, ItemStack(TemperContent.item("milk_pail")))
+            player.setItemInHand(hand, ItemUtils.createFilledResult(empty, player, filled))
         }
         return InteractionResult.SUCCESS
     }
@@ -60,7 +66,15 @@ object QuenchWater {
     fun fill(level: Level, player: Player, hit: BlockHitResult, stack: ItemStack): ItemStack? {
         val pos = hit.blockPos
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, hit.direction, stack)) return null
-        if (level.getBlockState(pos).block !is LiquidBlock) return null
+        val state = level.getBlockState(pos)
+        if (state.`is`(Blocks.POWDER_SNOW)) {
+            if (!level.isClientSide) {
+                if (!level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())) return null
+                level.playSound(null, pos, SoundEvents.BUCKET_FILL_POWDER_SNOW, SoundSource.BLOCKS, 1f, 1f)
+            }
+            return PailWear.copy(stack, ItemStack(TemperContent.item("powder_snow_pail")))
+        }
+        if (state.block !is LiquidBlock) return null
         val fluid = level.getFluidState(pos)
         if (!fluid.isSource || fluid.`is`(FluidTags.LAVA)) return null
         val bucket = fluid.type.bucket
@@ -74,6 +88,6 @@ object QuenchWater {
             if (!level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())) return null
             level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1f, 1f)
         }
-        return filled
+        return PailWear.copy(stack, filled)
     }
 }

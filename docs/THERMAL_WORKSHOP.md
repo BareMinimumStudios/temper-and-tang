@@ -42,7 +42,7 @@ The metal changes shape as you work. Accuracy, mastery and luck determine its cr
 
 ## Quench the workpiece
 
-Take the actual workpiece from the anvil and carry it with tongs. Right-click the Water Barrel in the world with a filled container, then open it to add the workpiece and press Space. A filled Wooden Pail adds one quench and is consumed. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The barrel holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Drink the milk or pour the liquid to use up the pail. Lava requires a different container.
+Take the actual workpiece from the anvil and carry it with tongs. Right-click the Water Barrel in the world with a filled container, then open it to add the workpiece and press Space. A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The barrel holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or supplying the barrel spends one use. Lava and animal capture require another container.
 
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 
