@@ -1,7 +1,7 @@
 package com.bareminimumstudios.temperandtang.content
 
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.item.Items
+import net.minecraft.world.item.component.Consumables
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
@@ -50,7 +50,7 @@ class FilledPailItem(properties: Properties) : PailItem(properties) {
 
 fun milkPail(properties: Item.Properties): Item = object : PailItem(properties.component(
     DataComponents.CONSUMABLE,
-    checkNotNull(Items.MILK_BUCKET.components().get(DataComponents.CONSUMABLE))
+    Consumables.MILK_BUCKET
 )) {
     override fun finishUsingItem(stack: ItemStack, level: Level, entity: LivingEntity): ItemStack {
         val remainder = PailWear.emptyAfterUse(stack)
