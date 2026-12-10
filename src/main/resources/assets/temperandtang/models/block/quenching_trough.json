@@ -9,7 +9,8 @@
     "2": "temperandtang:block/workshop_six/blacksmith_water_barrel",
     "inside": "minecraft:block/stripped_spruce_log",
     "floor": "minecraft:block/spruce_planks",
-    "rest_metal": "minecraft:block/iron_block"
+    "rest_metal": "minecraft:block/iron_block",
+    "remapped": "temperandtang:block/workshop_six/block_quenching_trough_faces"
   },
   "elements": [
     {
@@ -113,12 +114,12 @@
         },
         "west": {
           "uv": [
-            0,
-            0,
-            3.75,
-            3.75
+            0.5,
+            0.5625,
+            4.25,
+            6.1875
           ],
-          "texture": "#2",
+          "texture": "#remapped",
           "rotation": 0
         },
         "east": {
@@ -156,12 +157,12 @@
         },
         "east": {
           "uv": [
-            0,
-            0,
-            3.75,
-            3.75
+            5.25,
+            0.5625,
+            9.0,
+            6.1875
           ],
-          "texture": "#2",
+          "texture": "#remapped",
           "rotation": 0
         },
         "up": {
