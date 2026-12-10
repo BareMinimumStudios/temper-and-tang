@@ -8,8 +8,6 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Frame the workshop stations from slightly lower angles to bring the workpiece and tool movement into view.
-
 - Fill the Water Barrel by right-clicking it with water. A wooden pail supplies one quench and a reusable iron bucket supplies two. Removed the container slot from the barrel interface.
 
 ### Added
