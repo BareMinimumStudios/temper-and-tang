@@ -7,6 +7,7 @@ plugins {
     `maven-publish`
     kotlin("jvm") version libs.versions.kotlin
     alias(libs.plugins.cloche)
+    id("dev.mixinmcp.decompile") version "1.7.1"
 }
 val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
 require(minecraftTarget in setOf("1.21.1", "26.3")) { "Unsupported Minecraft target: $minecraftTarget" }
