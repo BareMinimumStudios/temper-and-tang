@@ -1,7 +1,7 @@
-# Temper & Tang 0.8.2
+# Temper & Tang 0.8.3
 
-Wooden Tongs now use three sticks and have a dark oak finish with visible grain. Make a pair early to handle hot metal before you have bronze. Metal Tongs last longer.
+Fill the Water Barrel directly with a Wooden Pail or an iron bucket. A pail supplies one quench and an iron bucket supplies two. Wooden Pails give you a way to quench your first bronze tool before mining iron.
 
-The quenching station now shows the Wooden or Metal Tongs you're holding. The tongs and shaping pattern board disappear when you close their station interfaces.
+Hot metal glows on the anvils, and hammer impacts briefly brighten the workpiece. The shaping and finishing anvil undersides now render without overlapping faces.
 
 For Minecraft 1.21.1 (Java 21) and 26.3 (Java 25) on Fabric and NeoForge.
