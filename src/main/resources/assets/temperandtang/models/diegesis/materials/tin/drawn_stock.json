@@ -3,6 +3,7 @@
   "textures": {
     "metal": "temperandtang:block/workpiece/tin",
     "face": "temperandtang:block/workpiece/tin",
-    "particle": "temperandtang:block/workpiece/tin"
+    "particle": "temperandtang:block/workpiece/tin",
+    "remapped": "temperandtang:block/workpiece/remapped_tin"
   }
 }

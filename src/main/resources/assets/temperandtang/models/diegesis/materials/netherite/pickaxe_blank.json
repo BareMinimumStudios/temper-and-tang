@@ -3,6 +3,7 @@
   "textures": {
     "metal": "temperandtang:block/workpiece/netherite",
     "face": "temperandtang:block/workpiece/netherite",
-    "particle": "temperandtang:block/workpiece/netherite"
+    "particle": "temperandtang:block/workpiece/netherite",
+    "remapped": "temperandtang:block/workpiece/remapped_netherite"
   }
 }

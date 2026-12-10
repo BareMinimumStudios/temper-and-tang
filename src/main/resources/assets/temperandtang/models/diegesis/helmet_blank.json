@@ -3,7 +3,8 @@
   "ambientocclusion": false,
   "textures": {
     "metal": "minecraft:block/iron_block",
-    "particle": "minecraft:block/iron_block"
+    "particle": "minecraft:block/iron_block",
+    "remapped": "temperandtang:block/workpiece/remapped_iron_base"
   },
   "elements": [
     {
@@ -20,39 +21,39 @@
       ],
       "faces": {
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            2.9375,
+            5.53125,
+            3.25
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            2.9375,
+            5.53125,
+            3.25
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            2.9375,
+            5.53125,
+            3.25
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            2.9375,
+            5.53125,
+            3.25
           ]
         },
         "up": {
@@ -89,57 +90,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            14.875,
+            4.6875,
+            15.65625,
+            5.0
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            14.875,
+            4.6875,
+            15.65625,
+            5.0
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            5.65625,
+            2.9375,
+            10.34375,
+            3.25
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            5.65625,
+            2.9375,
+            10.34375,
+            3.25
           ]
         },
         "up": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            0.0625,
+            0.375,
+            1.9375
           ]
         },
         "down": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            0.0625,
+            0.375,
+            1.9375
           ]
         }
       }
@@ -158,57 +159,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            14.875,
+            4.6875,
+            15.65625,
+            5.0
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            14.875,
+            4.6875,
+            15.65625,
+            5.0
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            5.65625,
+            2.9375,
+            10.34375,
+            3.25
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            5.65625,
+            2.9375,
+            10.34375,
+            3.25
           ]
         },
         "up": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            0.0625,
+            0.375,
+            1.9375
           ]
         },
         "down": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            0.0625,
+            0.375,
+            1.9375
           ]
         }
       }
@@ -227,57 +228,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            8.4375,
+            3.375,
+            12.34375,
+            3.6875
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            8.4375,
+            3.375,
+            12.34375,
+            3.6875
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            5.625,
+            4.6875,
+            7.1875,
+            5.0
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            5.625,
+            4.6875,
+            7.1875,
+            5.0
           ]
         },
         "up": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            5.125,
+            0.84375,
+            5.4375
           ]
         },
         "down": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            2,
-            12,
-            12
+            0.0625,
+            5.125,
+            0.84375,
+            5.4375
           ]
         }
       }

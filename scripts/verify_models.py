@@ -103,5 +103,8 @@ print('Verified identical world/focus furnace bodies, firebox fuel placement and
 for name,model in models.items():
     if name.startswith('diegesis/materials/'):
         assert model['parent'].startswith('temperandtang:diegesis/')
-        assert set(model['textures'])=={'metal','face','particle'},(name,'Do not recolor wooden/leather details')
+        parent = models[model['parent'].split(':', 1)[1]]
+        expected = {'metal','face','particle'}
+        if 'remapped' in parent.get('textures', {}): expected.add('remapped')
+        assert set(model['textures'])==expected,(name,'Invalid workpiece material atlas bindings')
 print('Verified shared shaping geometry and metal-only material overrides.')

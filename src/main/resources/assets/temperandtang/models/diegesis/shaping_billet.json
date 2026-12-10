@@ -6,7 +6,8 @@
     "metal": "minecraft:block/iron_block",
     "face": "minecraft:block/iron_block",
     "wood": "minecraft:block/stripped_spruce_log",
-    "leather": "minecraft:block/brown_terracotta"
+    "leather": "minecraft:block/brown_terracotta",
+    "remapped": "temperandtang:block/workpiece/remapped_iron_base"
   },
   "elements": [
     {
@@ -23,57 +24,57 @@
       ],
       "faces": {
         "up": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            7.3125,
+            0.07331731,
+            7.5625,
+            0.45793269
           ]
         },
         "down": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            7.3125,
+            0.07331731,
+            7.5625,
+            0.45793269
           ]
         },
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            2.38392857,
+            5.9375,
+            4.24107143,
+            6.1875
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            2.38392857,
+            5.9375,
+            4.24107143,
+            6.1875
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            11.32142857,
+            5.5625,
+            14.17857143,
+            5.8125
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            11.32142857,
+            5.5625,
+            14.17857143,
+            5.8125
           ]
         }
       }

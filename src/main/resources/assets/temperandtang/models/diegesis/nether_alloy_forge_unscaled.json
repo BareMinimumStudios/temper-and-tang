@@ -7,7 +7,8 @@
   "textures": {
     "2": "temperandtang:block/workshop_six/nether_forge",
     "4": "temperandtang:block/workshop_six/blacksmith_forge_lava",
-    "particle": "temperandtang:block/workshop_six/nether_forge"
+    "particle": "temperandtang:block/workshop_six/nether_forge",
+    "remapped": "temperandtang:block/workshop_six/nether_alloy_forge_faces"
   },
   "elements": [
     {
@@ -1136,57 +1137,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            0.0625,
+            10.5,
+            7.0625,
+            11.0
           ]
         },
         "south": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            7.1875,
+            10.5,
+            14.1875,
+            11.0
           ]
         },
         "east": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            0.0625,
+            11.125,
+            3.0625,
+            11.625
           ]
         },
         "west": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            3.1875,
+            11.125,
+            6.1875,
+            11.625
           ]
         },
         "up": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            10.6875,
+            5.63392857,
+            12.6875,
+            6.49107143
           ]
         },
         "down": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            12.8125,
+            5.63392857,
+            14.8125,
+            6.49107143
           ]
         }
       }
@@ -1204,57 +1205,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            0.0625,
+            0.06696429,
+            2.0625,
+            5.49553571
           ]
         },
         "south": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            2.1875,
+            0.06696429,
+            4.1875,
+            5.49553571
           ]
         },
         "east": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            8.5625,
+            0.0625,
+            10.5625,
+            4.8125
           ]
         },
         "west": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            10.6875,
+            0.0625,
+            12.6875,
+            4.8125
           ]
         },
         "up": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            2.1875,
+            5.63839286,
+            4.1875,
+            7.92410714
           ]
         },
         "down": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            4.3125,
+            5.63839286,
+            6.3125,
+            7.92410714
           ]
         }
       }
@@ -1272,57 +1273,57 @@
       ],
       "faces": {
         "north": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            4.3125,
+            0.06696429,
+            6.3125,
+            5.49553571
           ]
         },
         "south": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            6.4375,
+            0.06696429,
+            8.4375,
+            5.49553571
           ]
         },
         "east": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            12.8125,
+            0.0625,
+            14.8125,
+            4.8125
           ]
         },
         "west": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            0.0625,
+            5.625,
+            2.0625,
+            10.375
           ]
         },
         "up": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            6.4375,
+            5.63839286,
+            8.4375,
+            7.92410714
           ]
         },
         "down": {
-          "texture": "#2",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            4,
-            1
+            8.5625,
+            5.63839286,
+            10.5625,
+            7.92410714
           ]
         }
       }

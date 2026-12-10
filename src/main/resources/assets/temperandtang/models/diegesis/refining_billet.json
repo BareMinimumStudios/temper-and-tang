@@ -3,7 +3,8 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "#metal",
-    "metal": "minecraft:block/iron_block"
+    "metal": "minecraft:block/iron_block",
+    "remapped": "temperandtang:block/workpiece/remapped_iron_base"
   },
   "elements": [
     {
@@ -19,39 +20,39 @@
       ],
       "faces": {
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            3,
-            14,
-            11
+            8.75520833,
+            5.9375,
+            9.58854167,
+            6.1875
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            3,
-            14,
-            11
+            8.75520833,
+            5.9375,
+            9.58854167,
+            6.1875
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            3,
-            14,
-            11
+            10.46875,
+            5.9375,
+            10.96875,
+            6.1875
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            2,
-            3,
-            14,
-            11
+            10.46875,
+            5.9375,
+            10.96875,
+            6.1875
           ]
         },
         "up": {

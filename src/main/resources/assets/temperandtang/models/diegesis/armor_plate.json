@@ -6,7 +6,8 @@
     "metal": "minecraft:block/iron_block",
     "face": "minecraft:block/iron_block",
     "wood": "minecraft:block/stripped_spruce_log",
-    "leather": "minecraft:block/brown_terracotta"
+    "leather": "minecraft:block/brown_terracotta",
+    "remapped": "temperandtang:block/workpiece/remapped_iron_base"
   },
   "elements": [
     {
@@ -41,39 +42,39 @@
           ]
         },
         "north": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            0.0625,
+            5.5625,
+            5.6875,
+            5.8125
           ]
         },
         "south": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            0.0625,
+            5.5625,
+            5.6875,
+            5.8125
           ]
         },
         "east": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            8.21875,
+            5.125,
+            14.46875,
+            5.375
           ]
         },
         "west": {
-          "texture": "#metal",
+          "texture": "#remapped",
           "uv": [
-            0,
-            0,
-            8,
-            8
+            8.21875,
+            5.125,
+            14.46875,
+            5.375
           ]
         }
       }
