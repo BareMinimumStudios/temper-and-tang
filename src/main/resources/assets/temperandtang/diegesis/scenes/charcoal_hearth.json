@@ -1,16 +1,8 @@
 {
   "camera": {
-    "position": [
-      10.84,
-      46.08,
-      -24.96
-    ],
-    "target": [
-      10.84,
-      14.08,
-      16.0
-    ],
-    "fov": 50
+    "position": [6.84, 42.08, -27.96],
+    "target": [10.84, 14.08, 16],
+    "fov": 49
   },
   "interface": {
     "inventory_panel": true,

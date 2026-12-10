@@ -22,11 +22,11 @@ Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a patter
 4. **Quench and finish.** Right-click the Water Barrel with water, then open it and quench the workpiece. Apply a finishing material at the finishing anvil. Choose a finish that suits the gear, from added durability to quicker handling.
 
 <p align="center">
-<img src="docs/images/heat-and-shape.gif" alt="Shaping a sword, pickaxe, and helmet" width="864">
+<img src="docs/images/heat-and-shape.webp" alt="Shaping a sword, pickaxe, and helmet" width="864">
 </p>
 
 <p align="center">
-<img src="docs/images/quench-and-finish.gif" alt="Quenching a hot workpiece and finishing the sword" width="864">
+<img src="docs/images/quench-and-finish.webp" alt="Quenching a hot workpiece and finishing the sword" width="864">
 </p>
 
 <p align="center">
