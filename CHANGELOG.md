@@ -6,13 +6,21 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-10
+
 ### Changed
 
 - Fill the Water Barrel by right-clicking it with water. A wooden pail supplies one quench and a reusable iron bucket supplies two. Removed the container slot from the barrel interface.
+- Hot workpieces glow faintly and flash at hammer impact on both anvils.
+- Refresh the workshop clips with the current heating, shaping, quenching, and finishing steps.
 
 ### Added
 
 - Craft a Wooden Pail before iron, fill it at a water source, and use each fill for one quench. Empty pails stack to 16 and wear out after five uses. Powder snow and common bucket tags are supported. Wooden Pails can also collect milk and bucketable modded liquid sources. Lava is excluded.
+
+### Fixed
+
+- Separate overlapping underside faces on the shaping and finishing anvils.
 
 ## [0.8.2] - 2026-12-01
 
@@ -328,7 +336,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.2%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.3%2B26.3...main
+[0.8.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.2%2B26.3...v0.8.3%2B26.3
 [0.8.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.1%2B26.3...v0.8.2%2B26.3
 [0.8.1]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.0%2B26.3...v0.8.1%2B26.3
 [0.8.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.7.3...v0.8.0%2B26.3
