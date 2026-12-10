@@ -199,6 +199,18 @@
       "pickable": false
     },
     {
+      "id": "workpiece_heat",
+      "pos": [8, 0, 9],
+      "visual": {
+        "model": "temperandtang:diegesis/workpiece_heat",
+        "anchor": [0, 0, 0],
+        "emissive": true,
+        "translucent": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
       "id": "workpiece_display",
       "pos": [
         8,

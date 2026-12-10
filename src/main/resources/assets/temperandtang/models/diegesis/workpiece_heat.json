@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "light": "temperandtang:block/workpiece_heat",
+    "particle": "#light"
+  },
+  "elements": [
+    {
+      "from": [
+        -3.4,
+        0,
+        -1.85
+      ],
+      "to": [
+        3.4,
+        0,
+        1.85
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

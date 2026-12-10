@@ -14,6 +14,7 @@ import com.bareminimumstudios.temperandtang.smithing.ForgeMaterial
 import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 import com.bareminimumstudios.temperandtang.smithing.RhythmLatency
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
+import com.bareminimumstudios.temperandtang.smithing.ThermalState
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.WorkshopMotion as Motion
 import com.bareminimumstudios.temperandtang.smithing.WorkshopPlans
@@ -94,6 +95,13 @@ class HammerPresentation(private val finishing:Boolean) {
         wasWorking=working
         if(strike==null && pending.isNotEmpty()){strike=pending.removeFirst();elapsed=0f;impacted=false}
         val show=working || busy
+        val heatStacks = if (finishing || !input.isEmpty) listOf(input)
+            else (0..8).map { state.getItem(ThermalStations.grid(it)) }
+        val heatTicks = heatStacks.maxOf { ThermalState.data(it).longOrZero("hot_until") } - view.level().gameTime
+        val heat = (heatTicks.toFloat() / TemperAndTang.config.workingHeatTicks.get().coerceAtLeast(1)).coerceIn(0f, 1f)
+        val hot = heat > 0f
+        val glowing = hot || glow > 0f
+        var workpieceVisible = false
         val refining=!finishing && state.data().booleanOrFalse("precision_refining")
         val refiningBed=if(view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.25f else 16f
         val contactY=if(refining)refiningBed+3f*.42f else surface(view)
@@ -128,13 +136,24 @@ class HammerPresentation(private val finishing:Boolean) {
                 else if(colorTarget!=id)workMaterial=CraftMaterials.identify(ItemStack(targetItem))
                 colorTarget=id
             }
-            val key=(if(existing)"item:" else "stock:"+workMaterial.key+":")+stage
+            val key=(if(existing)"item:" else "stock:"+workMaterial.key+":")+stage+":"+glowing
             if(key!=lastTarget){
-                val visual=if(existing)ResourceLocation.tryParse(id)?.let {Visual.ofItem(itemById(it))} else Visual.ofModel(TemperAndTang.id("diegesis/materials/"+workMaterial.key+"/"+stage)).asEmissive()
-                visual?.let {v->view.node("workpiece_display").ifPresent {it.setVisual(v.withAnchor(Vector3f(8f,8f,8f)));it.rotateTo(if(existing)0f else -90f,0f,0f,0f)}}
+                val visual=if(existing)ResourceLocation.tryParse(id)?.let {Visual.ofItem(itemById(it))}
+                else Visual.ofModel(TemperAndTang.id("diegesis/materials/"+workMaterial.key+"/"+stage))
+                visual?.let { v ->
+                    val lit = if (glowing) v.asEmissive() else v
+                    view.node("workpiece_display").ifPresent {
+                        it.setVisual(lit.withAnchor(Vector3f(8f,8f,8f)))
+                        it.rotateTo(if(existing)0f else -90f,0f,0f,0f)
+                    }
+                }
                 lastTarget=key
             }
-            view.node("workpiece_display").ifPresent {it.setVisible(show && (existing || visibleHits>0) && (!ready || pending.isNotEmpty() || !impacted));it.moveTo(0f,workpieceY,0f,0f);it.setTint(if(existing)0xFFFFFFFF.toInt() else 0xFFFFF3E8.toInt())}
+            workpieceVisible = show && (existing || visibleHits>0) && (!ready || pending.isNotEmpty() || !impacted)
+            view.node("workpiece_display").ifPresent {
+                it.setVisible(workpieceVisible)
+                it.moveTo(0f,workpieceY,0f,0f)
+            }
             if(!finishing)view.node("pattern_board").ifPresent {it.setVisible(view.isFocused && !show && !ready && !reforging);it.moveTo(0f,refiningBed,0f,0f)}
             if(!finishing) {
                 val metals=(0..8).filter {WorkshopPlans.metal(state.getItem(ThermalStations.grid(it)))}
@@ -202,6 +221,20 @@ class HammerPresentation(private val finishing:Boolean) {
                 }
             }
             if(elapsed>=Motion.SWING)strike=null
+        }
+        val warmth = (.38f * heat + .62f * glow).coerceIn(0f,1f)
+        val green = (255f - 50f * warmth).roundToInt()
+        val blue = (255f - 112f * warmth).roundToInt()
+        view.node("workpiece_display").ifPresent { it.setTint(0xFFFF0000.toInt() or (green shl 8) or blue) }
+        view.node("workpiece_heat").ifPresent {
+            val reflectHeat = show && !ready && (hot || glow > 0f) && (workpieceVisible || !finishing)
+            it.setVisible(reflectHeat)
+            if (reflectHeat) {
+                it.moveTo(0f, (if (refining) refiningBed else surface(view)-.15f)+.027f, 0f, 0f)
+                it.scaleTo(if (refining) 1.08f else .93f, 0f)
+                val alpha = (42f * heat + 99f * glow).roundToInt()
+                it.setTint((alpha shl 24) or 0xFF9A52)
+            }
         }
     }
 }
