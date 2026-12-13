@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.smithing
 
 import com.bareminimumstudios.temperandtang.platform.componentChanges
+import com.bareminimumstudios.temperandtang.platform.workshopModifiers
 import com.bareminimumstudios.temperandtang.platform.buildLike
 import com.bareminimumstudios.temperandtang.platform.keepEntry
 
@@ -40,11 +41,11 @@ object GearTransfer {
         // Carry external durability adjustments, never the old item's craftsmanship multiplier.
         val adjustment=raw.toLong()-base.item.defaultInstance.maxDamage
         if(adjustment!=0L)result.set(DataComponents.MAX_DAMAGE,(result.maxDamage+adjustment).coerceIn(1,Int.MAX_VALUE.toLong()).toInt())
-        val defaults=base.item.defaultInstance.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
+        val defaults=base.item.defaultInstance.workshopModifiers()
         val defaultIds=defaults.modifiers().map {it.attribute() to it.modifier().id()}.toSet()
-        val native=result.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
+        val native=result.workshopModifiers()
         val nativeIds=native.modifiers().map {it.attribute() to it.modifier().id()}.toSet()
-        val additions=base.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY).modifiers().filter {
+        val additions=base.workshopModifiers().modifiers().filter {
             val id=it.modifier().id()
             (it.attribute() to id) !in defaultIds && (it.attribute() to id) !in nativeIds && !(id.namespace=="temperandtang" && (id.path.startsWith("craft_") || id.path.startsWith("finish_")))
         }
@@ -67,10 +68,10 @@ object GearTransfer {
         if(!root.contains("craftsmanship") && !root.contains("finish"))return result
         val previous=base.item.defaultInstance
         val next=result.item.defaultInstance
-        val oldDefault=previous.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
-        val defaults=next.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
+        val oldDefault=previous.workshopModifiers()
+        val defaults=next.workshopModifiers()
         val oldIds=oldDefault.modifiers().map {it.attribute() to it.modifier().id()}.toSet()
-        val inherited=result.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
+        val inherited=result.workshopModifiers()
         val builder=ItemAttributeModifiers.builder()
         defaults.modifiers().forEach {builder.keepEntry(it)}
         inherited.modifiers().filterNot {

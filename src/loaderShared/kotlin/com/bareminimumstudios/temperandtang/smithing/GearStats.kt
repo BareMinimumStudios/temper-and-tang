@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.platform.workshopModifiers
 import com.bareminimumstudios.temperandtang.platform.buildLike
 import com.bareminimumstudios.temperandtang.platform.keepEntry
 
@@ -37,7 +38,7 @@ object GearStats {
         val maximum=if(effect!=null)FinishRules.maximumDurability(craftMax,effect) else craftMax
         if(input.damageValue>=maximum)return ItemStack.EMPTY
         result.set(DataComponents.MAX_DAMAGE,maximum)
-        val old=input.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY)
+        val old=input.workshopModifiers()
         val original=old.modifiers().filterNot {it.modifier().id().namespace==TemperAndTang.MOD_ID && (it.modifier().id().path.startsWith("craft_") || it.modifier().id().path.startsWith("finish_"))}
         val builder=ItemAttributeModifiers.builder();original.forEach {builder.keepEntry(it)}
         if(grade!=null || material!=ForgeMaterial.NEUTRAL || trait!=ForgeTrait.NONE) {

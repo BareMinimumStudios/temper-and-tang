@@ -245,7 +245,11 @@ object CraftVerification {
         check(loaded.xp(uuid)==30L && loaded.level(uuid)==1)
         val movementIds=listOf(Items.IRON_HELMET,Items.IRON_CHESTPLATE,Items.IRON_LEGGINGS,Items.IRON_BOOTS).map {item->
             val light=WeaponFinishes.preview(ItemStack(item),Finish.LIGHTENED)
-            light.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers().single {it.attribute()==Attributes.MOVEMENT_SPEED}.modifier().id()
+            val entries = light.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers()
+            check(entries.any { it.attribute() == Attributes.ARMOR && it.modifier().amount() > 0 }) {
+                "Lightening $item removed its base protection"
+            }
+            entries.single {it.attribute()==Attributes.MOVEMENT_SPEED}.modifier().id()
         }
         check(movementIds.toSet().size==4) {"Armor movement modifiers collide across equipment slots"}
         check(GearSupport.supported(ItemStack(Items.IRON_HOE)) && GearSupport.supported(ItemStack(Items.GOLDEN_HOE))){"Metal tools bypass the workshop filter"}

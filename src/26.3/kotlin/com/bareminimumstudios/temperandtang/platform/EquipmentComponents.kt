@@ -2,6 +2,7 @@ package com.bareminimumstudios.temperandtang.platform
 
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.component.ItemAttributeModifiers
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.equipment.EquipmentAssets
@@ -21,3 +22,6 @@ internal fun ItemStack.isTieredEquipment() = has(DataComponents.TOOL) || has(Dat
 
 internal fun ItemStack.isStarterEquipment() =
     get(DataComponents.EQUIPPABLE)?.assetId()?.orElse(null) == EquipmentAssets.LEATHER
+
+internal fun ItemStack.workshopModifiers(): ItemAttributeModifiers =
+    getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
