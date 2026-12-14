@@ -6,6 +6,12 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-14
+
+### Fixed
+
+- Preserve base armor protection when applying craftsmanship and finishing bonuses on Minecraft 1.21.1. [#2](https://github.com/BareMinimumStudios/temper-and-tang/issues/2)
+
 ## [0.8.3] - 2026-12-10
 
 ### Changed
@@ -336,7 +342,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.3%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.4%2B26.3...main
+[0.8.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.3%2B26.3...v0.8.4%2B26.3
 [0.8.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.2%2B26.3...v0.8.3%2B26.3
 [0.8.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.1%2B26.3...v0.8.2%2B26.3
 [0.8.1]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.0%2B26.3...v0.8.1%2B26.3
