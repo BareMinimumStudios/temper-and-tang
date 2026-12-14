@@ -28,6 +28,10 @@ The hearth and both forges keep working with the GUI closed while their chunk is
 
 The Nether alloy forge runs the same ordinary alloys and also combines four scrap with four gold into one netherite ingot. It needs a scrap in its own crafting recipe, so plan for that extra piece. A lava bucket works as fuel and leaves an empty bucket behind.
 
+<p align="center">
+<img src="images/alloy-forges.webp" alt="The Alloy Forge on the left and the Nether Alloy Forge on the right" width="864">
+</p>
+
 ## Choose the pattern
 
 At the shaping anvil, press F and search for the equipment you want. The list shows the required ingredients. Place them as the pattern shows, then add your hammer. Extra equipment patterns may also need a matching blueprint.
@@ -39,6 +43,10 @@ To scribe a blueprint, select the pattern, place a blank blueprint in its slot a
 Keep the cursor empty. Press Space when the moving marker meets the green band. Several strikes can arrive in one phrase; strike once for each marker and keep their spacing. Harder metals have tighter timing.
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
+
+<p align="center">
+<img src="images/heat-and-shape.webp" alt="Heating two iron ingots, finding the Iron Sword pattern and timing the hammer strikes" width="864">
+</p>
 
 ## Quench the workpiece
 
@@ -68,6 +76,10 @@ Craftsmanship affects durability, armor protection and existing toughness. Armor
 Use Tempering Compound for a **Tempered** durability finish, or a Lightweight Grip for **Lightened** movement at a durability cost. Honing Compound and Balance Weight are for weapons. Finishing does not reroll craftsmanship.
 
 Epic Knights armor needs its matching reusable blueprint. Ordinary standalone tin, bronze and steel armor does not. Your existing unprocessed armor is not automatically given a new quality grade when you install the mod.
+
+<p align="center">
+<img src="images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
+</p>
 
 ## Improve the equipment
 

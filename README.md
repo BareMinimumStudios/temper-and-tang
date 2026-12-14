@@ -23,14 +23,18 @@ Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a patter
 
 **Heat and shape**
 
+For an iron sword, heat two iron ingots. Place them above a stick in the middle column of the pattern, then add your hammer.
+
 <p align="center">
-<img src="docs/images/heat-and-shape.webp" alt="Heating iron, choosing a pattern, and shaping hot metal with timed hammer strikes" width="864">
+<img src="docs/images/heat-and-shape.webp" alt="Heating two iron ingots, finding the Iron Sword pattern and timing the hammer strikes" width="864">
 </p>
 
 **Quench and finish**
 
+A Wooden Pail supplies one quench. A Water Bucket supplies two. Once the blade has cooled in the barrel, use Tempering Compound at the finishing anvil for extra durability.
+
 <p align="center">
-<img src="docs/images/quench-and-finish.webp" alt="Filling the Water Barrel, quenching a blade with tongs, and finishing it at the anvil" width="864">
+<img src="docs/images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
 </p>
 
 <p align="center">
@@ -40,6 +44,10 @@ Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a patter
 ## Metals and equipment
 
 Tin, bronze and steel each have a sword, four tools and a full armor set. Alloy copper and tin into bronze so you can mine iron. Use iron and coal or charcoal to make steel. Structure-found smithing templates unlock steel-to-diamond upgrades. Combine gold and scraps in the Nether Alloy Forge for the final netherite upgrade. Supported upgrades carry craftsmanship and finishing forward.
+
+<p align="center">
+<img src="docs/images/alloy-forges.webp" alt="The Alloy Forge on the left and the Nether Alloy Forge on the right" width="864">
+</p>
 
 Silver is available for compatible recipes. Tin and silver generate in new Overworld chunks and can be toggled independently. See the [metallurgy guide](docs/METALLURGY.md) for mining tiers and recipe details.
 

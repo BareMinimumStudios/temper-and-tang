@@ -23,16 +23,16 @@ Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hamm
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
 </p>
 
-Find a weapon, tool, or armor pattern with **F**. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer and fuel.
+Find a weapon, tool, or armor pattern with **F**. For an iron sword, place two hot iron ingots above a stick in the middle column. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer and fuel.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.webp" alt="Heating iron, choosing a pattern, and shaping hot metal with timed hammer strikes" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.webp" alt="Heating two iron ingots, finding the Iron Sword pattern and timing the hammer strikes" width="864">
 </p>
 
-**Quench and finish.** Right-click the Water Barrel with a filled pail or bucket to pour in water. Open the barrel and dip the hot workpiece with your tongs. A wooden pail supplies one quench and a reusable iron bucket supplies two. Finish it for more durability, harder hits, or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
+**Quench and finish.** Right-click the Water Barrel with a filled pail or bucket to pour in water. Open the barrel and dip the hot workpiece with your tongs. A wooden pail supplies one quench and a reusable iron bucket supplies two. The clip shows Tempering Compound, which adds durability. Other finishes offer harder hits or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.webp" alt="Filling the Water Barrel, quenching a blade with tongs, and finishing it at the anvil" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
 </p>
 
 Craftsmanship runs from **Rough** to **Masterwork**. Strike accuracy matters most, with smithing mastery and luck also playing a part. Quality can affect durability, mining speed, weapon damage and handling, or armor protection.
@@ -44,6 +44,10 @@ The Charcoal Hearth and both alloy forges keep working with the GUI closed while
 Tin, bronze, and steel have their own swords, tools, and armor. Bronze lets you mine iron. Use the **Alloy Forge** to combine copper and tin for bronze or iron and coal or charcoal for steel. Silver is available for compatible recipes, and new Overworld generation for tin and silver can be toggled separately.
 
 Find a Diamond Upgrade Smithing Template in a structure chest to upgrade steel gear. The **Nether Alloy Forge** makes netherite ingots from gold and netherite scraps for the final smithing upgrade. Supported upgrades carry craftsmanship and finishing forward.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forges.webp" alt="The Alloy Forge on the left and the Nether Alloy Forge on the right" width="864">
+</p>
 
 ## Installation and compatibility
 
