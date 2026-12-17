@@ -8,6 +8,12 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.8.4] - 2026-12-14
 
+### Changed
+
+- Added recessed trim and shading to both anvils and restored the metal panels on the Alloy Forge and Nether Alloy Forge.
+- Reworked the Charcoal Hearth's grates, glowing coals and leather bellows.
+- Aligned the Water Barrel's hoops around the corners, added wood grain inside and darkened the pivot on the quenching tongs.
+
 ### Fixed
 
 - Preserve base armor protection when applying craftsmanship and finishing bonuses on Minecraft 1.21.1. [#2](https://github.com/BareMinimumStudios/temper-and-tang/issues/2)
