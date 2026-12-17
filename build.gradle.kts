@@ -167,7 +167,10 @@ if (modern) {
         inputs.dir(sharedResources)
         outputs.dir(generated)
         doLast {
-            sharedResources.asFile.copyRecursively(generated.get().asFile, overwrite = true)
+            project.sync {
+                from(sharedResources)
+                into(generated)
+            }
             val featureOutput = generated.get().dir("data/temperandtang/worldgen/feature").asFile
             featureOutput.mkdirs()
             legacyFeatures.asFile.listFiles().orEmpty().filter { it.extension == "json" }.forEach { feature ->
