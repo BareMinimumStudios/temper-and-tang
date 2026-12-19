@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Short patterns show the shaped blank before collection. Hot workpieces fade back to their material color, and hammer pitch varies by metal.
+
 ## [0.8.5]
 
 ### Changed

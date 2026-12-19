@@ -30,6 +30,7 @@ import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.HumanoidArm
+import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.joml.Vector3f
@@ -43,6 +44,11 @@ class HammerPresentation(private val finishing:Boolean) {
     private var impacted=false
     private var workMaterial=ForgeMaterial.NEUTRAL
     private var colorTarget=""
+    private val metalIndices = IntArray(9)
+    private val stock = ArrayList<ItemStack>(9)
+    private fun heatDeadline(stack: ItemStack): Long =
+        if (stack.isEmpty || !stack.has(DataComponents.CUSTOM_DATA)) 0L
+        else ThermalState.data(stack).longOrZero("hot_until")
     private var lastTarget=""
     private var cachedItem=""
     val busy get()=strike!=null || pending.isNotEmpty()
@@ -95,9 +101,16 @@ class HammerPresentation(private val finishing:Boolean) {
         wasWorking=working
         if(strike==null && pending.isNotEmpty()){strike=pending.removeFirst();elapsed=0f;impacted=false}
         val show=working || busy
-        val heatStacks = if (finishing || !input.isEmpty) listOf(input)
-            else (0..8).map { state.getItem(ThermalStations.grid(it)) }
-        val heatTicks = heatStacks.maxOf { ThermalState.data(it).longOrZero("hot_until") } - view.level().gameTime
+        stock.clear()
+        var until = heatDeadline(input)
+        if (!finishing) {
+            for (slot in 0..8) {
+                val stack = state.getItem(ThermalStations.grid(slot))
+                if (input.isEmpty) until = maxOf(until, heatDeadline(stack))
+                metalIndices[slot] = if (WorkshopPlans.metal(stack)) stock.size.also { stock.add(stack) } else -1
+            }
+        }
+        val heatTicks = until - view.level().gameTime
         val heat = (heatTicks.toFloat() / TemperAndTang.config.workingHeatTicks.get().coerceAtLeast(1)).coerceIn(0f, 1f)
         val hot = heat > 0f
         val glowing = hot || glow > 0f
@@ -128,11 +141,21 @@ class HammerPresentation(private val finishing:Boolean) {
             if(id.isNotEmpty())cachedItem=id
             val targetItem=ResourceLocation.tryParse(id)?.let {itemById(it)}?:Items.AIR
             val required=if(finishing)TemperAndTang.config.requiredStrikes.get()else state.getControl("required").toInt().coerceAtLeast(1)
-            val ratio=visibleHits.toFloat()/required
-            val stage=if(existing)id else if(state.data().booleanOrFalse("precision_refining"))"refining_billet" else when {ratio<.35f->"shaping_billet";ratio<.7f->if(WorkpieceForms.plate(targetItem))"armor_plate" else "drawn_stock";else->WorkpieceForms.model(targetItem)}
+            val stage = when {
+                existing -> id
+                refining -> "refining_billet"
+                else -> when (Motion.formingStage(visibleHits, required)) {
+                    0 -> "shaping_billet"
+                    1 -> if (WorkpieceForms.plate(targetItem)) "armor_plate" else "drawn_stock"
+                    else -> WorkpieceForms.model(targetItem)
+                }
+            }
+            if (existing && !input.isEmpty && strike != null && !impacted) {
+                workMaterial = CraftMaterials.recorded(input).takeUnless { it == ForgeMaterial.NEUTRAL }
+                    ?: CraftMaterials.identify(input)
+            }
             if(!existing) {
-                val stocks=(0..8).map {state.getItem(ThermalStations.grid(it))}.filter(WorkshopPlans::metal)
-                if(stocks.isNotEmpty())workMaterial=CraftMaterials.choose(ItemStack(targetItem),stocks)
+                if(stock.isNotEmpty())workMaterial=CraftMaterials.choose(ItemStack(targetItem),stock)
                 else if(colorTarget!=id)workMaterial=CraftMaterials.identify(ItemStack(targetItem))
                 colorTarget=id
             }
@@ -156,10 +179,9 @@ class HammerPresentation(private val finishing:Boolean) {
             }
             if(!finishing)view.node("pattern_board").ifPresent {it.setVisible(view.isFocused && !show && !ready && !reforging);it.moveTo(0f,refiningBed,0f,0f)}
             if(!finishing) {
-                val metals=(0..8).filter {WorkshopPlans.metal(state.getItem(ThermalStations.grid(it)))}
-                val columns=metals.size.coerceIn(1,3);val rows=(metals.size+columns-1)/columns
+                val columns=stock.size.coerceIn(1,3);val rows=(stock.size+columns-1)/columns
                 for(i in 0..8)view.node("grid_$i").ifPresent {
-                    val index=metals.indexOf(i)
+                    val index=metalIndices[i]
                     it.setVisible(!ready && !reforging && (!show || visibleHits==0 && index>=0))
                     if(show && index>=0) {
                         val x=8f+(index%columns-(columns-1)/2f)*1.25f
@@ -210,7 +232,7 @@ class HammerPresentation(private val finishing:Boolean) {
                 view.node("strike").ifPresent {it.rotateTo(0f,0f,0f,0f)}
                 impacted=true;glow=1f;glowScore=event.accuracy
                 view.node("impact_flash").ifPresent {it.setVisible(true);it.moveTo(0f,contactY+.08f,0f,0f);it.scaleTo(1f,0f);it.setTint(0xB4FFD68A.toInt())}
-                view.playSound(SoundEvent.createVariableRangeEvent(TemperAndTang.id("forge_impact")),"impact",.72f,event.pitch)
+                view.playSound(SoundEvent.createVariableRangeEvent(TemperAndTang.id("forge_impact")),"impact",.72f,event.pitch * Motion.ring(workMaterial))
                 if(event.sparks) {
                     val random=view.level().random
                     repeat(if(event.accuracy>=.99f)18 else if(event.accuracy>=.75f)12 else 5) {
@@ -222,10 +244,7 @@ class HammerPresentation(private val finishing:Boolean) {
             }
             if(elapsed>=Motion.SWING)strike=null
         }
-        val warmth = (.38f * heat + .62f * glow).coerceIn(0f,1f)
-        val green = (255f - 50f * warmth).roundToInt()
-        val blue = (255f - 112f * warmth).roundToInt()
-        view.node("workpiece_display").ifPresent { it.setTint(0xFFFF0000.toInt() or (green shl 8) or blue) }
+        view.node("workpiece_display").ifPresent { it.setTint(Motion.heatTint(heat, glow)) }
         view.node("workpiece_heat").ifPresent {
             val reflectHeat = show && !ready && (hot || glow > 0f) && (workpieceVisible || !finishing)
             it.setVisible(reflectHeat)

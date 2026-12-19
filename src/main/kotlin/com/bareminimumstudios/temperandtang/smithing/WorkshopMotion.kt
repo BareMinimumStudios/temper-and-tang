@@ -4,6 +4,36 @@ import kotlin.math.*
 
 /** Pixel-space tool geometry shared by presentation and contact regression tests. */
 object WorkshopMotion {
+    // Show a recognizable blank before the last strike even on short patterns.
+    fun formingStage(hits: Int, required: Int): Int {
+        if (hits <= 0) return 0
+        val last = (required - 1).coerceAtLeast(1)
+        return when {
+            hits >= last || hits * 3 >= required * 2 -> 2
+            hits * 3 >= required -> 1
+            else -> 0
+        }
+    }
+
+    fun ring(material: ForgeMaterial): Float = when (material) {
+        ForgeMaterial.TIN, ForgeMaterial.GOLD -> .88f
+        ForgeMaterial.COPPER -> .94f
+        ForgeMaterial.BRONZE -> 1.04f
+        ForgeMaterial.STEEL -> 1.08f
+        ForgeMaterial.SILVER -> 1.12f
+        ForgeMaterial.NETHERITE -> .82f
+        else -> 1f
+    }
+
+    // Tint the existing palette so the cold model is always the original metal.
+    fun heatTint(heat: Float, flash: Float): Int {
+        val t = ease(heat)
+        val pulse = ease(flash)
+        val green = mix(255f - 92f * t, 222f, pulse).roundToInt()
+        val blue = mix(255f - 176f * t, 128f, pulse).roundToInt()
+        return 0xFFFF0000.toInt() or (green shl 8) or blue
+    }
+
     const val IMPACT = 0.145f
     const val SWING = 0.36f
     const val HAMMER_SCALE = 0.4f

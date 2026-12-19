@@ -2,6 +2,19 @@ package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 import kotlin.math.*
 class WorkshopMotionTest {
+    @Test fun shortPatternsRevealTheBlankBeforeCollection() {
+        for (count in 2..40) {
+            val stages = (0..count).map { WorkshopMotion.formingStage(it, count) }
+            assertEquals(stages.sorted(), stages)
+            assertEquals(2, stages[count - 1])
+        }
+        assertEquals(listOf(0,1,2), (1..3).map { WorkshopMotion.formingStage(it, 4) })
+    }
+    @Test fun coolingAndImpactPreserveTheColdPalette() {
+        assertEquals(-1, WorkshopMotion.heatTint(0f, 0f))
+        assertNotEquals(-1, WorkshopMotion.heatTint(0f, 1f))
+        assertTrue(WorkshopMotion.ring(ForgeMaterial.STEEL) > WorkshopMotion.ring(ForgeMaterial.GOLD))
+    }
     @Test fun `the hammer striking face lands on both anvil surfaces`() {
         for(surface in listOf(13.4f,14.4f,16.4f,14.51f,17.26f)) {
             val p=WorkshopMotion.hammerFace(surface,WorkshopMotion.hammerAngle(WorkshopMotion.IMPACT))
