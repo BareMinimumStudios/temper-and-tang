@@ -240,9 +240,16 @@ object CraftVerification {
         check(transferred.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers().none {it.modifier().id().namespace=="temperandtang" && it.modifier().id().path.startsWith("craft_")})
         check(Craftsmanship.grade(transferred)==null){"Crafting upgrade retained a free old quality roll"}
         TemperAndTang.logger.info("TEMPER_CRAFT_TRANSFER_PASSED: native stats, external durability, affixes, portable metadata and authored component priority")
-        val progress=SmithingProgress();val uuid=UUID.randomUUID();progress.award(uuid,30)
+        val progress=SmithingProgress();val uuid=UUID.randomUUID();progress.award(uuid,30,Specialty.TOOLS)
         val loaded=SmithingProgress.load(progress.save(CompoundTag(),source.registryAccess()),source.registryAccess())
         check(loaded.xp(uuid)==30L && loaded.level(uuid)==1)
+        check(loaded.specialties.level(uuid, Specialty.TOOLS) == 1)
+        check(loaded.specialties.level(uuid, Specialty.ARMOR) == 0)
+        val firstMark = Craftsmanship.apply(ItemStack(Items.IRON_SWORD), CraftRules.roll(.9, 7, .4), "First", "fixture")
+        val nextMark = Craftsmanship.apply(firstMark, CraftRules.roll(.7, 3, .2), "Second", "reforge:fixture")
+        val mark = Craftsmanship.data(nextMark)
+        check(mark.stringOrEmpty("maker") == "First")
+        check(mark.stringOrEmpty("reforged_by") == "Second" && mark.intOrZero("original_mastery") == 7)
         val movementIds=listOf(Items.IRON_HELMET,Items.IRON_CHESTPLATE,Items.IRON_LEGGINGS,Items.IRON_BOOTS).map {item->
             val light=WeaponFinishes.preview(ItemStack(item),Finish.LIGHTENED)
             val entries = light.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers()

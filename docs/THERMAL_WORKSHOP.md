@@ -81,6 +81,12 @@ Epic Knights armor needs its matching reusable blueprint. Ordinary standalone ti
 <img src="images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
 </p>
 
+## Maker’s marks and mastery
+
+Hold Shift over a finished piece to see the original smith and the last person to reforge it. Reforging updates the quality without erasing the original signature.
+
+Use `/temperandtang mastery` to check your general level and specialties. Every five levels in weapons, armor or tools add one effective smithing level on matching work, up to level 20. Shields count toward armor. Precision refining earns metallurgy experience. Older saves retain their general experience and start the new specialties at zero.
+
 ## Improve the equipment
 
 Bronze opens iron mining. Iron and carbon become steel. Upgrade steel gear to diamond at a smithing table with a structure-found Diamond Upgrade Template and a diamond. Use a normal Netherite Upgrade Template and the alloyed netherite ingot for the next step.

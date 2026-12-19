@@ -14,17 +14,22 @@ import net.minecraft.world.level.saveddata.SavedData
 import java.util.UUID
 
 class SmithingProgress : SavedData() {
+    val specialties = Specialties()
     private val experience=mutableMapOf<UUID,Long>()
-    internal fun forgetFixture(id:UUID) {experience.remove(id);setDirty()}
+    internal fun forgetFixture(id:UUID) {specialties.forget(id);experience.remove(id);setDirty()}
     fun xp(id:UUID)=experience[id]?:0L
     fun level(id:UUID)=CraftRules.level(xp(id))
-    fun award(id:UUID,amount:Int) { experience[id]=(xp(id)+amount.coerceIn(0,1000)).coerceAtMost(1_000_000_000L);setDirty() }
+    fun award(id:UUID,amount:Int,trade:Specialty?=null) {
+        if (trade != null) specialties.award(id, trade, amount)
+        experience[id]=(xp(id)+amount.coerceIn(0,1000)).coerceAtMost(1_000_000_000L);setDirty() }
     fun save(tag:CompoundTag,provider:HolderLookup.Provider):CompoundTag {
+        specialties.save(tag)
         val entries=CompoundTag();experience.forEach {(id,xp)->entries.putLong(id.toString(),xp)}
         tag.put("experience",entries);tag.putInt("version",1);return tag
     }
     companion object {
         fun load(tag:CompoundTag,provider:HolderLookup.Provider)=SmithingProgress().also {data->
+            data.specialties.load(tag)
             val entries=tag.compoundOrEmpty("experience")
             entries.keys().forEach {key->runCatching {UUID.fromString(key)}.getOrNull()?.let {data.experience[it]=entries.longOrZero(key).coerceIn(0,1_000_000_000L)}}
         }

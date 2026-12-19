@@ -45,7 +45,9 @@ object ThermalTooltips {
         if(details && grade!=null) {
             val craft=Craftsmanship.data(shown)
             lines.add(Component.translatable("temperandtang.craft.item_accuracy",craft.intOrZero("accuracy")/10).withStyle(ChatFormatting.GRAY))
-            lines.add(Component.translatable("temperandtang.craft.maker",craft.stringOrEmpty("maker"),craft.intOrZero("mastery")).withStyle(ChatFormatting.GRAY))
+            lines.add(Component.translatable("temperandtang.craft.maker",craft.stringOrEmpty("maker"),craft.intOrZero(if (craft.contains("original_mastery")) "original_mastery" else "mastery")).withStyle(ChatFormatting.GRAY))
+            val reforger = craft.stringOrEmpty("reforged_by")
+            if (reforger.isNotBlank()) lines.add(Component.translatable("temperandtang.craft.reforged_by", reforger).withStyle(ChatFormatting.GRAY))
         }
         if(Blueprints.filled(stack)) {
             lines.add(Component.translatable("temperandtang.short.reusable").withStyle(ChatFormatting.GRAY))

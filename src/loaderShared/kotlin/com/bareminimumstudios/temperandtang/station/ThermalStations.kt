@@ -507,7 +507,14 @@ object ThermalStations {
                 s.state().setItem(HAMMER,if(worn.damageValue>=worn.maxDamage)ItemStack.EMPTY else worn)
                 committedTarget=if(plan()?.polishing==true)result.copy()else resultTarget;committedCost=hammerCost
                 s.state().setItem(WORKPIECE,result)
-                player.workshopServer()?.let {SmithingProgress.get(it).award(player.uuid,CraftRules.earnedXp(job.accuracy,reforging))}
+                player.workshopServer()?.let {
+                    val trade = when {
+                        reforging -> Specialty.forGear(gear)
+                        plan()?.polishing == true -> Specialty.METALLURGY
+                        else -> Specialty.forGear(resultTarget)
+                    }
+                    SmithingProgress.get(it).award(player.uuid, CraftRules.earnedXp(job.accuracy, reforging), trade)
+                }
 
             }
             updateOutputs(s)

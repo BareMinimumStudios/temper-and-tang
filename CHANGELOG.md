@@ -6,6 +6,11 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Reforged gear keeps its original maker and records the latest smith in the expanded tooltip.
+- Track weapons, armor, tools and precision refining with `/temperandtang mastery`. Every five levels in a gear specialty count as one additional smithing level for matching quality rolls, capped at 20.
+
 ### Changed
 
 - Short patterns show the shaped blank before collection. Hot workpieces fade back to their material color, and hammer pitch varies by metal.

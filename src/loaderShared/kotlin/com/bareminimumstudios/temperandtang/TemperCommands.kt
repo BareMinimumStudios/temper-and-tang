@@ -9,6 +9,7 @@ import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.CraftRules
 import com.bareminimumstudios.temperandtang.smithing.Finish
 import com.bareminimumstudios.temperandtang.smithing.FinishRules
+import com.bareminimumstudios.temperandtang.smithing.Specialty
 import com.bareminimumstudios.temperandtang.smithing.SmithingProgress
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.mojang.brigadier.CommandDispatcher
@@ -40,6 +41,11 @@ object TemperCommands {
                 val data=SmithingProgress.get(context.source.server)
                 val level=data.level(player.uuid)
                 context.source.sendSuccess({if(level>=20) Component.translatable("temperandtang.craft.mastery_max",level,data.xp(player.uuid)) else Component.translatable("temperandtang.craft.mastery_status",level,data.xp(player.uuid),CraftRules.nextLevelXp(level))},false)
+                context.source.sendSuccess({
+                    Component.translatable("temperandtang.craft.specialties", *Specialty.entries.map {
+                        data.specialties.level(player.uuid, it)
+                    }.toTypedArray())
+                }, false)
                 1
             })
             .then(Commands.literal("verify_workshops").requires {it.canVerifyWorkshop()}.executes {context -> WorkshopVerification.start(context.source);1})
