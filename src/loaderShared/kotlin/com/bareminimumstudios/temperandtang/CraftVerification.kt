@@ -20,6 +20,7 @@ import com.bareminimumstudios.temperandtang.platform.encodeStack
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.itemById
+import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
@@ -245,6 +246,16 @@ object CraftVerification {
         check(loaded.xp(uuid)==30L && loaded.level(uuid)==1)
         check(loaded.specialties.level(uuid, Specialty.TOOLS) == 1)
         check(loaded.specialties.level(uuid, Specialty.ARMOR) == 0)
+        for (path in 0..7) {
+            for (errors in 0..4) {
+                var stone = Lapidary.Cut("amethyst", path)
+                repeat(4) { step ->
+                    check(Lapidary.read(stone.stack().copy()) == stone)
+                    stone = stone.tap((stone.target + if (step < errors) 1 else 0) % 4)
+                }
+                check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
+            }
+        }
         val firstMark = Craftsmanship.apply(ItemStack(Items.IRON_SWORD), CraftRules.roll(.9, 7, .4), "First", "fixture")
         val nextMark = Craftsmanship.apply(firstMark, CraftRules.roll(.7, 3, .2), "Second", "reforge:fixture")
         val mark = Craftsmanship.data(nextMark)

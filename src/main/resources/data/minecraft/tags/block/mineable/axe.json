@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "temperandtang:lapidary_bench",
     "temperandtang:quenching_trough"
   ]
 }

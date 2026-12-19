@@ -94,3 +94,9 @@ Bronze opens iron mining. Iron and carbon become steel. Upgrade steel gear to di
 Tin offers a softer, pale equipment set once the workshop is built. Silver is an optional side material mined with an iron-tier pickaxe. Common silver tags make its ingots usable by compatible silver equipment patterns.
 
 Names, enchantments, wear, craftsmanship and finishes follow supported upgrades. An unquenched workpiece and a legacy alloy billet are different items: only the workpiece belongs to the current shaping-to-quenching loop. The old alloy billet remains solely for old-save recovery.
+
+## Lapidary Bench
+
+Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
+
+Hold a single amethyst shard, emerald, diamond, piece of lapis or quartz. Use the top of the bench to appraise it. Count the brass studs on each quarter and tap the number shown on the gem. Chip once, facet twice, then polish. Each wrong tap costs one grade. Even a 1/5 stone can be set. The next step stays on the stone when you leave.
