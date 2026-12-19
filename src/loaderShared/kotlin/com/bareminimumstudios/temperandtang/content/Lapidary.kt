@@ -3,7 +3,15 @@ package com.bareminimumstudios.temperandtang.content
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.platform.workshopMessage
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.core.BlockPos
+import net.minecraft.core.registries.Registries
+import net.minecraft.tags.TagKey
+import net.minecraft.world.entity.EquipmentSlotGroup
+import net.minecraft.world.entity.ai.attributes.AttributeModifier
+import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.item.component.ItemAttributeModifiers
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -61,8 +69,58 @@ internal object Lapidary {
             stack.item == TemperContent.item(if (it.done) "cut_gem" else "rough_gem") }
     }
 
+    private val silver = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/silver"))
+
+    fun ring(cut: Cut, gold: Boolean): ItemStack {
+        require(cut.done)
+        val metal = if (gold) "gold" else "silver"
+        val result = ItemStack(TemperContent.item("${metal}_ring"))
+        val attribute = when (cut.stone) {
+            "diamond" -> Attributes.ARMOR
+            "emerald" -> Attributes.LUCK
+            "lapis" -> Attributes.BLOCK_BREAK_SPEED
+            "quartz" -> Attributes.ATTACK_SPEED
+            else -> Attributes.KNOCKBACK_RESISTANCE
+        }
+        val amount = when (cut.stone) {
+            "diamond", "emerald" -> .2
+            "lapis" -> .02
+            else -> .01
+        } * cut.grade
+        val operation = if (cut.stone == "quartz" || cut.stone == "lapis")
+            AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
+        val mods = ItemAttributeModifiers.builder()
+        mods.add(attribute, AttributeModifier(TemperAndTang.id("ring/gem"), amount, operation), EquipmentSlotGroup.OFFHAND)
+        val bonus = if (gold) Attributes.LUCK else Attributes.ARMOR
+        mods.add(bonus, AttributeModifier(TemperAndTang.id("ring/band"), .5,
+            AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.OFFHAND)
+        result.set(DataComponents.ATTRIBUTE_MODIFIERS, mods.build())
+        result.set(DataComponents.ITEM_NAME, Component.translatable("temperandtang.gem.${metal}_ring",
+            Component.translatable("temperandtang.gem.${cut.stone}"), cut.grade))
+        return result
+    }
+
+    private fun setStone(level: Level, pos: BlockPos, player: Player, gem: ItemStack) {
+        val cut = read(gem) ?: return
+        val band = player.offhandItem
+        val gold = band.item == Items.GOLD_INGOT
+        if ((!gold && !band.`is`(silver)) || !ItemStack.isSameItemSameComponents(band, ItemStack(band.item))) {
+            player.workshopMessage(Component.translatable("temperandtang.gem.band"), true)
+            return
+        }
+        val result = ring(cut, gold)
+        if (!player.isCreative) band.shrink(1)
+        player.setItemInHand(InteractionHand.MAIN_HAND, result)
+        level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .35f, 1.35f)
+    }
+
     fun use(level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hit: BlockHitResult): Boolean {
         val stack = player.getItemInHand(hand)
+        if (hand == InteractionHand.MAIN_HAND && stack.item == TemperContent.item("cut_gem")) {
+            if (!level.isClientSide && !player.isSpectator && level.mayInteract(player, pos) && stack.count == 1)
+                setStone(level, pos, player, stack)
+            return true
+        }
         val stone = stones[stack.item]
         if (stone == null && stack.item != TemperContent.item("rough_gem")) return false
         if (level.isClientSide || player.isSpectator || !level.mayInteract(player, pos)) return true

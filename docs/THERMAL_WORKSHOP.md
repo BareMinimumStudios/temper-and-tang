@@ -100,3 +100,7 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
 
 Hold a single amethyst shard, emerald, diamond, piece of lapis or quartz. Use the top of the bench to appraise it. Count the brass studs on each quarter and tap the number shown on the gem. Chip once, facet twice, then polish. Each wrong tap costs one grade. Even a 1/5 stone can be set. The next step stays on the stone when you leave.
+
+Hold the cut gem in your main hand and a silver or gold ingot in your offhand. Use the top of the bench again to set the stone. Hold the ring in your offhand to activate it.
+
+Silver grants half a point of armor and gold grants half a point of luck. Each grade adds 0.2 armor for diamond, 0.2 luck for emerald, 2% mining speed for lapis, 1% attack speed for quartz or 0.01 knockback resistance for amethyst.

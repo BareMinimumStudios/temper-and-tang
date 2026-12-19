@@ -1,4 +1,9 @@
 {
+  "item.temperandtang.silver_ring": "Silver Ring",
+  "item.temperandtang.gold_ring": "Gold Ring",
+  "temperandtang.gem.band": "Hold a silver or gold ingot in your offhand",
+  "temperandtang.gem.silver_ring": "Silver %s Ring (%s/5)",
+  "temperandtang.gem.gold_ring": "Gold %s Ring (%s/5)",
   "block.temperandtang.lapidary_bench": "Lapidary Bench",
   "item.temperandtang.rough_gem": "Rough Gem",
   "item.temperandtang.cut_gem": "Cut Gem",

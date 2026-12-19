@@ -253,6 +253,10 @@ object CraftVerification {
                     check(Lapidary.read(stone.stack().copy()) == stone)
                     stone = stone.tap((stone.target + if (step < errors) 1 else 0) % 4)
                 }
+                for (gold in listOf(false, true)) {
+                    val ring = Lapidary.ring(stone, gold)
+                    check(ring.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers().size == 2)
+                }
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
             }
         }

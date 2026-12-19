@@ -8,6 +8,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Set a cut gem into a silver or gold ring for an offhand bonus.
 - Cut amethyst, lapis, quartz, emeralds and diamonds at a Lapidary Bench. The stone remembers the next tap.
 - Reforged gear keeps its original maker and records the latest smith in the expanded tooltip.
 - Track weapons, armor, tools and precision refining with `/temperandtang mastery`. Every five levels in a gear specialty count as one additional smithing level for matching quality rolls, capped at 20.

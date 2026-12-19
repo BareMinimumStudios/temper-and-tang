@@ -33,6 +33,8 @@ object TemperContent {
         "silver_ingot" to { Item(itemProperties("silver_ingot")) },
         "silver_nugget" to { Item(itemProperties("silver_nugget")) },
         "raw_tin" to { Item(itemProperties("raw_tin")) },
+        "silver_ring" to { Item(itemProperties("silver_ring").stacksTo(1)) },
+        "gold_ring" to { Item(itemProperties("gold_ring").stacksTo(1)) },
         "rough_gem" to { Item(itemProperties("rough_gem").stacksTo(1)) },
         "cut_gem" to { Item(itemProperties("cut_gem").stacksTo(1)) },
         "tin_ingot" to { Item(itemProperties("tin_ingot")) },
