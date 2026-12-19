@@ -34,7 +34,7 @@ The Nether alloy forge runs the same ordinary alloys and also combines four scra
 
 ## Choose the pattern
 
-At the shaping anvil, press F and search for the equipment you want. The list shows the required ingredients. Place them as the pattern shows, then add your hammer. Extra equipment patterns may also need a matching blueprint.
+At the shaping anvil, press F to search by name, ingredient or recipe ID. Use the arrow keys to move the gold marker and Enter to choose a pattern, or click a result. The list shows the required ingredients. Place them as the pattern shows, then add your hammer. Extra equipment patterns may also need a matching blueprint.
 
 To scribe a blueprint, select the pattern, place a blank blueprint in its slot and press B. The default requirement is mastery level 1. The scribed blueprint can select its pattern and remains reusable after forging. Copies of the same pattern stack in your inventory. Ordinary standalone tin, bronze and steel patterns do not require it.
 

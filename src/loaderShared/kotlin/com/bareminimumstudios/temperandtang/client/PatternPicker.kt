@@ -18,7 +18,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.network.chat.Component
 import com.mojang.blaze3d.platform.InputConstants
-import java.util.Locale
+import com.bareminimumstudios.temperandtang.smithing.PatternSearch
 
 /** A local recipe index. Only the server may select a current, idle forming recipe. */
 class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverlay {
@@ -33,7 +33,10 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
     }
     init {active=this}
     private var openingCharacter=true
-    private data class Pattern(val id: ResourceLocation, val result: ItemStack, val ingredients: String)
+    private data class Pattern(val id: ResourceLocation, val result: ItemStack, val ingredients: String) {
+        val name = result.hoverName.string
+        val search = PatternSearch(name, id.toString(), ingredients)
+    }
 
     private val plans = data.listOrEmpty("patterns").mapNotNull {
         val entry = it as? CompoundTag ?: return@mapNotNull null
@@ -46,9 +49,7 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
         val blueprint = if (entry.booleanOrFalse("blueprint")) " · " + Component.translatable("temperandtang.patterns.blueprint").string else ""
         Pattern(id, output, summary + blueprint)
     }
-    private val names = plans.associate { it.id to it.result.hoverName.string.lowercase(Locale.ROOT) }
-    private val nameWords = names.mapValues { it.value.split(Regex("""\s+""")).toSet() }
-    private val searchText = plans.associate { it.id to (names[it.id] + " " + it.id).lowercase(Locale.ROOT).replace('_', ' ') }
+    private var selected = 0
     private var filtered=plans
     private var query=""
     private var offset=0
@@ -58,26 +59,44 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
     private var rows=8
     var open=true
         private set
-    private fun matches()=filtered
     private fun filter() {
-        val terms=query.lowercase(Locale.ROOT).trim().split(Regex("\\s+")).filter {it.isNotEmpty()}
-        val words=terms.toSet()
-        val phrase=terms.joinToString(" ")
-        filtered=if(terms.isEmpty())plans else plans.filter {plan->terms.all {searchText[plan.id]?.contains(it)==true}}
-            .sortedWith(compareBy<Pattern> {if(nameWords[it.id]==words)0 else 1}
-                .thenBy {if(names[it.id]?.startsWith(phrase)==true)0 else 1}.thenBy {it.id.toString()})
-        offset=0
+        val terms = PatternSearch.tokens(query)
+        filtered = if (terms.isEmpty()) plans else plans.mapNotNull { plan ->
+            plan.search.rank(terms)?.let { it to plan }
+        }.sortedBy { it.first }.map { it.second }
+        offset = 0
+        selected = 0
+    }
+
+    private fun select(index: Int) {
+        val plan = filtered.getOrNull(index) ?: return
+        view.sendAction("select_pattern", CompoundTag().also { it.putString("pattern", plan.id.toString()) })
+        close()
+    }
+
+    private fun move(delta: Int) {
+        selected = (selected + delta).coerceIn(0, filtered.lastIndex.coerceAtLeast(0))
+        offset = offset.coerceIn((selected - rows + 1).coerceAtLeast(0), selected)
     }
     fun close(){if(!open)return;open=false;if(active===this)active=null;view.showOverlay(null)}
     override fun onClosed(){close()}
     fun type(c:Char):Boolean {if(!open)return false;if(openingCharacter){openingCharacter=false;if(c=='f' || c=='F')return true};if(!c.isISOControl() && query.length<80){query+=c;filter()};return true}
     fun key(key:Int):Boolean {
         if(!open)return false
-        when(key){InputConstants.KEY_ESCAPE->close();InputConstants.KEY_BACKSPACE->{query=query.dropLast(1);filter()};InputConstants.KEY_DOWN->scroll(1);InputConstants.KEY_UP->scroll(-1)}
+        when (key) {
+            InputConstants.KEY_ESCAPE -> close()
+            InputConstants.KEY_BACKSPACE -> { query = query.dropLast(1); filter() }
+            InputConstants.KEY_DOWN -> move(1)
+            InputConstants.KEY_UP -> move(-1)
+            InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> select(selected)
+        }
         return true
     }
-    private fun scroll(amount:Int){offset=(offset+amount).coerceIn(0,(matches().size-rows).coerceAtLeast(0))}
-    override fun mouseScrolled(x:Double,y:Double,delta:Double){if(open)scroll(if(delta>0)-3 else 3)}
+    override fun mouseScrolled(x:Double,y:Double,delta:Double) {
+        if (!open || delta == 0.0) return
+        offset = (offset + if (delta > 0) -3 else 3).coerceIn(0, (filtered.size - rows).coerceAtLeast(0))
+        selected = selected.coerceIn(offset, offset + rows - 1)
+    }
     override fun mouseClicked(x:Double,y:Double,button:Int):Boolean {
         if(!open)return false
         pendingRelease=button
@@ -85,9 +104,7 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
         if(x<left || x>=left+width || y<top || y>=top+52+rows*24){close();return true}
         if(y>=top+44 && y<top+44+rows*24) {
             val row=((y-top-44)/24).toInt()
-            if(row in 0 until rows)matches().getOrNull(offset+row)?.let {plan->
-                view.sendAction("select_pattern",CompoundTag().also {it.putString("pattern",plan.id.toString())});close()
-            }
+            select(offset + row)
         }
         return true
     }
@@ -104,14 +121,17 @@ class PatternPicker(private val view:StationView, data: CompoundTag):ScreenOverl
         g.fill(left-1,top-1,left+width+1,top+53+rows*24,0xFF9C855C.toInt())
         g.fill(left,top,left+width,top+52+rows*24,0xF01B1B1B.toInt())
         g.workshopText(mc.font,Component.translatable("temperandtang.patterns.title"),left+8,top+7,0xEBCB8B)
-        g.workshopText(mc.font,Component.translatable("temperandtang.patterns.search",query+"_"),left+8,top+23,0xE0E0E0)
-        val filtered=matches();offset=offset.coerceAtMost((filtered.size-rows).coerceAtLeast(0))
-        for((row,plan) in filtered.drop(offset).take(rows).withIndex()) {
+        g.workshopText(mc.font,mc.font.plainSubstrByWidth(Component.translatable("temperandtang.patterns.search",query+"_").string,width-16,true),left+8,top+23,0xE0E0E0)
+        move(0)
+        offset=offset.coerceAtMost((filtered.size-rows).coerceAtLeast(0))
+        for (row in 0 until minOf(rows, filtered.size - offset)) {
+            val plan = filtered[offset + row]
             val y=top+44+row*24
             if(mouseX in left until left+width && mouseY in y until y+24)g.fill(left+2,y,left+width-2,y+24,0xFF3A4035.toInt())
+            if (offset + row == selected) g.fill(left+2,y+2,left+4,y+22,0xFFEBCB8B.toInt())
             val result=plan.result
             g.workshopItem(result,left+6,y+3)
-            g.workshopText(mc.font,mc.font.plainSubstrByWidth(result.hoverName.string,width-35),left+28,y+2,0xECE6D8)
+            g.workshopText(mc.font,mc.font.plainSubstrByWidth(plan.name,width-35),left+28,y+2,0xECE6D8)
             g.workshopText(mc.font,mc.font.plainSubstrByWidth(plan.ingredients,width-35),left+28,y+13,0x9DA990)
         }
         if(filtered.isEmpty())g.workshopText(mc.font,Component.translatable("temperandtang.patterns.empty"),left+8,top+48,0xBBBBBB)

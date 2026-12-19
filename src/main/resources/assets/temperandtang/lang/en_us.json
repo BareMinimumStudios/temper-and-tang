@@ -282,7 +282,7 @@
   "temperandtang.short.hearth_yield": "Yield: %s \u00b7 Fuel: %s",
   "temperandtang.short.start_refine": "Press %s to refine.",
   "temperandtang.short.start_alloy": "Press %s to alloy.",
-  "temperandtang.patterns.title": "Choose a pattern \u00b7 Esc to close",
+  "temperandtang.patterns.title": "Patterns \u00b7 Enter to select \u00b7 Esc to close",
   "temperandtang.patterns.search": "Search: %s",
   "temperandtang.patterns.empty": "No matching patterns",
   "temperandtang.patterns.hint": " \u00b7 F: Find pattern",
