@@ -42,6 +42,7 @@ class HammerPresentation(private val finishing:Boolean) {
     private var strike:Strike?=null
     private var elapsed=0f
     private var impacted=false
+    private val draw = DrawingStroke()
     private var workMaterial=ForgeMaterial.NEUTRAL
     private var colorTarget=""
     private val metalIndices = IntArray(9)
@@ -99,8 +100,24 @@ class HammerPresentation(private val finishing:Boolean) {
         if(working && !wasWorking){initialized=false;sync(view)}
         if(!working){marker=0f;initialized=false;beatArmed=false}
         wasWorking=working
-        if(strike==null && pending.isNotEmpty()){strike=pending.removeFirst();elapsed=0f;impacted=false}
-        val show=working || busy
+        val shaping = !finishing && !state.data().booleanOrFalse("reforging") && !state.data().booleanOrFalse("precision_refining")
+        if(strike==null && pending.isNotEmpty()){
+            strike=pending.removeFirst();elapsed=0f;impacted=false
+            if(shaping) draw.start()
+        }
+        val advance = if (shaping) dt.coerceAtMost(.065f) * (if (pending.isNotEmpty()) 1.38f else .94f) else dt*1.35f
+        val landing = strike!=null && !impacted && elapsed<Motion.IMPACT && elapsed+advance>=Motion.IMPACT
+        if (shaping) {
+            draw.frame(dt, working, ready, busy, elapsed)
+            if (landing) draw.contact(ready && pending.isEmpty())
+        }
+        val linger = shaping && ready && draw.hold
+        val sweep = if (shaping) draw.sideOffset else 0f
+        val show=working || busy || linger
+        if(!finishing) {
+            view.node("blueprint").ifPresent { it.setVisible(!show && !ready && !state.data().booleanOrFalse("reforging")) }
+            view.node("hammer").ifPresent { it.scaleTo(if(shaping && ready && draw.lastStrike) Motion.ease((draw.sinceImpact-.33f)/.21f) else 1f,0f) }
+        }
         stock.clear()
         var until = heatDeadline(input)
         if (!finishing) {
@@ -111,36 +128,47 @@ class HammerPresentation(private val finishing:Boolean) {
             }
         }
         val heatTicks = until - view.level().gameTime
-        val heat = (heatTicks.toFloat() / TemperAndTang.config.workingHeatTicks.get().coerceAtLeast(1)).coerceIn(0f, 1f)
+        val remaining = (heatTicks.toFloat() / TemperAndTang.config.workingHeatTicks.get().coerceAtLeast(1)).coerceIn(0f, 1f)
+        if (working && shaping) draw.heldHeat = remaining
+        val heat = if(shaping && ready && show)draw.heldHeat else remaining
         val hot = heat > 0f
         val glowing = hot || glow > 0f
         var workpieceVisible = false
         val refining=!finishing && state.data().booleanOrFalse("precision_refining")
         val refiningBed=if(view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.25f else 16f
-        val contactY=if(refining)refiningBed+3f*.42f else surface(view)
+        val contactY=if(refining)refiningBed+3f*.42f else surface(view) + (if (shaping) .10f else 0f)
         val workpieceY=if(refining)refiningBed+.42f else contactY-.15f
         val side=if(Minecraft.getInstance().player?.mainArm==HumanoidArm.LEFT)-1 else 1
         val pose=view.node("strike_pose")
         val grip=if(pose.isPresent)Motion.sideHammerGrip(contactY,side)else Motion.hammerGrip(contactY)
-        pose.ifPresent {it.moveTo(grip.x-8f,grip.y,grip.z,0f);it.rotateTo(0f,90f*side,0f,0f)}
+        val withdraw = if (shaping && ready && draw.lastStrike) Motion.ease((draw.sinceImpact-.055f)/.32f) else 0f
+        val lift = if (shaping) (1f-draw.travel)*1.3f + withdraw*.5f else 0f
+        pose.ifPresent {it.moveTo(grip.x-8f+sweep-side*withdraw*.7f,grip.y+lift,grip.z+5.2f*withdraw,0f);it.rotateTo(0f,90f*side,0f,0f)}
         view.node("strike").ifPresent {
-            it.setVisible(show)
+            it.setVisible(show && withdraw < .999f)
+            if (!finishing) it.scaleTo(1f - withdraw*.78f,0f)
             if(pose.isPresent)it.moveTo(0f,0f,0f,0f)else it.moveTo(grip.x-8f,grip.y,grip.z,0f)
-            it.rotateTo(if(strike!=null)Motion.hammerAngle(elapsed) else -42f,0f,0f,0f);it.setTint(0xFFFFFFFF.toInt())
+            val angle = if (shaping) draw.angle(elapsed, strike!=null) else if(strike!=null)Motion.hammerAngle(elapsed) else -42f
+            it.rotateTo(angle,0f,0f,0f);it.setTint(0xFFFFFFFF.toInt())
         }
         // Keep the physical tool identical to the held item; no disembodied glove geometry.
         view.node("smith_hand").ifPresent {it.setVisible(false)}
-        view.node("hammer").ifPresent {it.setVisible(!show)}
+        view.node("hammer").ifPresent {it.setVisible(!show || withdraw>=.95f)}
         view.node("impact").ifPresent {it.moveTo(0f,contactY,0f,0f)}
         run {
             val reforging=state.data().booleanOrFalse("reforging")
-            val progress=state.getControl("progress").toInt()
-            val visibleHits=(progress-pending.size-if(strike!=null && !impacted)1 else 0).coerceAtLeast(0)
+            val progress=if(shaping && ready && show) draw.heldCount else state.getControl("progress").toInt()
+            val visibleHits=(progress-pending.size-if(strike!=null && !impacted && !(shaping && landing))1 else 0).coerceAtLeast(0)
             val existing=finishing || reforging
-            val id=if(existing && !input.isEmpty)BuiltInRegistries.ITEM.getKey(input.item).toString() else if(finishing)cachedItem else state.data().stringOrEmpty("target")
+            val id=if(existing && !input.isEmpty)BuiltInRegistries.ITEM.getKey(input.item).toString() else if(finishing)cachedItem else if(shaping && ready && draw.heldTarget.isNotEmpty())draw.heldTarget else state.data().stringOrEmpty("target")
             if(id.isNotEmpty())cachedItem=id
             val targetItem=ResourceLocation.tryParse(id)?.let {itemById(it)}?:Items.AIR
-            val required=if(finishing)TemperAndTang.config.requiredStrikes.get()else state.getControl("required").toInt().coerceAtLeast(1)
+            val required=if(finishing)TemperAndTang.config.requiredStrikes.get()else if(shaping && ready)draw.heldCount else state.getControl("required").toInt().coerceAtLeast(1)
+            if(shaping && working) {
+                draw.heldCount=required
+                draw.heldProgress=visibleHits
+                if (id.isNotEmpty()) draw.heldTarget=id
+            }
             val stage = when {
                 existing -> id
                 refining -> "refining_billet"
@@ -167,33 +195,45 @@ class HammerPresentation(private val finishing:Boolean) {
                     val lit = if (glowing) v.asEmissive() else v
                     view.node("workpiece_display").ifPresent {
                         it.setVisual(lit.withAnchor(Vector3f(8f,8f,8f)))
-                        it.rotateTo(if(existing)0f else -90f,0f,0f,0f)
+                        it.rotateTo(if(finishing)0f else if(existing)90f else 0f,0f,0f,0f)
                     }
                 }
                 lastTarget=key
             }
-            workpieceVisible = show && (existing || visibleHits>0) && (!ready || pending.isNotEmpty() || !impacted)
+            workpieceVisible = show && (existing || visibleHits>0) && (!ready || pending.isNotEmpty() || !impacted || linger)
             view.node("workpiece_display").ifPresent {
                 it.setVisible(workpieceVisible)
-                it.moveTo(0f,workpieceY,0f,0f)
+                it.moveTo(if(shaping) .45f*draw.reveal else 0f,workpieceY,if(shaping) .46f*draw.reveal else 0f,0f)
+                if (shaping) {
+                    it.rotateTo(0f,-90f - 45f*draw.reveal,0f,0f)
+                    val size = when(stage) {
+                        "shaping_billet" -> .90f
+                        "drawn_stock", "armor_plate" -> .95f
+                        else -> 1f
+                    }
+                    it.scaleTo(size+.055f*draw.press-.02f*draw.reveal,0f)
+                } else if(!finishing) it.scaleTo(1f,0f)
             }
-            if(!finishing)view.node("pattern_board").ifPresent {it.setVisible(view.isFocused && !show && !ready && !reforging);it.moveTo(0f,refiningBed,0f,0f)}
+            if(!finishing)view.node("pattern_board").ifPresent {it.setVisible(view.isFocused && (!show || (shaping && draw.setDown<.52f)) && !ready && !reforging)
+                it.moveTo(0f,refiningBed - (if (show && shaping) 1.45f*Motion.ease(draw.setDown/.52f) else 0f),0f,0f)}
             if(!finishing) {
                 val columns=stock.size.coerceIn(1,3);val rows=(stock.size+columns-1)/columns
                 for(i in 0..8)view.node("grid_$i").ifPresent {
                     val index=metalIndices[i]
                     it.setVisible(!ready && !reforging && (!show || visibleHits==0 && index>=0))
                     if(show && index>=0) {
-                        val x=8f+(index%columns-(columns-1)/2f)*1.25f
+                        val x=8f+(index%columns-(columns-1)/2f)*(if (shaping) 1.7f else 1.25f)
                         val z=9f+(index/columns-(rows-1)/2f)*1.2f
-                        it.moveTo(x-(12f-4f*(i%3)),contactY+.1f-14.0f,z-(12f-4f*(i/3)),0f)
-                        it.scaleTo(.45f,0f)
-                    } else {it.moveTo(0f,contactY-13.4f,0f,0f);it.scaleTo(1f,0f)}
+                        val t = if(shaping) draw.travel else 1f
+                        it.moveTo((x-(12f-4f*(i%3)))*t,(contactY+.1f-14.0f)*t + (if(shaping)draw.arc*.84f else 0f),(z-(12f-4f*(i/3)))*t,0f)
+                        it.scaleTo(if (shaping) 1f-.37f*t else .45f,0f)
+                        it.setTint(if (shaping) Motion.heatTint(heat*t,0f) else 0xFFFFFFFF.toInt())
+                    } else {it.setTint(0xFFFFFFFF.toInt());it.moveTo(0f,contactY-13.4f,0f,0f);it.scaleTo(1f,0f)}
                 }
             }
             if(!finishing)view.node("gear").ifPresent {it.setVisible(!show && !ready && reforging)}
         }
-        view.node("result").ifPresent {it.setVisible(ready && pending.isEmpty() && (!busy || impacted))}
+        view.node("result").ifPresent {it.setVisible(ready && !linger && pending.isEmpty() && (!busy || impacted))}
         if(finishing)view.node("weapon").ifPresent {it.setVisible(!ready && !show)}
         pulseTime+=dt
         glow=(glow-dt*5f).coerceAtLeast(0f)
@@ -211,8 +251,8 @@ class HammerPresentation(private val finishing:Boolean) {
         view.node("timing_marker").ifPresent {it.scaleTo(1f+proximity*.07f+glow*.06f,0f)}
         view.node("timing_marker").ifPresent {it.setTint(if(glow>0f)if(glowScore>=.75f)0xFFE8FFD5.toInt()else 0xFFFFAF79.toInt()else if(proximity>.65f)0xFFFFF3C2.toInt()else 0xFFFFCF62.toInt())}
         view.node("impact_flash").ifPresent {
-            it.setVisible(glow>0f && show)
-            it.moveTo(0f,contactY+.08f,0f,0f)
+            it.setVisible(!shaping && glow>0f && show)
+            it.moveTo(sweep,contactY+.08f,0f,0f)
             it.scaleTo(1f+(1f-glow)*.65f,0f)
             it.setTint(((glow*180).toLong().coerceIn(0,255) shl 24 or 0xFFD68AL).toInt())
         }
@@ -226,32 +266,34 @@ class HammerPresentation(private val finishing:Boolean) {
             it.setTint(0xFFFFC66B.toInt())
         }
         strike?.let {event->
-            val before=elapsed;elapsed+=dt*1.35f
+            val before=elapsed;elapsed+=advance
             if(!impacted && before<Motion.IMPACT && elapsed>=Motion.IMPACT) {
                 // Render exactly one contact frame before rebounding, even after a slow frame.
                 view.node("strike").ifPresent {it.rotateTo(0f,0f,0f,0f)}
+
                 impacted=true;glow=1f;glowScore=event.accuracy
-                view.node("impact_flash").ifPresent {it.setVisible(true);it.moveTo(0f,contactY+.08f,0f,0f);it.scaleTo(1f,0f);it.setTint(0xB4FFD68A.toInt())}
+                view.node("impact_flash").ifPresent {it.setVisible(!shaping);it.moveTo(sweep,contactY+.08f,0f,0f);it.scaleTo(1f,0f);it.setTint(0xB4FFD68A.toInt())}
                 view.playSound(SoundEvent.createVariableRangeEvent(TemperAndTang.id("forge_impact")),"impact",.72f,event.pitch * Motion.ring(workMaterial))
                 if(event.sparks) {
                     val random=view.level().random
-                    repeat(if(event.accuracy>=.99f)18 else if(event.accuracy>=.75f)12 else 5) {
+                    repeat(if(shaping) (9+12*event.accuracy).roundToInt() else if(event.accuracy>=.99f)18 else if(event.accuracy>=.75f)12 else 5) {
                         val a=random.nextFloat()*PI.toFloat()*2
                         val speed=9f+random.nextFloat()*10f
-                        view.spawnParticles(TemperAndTang.id("forge_spark"),Vector3f(8f,contactY+.15f,9f),Vector3f(cos(a)*speed,7f+random.nextFloat()*8f,sin(a)*speed),.18f,1,0xFFFFD38A.toInt())
+                        view.spawnParticles(TemperAndTang.id("forge_spark"),Vector3f(8f+sweep,contactY+.15f,9f),Vector3f(cos(a)*speed,7f+random.nextFloat()*8f,sin(a)*speed),.18f,1,0xFFFFD38A.toInt())
                     }
                 }
             }
             if(elapsed>=Motion.SWING)strike=null
         }
-        view.node("workpiece_display").ifPresent { it.setTint(Motion.heatTint(heat, glow)) }
+        val warmth = if (shaping) draw.bloom else glow
+        view.node("workpiece_display").ifPresent { it.setTint(Motion.heatTint(heat*(if(shaping) 1f-.85f*draw.reveal else 1f), warmth)) }
         view.node("workpiece_heat").ifPresent {
-            val reflectHeat = show && !ready && (hot || glow > 0f) && (workpieceVisible || !finishing)
+            val reflectHeat = show && (!ready || linger) && (hot || warmth > 0f) && (workpieceVisible || !finishing)
             it.setVisible(reflectHeat)
             if (reflectHeat) {
-                it.moveTo(0f, (if (refining) refiningBed else surface(view)-.15f)+.027f, 0f, 0f)
-                it.scaleTo(if (refining) 1.08f else .93f, 0f)
-                val alpha = (42f * heat + 99f * glow).roundToInt()
+                it.moveTo(sweep*.32f, (if (refining) refiningBed else surface(view)-.15f)+.027f, 0f, 0f)
+                it.scaleTo(if (refining) 1.08f else if(shaping) .64f + .41f*warmth else .93f, 0f)
+                val alpha = ((if (shaping) 28f else 42f) * heat + 99f * warmth).roundToInt()
                 it.setTint((alpha shl 24) or 0xFF9A52)
             }
         }

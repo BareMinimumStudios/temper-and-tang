@@ -6,6 +6,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.6]
+
 ### Added
 
 - Watch the jeweler close Solitaire prongs, burnish an Inlaid bezel or engrave a Masterwork setting. Leaving before the setting is finished returns both materials.
@@ -16,6 +18,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The shaping anvil draws hot stock together, follows each hammer blow across the workpiece and turns the finished blank for collection. The camera stays still throughout.
 - Short patterns show the shaped blank before collection. Hot workpieces fade back to their material color, and hammer pitch varies by metal.
 
 ## [0.8.5]
@@ -367,7 +370,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.5%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.6%2B26.3...main
+[0.8.6]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.5%2B26.3...v0.8.6%2B26.3
 [0.8.5]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.4%2B26.3...v0.8.5%2B26.3
 [0.8.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.3%2B26.3...v0.8.4%2B26.3
 [0.8.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.2%2B26.3...v0.8.3%2B26.3
