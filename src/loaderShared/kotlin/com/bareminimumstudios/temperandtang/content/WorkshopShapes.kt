@@ -3,6 +3,12 @@ package com.bareminimumstudios.temperandtang.content
 /** Collision boxes follow the adapted workstation geometry, in sixteenths of a block. */
 internal object WorkshopShapes {
     fun parts(kind:String):List<DoubleArray> = when(kind) {
+        "jeweler" -> listOf(
+            doubleArrayOf(0.0,10.0,0.0,32.0,16.0,16.0),
+            doubleArrayOf(2.0,0.0,0.0,6.0,10.0,16.0),
+            doubleArrayOf(26.0,0.0,0.0,30.0,10.0,16.0),
+            doubleArrayOf(5.0,3.0,0.0,27.0,4.0,15.0)
+        )
         "forge" -> listOf(
             doubleArrayOf(3.0,0.0,2.8,13.0,4.140625,13.2),
             doubleArrayOf(1.0,0.0,1.5,5.5,1.65625,14.5),

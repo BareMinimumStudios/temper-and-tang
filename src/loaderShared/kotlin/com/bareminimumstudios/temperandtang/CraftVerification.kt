@@ -254,7 +254,7 @@ object CraftVerification {
                     stone = stone.tap((stone.target + if (step < errors) 1 else 0) % 4)
                 }
                 for (gold in listOf(false, true)) {
-                    val ring = Lapidary.ring(stone, gold)
+                    val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", false, false)
                     check(ring.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers().size == 2)
                 }
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)

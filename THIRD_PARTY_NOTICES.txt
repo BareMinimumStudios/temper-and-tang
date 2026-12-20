@@ -23,3 +23,7 @@ Additional project assets
 Workshop impact audio is original deterministic modal synthesis; its generator is scripts/generate_workshop_audio.py.
 Vanilla texture references resolve from the player's game installation.
 Required libraries and optional integrations are installed separately, not bundled.
+
+Jewelry 1.21.1 — https://github.com/ZsoltMolnarrr/Jewelry
+Jewelry artwork adapted with permission reported by the project owner.
+Copyright (c) 2022 Zsolt Molnár. All Rights Reserved. The project license does not relicense this artwork.

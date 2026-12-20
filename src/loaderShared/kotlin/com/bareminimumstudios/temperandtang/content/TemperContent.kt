@@ -13,7 +13,7 @@ object TemperContent {
         "raw_silver_block" to { Block(blockProperties("raw_silver_block", Blocks.RAW_IRON_BLOCK)) },
         "tin_ore" to { Block(blockProperties("tin_ore", Blocks.IRON_ORE)) },
         "deepslate_tin_ore" to { Block(blockProperties("deepslate_tin_ore", Blocks.DEEPSLATE_IRON_ORE)) },
-        "lapidary_bench" to { LapidaryBench(blockProperties("lapidary_bench", Blocks.CRAFTING_TABLE)) },
+        "lapidary_bench" to { WorkshopBlock(blockProperties("lapidary_bench", Blocks.CRAFTING_TABLE).noOcclusion(), "jeweler") },
         "tin_block" to { Block(blockProperties("tin_block", Blocks.IRON_BLOCK)) },
         "bronze_block" to { Block(blockProperties("bronze_block", copperBlock())) },
         "steel_block" to { Block(blockProperties("steel_block", Blocks.IRON_BLOCK)) },
@@ -59,7 +59,9 @@ object TemperContent {
         "honing_compound" to { FinishingMaterialItem(Finish.KEEN, itemProperties("honing_compound")) },
         "balance_weight" to { FinishingMaterialItem(Finish.WEIGHTED, itemProperties("balance_weight")) },
         "lightweight_grip" to { FinishingMaterialItem(Finish.LIGHTENED, itemProperties("lightweight_grip")) },
-    ) + WorkshopCatalog.items
+    ) + WorkshopCatalog.items + Lapidary.ids.associateWith { id ->
+        { Item(itemProperties(id).stacksTo(1)) }
+    }
     fun block(name: String): Block = BuiltInRegistries.BLOCK.getOptional(TemperAndTang.id(name)).orElse(Blocks.AIR)
     fun item(name: String): Item = BuiltInRegistries.ITEM.getOptional(TemperAndTang.id(name)).orElse(Items.AIR)
 }

@@ -1,0 +1,147 @@
+{
+  "camera": {
+    "position": [
+      18,
+      42,
+      -19
+    ],
+    "target": [
+      18,
+      14,
+      7
+    ],
+    "fov": 51
+  },
+  "interface": {
+    "inventory_panel": true,
+    "show_counts": true,
+    "hide_player": true,
+    "shadows": false
+  },
+  "nodes": [
+    {
+      "id": "stone",
+      "pos": [
+        23,
+        21.45,
+        7
+      ],
+      "tooltip": "temperandtang.jewel.stone",
+      "slot": {
+        "slot": "stone",
+        "size": 6,
+        "display": "flat",
+        "idle_highlight": 0.15
+      },
+      "collider": {
+        "from": [
+          -3,
+          -0.35,
+          -3
+        ],
+        "to": [
+          3,
+          0.35,
+          3
+        ]
+      }
+    },
+    {
+      "id": "metal",
+      "pos": [
+        9,
+        18.9,
+        13
+      ],
+      "tooltip": "temperandtang.jewel.ingot",
+      "slot": {
+        "slot": "metal",
+        "size": 6,
+        "display": "flat",
+        "idle_highlight": 0.15
+      },
+      "collider": {
+        "from": [
+          -3,
+          -0.35,
+          -3
+        ],
+        "to": [
+          3,
+          0.35,
+          3
+        ]
+      }
+    },
+    {
+      "id": "result",
+      "pos": [
+        8.5,
+        17.6,
+        3.5
+      ],
+      "tooltip": "temperandtang.jewel.result",
+      "output": {
+        "output": "result",
+        "size": 6,
+        "display": "flat"
+      },
+      "collider": {
+        "from": [
+          -3,
+          -0.35,
+          -3
+        ],
+        "to": [
+          3,
+          0.35,
+          3
+        ]
+      },
+      "hidden": true
+    },
+    {
+      "id": "cutting_wheel",
+      "pos": [
+        16,
+        0,
+        0
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_wheel",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bench_body",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_body",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "inventory_drawer": {
+    "side": "bottom",
+    "style": "minimal",
+    "always_open": true,
+    "compact": true,
+    "margin": 12,
+    "carry_size": 3.5
+  },
+  "work_plane": 17
+}

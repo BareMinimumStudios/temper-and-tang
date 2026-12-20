@@ -41,6 +41,12 @@ A Wooden Pail supplies one quench. A Water Bucket supplies two. Once the blade h
 <img src="docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
 </p>
 
+## At the Jeweler's Bench
+
+Leave room for both halves of the bench. Put a gem on the wheel and an ingot in the tray. Press Space to examine the stone, then follow the cutting prompts. Choose a ring (R) or necklace (N) and cycle available settings with T. Press Space to set the stone and take the piece from the leather pad.
+
+Gem Cutting and Jewelry improve separately. Jewelry unlocks Inlaid at level 5 and Masterwork at level 10. Equip the finished piece in your offhand for its bonus.
+
 ## Metals and equipment
 
 Tin, bronze and steel each have a sword, four tools and a full armor set. Alloy copper and tin into bronze so you can mine iron. Use iron and coal or charcoal to make steel. Structure-found smithing templates unlock steel-to-diamond upgrades. Combine gold and scraps in the Nether Alloy Forge for the final netherite upgrade. Supported upgrades carry craftsmanship and finishing forward.

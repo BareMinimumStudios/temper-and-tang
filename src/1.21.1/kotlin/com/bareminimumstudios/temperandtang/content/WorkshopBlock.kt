@@ -21,9 +21,10 @@ import net.minecraft.world.phys.shapes.BooleanOp
 /** A single owned station spanning real occupied cells; every part anchors to the same session. */
 open class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(properties.pushReaction(PushReaction.BLOCK)) {
     private val scale=when(kind){"hearth","alloy_forge","nether_alloy_forge"->2.0;else->1.0}
-    val width=if(scale>1)2 else 1
+    val width=if(scale>1 || kind=="jeweler")2 else 1
+    private val depth=if(kind=="jeweler")1 else width
     val height=if(kind == "alloy_forge" || kind == "nether_alloy_forge")2 else 1
-    private val cells=buildList {for(y in 0 until height)for(z in 0 until width)for(x in 0 until width)add(BlockPos(x,y,z))}
+    private val cells=buildList {for(y in 0 until height)for(z in 0 until depth)for(x in 0 until width)add(BlockPos(x,y,z))}
     private val parts=WorkshopShapes.parts(kind).map { box -> box.map { it * scale }.toDoubleArray() }
     private fun turns(facing:Direction)=when(facing){Direction.EAST->1;Direction.SOUTH->2;Direction.WEST->3;else->0}
     private fun offset(index:Int,facing:Direction):BlockPos {var p=cells.getOrElse(index){BlockPos.ZERO};repeat(turns(facing)){p=BlockPos(-p.z,p.y,p.x)};return p}

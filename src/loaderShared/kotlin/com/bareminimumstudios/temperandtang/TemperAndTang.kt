@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 import com.bareminimumstudios.temperandtang.station.FinishingStation
+import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import me.fzzyhmstrs.fzzy_config.api.ConfigApi
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -16,6 +17,7 @@ object TemperAndTang {
         modLoaded = presence
         config = ConfigApi.registerAndLoadConfig(::TemperConfig)
         FinishingStation.register()
+        JewelerStation.register()
         ThermalStations.register()
         logger.info("Temper & Tang ready: standalone craftsmanship workshop; Simply Swords={}, Epic Knights={}",
             presence("simplyswords"), presence("magistuarmory"))
