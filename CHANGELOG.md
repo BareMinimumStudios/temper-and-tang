@@ -8,6 +8,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Watch the jeweler close Solitaire prongs, burnish an Inlaid bezel or engrave a Masterwork setting. Leaving before the setting is finished returns both materials.
 - Set gems in bronze, gold, silver, iron or netherite rings and necklaces. Unlock Inlaid at Jewelry level 5 and Masterwork at 10.
 - Cut amethyst, lapis, quartz, emeralds and diamonds at the two-block Jeweler's Bench.
 - Reforged gear keeps its original maker and records the latest smith in the expanded tooltip.

@@ -97,3 +97,23 @@ for name in re.findall(r'"([a-z_]+)" to',blocks):
     assert (assets/f'blockstates/{name}.json').exists(),name
     assert (assets/f'models/item/{name}.json').exists(),name
 print('Verified every registered block has a blockstate and inventory model.')
+
+# Bindings used by the setting sequence, including both halves of the tweezers.
+bench = json.loads((assets / "diegesis/scenes/lapidary_bench.json").read_text())
+assert node_ids(bench["nodes"]) >= {
+    "stone", "metal", "result", "bezel", "wheel", "spindle",
+    "tweezer0", "tweezer1", "setter", "cloth", "glint"
+}
+for node in bench["nodes"]:
+    if "visual" in node:
+        model = node["visual"]["model"].removeprefix("temperandtang:")
+        assert (assets / f"models/{model}.json").exists(), model
+
+# The animated band samples the pixels of the same 16x16 item the server grants.
+for style in ("solitaire", "inlaid", "masterwork"):
+    for metal in ("bronze", "gold", "silver", "iron", "netherite"):
+        for gem in ("amethyst", "lapis", "quartz", "emerald", "diamond"):
+            for kind in ("ring", "necklace"):
+                path = assets / "textures/item" / f"{style}_{metal}_{gem}_{kind}.png"
+                assert path.read_bytes()[16:24] == (16).to_bytes(4, "big") * 2, path
+print("Verified jeweler tools, scene bindings and all 150 jewelry sprite sizes.")
