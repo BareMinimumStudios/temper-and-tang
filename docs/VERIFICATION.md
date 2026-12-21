@@ -26,6 +26,16 @@ The packaged build passed the progression diagnostic on a separate NeoForge 1.21
 
 In a separate scripted Epic Fight test, two sword attack animations each dealt 9 damage with an unmodified fixture and 11 with the same fixture carrying a +2 craftsmanship-style damage modifier. This exercises the hit path on a server. Player input timing, attack-speed changes, special moves and custom weapon abilities still need client playtesting.
 
+## 0.8.6 jeweler's bench
+
+In separate Windows clients, NeoForge 1.21.1 and Fabric 26.3 produced a Masterwork diamond ring. NeoForge 26.3 produced an Inlaid diamond necklace on retry. Each scripted run used supplied materials and four cutting passes to reach 5/5. The captures show the steering prompt, loupe rotation, setting, wipe and finished item. The instruction separators rendered correctly. Recorded grinding audio followed wheel contact and faded after release. Separate placement checks confirmed that both halves appeared and the bench opened.
+
+The hidden NeoForge 26.3 client intermittently exited during startup on Windows. Two launches with Temper & Tang exited with `0xC0000005`. With the same dependencies and test harness but without the mod, two of six launches also failed (`0xC0000374` and `0xC0000409`). One stopped during the same resource reload. Both placement runs with `-XX:ActiveProcessorCount=2` passed. The cause is unresolved and these results do not establish a fix for normal clients.
+
+## Windows networking on NeoForge 26.3
+
+On Windows with Java 25, NeoForge 26.3.0.115 logged errors for Netty's `kqueue` and `epoll` native transports even with an empty mods folder. The dedicated server still started, answered `list` and stopped normally. To avoid those log errors on a Windows dedicated server, set `use-native-transport=false` in `server.properties` and restart. This worked in separate tests with and without Temper & Tang. This setting only addresses server networking.
+
 ## Minecraft 26.3 dedicated server checks
 
 The staged 0.8.0 JARs loaded in separate Fabric 0.19.5 and NeoForge 26.3.0.115 test worlds with Java 25 and the required libraries. Both runs verified 64 crafting and 15 cooking recipes, the tin and silver mining gates, bronze and steel alloying, direct netherite alloying, heat and fuel costs, timed strikes, quenching, finishing and craftsmanship persistence. They also checked cancellation, reclaiming the lava bucket, one drop per workstation, all four multiblock facings, and 10 diamond and 10 netherite upgrade routes. The progression diagnostic passed again after datapack reload on both loaders.
