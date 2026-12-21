@@ -182,6 +182,218 @@
         "scale": 0.9,
         "enabled": false
       }
+    },
+    {
+      "id": "ring0",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/ripple",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true,
+        "translucent": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "ring1",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/ripple",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true,
+        "translucent": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "ring2",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/ripple",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true,
+        "translucent": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop0",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop1",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop2",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop3",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop4",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop5",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop6",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "drop7",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
     }
   ],
   "work_plane": 14.4

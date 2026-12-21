@@ -37,6 +37,7 @@ import org.joml.Vector3f
 
 /** One accepted server event drives the contact pose, particles and local sound together. */
 class HammerPresentation(private val finishing:Boolean) {
+    private val polish = FinalPass()
     private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float)
     private val pending=ArrayDeque<Strike>()
     private var strike:Strike?=null
@@ -141,14 +142,14 @@ class HammerPresentation(private val finishing:Boolean) {
         val side=if(Minecraft.getInstance().player?.mainArm==HumanoidArm.LEFT)-1 else 1
         val pose=view.node("strike_pose")
         val grip=if(pose.isPresent)Motion.sideHammerGrip(contactY,side)else Motion.hammerGrip(contactY)
-        val withdraw = if (shaping && ready && draw.lastStrike) Motion.ease((draw.sinceImpact-.055f)/.32f) else 0f
+        val withdraw = if (finishing && ready && impacted && pending.isEmpty()) Motion.ease((elapsed-Motion.IMPACT)/.23f) else if (shaping && ready && draw.lastStrike) Motion.ease((draw.sinceImpact-.055f)/.32f) else 0f
         val lift = if (shaping) (1f-draw.travel)*1.3f + withdraw*.5f else 0f
         pose.ifPresent {it.moveTo(grip.x-8f+sweep-side*withdraw*.7f,grip.y+lift,grip.z+5.2f*withdraw,0f);it.rotateTo(0f,90f*side,0f,0f)}
         view.node("strike").ifPresent {
             it.setVisible(show && withdraw < .999f)
-            if (!finishing) it.scaleTo(1f - withdraw*.78f,0f)
+            it.scaleTo(1f - withdraw*.78f,0f)
             if(pose.isPresent)it.moveTo(0f,0f,0f,0f)else it.moveTo(grip.x-8f,grip.y,grip.z,0f)
-            val angle = if (shaping) draw.angle(elapsed, strike!=null) else if(strike!=null)Motion.hammerAngle(elapsed) else -42f
+            val angle = if (shaping) draw.angle(elapsed, strike!=null) else if(strike!=null) draw.angle(elapsed,true) else -42f
             it.rotateTo(angle,0f,0f,0f);it.setTint(0xFFFFFFFF.toInt())
         }
         // Keep the physical tool identical to the held item; no disembodied glove geometry.
@@ -297,10 +298,16 @@ class HammerPresentation(private val finishing:Boolean) {
                 it.setTint((alpha shl 24) or 0xFF9A52)
             }
         }
+        if(finishing) {
+            view.node("result").ifPresent {it.rotateTo(0f,-90f,0f,0f)}
+            view.node("weapon").ifPresent {it.rotateTo(0f,-90f,0f,0f)}
+        }
+        if(finishing)polish.frame(view,dt,working,ready,landing,WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.key,pending.isEmpty())
     }
 }
 
 class QuenchPresentation {
+    private val water=WaterResponse()
     private var displayedWooden: Boolean? = null
 
     fun resetTongs() {
@@ -335,11 +342,12 @@ class QuenchPresentation {
         if(busy && status !in listOf("quenching","ready"))elapsed=-1f
         if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration)
         val u=if(busy)(elapsed/duration).coerceIn(0f,1f) else 0f
+        val down=water.frame(view,dt,busy,u)
         val grip=Motion.tongGrip(u)
         val piece=Motion.quenchPiece(u)
         view.node("quench").ifPresent {
             it.setVisible(view.isFocused)
-            it.moveTo(grip.point.x-2.15f,grip.point.y-16.5f,grip.point.z-2.6f,0f)
+            it.moveTo(grip.point.x-2.15f,grip.point.y-16.5f-down,grip.point.z-2.6f,0f)
             it.rotateTo(grip.angle,0f,0f,0f)
         }
         if (view.isFocused) updateTongs(view)
@@ -349,13 +357,19 @@ class QuenchPresentation {
         view.node("tong_right").ifPresent {it.rotateTo(0f,open,0f,0f)}
         view.node("quench_hand").ifPresent {it.setVisible(false)}
         val ready=!view.state().getOutput("result").isEmpty
-        view.node("stock").ifPresent {it.setVisible(!ready || busy);it.moveTo(piece.x-12.5f,piece.y-16.15f,piece.z-8f,0f)}
+        val cool=Motion.ease((u-.5f)/.245f)
+        view.node("stock").ifPresent {
+            it.setVisible(!ready || busy)
+            it.moveTo(piece.x-12.5f,piece.y-16.15f-down,piece.z-8f,0f)
+            val heat=if(busy) (1f-cool)*Motion.ease(u/.20f) else 0f
+            it.setTint(0xFFFF0000.toInt() or ((255-80*heat).toInt() shl 8) or (255-160*heat).toInt())
+        }
         view.node("result").ifPresent {it.setVisible(ready && !busy)}
-        view.node("steam").ifPresent {it.setEmitting(busy && u>.52f && u<.81f)}
+        view.node("steam").ifPresent {it.setEmitting(busy && u>.52f && u<.763f)}
         if(busy && !hiss && u>=.52f) {
             hiss=true;view.playSound(SoundEvents.FIRE_EXTINGUISH,"water_surface",.65f,1.25f)
-            view.spawnParticles(DiegesisParticles.SPLASH,Vector3f(8f,14.45f,8f),Vector3f(0f,6f,0f),1f,7,0xAA88BBE8.toInt())
-            view.spawnParticles(DiegesisParticles.STEAM,Vector3f(8f,14.5f,8f),Vector3f(0f,6f,0f),.8f,14,0)
+            view.spawnParticles(DiegesisParticles.SPLASH,Vector3f(8f,14.45f-down,8f),Vector3f(0f,6f,0f),1f,7,0xAA88BBE8.toInt())
+            view.spawnParticles(DiegesisParticles.STEAM,Vector3f(8f,14.5f-down,8f),Vector3f(0f,6f,0f),.66f,10,0)
         }
     }
 }

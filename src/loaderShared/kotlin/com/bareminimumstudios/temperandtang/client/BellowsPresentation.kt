@@ -9,6 +9,8 @@ import kotlin.math.*
 
 /** A hinged lid and six flexible leather folds, rather than a scaled solid box. */
 class BellowsPresentation {
+    private val fire=FirePresentation()
+    fun open(v:StationView)=fire.open(v)
     private var time=0f
     private var opening=3f
     private var gust=0f
@@ -20,6 +22,7 @@ class BellowsPresentation {
         // These furnished fireboxes have their own animated fire, logs and interior atlas.
         // Do not add loose flames or metal sparks in front of their doors.
         if(view.node("furnace_body").isPresent) {
+            fire.frame(view,dt)
             view.node("furnace_body").ifPresent {it.setVisible(view.isBlockHidden)}
             return
         }
@@ -30,6 +33,7 @@ class BellowsPresentation {
         if (view.node("workshop_six_bellows_base").isPresent) WorkshopSixBellows.frame(view, opening)
         val compression=(previousOpening-opening)/dt.coerceAtLeast(.0001f)
         val pressure=if(heating)((compression/9.5f-.45f)/.55f).coerceIn(0f,1f) else 0f
+        fire.frame(view,dt,pressure)
         view.node("fire").ifPresent {it.setEmitRate(6f+20f*pressure)}
         val r=(216+39*pressure).toInt();val g=(183+72*pressure).toInt();val b=(158+97*pressure).toInt()
         view.node("embers").ifPresent {it.setTint((0xFF000000L or (r.toLong() shl 16) or (g.toLong() shl 8) or b.toLong()).toInt())}

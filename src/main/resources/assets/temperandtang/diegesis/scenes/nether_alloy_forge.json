@@ -160,8 +160,148 @@
             ]
           },
           "pickable": false
+        },
+        {
+          "id": "cup",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/graphite_pot",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "hidden": true,
+          "pickable": false
+        },
+        {
+          "id": "cast",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/ingot_mould",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "hidden": true,
+          "pickable": false
+        },
+        {
+          "id": "spark0",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/flicker",
+            "anchor": [
+              0,
+              0,
+              0
+            ],
+            "emissive": true
+          },
+          "hidden": true,
+          "pickable": false
+        },
+        {
+          "id": "spark1",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/flicker",
+            "anchor": [
+              0,
+              0,
+              0
+            ],
+            "emissive": true
+          },
+          "hidden": true,
+          "pickable": false
+        },
+        {
+          "id": "spark2",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/flicker",
+            "anchor": [
+              0,
+              0,
+              0
+            ],
+            "emissive": true
+          },
+          "hidden": true,
+          "pickable": false
+        },
+        {
+          "id": "spark3",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/flicker",
+            "anchor": [
+              0,
+              0,
+              0
+            ],
+            "emissive": true
+          },
+          "hidden": true,
+          "pickable": false
+        },
+        {
+          "id": "spark4",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/flicker",
+            "anchor": [
+              0,
+              0,
+              0
+            ],
+            "emissive": true
+          },
+          "hidden": true,
+          "pickable": false
         }
       ]
+    },
+    {
+      "id": "liquid",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "pickable": false
     }
   ],
   "work_plane": 32.0

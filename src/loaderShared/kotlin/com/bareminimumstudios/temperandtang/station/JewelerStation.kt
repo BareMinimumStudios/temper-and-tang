@@ -67,7 +67,7 @@ object JewelerStation {
             if(time==job.sampled)return
             val state=s.state()
             val input=state.getItem(stone)
-            if(job.owner.isRemoved || job.owner.level() !== s.level() || !job.owner.isAlive || job.owner.isSpectator || !TemperAndTang.config.enabled.get() ||
+            if(s.users().none { it === job.owner } || job.owner.isRemoved || job.owner.level() !== s.level() || !job.owner.isAlive || job.owner.isSpectator || !TemperAndTang.config.enabled.get() ||
                 input.count!=1 || Lapidary.read(input)!=job.cut || !state.getItem(finished).isEmpty) {
                 release(s)
                 return
@@ -117,7 +117,7 @@ object JewelerStation {
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
             val state = s.state()
-            if (s.isClientSide || player.isSpectator || !TemperAndTang.config.enabled.get() ||
+            if (s.isClientSide || s.users().none { it === player } || player.isSpectator || !TemperAndTang.config.enabled.get() ||
                 !player.inventoryMenu.carried.isEmpty || !state.getItem(finished).isEmpty) return
             val stack = state.getItem(stone)
             if (stack.count != 1) return
@@ -179,7 +179,7 @@ object JewelerStation {
             s.state().setOutput("result", s.state().getItem(finished).copy())
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
-            if (s.isClientSide || output != "result" || player.isSpectator) return ItemStack.EMPTY
+            if (s.isClientSide || output != "result" || player.isSpectator || s.users().none { it === player }) return ItemStack.EMPTY
             val result = s.state().getItem(finished).copy()
             s.state().setItem(finished, ItemStack.EMPTY)
             updateOutputs(s)

@@ -200,10 +200,18 @@
     },
     {
       "id": "workpiece_heat",
-      "pos": [8, 0, 9],
+      "pos": [
+        8,
+        0,
+        9
+      ],
       "visual": {
         "model": "temperandtang:diegesis/workpiece_heat",
-        "anchor": [0, 0, 0],
+        "anchor": [
+          0,
+          0,
+          0
+        ],
         "emissive": true,
         "translucent": true
       },
@@ -312,6 +320,156 @@
           0
         ]
       },
+      "pickable": false
+    },
+    {
+      "id": "stone",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/whetstone",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "rub",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/burnisher",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "shine",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flat_glint",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "sheen",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "filing0",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "filing1",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "filing2",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "filing3",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
       "pickable": false
     }
   ],

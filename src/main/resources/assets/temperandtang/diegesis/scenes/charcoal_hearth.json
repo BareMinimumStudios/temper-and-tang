@@ -216,6 +216,158 @@
                 "scale": 0.75,
                 "enabled": false
               }
+            },
+            {
+              "id": "hot0",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/hot_bar",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "hot1",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/hot_bar",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "coa0",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/flicker",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "coa1",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/flicker",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "coa2",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/flicker",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "coa3",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/flicker",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "coa4",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/flicker",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
+            },
+            {
+              "id": "coa5",
+              "pos": [
+                0,
+                0,
+                0
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/flicker",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ],
+                "emissive": true
+              },
+              "hidden": true,
+              "pickable": false
             }
           ]
         }

@@ -147,6 +147,8 @@ internal class DopGauge {
             val start=237f-(stop+DopRules.band(c)+.5f)*span
             val end=237f-(stop-DopRules.band(c)-.5f)*span
             val cursor=237f-span*progress.coerceAtMost(limit.toFloat())
+            val targetAngle = goal * 1.6f
+            val angleBand = tol * 1.6f
             for(row in rows) {
                 var left=0
                 var prev=0
@@ -156,8 +158,8 @@ internal class DopGauge {
                     val bright=cell.lip
                     val color=when {
                         cell.edge!=0->cell.edge
-                        row.y>0 && abs(a-goal*1.6f)<=tol*1.6f ->if(bright)0x32B769 else 0x55ED93
-                        row.y>0 && abs(a-goal*1.6f)<=tol*1.6f+1.1f ->DARK
+                        row.y>0 && abs(a-targetAngle)<=angleBand ->if(bright)0x32B769 else 0x55ED93
+                        row.y>0 && abs(a-targetAngle)<=angleBand+1.1f ->DARK
                         cell.mark!=0->cell.mark
                         row.y<0 && abs(a-start)<.68f ->DARK
                         row.y<0 && abs(a-end)<.68f ->DARK

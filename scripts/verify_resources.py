@@ -42,9 +42,13 @@ head = json.loads((assets / "models/diegesis/impact_hammer.json").read_text())["
 width, height, depth = [b - a for a, b in zip(head["from"], head["to"])]
 assert width == depth == 4 and height == 6, "Hammer must strike with its narrow end, not its broad cheek"
 assert head["from"] == [6, 2, 10.5] and head["to"] == [10, 8, 14.5], "Recalibrate the hammer contact offset when moving its head"
-for sound in (assets / "sounds/forge").glob("*.ogg"):
+for cue in ("wheel", "grind", "polish"):
+    entry = json.loads((assets / "sounds.json").read_text(encoding="utf8"))["lapidary_" + cue]
+    assert entry["sounds"] == ["temperandtang:lapidary/" + cue]
+    assert (assets / "sounds/lapidary" / (cue + ".ogg")).is_file()
+for sound in (assets / "sounds").rglob("*.ogg"):
     assert sound.read_bytes()[:4] == b"OggS", sound
-print("Verified overhanging UV bounds, shared hammer geometry and encoded impact audio.")
+print("Verified overhanging UV bounds, shared hammer geometry and encoded workshop audio.")
 
 # Captions compose these keys dynamically from the finishing state, so literal-key scans cannot find omissions.
 import re

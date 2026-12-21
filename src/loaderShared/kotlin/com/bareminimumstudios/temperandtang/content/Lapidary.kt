@@ -30,7 +30,12 @@ internal object Lapidary {
         val correcting get() = step==stages.size && flaws>0 && !repaired
         val done get() = step==stages.size && !correcting
         val target get() = (seed + step * (if (seed < 4) 1 else 3)) % 4
-        val grade get() = (1+step-misses).coerceAtMost(if(perfect==4)5 else 4)
+        // A cloudy facet costs one grade until polished. Only four precise passes earn five.
+        val grade get() = when {
+            perfect == 4 -> 5
+            flaws > 0 && step == stages.size -> (step - misses).coerceAtLeast(1)
+            else -> (1 + step - misses).coerceAtMost(4)
+        }
         fun finishPass(percent:Int,delta:Int):Cut {
             require(!done)
             val onTime=abs(delta)<=DopRules.band(this)

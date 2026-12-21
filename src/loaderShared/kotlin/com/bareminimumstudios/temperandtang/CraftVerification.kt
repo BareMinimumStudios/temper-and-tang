@@ -32,6 +32,8 @@ import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopCatalog
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.bareminimumstudios.temperandtang.station.FinishingStation as F
+import com.bareminimumstudios.temperandtang.station.JewelerStation
+import kotlin.math.abs
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
 import com.google.gson.JsonParser
 import com.mojang.authlib.GameProfile
@@ -143,6 +145,71 @@ object CraftVerification {
         }
     }
     fun stop(server:MinecraftServer) {jobs.filterKeys {it.first===server}.values.forEach(::clean);jobs.keys.removeIf {it.first===server}}
+    private fun verifyJewelry(source: CommandSourceStack) {
+        // Use independent sessions and inventories, even when both players are cutting the same gem.
+        val first = Fixture(source, "lapidary_bench")
+        val second = Fixture(source, "lapidary_bench")
+        val cut = Lapidary.Cut("diamond", 2, grain = 1468)
+        val input = cut.stack()
+        val press = CompoundTag().apply { putInt("step", 0); putInt("tilt", 110) }
+        for (bench in listOf(first, second)) {
+            bench.put(JewelerStation.stone, input)
+            bench.press("3", data = press)
+            check(bench.state.getControl("pass") > 0f) { "Wheel did not engage" }
+        }
+        first.close()
+        first.close()
+        check(first.count(input.item) == 1 && first.state.getControl("pass") == 0f)
+        check(second.state.getControl("pass") > 0f)
+        second.put(JewelerStation.stone, ItemStack.EMPTY)
+        check(second.state.getControl("pass") == 0f)
+        second.close()
+
+        val finished = (1..4).fold(cut) { piece, _ -> piece.finishPass(100, 0) }
+        val saved = decodeStack(source.registryAccess(), finished.stack().encodeStack(source.registryAccess()) as CompoundTag)
+        check(Lapidary.read(saved) == finished)
+        val bench = Fixture(source, "lapidary_bench")
+        bench.put(JewelerStation.stone, saved)
+        bench.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
+        bench.logic.onCustomAction(bench.context, first.player, "work", CompoundTag())
+        check(bench.state.getItem(JewelerStation.stone).count == 1)
+        bench.press("work")
+        check(bench.logic.takeOutput(bench.context, first.player, "result").isEmpty)
+        val product = bench.take()
+        check(product.item == TemperContent.item("solitaire_gold_diamond_ring"))
+        check(bench.take().isEmpty)
+        bench.close()
+        check(bench.count(saved.item) == 0 && bench.count(Items.GOLD_INGOT) == 0 && bench.count(product.item) == 0)
+
+        val pending = Fixture(source, "lapidary_bench")
+        pending.put(JewelerStation.stone, saved)
+        pending.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
+        pending.press("work")
+        pending.close()
+        pending.close()
+        check(pending.count(product.item) == 1 && pending.count(saved.item) == 0 && pending.count(Items.GOLD_INGOT) == 0)
+        for (stone in listOf("amethyst", "emerald", "lapis", "quartz", "diamond")) {
+            for (metal in Lapidary.metals) for (style in Lapidary.styles) for (kind in listOf("ring", "necklace")) {
+                val perfect = finished.copy(stone = stone)
+                fun stats(piece: Lapidary.Cut, master: Boolean) =
+                    Lapidary.jewel(piece, metal, kind, style, master, master)
+                        .get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers()
+                val ordinary = stats(perfect, false)
+                val skilled = stats(perfect, true)
+                val rough = stats(perfect.copy(misses = 4, perfect = 0), false)
+                check(ordinary.size == 2 && ordinary.all { it.slot() == EquipmentSlotGroup.OFFHAND })
+                check(ordinary.map { it.modifier().id() }.distinct().size == 2)
+                for (i in 0..1) {
+                    val value = ordinary[i].modifier().amount()
+                    check(value > 0 && abs(skilled[i].modifier().amount() / value - 1.05) < 1e-6)
+                    check(abs(rough[i].modifier().amount() / value - (if (i == 0) .2 else 1.0)) < 1e-6)
+                }
+            }
+        }
+        TemperAndTang.logger.info("JEWELRY_VERIFY_PASSED: 150 designs, mastery, isolated users, cancellation, save and recovery")
+    }
+
+
     fun verify(source:CommandSourceStack) {
         val stacks=mutableListOf(ItemStack(Items.IRON_SWORD),ItemStack(Items.IRON_CHESTPLATE),ItemStack(Items.DIAMOND_HELMET))
         for(id in listOf("simplyswords:iron_longsword","magistuarmory:armet","magistuarmory:steel_bastardsword")) {
@@ -280,12 +347,13 @@ object CraftVerification {
                 check(cut.correcting && Lapidary.read(cut.stack()) == cut)
                 val missed = cut.finishPass(94, 0)
                 val repaired = cut.finishPass(95, 0)
-                check(missed.done && missed.flaws == 1)
+                check(missed.done && missed.flaws == 1 && missed.grade < repaired.grade)
                 check(repaired.done && repaired.flaws == 0 && repaired.grade == 4)
                 check(Lapidary.read(repaired.stack()) == repaired)
                 check(runCatching { repaired.finishPass(100, 0) }.isFailure)
             }
         }
+        verifyJewelry(source)
         TemperAndTang.logger.info("LAPIDARY_VERIFY_PASSED")
         val firstMark = Craftsmanship.apply(ItemStack(Items.IRON_SWORD), CraftRules.roll(.9, 7, .4), "First", "fixture")
         val nextMark = Craftsmanship.apply(firstMark, CraftRules.roll(.7, 3, .2), "Second", "reforge:fixture")

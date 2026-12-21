@@ -38,6 +38,7 @@ object ThermalClient {
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
         override fun onOpen(view: StationView) {
+            if(action=="heat")bellows.open(view)
             ghostIds.fill(null)
             lastCaption = null
             when (action) {

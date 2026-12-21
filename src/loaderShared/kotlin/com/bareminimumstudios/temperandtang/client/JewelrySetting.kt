@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.pockyl.diegesis.api.client.StationView
 import net.minecraft.client.Minecraft
+import net.minecraft.sounds.SoundEvents
 import org.joml.Vector4f
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
@@ -116,8 +117,33 @@ internal class JewelrySetting private constructor(
         else -> "prongs"
     }
 
+    private var lastContact = -1
+    private var seated = false
+    private var polished = false
+
+    private fun contactSound(view: StationView, age: Float, phase: Float) {
+        if (!seated && age >= 2.47f) {
+            view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .27f, 1.65f)
+            seated = true
+        }
+        val index = floor(phase - .24f).toInt()
+        if (index in anchors.indices && index > lastContact && age < toolEnd) {
+            if (tier == 1 || index >= 4) {
+                view.playSound(LapidaryAudio.cloth, "bezel", .25f, 1.18f)
+            } else {
+                view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .16f, 1.25f + index * .07f)
+            }
+            lastContact = index
+        }
+        if (!polished && age >= toolEnd + .28f) {
+            view.playSound(LapidaryAudio.cloth, "bezel", .28f, .82f)
+            polished = true
+        }
+    }
+
     fun showTool(view: StationView, age: Float) {
         val phase = (age - 3) / period
+        contactSound(view, age, phase)
         val size = ease((age - 2.75) / .32) * ease((toolEnd + .21 - age) / .30)
         if (size <= 0) {
             view.node("setter").ifPresent { it.setVisible(false) }

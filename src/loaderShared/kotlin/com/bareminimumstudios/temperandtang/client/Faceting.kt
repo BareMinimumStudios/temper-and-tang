@@ -7,6 +7,7 @@ import kotlin.math.*
 
 internal class Faceting {
     private val gauge=DopGauge()
+    private val audio = LapidaryAudio()
     fun atWheel(t:Double)=attached && (!done || t-clock<.45)
     fun open(v:StationView)=gauge.open(v)
     private var live=0f
@@ -98,6 +99,8 @@ internal class Faceting {
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f
         v.tool("facet_shine",x+.73f,y+.18f,z-.6f,0f,0f,shine*.65f)
         val aligned = prior?.let { DopRules.aligned(it, elapsedTicks, manual, gauge.level) } == true
+        audio.update(v, now, !done, !done && depth >= DopRules.LEAD,
+            prior?.step == 3 || prior?.correcting == true, aligned)
         repeat(5){i->
             val u=(elapsed*2.9f+i*.2f)%1f
             val size=if(pass>.8f).149f*(1-u) else 0f
