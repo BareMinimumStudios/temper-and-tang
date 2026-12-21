@@ -23,10 +23,10 @@ Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a patter
 
 **Heat and shape**
 
-For an iron sword, heat two iron ingots. Place them above a stick in the middle column of the pattern, then add your hammer.
+Heat a pair of bronze ingots at the hearth. For a steel sword, collect hot steel from the Alloy Forge, place two ingots above a stick in the middle column and add your hammer.
 
 <p align="center">
-<img src="docs/images/heat-and-shape.webp" alt="Heating two iron ingots, finding the Iron Sword pattern and timing the hammer strikes" width="864">
+<img src="docs/images/heat-and-shape.webp" alt="Heating bronze at the hearth and shaping a steel sword at the anvil" width="864">
 </p>
 
 **Quench and finish**
@@ -34,25 +34,33 @@ For an iron sword, heat two iron ingots. Place them above a stick in the middle 
 A Wooden Pail supplies one quench. A Water Bucket supplies two. Once the blade has cooled in the barrel, use Tempering Compound at the finishing anvil for extra durability.
 
 <p align="center">
-<img src="docs/images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
+<img src="docs/images/quench-and-finish.webp" alt="Quenching a steel sword and honing the edge at the finishing anvil" width="864">
 </p>
 
 <p align="center">
 <img src="docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
 </p>
 
-## At the Jeweler's Bench
+## At the Jeweler’s Bench
 
-Leave room for both halves of the bench. Put a gem on the wheel and an ingot in the tray. Press Space to examine the stone, then hold left click and move the mouse sideways to keep the upper pointer in green. Release when the lower pointer reaches cyan. Four precise passes earn 5/5. You can polish out one cloudy facet, but a corrective pass cannot earn a perfect cut. Choose a ring (R) or necklace (N) and cycle available settings with T. Press Space to set the stone and take the piece from the leather pad.
+Start with lapis while you learn the wheel. Diamonds leave less room for error. Place a gem on the wheel and press **Space** to examine it.
 
-Gem Cutting and Jewelry improve separately. Jewelry unlocks Inlaid at level 5 and Masterwork at level 10. Equip the finished piece in your offhand for its bonus.
+1. Hold **left click** and move sideways to keep the top pointer in green.
+2. Release when the lower pointer reaches cyan. The five diamonds show the stone’s quality. Four precise passes earn **5/5**.
+3. Add a bronze, iron, silver, gold or netherite ingot to the tray. Choose **R** for a ring or **N** for a necklace, cycle settings with **T**, then press **Space**. Take the finished piece from the leather pad.
+
+<p align="center">
+<img src="docs/images/cut-and-set.webp" alt="Steering a diamond against the wheel and setting it in gold" width="864">
+</p>
+
+Equip the piece in your offhand. The gem gives a bonus to armor, luck, mining speed, attack speed or knockback resistance. The metal adds its own bonus. Gem Cutting and Jewelry improve separately. **Inlaid** unlocks at Jewelry level 5 and **Masterwork** at 10.
 
 ## Metals and equipment
 
 Tin, bronze and steel each have a sword, four tools and a full armor set. Alloy copper and tin into bronze so you can mine iron. Use iron and coal or charcoal to make steel. Structure-found smithing templates unlock steel-to-diamond upgrades. Combine gold and scraps in the Nether Alloy Forge for the final netherite upgrade. Supported upgrades carry craftsmanship and finishing forward.
 
 <p align="center">
-<img src="docs/images/alloy-forges.webp" alt="The Alloy Forge on the left and the Nether Alloy Forge on the right" width="864">
+<img src="docs/images/alloy-forges.webp" alt="Pouring steel and netherite in the two alloy forges" width="864">
 </p>
 
 Silver is available for compatible recipes. Tin and silver generate in new Overworld chunks and can be toggled independently. See the [metallurgy guide](docs/METALLURGY.md) for mining tiers and recipe details.

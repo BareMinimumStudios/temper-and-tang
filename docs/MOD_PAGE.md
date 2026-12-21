@@ -26,13 +26,13 @@ Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hamm
 Find a weapon, tool, or armor pattern with **F**. For an iron sword, place two hot iron ingots above a stick in the middle column. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer and fuel.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.webp" alt="Heating two iron ingots, finding the Iron Sword pattern and timing the hammer strikes" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.webp" alt="Heating bronze at the hearth and shaping a steel sword at the anvil" width="864">
 </p>
 
-**Quench and finish.** Right-click the Water Barrel with a filled pail or bucket to pour in water. Open the barrel and dip the hot workpiece with your tongs. A wooden pail supplies one quench and a reusable iron bucket supplies two. The clip shows Tempering Compound, which adds durability. Other finishes offer harder hits or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
+**Quench and finish.** Right-click the Water Barrel with a filled pail or bucket to pour in water. Open the barrel and dip the hot workpiece with your tongs. A wooden pail supplies one quench and a reusable iron bucket supplies two. The clip shows the whetstone pass with Honing Compound. Use Tempering Compound for extra durability. Other finishes offer harder hits or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.webp" alt="Quenching a steel sword and honing the edge at the finishing anvil" width="864">
 </p>
 
 Craftsmanship runs from **Rough** to **Masterwork**. Strike accuracy matters most, with smithing mastery and luck also playing a part. Quality can affect durability, mining speed, weapon damage and handling, or armor protection.
@@ -46,8 +46,22 @@ Tin, bronze, and steel have their own swords, tools, and armor. Bronze lets you 
 Find a Diamond Upgrade Smithing Template in a structure chest to upgrade steel gear. The **Nether Alloy Forge** makes netherite ingots from gold and netherite scraps for the final smithing upgrade. Supported upgrades carry craftsmanship and finishing forward.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forges.webp" alt="The Alloy Forge on the left and the Nether Alloy Forge on the right" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forges.webp" alt="Pouring steel and netherite in the two alloy forges" width="864">
 </p>
+
+## At the Jeweler’s Bench
+
+Start with lapis while you learn the wheel. Diamonds leave less room for error. Place a gem on the wheel and press **Space** to examine it.
+
+1. Hold **left click** and move sideways to keep the top pointer in green.
+2. Release when the lower pointer reaches cyan. The five diamonds show the stone’s quality. Four precise passes earn **5/5**.
+3. Add a bronze, iron, silver, gold or netherite ingot to the tray. Choose **R** for a ring or **N** for a necklace, cycle settings with **T**, then press **Space**. Take the finished piece from the leather pad.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cut-and-set.webp" alt="Steering a diamond against the wheel and setting it in gold" width="864">
+</p>
+
+Equip the piece in your offhand. The gem gives a bonus to armor, luck, mining speed, attack speed or knockback resistance. The metal adds its own bonus. Gem Cutting and Jewelry improve separately. **Inlaid** unlocks at Jewelry level 5 and **Masterwork** at 10.
 
 ## Installation and compatibility
 

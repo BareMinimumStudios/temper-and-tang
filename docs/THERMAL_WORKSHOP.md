@@ -104,3 +104,17 @@ Hold a single amethyst shard, emerald, diamond, piece of lapis or quartz. Use th
 Hold the cut gem in your main hand and a silver or gold ingot in your offhand. Use the top of the bench again to set the stone. Hold the ring in your offhand to activate it.
 
 Silver grants half a point of armor and gold grants half a point of luck. Each grade adds 0.2 armor for diamond, 0.2 luck for emerald, 2% mining speed for lapis, 1% attack speed for quartz or 0.01 knockback resistance for amethyst.
+
+## Cutting and setting
+
+Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
+
+| Gem | Offhand bonus per grade |
+| --- | --- |
+| Diamond | 0.2 armor |
+| Emerald | 0.2 luck |
+| Lapis | 2% mining speed |
+| Quartz | 1% attack speed |
+| Amethyst | 1% knockback resistance |
+
+Bronze adds 2% mining speed, iron adds 2% knockback resistance, silver adds 0.5 armor, gold adds 0.5 luck and netherite adds 0.5 toughness. At level 10, Gem Cutting increases the gem contribution by 5% and Jewelry increases the metal contribution by 5%. The setting changes the design. A Masterwork setting can hold a stone of any quality.

@@ -4,7 +4,7 @@ The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Chec
 
 ## Automated checks
 
-- Both loader builds and 30 rule/motion tests pass.
+- Run the rule and motion tests for both targets. In an isolated server, `/temperandtang verify` checks all 150 jewelry combinations, both mastery bonuses, pass timing, save/load, independent station sessions, cancellation, and single collection. The session checks use simulated players.
 - Resource checks cover additive common tags, separate tin/silver categories, recipe counts and serializers, station bindings and the front-facing pattern grid.
 - Every registered block has a blockstate and inventory model. The model audit checks parent and texture links, UV bounds, geometry and scene references.
 - Distribution checks inspect the actual JARs, dependency declarations, recipe-viewer entrypoints, icon, public API and license packaging.
@@ -38,14 +38,14 @@ The staged 0.8.0 JARs loaded in separate Fabric 0.19.5 and NeoForge 26.3.0.115 t
 
 ## In-game checks (1.21.1)
 
-The hidden client captures its own framebuffer and silent game-audio file. It does not record or control the desktop.
+The test client captures the game window directly. The 0.8.6 ring and necklace clips use audio recorded from the game through OpenAL. Workshop previews use synchronized effects. The clips start with prepared materials and mastery levels.
 
 - The starter route mines tin and copper with a stone pickaxe, refines both, alloys bronze, shapes a sword, carries the real unquenched workpiece, quenches it and applies a finish.
 - The silver route mines ore with an iron pickaxe, refines it, scribes a matching reusable blueprint, forges the native shortsword, shows its workpiece, quenches it and finishes it. The blueprint remains after forging.
 - The steel route checks the ordinary forge, actual timed shaping, quenching, finishing, structure-template diamond upgrade, advanced netherite alloy and the final upgrade. Quality and finishing survive both upgrades.
 - Additional recordings exercise tin/bronze/steel/iron/gold shaping colors and all four finishing treatments. Finishing preserves craftsmanship and produces only one result.
 - The inventory catalog renders tin, bronze and steel armor on the player, swords and all four tools, current resources and workshop supplies. It verifies every owned item has a common or workshop sorting tag.
-- World/focused comparisons cover all six stations. Transparent furnace grates and bellows use cutout world rendering. Both forges share geometry and scale, with the advanced version tinted consistently and fire left separate.
+- World and close-up comparisons cover the six smithing stations. The jeweler’s bench is checked separately for wheel movement, gem cutting and setting. Transparent furnace grates and bellows use cutout world rendering. Both forges share geometry and scale, with the advanced version tinted consistently and fire left separate.
 
 ## What these checks cover
 

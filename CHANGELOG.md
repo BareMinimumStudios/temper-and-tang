@@ -10,6 +10,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Hear the wheel turn, the change from grinding to polishing, and the jeweler working the setting. Each sound has a subtitle.
 - Watch the jeweler close Solitaire prongs, burnish an Inlaid bezel or engrave a Masterwork setting. Leaving before the setting is finished returns both materials.
 - Set gems in bronze, gold, silver, iron or netherite rings and necklaces. Unlock Inlaid at Jewelry level 5 and Masterwork at 10.
 - Steer the dop stick against a continuously spinning wheel. Each stone has its own cutting difficulty. Follow the angle and depth inlays, then polish out a cloudy facet if needed.
@@ -19,8 +20,15 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Both forges show the charge melting and pouring into the mold. Hearth heat follows the bellows, and the Water Barrel ripples as the metal cools.
+- Honing now ends with a whetstone pass from guard to tip. Tempering and lightening use a burnisher.
 - The shaping anvil draws hot stock together, follows each hammer blow across the workpiece and turns the finished blank for collection. The camera stays still throughout.
 - Short patterns show the shaped blank before collection. Hot workpieces fade back to their material color, and hammer pitch varies by metal.
+
+### Fixed
+
+- A successful corrective polish improves a cloudy cut while keeping 5/5 for four precise passes.
+- Only the active bench user can work the stone or collect the result.
 
 ## [0.8.5]
 
