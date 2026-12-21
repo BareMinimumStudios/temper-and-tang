@@ -42,9 +42,9 @@ head = json.loads((assets / "models/diegesis/impact_hammer.json").read_text())["
 width, height, depth = [b - a for a, b in zip(head["from"], head["to"])]
 assert width == depth == 4 and height == 6, "Hammer must strike with its narrow end, not its broad cheek"
 assert head["from"] == [6, 2, 10.5] and head["to"] == [10, 8, 14.5], "Recalibrate the hammer contact offset when moving its head"
-wheel = json.loads((assets / "sounds.json").read_text(encoding="utf8"))["lapidary_wheel"]
-assert wheel["sounds"] == ["temperandtang:lapidary/wheel"]
-assert (assets / "sounds/lapidary/wheel.ogg").is_file()
+sounds = json.loads((assets / "sounds.json").read_text(encoding="utf8"))
+for entry in sounds["forge_impact"]["sounds"]:
+    assert (assets / "sounds" / (entry["name"].split(":")[1] + ".ogg")).is_file()
 for sound in (assets / "sounds").rglob("*.ogg"):
     assert sound.read_bytes()[:4] == b"OggS", sound
 print("Verified overhanging UV bounds, shared hammer geometry and encoded workshop audio.")

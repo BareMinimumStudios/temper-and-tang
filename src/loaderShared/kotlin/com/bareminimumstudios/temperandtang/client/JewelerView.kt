@@ -8,6 +8,10 @@ import net.minecraft.ChatFormatting
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.roundToInt
 import net.minecraft.client.Minecraft
+import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
+import net.minecraft.util.RandomSource
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -47,6 +51,7 @@ internal class JewelerView : StationBehavior {
     }
 
     override fun onClose(view: StationView) {
+        stopContact()
         if(current===this)current=null
         held=null
         station=null
@@ -66,6 +71,29 @@ internal class JewelerView : StationBehavior {
     }
     private var station:StationView?=null
     private var held:Lapidary.Cut?=null
+    private var stroke: SimpleSoundInstance? = null
+
+    // Retain the instance through the pass so a short scrape never restarts on its own.
+    private fun soundContact(view: StationView, cut: Lapidary.Cut) {
+        if (stroke != null) return
+        val polish = cut.correcting || cut.step == 3
+        val sound = SimpleSoundInstance(
+            if (polish) SoundEvents.BRUSH_GENERIC else SoundEvents.GRINDSTONE_USE,
+            SoundSource.BLOCKS,
+            if (polish) .17f else .18f,
+            if (polish) 1.22f else 1.14f + cut.step * .06f,
+            RandomSource.create(), view.pos()
+        )
+        stroke = sound
+        Minecraft.getInstance().soundManager.play(sound)
+    }
+
+    private fun stopContact() {
+        val sound = stroke ?: return
+        stroke = null
+        Minecraft.getInstance().soundManager.stop(sound)
+    }
+
     fun press(button:Int):Boolean {
         val v=station?:return false
         if(button!=0 || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
@@ -82,6 +110,7 @@ internal class JewelerView : StationBehavior {
         if(button!=0)return false
         val cut=held?:return false
         held=null
+        stopContact()
         station?.sendAction("lift",tilt(cut))
         return true
     }
@@ -130,14 +159,23 @@ internal class JewelerView : StationBehavior {
     }
 
     override fun tick(view: StationView) {
-        if (!view.isFocused) return
+        if (!view.isFocused) {
+            stopContact()
+            return
+        }
         val state = view.state()
         val ready = !state.getOutput("result").isEmpty
         val stack = state.getItem(JewelerStation.stone)
         val cut = Lapidary.read(stack)
         if (cut != held) held = null
         faceting.update(cut,now)
-        val contact=state.getControl("pass")>0f
+        val depth = state.getControl("pass")
+        val contact = depth > 0f
+        if (depth >= DopRules.LEAD && cut != null && held == cut && !cut.done && !ready && !busy) {
+            soundContact(view, cut)
+        } else {
+            stopContact()
+        }
         if(contact && cut!=null && held == cut && !cut.done){
             val value=(angle()*10).roundToInt()
             if(lastSent!=value)view.sendAction("angle",tilt(cut))

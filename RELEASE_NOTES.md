@@ -4,7 +4,7 @@ Watch metal pool in the crucible and pour into the mold. The hearth responds to 
 
 At the shaping anvil, hot ingots slide together as you begin. The hammer works across the metal, sparks fly on contact and the blank turns into place after the last blow. The camera and timing windows stay the same.
 
-Cut gems and set them into rings and necklaces at the Jeweler’s Bench. Hold left click to cut, steer into green and release in cyan. Each pass ends with a brush stroke and an amethyst tap. A lower note signals a missed cut. Diamonds demand a steadier hand than lapis. Learn Inlaid settings at Jewelry level 5 and Masterwork settings at level 10. Check your smithing specialties with `/temperandtang mastery`.
+Cut gems and set them into rings and necklaces at the Jeweler’s Bench. Hold left click to cut, steer into green and release in cyan. Listen for a short scrape on contact, a brush stroke when polishing and an amethyst tap on release. A lower note signals a missed cut. Diamonds demand a steadier hand than lapis. Learn Inlaid settings at Jewelry level 5 and Masterwork settings at level 10. Check your smithing specialties with `/temperandtang mastery`.
 
 Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free.
 

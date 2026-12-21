@@ -2,16 +2,12 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.pockyl.diegesis.api.client.StationView
-import com.bareminimumstudios.temperandtang.TemperAndTang
-import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.*
 
 internal class Faceting {
     private val gauge=DopGauge()
-    private val wheel = SoundEvent.createVariableRangeEvent(TemperAndTang.id("lapidary_wheel"))
-    private var nextTurn = 0.0
     private var brushPending = false
     fun atWheel(t:Double)=attached && (!done || t-clock<.45)
     fun open(v:StationView)=gauge.open(v)
@@ -106,10 +102,6 @@ internal class Faceting {
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f
         v.tool("facet_shine",x+.73f,y+.18f,z-.6f,0f,0f,shine*.65f)
         val aligned = prior?.let { DopRules.aligned(it, elapsedTicks, manual, gauge.level) } == true
-        if (!done && now >= nextTurn) {
-            v.playSound(wheel, "wheel", .08f, 1f)
-            nextTurn = now + 1.0
-        }
         // One brush stroke as the facet turns. The server plays the matching amethyst tap.
         if (brushPending && t >= .18f) {
             brushPending = false

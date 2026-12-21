@@ -19,11 +19,5 @@
         "volume": 1.0
       }
     ]
-  },
-  "lapidary_wheel": {
-    "subtitle": "subtitles.temperandtang.lapidary_wheel",
-    "sounds": [
-      "temperandtang:lapidary/wheel"
-    ]
   }
 }
