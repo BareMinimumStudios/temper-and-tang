@@ -102,7 +102,7 @@ def artifacts():
                 assert f"assets/temperandtang/textures/block/workshop_six/{name}.png" in files
             for name in ("charcoal_hearth_body", "workshop_six_bellows_base", "workshop_six_bellows_top"):
                 assert f"assets/temperandtang/models/diegesis/{name}.json" in files
-            assert "assets/temperandtang/models/diegesis/striking_hammer.json" in files
+            assert "assets/temperandtang/models/diegesis/impact_hammer.json" in files
             assert "assets/temperandtang/models/block/finishing_anvil.json" in files
             assert not any(n.startswith("com/bareminimumstudios/temperandtang/qa/") for n in files)
             assert "HiddenWindowMixin" not in z.read("temperandtang.mixins.json").decode()
