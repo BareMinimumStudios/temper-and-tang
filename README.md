@@ -43,7 +43,7 @@ A Wooden Pail supplies one quench. A Water Bucket supplies two. Once the blade h
 
 ## At the Jeweler’s Bench
 
-Start with lapis while you learn the wheel. Diamonds leave less room for error. Place a gem on the wheel and press **Space** to examine it.
+Start with lapis while you learn the wheel. Diamonds leave less room for error. Place a gem on the wheel and press **Space** to start cutting. Before or between passes, press **I** to inspect it under the magnifying glass. Rotate with **A** or **D** and press **I** again to return.
 
 1. Hold **left click** and move sideways to keep the top pointer in green.
 2. Release when the lower pointer reaches cyan. The five diamonds show the stone’s quality. Four precise passes earn **5/5**.

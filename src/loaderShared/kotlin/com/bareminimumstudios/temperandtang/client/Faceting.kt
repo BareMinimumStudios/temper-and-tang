@@ -2,13 +2,11 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.pockyl.diegesis.api.client.StationView
-import net.minecraft.sounds.SoundEvents
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.*
 
 internal class Faceting {
     private val gauge=DopGauge()
-    private var brushPending = false
     fun atWheel(t:Double)=attached && (!done || t-clock<.45)
     fun open(v:StationView)=gauge.open(v)
     private var live=0f
@@ -31,7 +29,6 @@ internal class Faceting {
         val before=prior
         if(stone==before)return
         prior=stone
-        brushPending = false
         if(stone==null || (stone.done && before==null)) {
             attached=false
             hit=-1
@@ -43,7 +40,6 @@ internal class Faceting {
             hit=-1;success=false
         } else {
             hit=stone.step-1
-            brushPending = true
             success=stone.misses<before.misses || !before.correcting && stone.misses==before.misses
         }
         clock=now
@@ -57,7 +53,7 @@ internal class Faceting {
         endBank=if(done)0f else when(section){0->-22f;1->-9f;2->21f;else->8f}
     }
 
-    fun frame(v:StationView,now:Double,setting:Boolean,manual:Float,dt:Float) {
+    fun frame(v:StationView,now:Double,setting:Boolean,manual:Float,dt:Float,inspection:Float) {
         if(setting) attached=false
         val t=(now-clock).toFloat()
         val elapsed=(now-entry).toFloat()
@@ -81,7 +77,7 @@ internal class Faceting {
         angle=startTurn+(endTurn-startTurn)*turning
         bank=startBank+(endBank-startBank)*turning
         val leave=if(done)smooth((t-.68f)/.49f) else 0f
-        val hold=smooth((elapsed-.14f)/.57f)*(1f-leave)
+        val hold=smooth((elapsed-.14f)/.57f)*(1f-leave)*(1f-inspection)
         val pressure=if(prior?.step==3 || prior?.correcting==true).65f else 1f
         val drift=sin(elapsed*4f)*pass*.09f
         val x=23f+hold*(-2.42f+drift)
@@ -92,21 +88,16 @@ internal class Faceting {
         v.node("stone").ifPresent {
             it.moveTo(x-23f,y-18.8f,z-8f,0f)
             it.scaleTo(1f-.26f*hold,0f)
-            it.rotateTo(tilt,angle,roll,0f)
+            it.rotateTo(tilt,angle*(1f-inspection),roll,0f)
         }
         val close=smooth(elapsed/.24f)*(1-smooth((t-.815f)/.33f)*(if(done)1f else 0f))
-        val lift=1f-close
-        v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f,live*hold,close*.985f)
-        gauge.x=x;gauge.y=y;gauge.z=z;gauge.arc=!done;gauge.show=elapsed>.40f && leave<.93f
+        val lift=1f-close+inspection
+        v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f,live*hold,close*.985f*(1f-inspection))
+        gauge.x=x;gauge.y=y;gauge.z=z;gauge.arc=!done;gauge.show=inspection<.01f && elapsed>.40f && leave<.93f
         gauge.tilt=manual;gauge.ticks=elapsedTicks;gauge.cut=prior
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f
         v.tool("facet_shine",x+.73f,y+.18f,z-.6f,0f,0f,shine*.65f)
         val aligned = prior?.let { DopRules.aligned(it, elapsedTicks, manual, gauge.level) } == true
-        // One brush stroke as the facet turns. The server plays the matching amethyst tap.
-        if (brushPending && t >= .18f) {
-            brushPending = false
-            if (t < .55f) v.playSound(SoundEvents.BRUSH_GENERIC, "wheel", .14f, 1.53f)
-        }
         repeat(5){i->
             val u=(elapsed*2.9f+i*.2f)%1f
             val size=if(pass>.8f).149f*(1-u) else 0f

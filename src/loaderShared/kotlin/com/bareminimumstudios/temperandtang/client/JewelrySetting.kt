@@ -59,8 +59,6 @@ internal class JewelrySetting private constructor(
     private val mid = band[band.size * 3 / 5]
     private val bright = band[band.size * 4 / 5]
     private val highlight = band[band.size * 19 / 20]
-    private val left = gem.minOf(::x)
-    private val right = gem.maxOf(::x) + UNIT
     private val back = gem.maxOf(::z)
     val seatX = gem.sumOf { x(it).toDouble() }.toFloat() / gem.size + UNIT / 2
     val seatZ = gem.sumOf { z(it).toDouble() }.toFloat() / gem.size - UNIT / 2
@@ -82,8 +80,6 @@ internal class JewelrySetting private constructor(
             add(Edge(x(i) + UNIT / 2, z(i) - UNIT / 2, dx, dz, corner))
         }
     }
-    private val path = edges.map { Point(it.x + it.dx * .264f, it.z + it.dz * .264f) }
-        .sortedBy { (atan2(it.x - seatX, it.z - seatZ) + 2 * PI) % (2 * PI) }
     private val shoulders = band.filter { has(it % 16 - 1, it / 16) || has(it % 16, it / 16 - 1) }
     private val bail = gem.filter { z(it) == back }.let { (x(it.first()) + x(it.last()) + UNIT) / 2 }
     private val anchors = buildList {
@@ -100,11 +96,9 @@ internal class JewelrySetting private constructor(
             }
             add(Point(x(i) + if (dx > 0) UNIT else 0f, z(i) - if (dz < 0) UNIT else 0f))
         }
-        if (tier == 2) for (side in listOf(left - .29f, right + .29f))
-            for (offset in listOf(.24f, -.24f)) add(Point(side, seatZ + offset))
     }
 
-    private val period = if (tier == 2) .355f else .465f
+    private val period = .32f
     private val toolEnd = 3 + period * anchors.size
     val duration = toolEnd + 1.31f
     var time = 0f
@@ -113,7 +107,6 @@ internal class JewelrySetting private constructor(
         age < 2.87f -> "seat"
         age >= toolEnd + .14f -> "polish"
         tier == 1 -> "burnish"
-        tier == 2 && age > 3 + 4 * period -> "engrave"
         else -> "prongs"
     }
 
@@ -128,11 +121,7 @@ internal class JewelrySetting private constructor(
         }
         val index = floor(phase - .24f).toInt()
         if (index in anchors.indices && index > lastContact && age < toolEnd) {
-            if (tier == 1 || index >= 4) {
-                view.playSound(SoundEvents.BRUSH_GENERIC, "bezel", .10f, 1.48f)
-            } else {
-                view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .16f, 1.25f + index * .07f)
-            }
+            view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .13f, 1.25f + index * .07f)
             lastContact = index
         }
         if (!polished && age >= toolEnd + .28f) {
@@ -149,19 +138,6 @@ internal class JewelrySetting private constructor(
             view.node("setter").ifPresent { it.setVisible(false) }
             return
         }
-        if (tier == 1) {
-            // Follow the contour, inclining the handle away from the stone.
-            val progress = (phase / 4).coerceIn(0f, 1f)
-            val f = progress * path.size
-            val i = f.toInt()
-            val a = path[i % path.size]
-            val b = path[(i + 1) % path.size]
-            val angle = progress * 2 * PI.toFloat()
-            val push = ease(phase / .23) * ease((4 - phase) / .19)
-            view.tool("setter", a.x + (b.x - a.x) * (f - i), 17.343f + .62f * (1 - push) + .018f * sin(angle * 4),
-                a.z + (b.z - a.z) * (f - i), -14 + 54 * cos(angle), -52 * sin(angle), size)
-            return
-        }
         val index = phase.toInt().coerceIn(anchors.indices)
         val u = (phase - index).coerceIn(0f, 1f)
         val move = ease((u - .65) / .35)
@@ -176,9 +152,10 @@ internal class JewelrySetting private constructor(
     }
 
     fun draw(pose: PoseStack.Pose, buffer: VertexConsumer, light: Int) {
-        // After the transaction Diegesis draws the result. Only its bench fittings remain.
+        // Diegesis draws the finished item without any temporary fittings.
+        if (time >= duration) return
         val mesh = SettingMesh(pose, buffer, light)
-        if (time < duration) form(mesh)
+        form(mesh)
         if (time > 1.31f) fit(mesh)
     }
 
@@ -220,7 +197,7 @@ internal class JewelrySetting private constructor(
 
     private fun fit(mesh: SettingMesh) = with(mesh) {
         val rise = ease((time - 1.31) / .32)
-        val lock = ease((time - 3) / 1.8)
+        val lock = ease((time - 3) / (toolEnd - 3.0))
         val lip = rise * when (tier) {
             1 -> .188f - .036f * lock
             2 -> .102f
@@ -261,24 +238,13 @@ internal class JewelrySetting private constructor(
         for ((i, point) in anchors.withIndex()) {
             val (x, z) = point
             val p = closed(i)
-            if (i < 4) {
-                val dx = if (i == 0 || i == 3) -1 else 1
-                val dz = if (i < 2) 1 else -1
-                val w = if (tier == 0) .22f else .245f
-                val h = FLOOR + rise * (.316f - .114f * p)
-                box(x + dx * .05f, z + dz * .05f, w + .046f, w + .046f, h - .081f, mid, 225)
-                box(x + dx * (.041f - .082f * p), z + dz * (.041f - .082f * p), w, w, h, bright)
-                box(x + dx * (.03f - .101f * p), z + dz * (.03f - .101f * p), w * .62f, w * .62f, h + .03f, highlight)
-            } else {
-                val side = if (i < 6) -1 else 1
-                val h = FLOOR + .182f * rise
-                box(x, z, .42f, .48f, h, mid, 234)
-                box(x + side * .18f, z + if (i % 2 == 0) -.099f else .099f, .20f, .28f, h + .01f, bright, 232)
-                if (p > 0) {
-                    box(x, z, .24f * p, .24f * p, h + .019f, dark, 141)
-                    box(x, z, .118f * p, .118f * p, h + .038f, highlight)
-                }
-            }
+            val dx = if (i == 0 || i == 3) -1 else 1
+            val dz = if (i < 2) 1 else -1
+            val w = if (tier == 0) .22f else .245f
+            val h = FLOOR + rise * (.316f - .114f * p)
+            box(x + dx * .05f, z + dz * .05f, w + .046f, w + .046f, h - .081f, mid, 225)
+            box(x + dx * (.041f - .082f * p), z + dz * (.041f - .082f * p), w, w, h, bright)
+            box(x + dx * (.03f - .101f * p), z + dz * (.03f - .101f * p), w * .62f, w * .62f, h + .03f, highlight)
         }
     }
 }

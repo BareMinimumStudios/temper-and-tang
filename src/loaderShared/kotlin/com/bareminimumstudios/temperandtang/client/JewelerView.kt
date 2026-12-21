@@ -21,6 +21,7 @@ import kotlin.math.sin
 
 internal class JewelerView : StationBehavior {
     private val faceting=Faceting()
+    private val loupe = JewelerLoupe()
     private var previous: Component? = null
     private var animation: JewelrySetting? = null
     private var start = 0.0
@@ -40,6 +41,7 @@ internal class JewelerView : StationBehavior {
                 animation?.let { it.draw(pose.last(), buffers.jewelryBuffer(it.texture), light) }
             }
         }
+        loupe.open(view)
         wheelFocus=0.0
         lastFrame = now
         held = null
@@ -52,6 +54,7 @@ internal class JewelerView : StationBehavior {
 
     override fun onClose(view: StationView) {
         stopContact()
+        loupe.reset()
         if(current===this)current=null
         held=null
         station=null
@@ -62,8 +65,8 @@ internal class JewelerView : StationBehavior {
         view.moveCamera(0f, 0f, 0f)
     }
 
-    override fun onItemClick(view: StationView, id: String, stack: ItemStack, button: Int, shift: Boolean) = busy || view.state().getControl("pass")>0f
-    override fun onInventoryShiftClick(view: StationView, slot: Int, stack: ItemStack) = busy || view.state().getControl("pass")>0f
+    override fun onItemClick(view: StationView, id: String, stack: ItemStack, button: Int, shift: Boolean) = busy || loupe.active || view.state().getControl("pass")>0f
+    override fun onInventoryShiftClick(view: StationView, slot: Int, stack: ItemStack) = busy || loupe.active || view.state().getControl("pass")>0f
 
     companion object {
         var current: JewelerView? = null
@@ -71,32 +74,43 @@ internal class JewelerView : StationBehavior {
     }
     private var station:StationView?=null
     private var held:Lapidary.Cut?=null
-    private var stroke: SimpleSoundInstance? = null
+    private val strokes = ArrayList<SimpleSoundInstance>(3)
+    private val random = RandomSource.create()
+    private var nextStroke = 0f
 
-    // Retain the instance through the pass so a short scrape never restarts on its own.
-    private fun soundContact(view: StationView, cut: Lapidary.Cut) {
-        if (stroke != null) return
+    private fun soundContact(view: StationView, cut: Lapidary.Cut, depth: Float) {
+        if (depth < nextStroke) return
         val polish = cut.correcting || cut.step == 3
+        val pitch = (if (polish) 1.30f else 1.03f + cut.step * .04f) + random.nextFloat() * .06f
         val sound = SimpleSoundInstance(
-            if (polish) SoundEvents.BRUSH_GENERIC else SoundEvents.GRINDSTONE_USE,
-            SoundSource.BLOCKS,
-            if (polish) .17f else .18f,
-            if (polish) 1.22f else 1.14f + cut.step * .06f,
-            RandomSource.create(), view.pos()
+            SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, if (polish) .12f else .18f,
+            pitch, random, view.pos()
         )
-        stroke = sound
-        Minecraft.getInstance().soundManager.play(sound)
+        val manager = Minecraft.getInstance().soundManager
+        manager.play(sound)
+        if (strokes.size >= 3) manager.stop(strokes.removeAt(0))
+        strokes.add(sound)
+        // Start the next stroke as the selected vanilla sample tails off.
+        val ticks = when (sound.sound?.location?.path?.substringAfterLast('/')) {
+            "grindstone1" -> 8f
+            "grindstone3" -> 14f
+            else -> 10f
+        }
+        nextStroke = depth + ticks / pitch
     }
 
     private fun stopContact() {
-        val sound = stroke ?: return
-        stroke = null
-        Minecraft.getInstance().soundManager.stop(sound)
+        if (strokes.isEmpty()) return
+        val manager = Minecraft.getInstance().soundManager
+        for (sound in strokes) manager.stop(sound)
+        strokes.clear()
+        nextStroke = 0f
     }
 
     fun press(button:Int):Boolean {
         val v=station?:return false
         if(button!=0 || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
+        if (loupe.active) return true
         val cut=Lapidary.read(v.state().getItem(JewelerStation.stone))?:return false
         if(cut.done)return false
         if(held==null && v.state().getControl("pass")==0f && now-lastStroke>.4) {
@@ -132,6 +146,10 @@ internal class JewelerView : StationBehavior {
         if (busy) return true
         val state = view.state()
         if (!state.getOutput("result").isEmpty) return false
+        val input = state.getItem(JewelerStation.stone)
+        val cut = Lapidary.read(input)
+        if (held == null && state.getControl("pass") == 0f &&
+            (cut != null || Lapidary.raw(input) != null) && loupe.key(keyCode)) return true
         val action = when (keyCode) {
             ' '.code -> "work"
             'R'.code -> "ring"
@@ -139,7 +157,6 @@ internal class JewelerView : StationBehavior {
             'T'.code -> "style"
             else -> return false
         }
-        val cut = Lapidary.read(state.getItem(JewelerStation.stone))
         if (action == "work" && cut?.done == true) {
             val metal = Lapidary.metal(state.getItem(JewelerStation.ingot)) ?: return true
             val style = state.getControl("style").toInt()
@@ -167,12 +184,14 @@ internal class JewelerView : StationBehavior {
         val ready = !state.getOutput("result").isEmpty
         val stack = state.getItem(JewelerStation.stone)
         val cut = Lapidary.read(stack)
+        val gem = cut?.stone ?: Lapidary.raw(stack)
+        if (gem == null || ready || busy || state.getControl("pass") > 0f) loupe.reset()
         if (cut != held) held = null
         faceting.update(cut,now)
         val depth = state.getControl("pass")
         val contact = depth > 0f
         if (depth >= DopRules.LEAD && cut != null && held == cut && !cut.done && !ready && !busy) {
-            soundContact(view, cut)
+            soundContact(view, cut, depth)
         } else {
             stopContact()
         }
@@ -207,6 +226,14 @@ internal class JewelerView : StationBehavior {
             metal == null -> "metal"
             else -> "set"
         }
+        if (loupe.active && gem != null) {
+            val caption = loupe.caption(gem, cut)
+            if (previous != caption) {
+                view.showCaption(caption, 0f)
+                previous = caption
+            }
+            return
+        }
         val caption = if(cut!=null && !cut.done && !ready) {
             val stage=when(cut.step){0->"Chip";3->"Polish";4->"Correct";else->"Facet"}
             val score=state.getControl("score").toInt()
@@ -219,12 +246,12 @@ internal class JewelerView : StationBehavior {
                 score<95 ->"Clean"
                 else->"Precise"
             }
-            val primary=if(contact)"Track green  •  Lift in cyan" else "Hold left click  •  Steer"
+            val primary=if(contact)"Track green  â€¢  Lift in cyan" else "Hold left click  â€¢  Steer    I Â· Inspect"
             Component.literal("$stage  ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(primary).withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
                 .apply {
-                    if(cut.correcting)append(Component.literal("\nPolish out one flaw  •  95%").withStyle(ChatFormatting.YELLOW))
+                    if(cut.correcting)append(Component.literal("\nPolish out one flaw  â€¢  95%").withStyle(ChatFormatting.YELLOW))
                     else if(!contact && cut.step>0 && score >= 0)append(Component.literal("\n$feedback  $score%").withStyle(if(score>=75 && kotlin.math.abs(diff)<=margin)ChatFormatting.GREEN else ChatFormatting.YELLOW))
                 }
         } else if (busy) Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.GOLD)
@@ -236,9 +263,9 @@ internal class JewelerView : StationBehavior {
             caption.append("\n").append(Component.literal("Cut quality ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("$score/5").withStyle(if(score==5) ChatFormatting.AQUA else ChatFormatting.YELLOW))
             if(cut.step>0)caption.append(Component.literal(when {
-                cut.repaired && cut.flaws == 0 -> "  •  Polished"
-                cut.repaired->"  •  Cloudy facet"
-                else->"  •  ${cut.perfect}/4 precise"
+                cut.repaired && cut.flaws == 0 -> "  â€¢  Polished"
+                cut.repaired->"  â€¢  Cloudy facet"
+                else->"  â€¢  ${cut.perfect}/4 precise"
             }).withStyle(ChatFormatting.GRAY))
         }
         if (previous != caption) {
@@ -261,24 +288,28 @@ internal class JewelerView : StationBehavior {
         val age = if (busy) (t - start).toFloat() else 0f
         val bench = if (busy) ease(age / .8) else ease(1.75 - (t - finish) / .93)
         val focus = if (busy) ease((age - 1.48) / 1.12) else bench
+        loupe.advance(delta)
         val atLap = faceting.atWheel(t) && !busy && !ready
         wheelFocus=(wheelFocus + delta * (if(atLap) 1.38 else -1.55)).coerceIn(0.0,1.0)
-        val lap=ease(wheelFocus)
-        view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap,
-            -4 * bench - 11 * focus - 12.3f*lap, 4 * bench + 11 * focus + 15.65f*lap)
+        val zoom = loupe.focus
+        val lap = ease(wheelFocus) * (1f - zoom)
+        view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap - 7.5f*zoom,
+            -4 * bench - 11 * focus - 12.3f*lap - 10.65f*zoom,
+            4 * bench + 11 * focus + 15.65f*lap + 22.73f*zoom)
         val pick = ease((age - 1.28) / 1.24)
         val x = 23f + ((piece?.seatX ?: 23f) - 23f) * pick
         val y = 18.8f - 1.46f * pick + 10.8f * pick * (1 - pick)
         val z = 8f + ((piece?.seatZ ?: 8f) - 8f) * pick
         view.node("stone").ifPresent {
-            it.setEnabled(!atLap && wheelFocus<.1)
+            it.setEnabled(!atLap && wheelFocus<.1 && !loupe.active)
             it.setVisible(!ready && age < 2.48f)
             it.moveTo(x - 23f, y - 18.8f, z - 8f, 0f)
             it.scaleTo(1f - .42f * pick, 0f)
         }
-        faceting.frame(view,t,busy || ready,angle(),delta.toFloat())
-        view.node("metal").ifPresent { it.setVisible(!ready && !busy) }
-        view.node("bezel").ifPresent { it.setVisible(piece != null && (busy || ready)) }
+        faceting.frame(view,t,busy || ready,angle(),delta.toFloat(),loupe.release)
+        if (loupe.ready) loupe.draw(view)
+        view.node("metal").ifPresent { it.setVisible(!ready && !busy && !loupe.active) }
+        view.node("bezel").ifPresent { it.setVisible(busy) }
         for (i in 0..1) {
             val sign = if (i == 0) 1 else -1
             val size = ease((age - 1) / .23) * ease((2.89 - age) / .24)

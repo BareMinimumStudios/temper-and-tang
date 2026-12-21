@@ -18,4 +18,4 @@ The tin equipment set uses the original Platinum set pixel colors. Bronze retain
 
 ## Lapidary audio
 
-The wheel turns silently. Each cutting pass uses Minecraft’s grindstone sound when the gem touches the stone. Polishing and setting use brush strokes and amethyst taps.
+The wheel turns silently until a gem touches it. Cutting and polishing use Minecraft’s grindstone samples, with a finer scrape for polishing. Amethyst taps mark each lift and setting contact. Only the final cloth wipe uses the brush sound.

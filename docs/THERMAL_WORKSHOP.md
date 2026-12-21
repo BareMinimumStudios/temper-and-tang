@@ -101,6 +101,8 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 
 Place an amethyst shard, emerald, lapis, quartz or diamond on the wheel. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
 
+Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Inspection never counts as a pass.
+
 After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. Choose a ring with **R** or a necklace with **N**. Use **T** to cycle unlocked settings and **Space** to set the stone. Collect the piece from the leather pad.
 
 Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free.

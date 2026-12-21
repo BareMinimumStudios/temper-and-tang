@@ -105,7 +105,7 @@ print('Verified every registered block has a blockstate and inventory model.')
 bench = json.loads((assets / "diegesis/scenes/lapidary_bench.json").read_text())
 assert node_ids(bench["nodes"]) >= {
     "stone", "metal", "result", "bezel", "wheel", "spindle",
-    "tweezer0", "tweezer1", "setter", "cloth", "glint"
+    "tweezer0", "tweezer1", "setter", "cloth", "glass", "lens", "glint"
 }
 for node in bench["nodes"]:
     if "visual" in node:
