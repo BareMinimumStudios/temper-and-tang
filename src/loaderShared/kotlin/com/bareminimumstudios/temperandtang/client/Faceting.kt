@@ -2,12 +2,17 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.pockyl.diegesis.api.client.StationView
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.sounds.SoundEvents
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.*
 
 internal class Faceting {
     private val gauge=DopGauge()
-    private val audio = LapidaryAudio()
+    private val wheel = SoundEvent.createVariableRangeEvent(TemperAndTang.id("lapidary_wheel"))
+    private var nextTurn = 0.0
+    private var brushPending = false
     fun atWheel(t:Double)=attached && (!done || t-clock<.45)
     fun open(v:StationView)=gauge.open(v)
     private var live=0f
@@ -30,6 +35,7 @@ internal class Faceting {
         val before=prior
         if(stone==before)return
         prior=stone
+        brushPending = false
         if(stone==null || (stone.done && before==null)) {
             attached=false
             hit=-1
@@ -41,6 +47,7 @@ internal class Faceting {
             hit=-1;success=false
         } else {
             hit=stone.step-1
+            brushPending = true
             success=stone.misses<before.misses || !before.correcting && stone.misses==before.misses
         }
         clock=now
@@ -99,8 +106,15 @@ internal class Faceting {
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f
         v.tool("facet_shine",x+.73f,y+.18f,z-.6f,0f,0f,shine*.65f)
         val aligned = prior?.let { DopRules.aligned(it, elapsedTicks, manual, gauge.level) } == true
-        audio.update(v, now, !done, !done && depth >= DopRules.LEAD,
-            prior?.step == 3 || prior?.correcting == true, aligned)
+        if (!done && now >= nextTurn) {
+            v.playSound(wheel, "wheel", .08f, 1f)
+            nextTurn = now + 1.0
+        }
+        // One brush stroke as the facet turns. The server plays the matching amethyst tap.
+        if (brushPending && t >= .18f) {
+            brushPending = false
+            if (t < .55f) v.playSound(SoundEvents.BRUSH_GENERIC, "wheel", .14f, 1.53f)
+        }
         repeat(5){i->
             val u=(elapsed*2.9f+i*.2f)%1f
             val size=if(pass>.8f).149f*(1-u) else 0f

@@ -25,17 +25,5 @@
     "sounds": [
       "temperandtang:lapidary/wheel"
     ]
-  },
-  "lapidary_grind": {
-    "subtitle": "subtitles.temperandtang.lapidary_grind",
-    "sounds": [
-      "temperandtang:lapidary/grind"
-    ]
-  },
-  "lapidary_polish": {
-    "subtitle": "subtitles.temperandtang.lapidary_polish",
-    "sounds": [
-      "temperandtang:lapidary/polish"
-    ]
   }
 }

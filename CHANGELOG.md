@@ -10,7 +10,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Hear the wheel turn, the change from grinding to polishing, and the jeweler working the setting. Each sound has a subtitle.
+- Rings and necklaces use dedicated equipment slots. Install Trinkets for Fabric 1.21.1, Trinkets Updated for Fabric 26.3 or Curios API for NeoForge on both the client and server.
+- Each pass ends with a brief brush stroke and an amethyst tap. Listen for the lower note on a missed cut.
 - Watch the jeweler close Solitaire prongs, burnish an Inlaid bezel or engrave a Masterwork setting. Leaving before the setting is finished returns both materials.
 - Set gems in bronze, gold, silver, iron or netherite rings and necklaces. Unlock Inlaid at Jewelry level 5 and Masterwork at 10.
 - Steer the dop stick against a continuously spinning wheel. Each stone has its own cutting difficulty. Follow the angle and depth inlays, then polish out a cloudy facet if needed.

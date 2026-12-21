@@ -7,6 +7,8 @@ Choose Fabric or NeoForge. Put the build for your Minecraft version and loader i
 
 | Library | Tested 1.21.1 build |
 | --- | --- |
+| [Trinkets](https://modrinth.com/mod/trinkets) | 3.10.0, Fabric only |
+| [Curios API](https://modrinth.com/mod/curios) | 9.6.1+1.21.1, NeoForge only |
 | Diegesis | 1.0.0-beta.19, matching your loader |
 | Fzzy Config | 0.7.7+1.21 on Fabric; 0.7.7+fix1+1.21+neoforge on NeoForge |
 | Fabric API | 0.116.18 for 1.21.1, Fabric only |
@@ -21,6 +23,8 @@ Tin and silver ore generate in new Overworld chunks. Existing chunks keep their 
 
 | Library | Tested build |
 | --- | --- |
+| [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) | 4.2.1+26.3, Fabric only |
+| [Curios API](https://modrinth.com/mod/curios) | 17.0.2+26.3, NeoForge only |
 | Diegesis | 1.0.0-beta.19.4, matching your loader |
 | Fzzy Config | 0.7.7+fix3+26.3, matching your loader |
 | Fabric Loader | 0.19.5 |

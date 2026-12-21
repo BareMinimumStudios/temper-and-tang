@@ -95,21 +95,17 @@ Tin offers a softer, pale equipment set once the workshop is built. Silver is an
 
 Names, enchantments, wear, craftsmanship and finishes follow supported upgrades. An unquenched workpiece and a legacy alloy billet are different items: only the workpiece belongs to the current shaping-to-quenching loop. The old alloy billet remains solely for old-save recovery.
 
-## Lapidary Bench
+## Jeweler’s Bench
 
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
 
-Hold a single amethyst shard, emerald, diamond, piece of lapis or quartz. Use the top of the bench to appraise it. Count the brass studs on each quarter and tap the number shown on the gem. Chip once, facet twice, then polish. Each wrong tap costs one grade. Even a 1/5 stone can be set. The next step stays on the stone when you leave.
+Place an amethyst shard, emerald, lapis, quartz or diamond on the wheel. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
 
-Hold the cut gem in your main hand and a silver or gold ingot in your offhand. Use the top of the bench again to set the stone. Hold the ring in your offhand to activate it.
+After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. Choose a ring with **R** or a necklace with **N**. Use **T** to cycle unlocked settings and **Space** to set the stone. Collect the piece from the leather pad.
 
-Silver grants half a point of armor and gold grants half a point of luck. Each grade adds 0.2 armor for diamond, 0.2 luck for emerald, 2% mining speed for lapis, 1% attack speed for quartz or 0.01 knockback resistance for amethyst.
+Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free.
 
-## Cutting and setting
-
-Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
-
-| Gem | Offhand bonus per grade |
+| Gem | Bonus per grade |
 | --- | --- |
 | Diamond | 0.2 armor |
 | Emerald | 0.2 luck |

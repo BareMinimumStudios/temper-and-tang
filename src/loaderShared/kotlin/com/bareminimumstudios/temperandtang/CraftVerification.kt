@@ -14,6 +14,8 @@ import com.bareminimumstudios.temperandtang.platform.variants
 import com.bareminimumstudios.temperandtang.platform.workshopIngredients
 import com.bareminimumstudios.temperandtang.platform.workshopResult
 
+import com.bareminimumstudios.temperandtang.platform.jewelryModifiers
+import com.bareminimumstudios.temperandtang.platform.verifyJewelrySlots
 import com.bareminimumstudios.temperandtang.platform.decodeStack
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 
@@ -181,6 +183,9 @@ object CraftVerification {
         bench.close()
         check(bench.count(saved.item) == 0 && bench.count(Items.GOLD_INGOT) == 0 && bench.count(product.item) == 0)
 
+        val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", false, false)
+        verifyJewelrySlots(bench.player, product, necklace)
+        TemperAndTang.logger.info("JEWELRY_SLOTS_PASSED: ring and necklace equipped together, wrong slots rejected, offhand free")
         val pending = Fixture(source, "lapidary_bench")
         pending.put(JewelerStation.stone, saved)
         pending.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
@@ -192,17 +197,21 @@ object CraftVerification {
             for (metal in Lapidary.metals) for (style in Lapidary.styles) for (kind in listOf("ring", "necklace")) {
                 val perfect = finished.copy(stone = stone)
                 fun stats(piece: Lapidary.Cut, master: Boolean) =
-                    Lapidary.jewel(piece, metal, kind, style, master, master)
-                        .get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers()
+                    Lapidary.jewel(piece, metal, kind, style, master, master).let { jewel ->
+                        check(jewel.get(DataComponents.ATTRIBUTE_MODIFIERS)?.modifiers().isNullOrEmpty())
+                        val restored = decodeStack(source.registryAccess(), jewel.encodeStack(source.registryAccess()) as CompoundTag)
+                        check(jewelryModifiers(restored) == jewelryModifiers(jewel))
+                        jewelryModifiers(restored)
+                    }
                 val ordinary = stats(perfect, false)
                 val skilled = stats(perfect, true)
                 val rough = stats(perfect.copy(misses = 4, perfect = 0), false)
-                check(ordinary.size == 2 && ordinary.all { it.slot() == EquipmentSlotGroup.OFFHAND })
-                check(ordinary.map { it.modifier().id() }.distinct().size == 2)
+                check(ordinary.size == 2 && ordinary.all { it.id().path.startsWith("$kind/") })
+                check(ordinary.map { it.id() }.distinct().size == 2)
                 for (i in 0..1) {
-                    val value = ordinary[i].modifier().amount()
-                    check(value > 0 && abs(skilled[i].modifier().amount() / value - 1.05) < 1e-6)
-                    check(abs(rough[i].modifier().amount() / value - (if (i == 0) .2 else 1.0)) < 1e-6)
+                    val value = ordinary[i].amount()
+                    check(value > 0 && abs(skilled[i].amount() / value - 1.05) < 1e-6)
+                    check(abs(rough[i].amount() / value - (if (i == 0) .2 else 1.0)) < 1e-6)
                 }
             }
         }
@@ -323,7 +332,7 @@ object CraftVerification {
                 }
                 for (gold in listOf(false, true)) {
                     val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", false, false)
-                    check(ring.get(DataComponents.ATTRIBUTE_MODIFIERS)!!.modifiers().size == 2)
+                    check(jewelryModifiers(ring).size == 2)
                 }
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
             }

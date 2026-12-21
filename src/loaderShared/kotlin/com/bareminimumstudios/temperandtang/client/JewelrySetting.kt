@@ -129,14 +129,14 @@ internal class JewelrySetting private constructor(
         val index = floor(phase - .24f).toInt()
         if (index in anchors.indices && index > lastContact && age < toolEnd) {
             if (tier == 1 || index >= 4) {
-                view.playSound(LapidaryAudio.cloth, "bezel", .25f, 1.18f)
+                view.playSound(SoundEvents.BRUSH_GENERIC, "bezel", .10f, 1.48f)
             } else {
                 view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .16f, 1.25f + index * .07f)
             }
             lastContact = index
         }
         if (!polished && age >= toolEnd + .28f) {
-            view.playSound(LapidaryAudio.cloth, "bezel", .28f, .82f)
+            view.playSound(SoundEvents.BRUSH_GENERIC, "bezel", .13f, 1.34f)
             polished = true
         }
     }

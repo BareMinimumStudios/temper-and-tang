@@ -27,6 +27,10 @@ def artifacts():
                 assert m["entrypoints"]["main"] and m["entrypoints"]["client"]
                 assert m["entrypoints"]["jei_mod_plugin"]
                 assert bool(m["entrypoints"].get("emi")) == (MINECRAFT_TARGET == "1.21.1")
+                assert ("trinkets" if MINECRAFT_TARGET == "1.21.1" else "trinkets_updated") in m["depends"]
+                assert "data/trinkets/entities/temperandtang.json" in files
+                assert "data/trinkets/tags/item/hand/ring.json" in files
+                assert "data/trinkets/tags/item/chest/necklace.json" in files
                 loader = "fabric"
             elif "META-INF/neoforge.mods.toml" in files:
                 m = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
@@ -37,8 +41,15 @@ def artifacts():
                 deps = {x["modId"]: x for x in m["dependencies"]["temperandtang"]}
                 assert deps["minecraft"]["versionRange"].startswith(f"[{MINECRAFT_TARGET},")
                 assert {"diegesis", "fzzy_config", "kotlinforforge"} <= deps.keys()
+                assert deps["curios"]["type"] == "required"
+                assert "data/temperandtang/curios/entities/player.json" in files
+                assert "data/curios/tags/item/ring.json" in files
+                assert "data/curios/tags/item/necklace.json" in files
                 loader = "neoforge"
             if loader is None: continue
+            for kind in ("ring", "necklace"):
+                ids = json.loads(z.read(f"data/temperandtang/tags/item/{kind}s.json"))["values"]
+                assert len(set(ids)) == 75 and all(name.endswith("_" + kind) for name in ids)
             main_class = z.read("com/bareminimumstudios/temperandtang/TemperAndTang.class")
             assert int.from_bytes(main_class[6:8], "big") == TARGET_JAVA + 44, p.name
             assert loader not in found, f"Multiple {loader} distributions: clean the build directory"

@@ -18,4 +18,4 @@ The tin equipment set uses the original Platinum set pixel colors. Bronze retain
 
 ## Lapidary audio
 
-The wheel, abrasive contact and polish are original sounds. Rebuild them with `python scripts/generate_lapidary_audio.py --ffmpeg <path-to-ffmpeg>`. The seat and prong taps use the game's amethyst sound event.
+The wheel uses an original sound. Rebuild it with `python scripts/generate_lapidary_audio.py --ffmpeg <path-to-ffmpeg>`. Cutting and setting use Minecraft’s brush and amethyst sound events.

@@ -126,6 +126,9 @@ jobs:
           dependencies: |
             diegesis(required){modrinth:diegesis-api}{curseforge:diegesis}
             fzzy-config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
+            ${{ matrix.loader == 'neoforge' && 'curios(required){modrinth:curios}{curseforge:curios}' || '' }}
+            ${{ matrix.loader == 'fabric' && inputs.minecraft == '1.21.1' && 'trinkets(required){modrinth:trinkets}{curseforge:trinkets}' || '' }}
+            ${{ matrix.loader == 'fabric' && inputs.minecraft == '26.3' && 'trinkets_updated(required){modrinth:trinkets-updated}{curseforge:trinkets-updated}' || '' }}
             ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}' || 'kotlin-for-forge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}' }}
             ${{ matrix.loader == 'fabric' && 'fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}' || '' }}
             ${{ inputs.minecraft == '1.21.1' && 'simplyswords(optional){modrinth:simply-swords}{curseforge:simply-swords}' || '' }}

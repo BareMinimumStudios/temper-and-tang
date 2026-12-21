@@ -61,13 +61,15 @@ Start with lapis while you learn the wheel. Diamonds leave less room for error. 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cut-and-set.webp" alt="Steering a diamond against the wheel and setting it in gold" width="864">
 </p>
 
-Equip the piece in your offhand. The gem gives a bonus to armor, luck, mining speed, attack speed or knockback resistance. The metal adds its own bonus. Gem Cutting and Jewelry improve separately. **Inlaid** unlocks at Jewelry level 5 and **Masterwork** at 10.
+Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free. The gem gives a bonus to armor, luck, mining speed, attack speed or knockback resistance. The metal adds its own bonus. Gem Cutting and Jewelry improve separately. **Inlaid** unlocks at Jewelry level 5 and **Masterwork** at 10.
 
 ## Installation and compatibility
 
 Use Java 21 for Minecraft 1.21.1 or Java 25 for Minecraft 26.3.
 
 Install the matching mod and libraries on every client and the server. Both loaders require **Diegesis** and **Fzzy Config**. Fabric also needs **Fabric API** and **Fabric Language Kotlin**. NeoForge needs **Kotlin for Forge**.
+
+Fabric 1.21.1 requires [Trinkets](https://modrinth.com/mod/trinkets). Fabric 26.3 requires [Trinkets Updated](https://modrinth.com/mod/trinkets-updated). Both NeoForge builds require [Curios API](https://modrinth.com/mod/curios).
 
 On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3, the custom JEI categories work in singleplayer. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On 1.21.1 NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
 

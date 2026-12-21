@@ -1,7 +1,6 @@
 {
   "item.temperandtang.silver_ring": "Silver Ring",
   "item.temperandtang.gold_ring": "Gold Ring",
-  "temperandtang.gem.band": "Hold a silver or gold ingot in your offhand",
   "temperandtang.gem.silver_ring": "Silver %s Ring (%s/5)",
   "temperandtang.gem.gold_ring": "Gold %s Ring (%s/5)",
   "block.temperandtang.lapidary_bench": "Jeweler’s Bench",
@@ -150,8 +149,6 @@
   "temperandtang.thermal.insert_gear": "Reforging: place heated equipment on the anvil and add Smithing Flux.",
   "temperandtang.craft.mastery_max": "Smithing mastery %s (maximum) \u2014 %s XP",
   "subtitles.temperandtang.lapidary_wheel": "Lapidary wheel turns",
-  "subtitles.temperandtang.lapidary_grind": "Stone grinds",
-  "subtitles.temperandtang.lapidary_polish": "Gem polishes",
   "subtitles.temperandtang.forge_impact": "Hammer rings on steel",
   "temperandtang.guide.header": "%s \u00b7 %s / 4 \u2014 %s",
   "temperandtang.guide.heat": "Heat",

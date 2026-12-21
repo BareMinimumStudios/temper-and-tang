@@ -6,10 +6,11 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.TagKey
-import net.minecraft.world.entity.EquipmentSlotGroup
+import net.minecraft.core.Holder
+import net.minecraft.world.entity.ai.attributes.Attribute
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.item.component.ItemAttributeModifiers
+import com.bareminimumstudios.temperandtang.platform.applyJewelryStats
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -17,6 +18,8 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
 import kotlin.math.abs
+
+internal data class JewelStat(val attribute: Holder<Attribute>, val modifier: AttributeModifier)
 
 internal object Lapidary {
     private val stones by lazy { mapOf(
@@ -137,8 +140,6 @@ internal object Lapidary {
         } * cut.grade * if (masterCut) 1.05 else 1.0
         val operation = if (cut.stone == "quartz" || cut.stone == "lapis")
             AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
-        val mods = ItemAttributeModifiers.builder()
-        mods.add(attribute, AttributeModifier(TemperAndTang.id("ring/gem"), amount, operation), EquipmentSlotGroup.OFFHAND)
         val bonus = when (metal) {
             "gold" -> Attributes.LUCK
             "bronze" -> Attributes.BLOCK_BREAK_SPEED
@@ -147,10 +148,13 @@ internal object Lapidary {
             else -> Attributes.ARMOR
         }
         val base = if (metal == "bronze" || metal == "iron") .02 else .5
-        mods.add(bonus, AttributeModifier(TemperAndTang.id("ring/band"), base * if (masterSetting) 1.05 else 1.0,
-            if (metal == "bronze") AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE),
-            EquipmentSlotGroup.OFFHAND)
-        result.set(DataComponents.ATTRIBUTE_MODIFIERS, mods.build())
+        val bandOperation = if (metal == "bronze") AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+            else AttributeModifier.Operation.ADD_VALUE
+        applyJewelryStats(result, kind,
+            JewelStat(attribute, AttributeModifier(TemperAndTang.id("$kind/gem"), amount, operation)),
+            JewelStat(bonus, AttributeModifier(TemperAndTang.id("$kind/band"),
+                base * if (masterSetting) 1.05 else 1.0, bandOperation))
+        )
         result.set(DataComponents.ITEM_NAME, Component.translatable("temperandtang.jewel.grade", result.hoverName, cut.grade))
         return result
     }

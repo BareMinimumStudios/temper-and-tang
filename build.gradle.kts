@@ -27,6 +27,7 @@ version = providers.gradleProperty("mod_version").get()
 repositories {
     cloche.librariesMinecraft()
     mavenCentral()
+    maven("https://maven.ladysnake.org/releases") { content { includeGroup("org.ladysnake.cardinal-components-api") } }
     cloche { main(); mavenFabric(); mavenNeoforgedMeta(); mavenNeoforged(); mavenParchment() }
     maven("https://thedarkcolour.github.io/KotlinForForge/") { content { includeGroup("thedarkcolour") } }
     maven("https://maven.fzzyhmstrs.me/")
@@ -54,6 +55,7 @@ cloche {
         sourceSet.resources.exclude("temperandtang.mixins.json")
     }
     fabric("fabric:$minecraftTarget") {
+        sourceSet.resources.srcDir("src/fabric/resources")
         minecraftVersion = minecraftTarget
         loaderVersion = fabricLoaderVersion
         includedClient()
@@ -64,10 +66,14 @@ cloche {
             if (modern) {
                 modImplementation("maven.modrinth:fzzy-config:YkOumqzV")
                 modImplementation("maven.modrinth:diegesis-api:HsxwNbOW")
+                modImplementation("maven.modrinth:trinkets-updated:lVR1OKgV")
                 modCompileOnly("maven.modrinth:jei:s5IfQyC6")
             } else {
                 modImplementation(libs.fzzy.config.fabric)
                 modImplementation(libs.diegesis.fabric)
+                modImplementation("maven.modrinth:trinkets:JagCscwi")
+                // Trinkets bundles this API at runtime.
+                modCompileOnly("org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0")
                 modCompileOnly(libs.emi.fabric)
                 modCompileOnly(libs.jei.fabric)
             }
@@ -80,6 +86,10 @@ cloche {
                 dependency { modId = "fabric-language-kotlin"; version(fabricKotlinVersion) }
                 dependency { modId = "fzzy_config"; version(fzzyFabricVersion) }
                 dependency { modId = "diegesis"; version("1.0.0-beta.19") }
+                dependency {
+                    modId = if (modern) "trinkets_updated" else "trinkets"
+                    version(if (modern) "4.2.0" else "3.10.0")
+                }
             }
             if (!modern) entrypoint("emi") { value.set("com.bareminimumstudios.temperandtang.compat.viewer.TemperEmiPlugin") }
             entrypoint("jei_mod_plugin") { value.set("com.bareminimumstudios.temperandtang.compat.viewer.TemperJeiPlugin") }
@@ -94,6 +104,7 @@ cloche {
         }
     }
     neoforge("neoforge:$minecraftTarget") {
+        sourceSet.resources.srcDir("src/neoforge/resources")
         minecraftVersion = minecraftTarget
         loaderVersion = neoforgeVersion
         runs { server(); client() }
@@ -102,10 +113,12 @@ cloche {
             if (modern) {
                 modImplementation("maven.modrinth:fzzy-config:FS7j9uST")
                 modImplementation("maven.modrinth:diegesis-api:tbUr385F")
+                modImplementation("maven.modrinth:curios:bSnCUKKF")
                 modCompileOnly("maven.modrinth:jei:Hod891eG")
             } else {
                 modImplementation(libs.fzzy.config.neoforge)
                 modImplementation(libs.diegesis.neoforge)
+                modImplementation("maven.modrinth:curios:8lywiRts")
                 modCompileOnly(libs.emi.neoforge)
                 modCompileOnly(libs.jei.neoforge)
             }
@@ -120,6 +133,7 @@ cloche {
                 dependency { modId = "kotlinforforge"; version(kotlinForForgeVersion) }
                 dependency { modId = "fzzy_config"; version(fzzyNeoforgeVersion) }
                 dependency { modId = "diegesis"; version("1.0.0-beta.19") }
+                dependency { modId = "curios"; version(if (modern) "17.0.2" else "9.6.1") }
             }
         }
     }
