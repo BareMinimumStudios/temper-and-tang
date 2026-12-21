@@ -18,7 +18,6 @@ import com.bareminimumstudios.temperandtang.station.WorkshopRecovery
 import java.util.function.Supplier
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.block.Block

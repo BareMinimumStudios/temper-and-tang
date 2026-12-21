@@ -10,7 +10,6 @@ import com.bareminimumstudios.temperandtang.smithing.AlloyRecipe
 import com.bareminimumstudios.temperandtang.smithing.SteelUpgradeRecipe
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.context.ContextMap
 
 internal var localServerRecipes: () -> RecipeManager? = { null }

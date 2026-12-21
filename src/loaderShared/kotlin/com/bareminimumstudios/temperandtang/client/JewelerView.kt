@@ -8,9 +8,6 @@ import net.minecraft.ChatFormatting
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.roundToInt
 import net.minecraft.client.Minecraft
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
-import net.minecraft.sounds.SoundEvents
-import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -74,36 +71,22 @@ internal class JewelerView : StationBehavior {
     }
     private var station:StationView?=null
     private var held:Lapidary.Cut?=null
-    private val strokes = ArrayList<SimpleSoundInstance>(3)
+    private var stroke: GrindingStroke? = null
     private val random = RandomSource.create()
     private var nextStroke = 0f
 
     private fun soundContact(view: StationView, cut: Lapidary.Cut, depth: Float) {
         if (depth < nextStroke) return
-        val polish = cut.correcting || cut.step == 3
-        val pitch = (if (polish) 1.30f else 1.03f + cut.step * .04f) + random.nextFloat() * .06f
-        val sound = SimpleSoundInstance(
-            SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, if (polish) .12f else .18f,
-            pitch, random, view.pos()
-        )
-        val manager = Minecraft.getInstance().soundManager
-        manager.play(sound)
-        if (strokes.size >= 3) manager.stop(strokes.removeAt(0))
-        strokes.add(sound)
-        // Start the next stroke as the selected vanilla sample tails off.
-        val ticks = when (sound.sound?.location?.path?.substringAfterLast('/')) {
-            "grindstone1" -> 8f
-            "grindstone3" -> 14f
-            else -> 10f
-        }
-        nextStroke = depth + ticks / pitch
+        val next = GrindingStroke(view.pos(), random, cut.step, cut.correcting || cut.step == 3)
+        Minecraft.getInstance().soundManager.play(next)
+        stroke?.fadeOut()
+        stroke = next
+        nextStroke = depth + next.handoffTicks()
     }
 
     private fun stopContact() {
-        if (strokes.isEmpty()) return
-        val manager = Minecraft.getInstance().soundManager
-        for (sound in strokes) manager.stop(sound)
-        strokes.clear()
+        stroke?.fadeOut()
+        stroke = null
         nextStroke = 0f
     }
 
@@ -215,14 +198,13 @@ internal class JewelerView : StationBehavior {
         } else if (!ready && now - finish > .85) animation = null
 
         view.node("result").ifPresent { it.setVisible(ready) }
-        val kind = if (ring) "Ring" else "Necklace"
-        val style = Lapidary.styles[tier].replaceFirstChar { it.uppercase() }
+        val kind = if (ring) "ring" else "necklace"
+        val style = Lapidary.styles[tier]
         val hint = when {
             busy && piece != null -> piece.caption((now - start).toFloat())
             ready -> "result"
             stack.isEmpty -> "raw"
             cut == null -> "begin"
-            !cut.done -> "cut"
             metal == null -> "metal"
             else -> "set"
         }
@@ -235,38 +217,46 @@ internal class JewelerView : StationBehavior {
             return
         }
         val caption = if(cut!=null && !cut.done && !ready) {
-            val stage=when(cut.step){0->"Chip";3->"Polish";4->"Correct";else->"Facet"}
+            val stage = when (cut.step) { 0 -> "chip"; 3 -> "polish_pass"; 4 -> "correct"; else -> "facet" }
             val score=state.getControl("score").toInt()
             val diff=state.getControl("depth_error").toInt()
             val margin=DopRules.band(cut.copy(step=(cut.step-1).coerceAtLeast(0)))
             val feedback=when {
-                diff < -margin ->"Early"
-                diff > margin ->"Overground"
-                score<75 ->"Cloudy"
-                score<95 ->"Clean"
-                else->"Precise"
+                diff < -margin ->"early"
+                diff > margin ->"overground"
+                score<75 ->"cloudy"
+                score<95 ->"clean"
+                else->"precise"
             }
-            val primary=if(contact)"Track green  â€¢  Lift in cyan" else "Hold left click  â€¢  Steer    I Â· Inspect"
-            Component.literal("$stage  ").withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(primary).withStyle(ChatFormatting.WHITE))
+            val primary = if (contact) "track" else "cut"
+            Component.translatable("temperandtang.jewel.$stage").withStyle(ChatFormatting.GOLD)
+                .append("  ").append(Component.translatable("temperandtang.jewel.$primary").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
                 .apply {
-                    if(cut.correcting)append(Component.literal("\nPolish out one flaw  â€¢  95%").withStyle(ChatFormatting.YELLOW))
-                    else if(!contact && cut.step>0 && score >= 0)append(Component.literal("\n$feedback  $score%").withStyle(if(score>=75 && kotlin.math.abs(diff)<=margin)ChatFormatting.GREEN else ChatFormatting.YELLOW))
+                    if (cut.correcting) {
+                        append("\n").append(Component.translatable("temperandtang.jewel.correction").withStyle(ChatFormatting.YELLOW))
+                    } else if (!contact && cut.step > 0 && score >= 0) {
+                        val color = if (score >= 75 && kotlin.math.abs(diff) <= margin) ChatFormatting.GREEN else ChatFormatting.YELLOW
+                        append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).withStyle(color))
+                    }
                 }
         } else if (busy) Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.GOLD)
         else Component.translatable("temperandtang.jewel.level", state.getControl("cutting").toInt(),
-            state.getControl("setting").toInt(), "$style $kind").withStyle(ChatFormatting.GOLD)
-            .append("\n").append(Component.translatable("temperandtang.jewel.$hint", stack.hoverName).withStyle(ChatFormatting.WHITE))
+            state.getControl("setting").toInt(), Component.translatable("temperandtang.jewel.$kind",
+                Component.translatable("temperandtang.jewel.$style"))).withStyle(ChatFormatting.GOLD)
+            .append("\n").append(Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.WHITE))
         if (!busy && !ready && cut!=null && metal==null && cut.done) {
             val score=cut.grade
-            caption.append("\n").append(Component.literal("Cut quality ").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal("$score/5").withStyle(if(score==5) ChatFormatting.AQUA else ChatFormatting.YELLOW))
-            if(cut.step>0)caption.append(Component.literal(when {
-                cut.repaired && cut.flaws == 0 -> "  â€¢  Polished"
-                cut.repaired->"  â€¢  Cloudy facet"
-                else->"  â€¢  ${cut.perfect}/4 precise"
-            }).withStyle(ChatFormatting.GRAY))
+            caption.append("\n").append(Component.translatable("temperandtang.jewel.quality").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(" $score/5").withStyle(if (score == 5) ChatFormatting.AQUA else ChatFormatting.YELLOW))
+            if (cut.step > 0) {
+                val detail = when {
+                    cut.repaired && cut.flaws == 0 -> "polished"
+                    cut.repaired -> "flaw"
+                    else -> "accuracy"
+                }
+                caption.append(Component.translatable("temperandtang.jewel.$detail", cut.perfect).withStyle(ChatFormatting.GRAY))
+            }
         }
         if (previous != caption) {
             view.showCaption(caption, 0f)

@@ -17,7 +17,6 @@ import com.mojang.serialization.JsonOps
 import com.pockyl.diegesis.api.Diegesis
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
-import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.nbt.CompoundTag

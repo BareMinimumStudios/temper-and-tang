@@ -12,7 +12,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Rings and necklaces use dedicated equipment slots. Install Trinkets for Fabric 1.21.1, Trinkets Updated for Fabric 26.3 or Curios API for NeoForge on both the client and server.
 - Inspect a stone under the mounted magnifying glass with **I** and rotate it with **A** or **D**. Press **I** again to return.
-- Hear the stone grind while it touches the wheel, with a finer scrape during polishing. A lower amethyst note signals a missed cut.
+- Grinding fades in and out with stone contact. Polishing uses a finer scrape. A lower amethyst note signals a missed cut.
 - The jeweler secures the stone with four presses on a ring or necklace. Inlaid pieces use a bezel. A cloth wipe finishes the piece. Leaving before the setting is finished returns both materials.
 - Set gems in bronze, gold, silver, iron or netherite rings and necklaces. Unlock Inlaid at Jewelry level 5 and Masterwork at 10.
 - Steer the dop stick against a continuously spinning wheel. Each stone has its own cutting difficulty. Follow the angle and depth inlays, then polish out a cloudy facet if needed.
@@ -29,6 +29,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Fixed garbled separators in cutting instructions and jewelry levels.
 - A successful corrective polish improves a cloudy cut while keeping 5/5 for four precise passes.
 - Only the active bench user can work the stone or collect the result.
 

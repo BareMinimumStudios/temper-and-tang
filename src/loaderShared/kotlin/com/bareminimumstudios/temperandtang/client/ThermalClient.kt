@@ -8,7 +8,6 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
-import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.pockyl.diegesis.api.client.*
 import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft

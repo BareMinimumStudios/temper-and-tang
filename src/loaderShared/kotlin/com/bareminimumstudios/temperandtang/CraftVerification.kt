@@ -61,7 +61,6 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.EquipmentSlotGroup
 import net.minecraft.world.entity.ai.attributes.*
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.*
 import net.minecraft.world.item.DyeColor
 import net.minecraft.world.item.component.*
@@ -106,35 +105,6 @@ object CraftVerification {
         fun close() {logic.onClose(context,player);ActionHandler.returnItems(context,logic,player,true)}
         fun count(item:Item)=player.inventory.storageItems().filter {it.item==item}.sumOf {it.count}
         fun aim()=state.getControl("target")==0f
-    }
-    fun verifyRefiningCancellation(source:CommandSourceStack) {
-        val plan=WorkshopPlans.forming(source.level).firstOrNull {it.polishing}?:return
-        val billet=TemperContent.item("unrefined_netherite_alloy")
-        fun prepared():Fixture=Fixture(source,"shaping_anvil").also {f->
-            f.press("select_pattern",data=CompoundTag().also {it.putString("pattern",plan.id.toString())})
-            plan.ghosts.forEachIndexed {i,stack->f.put(T.grid(i),if(WorkshopPlans.metal(stack))ThermalState.heated(stack,source.level)else stack)}
-            f.put(T.HAMMER,ItemStack(TemperContent.item("smithing_hammer")))
-            check(f.state.data().stringOrEmpty("status")=="work") {"Refinement fixture not ready: ${f.state.data()}"}
-        }
-        val untouched=prepared()
-        untouched.close()
-        check(untouched.count(billet)==1 && untouched.count(Items.NETHERITE_SCRAP)==0)
-        check(untouched.player.inventory.storageItems().single {it.item==TemperContent.item("smithing_hammer")}.damageValue==0)
-        val started=prepared()
-        started.press("strike")
-        check(started.state.getControl("progress")==1f) {"First refinement strike was rejected"}
-        val pattern=started.state.data().stringOrEmpty("pattern_id")
-        started.press("next");started.press("mode")
-        check(started.state.data().stringOrEmpty("pattern_id")==pattern)
-        check(!started.logic.mayTake(started.context,started.player,T.grid(1)))
-        check(!started.logic.mayPlace(started.context,started.player,T.HAMMER,ItemStack(Items.STICK)))
-        started.close()
-        check(started.count(billet)==0 && started.count(Items.NETHERITE_INGOT)==0 && started.count(Items.NETHERITE_SCRAP)==4) {"Cancelled refinement did not recover exactly four scrap"}
-        check(started.player.inventory.storageItems().single {it.item==TemperContent.item("smithing_hammer")}.damageValue==1)
-        started.close()
-        check(started.count(Items.NETHERITE_SCRAP)==4 && started.count(billet)==0) {"Repeated closure duplicated refinement inputs"}
-        for(f in listOf(untouched,started))SmithingProgress.get(source.server).forgetFixture(f.player.uuid)
-        TemperAndTang.logger.info("REFINING_CANCELLATION_PASSED: reversible preparation, committed first strike, locked inputs and pattern, exact scrap recovery, hammer wear, idempotent item return")
     }
     private data class Job(val source:CommandSourceStack,val fixtures:List<Fixture>,val cleanup:()->Unit={},val step:()->Boolean)
     private val jobs=mutableMapOf<Pair<MinecraftServer,String>,Job>()

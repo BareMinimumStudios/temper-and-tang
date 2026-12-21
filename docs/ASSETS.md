@@ -2,7 +2,7 @@
 
 The owner-supplied Blossom Studios Platinum Set v1.02 is the source of tin ore, deepslate ore, raw metal, blocks, ingot and nugget art and the bronze/steel tool and armor families. Source pixel silhouettes, rock, timber, leather and armor layout are preserved; metal ramps distinguish neutral-silver tin, warm bronze and darker cool steel.
 
-Run `scripts/adapt_platinum_textures.py` with the original ZIP and Pillow available to reproduce those adaptations. The source archive remains outside the repository. Flux, finishing materials, bronze blend, blueprints, upgrade template and unfinished-workpiece icons have dedicated transparent 16Ã—16 sprites. The supplied Workshop Six tool and furniture models remain in use.
+Run `scripts/adapt_platinum_textures.py` with the original ZIP and Pillow available to reproduce those adaptations. The source archive remains outside the repository. Flux, finishing materials, bronze blend, blueprints, upgrade template and unfinished-workpiece icons have dedicated transparent 16×16 sprites. The supplied Workshop Six tool and furniture models remain in use.
 
 
 See THIRD_PARTY_NOTICES.txt for credits and the separation of artwork rights from the code license.
@@ -18,4 +18,4 @@ The tin equipment set uses the original Platinum set pixel colors. Bronze retain
 
 ## Lapidary audio
 
-The wheel turns silently until a gem touches it. Cutting and polishing use Minecraft’s grindstone samples, with a finer scrape for polishing. Amethyst taps mark each lift and setting contact. Only the final cloth wipe uses the brush sound.
+The wheel turns silently until a gem touches it. Cutting and polishing crossfade Minecraft’s grindstone samples over three ticks. Polishing uses a finer scrape. Amethyst taps mark each lift and setting contact. Only the final cloth wipe uses the brush sound.

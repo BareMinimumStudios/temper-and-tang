@@ -3,7 +3,7 @@ package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 
 class PatternSearchTest {
-    private val sword = PatternSearch("Iron Sword", "minecraft:iron_sword", "2 × Iron Ingot · Stick")
+    private val sword = PatternSearch("Iron Sword", "minecraft:iron_sword", "2 Ã— Iron Ingot Â· Stick")
 
     @Test fun exactNamesWin() {
         val query = PatternSearch.tokens(" SWORD_iron iron ")

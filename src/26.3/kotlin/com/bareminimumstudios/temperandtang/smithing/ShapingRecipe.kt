@@ -1,7 +1,4 @@
 package com.bareminimumstudios.temperandtang.smithing
-import com.mojang.serialization.MapCodec
-import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.crafting.*
 
 open class ShapingRecipe(val base: CraftingRecipe) : CraftingRecipe by base {

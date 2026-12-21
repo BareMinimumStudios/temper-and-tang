@@ -28,7 +28,6 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.CreativeModeTabs
-import net.minecraft.world.item.Item
 import net.minecraft.world.level.levelgen.GenerationStep
 
 import com.bareminimumstudios.temperandtang.content.WorkshopSupply

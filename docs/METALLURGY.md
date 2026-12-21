@@ -1,12 +1,12 @@
 # Metals and equipment
 
-The default survival order is **copper + tin â†’ bronze â†’ iron â†’ steel â†’ diamond â†’ netherite**. Tin also supplies a soft equipment alternative below bronze. Silver is an optional iron-mining-tier side material used by compatible equipment mods, not a mandatory step in the main ladder. See [the workshop guide](THERMAL_WORKSHOP.md) for controls, heating, timing, quenching and finishing.
+The default survival order is **copper + tin → bronze → iron → steel → diamond → netherite**. Tin also supplies a soft equipment alternative below bronze. Silver is an optional iron-mining-tier side material used by compatible equipment mods, not a mandatory step in the main ladder. See [the workshop guide](THERMAL_WORKSHOP.md) for controls, heating, timing, quenching and finishing.
 
 ## Getting started
 
 Use a stone pickaxe to mine copper and naturally generated tin in new Overworld chunks. Smelt their raw forms in a normal furnace. You can combine three copper ingots and one tin ingot into four Bronze Blend, then smelt the blend into four bronze ingots. This cold-metal route lets you make your first tongs, hammer and shaping anvil without needing iron or handling hot stock unprotected.
 
-The workshop route puts three copper ingots in an Alloy Forge's stock slot and one tin ingot in its additive slot, with separate fuel, to produce four bronze ingots. The Charcoal Hearth needs seven cobblestone and one charcoal; it refines smeltable ore and raw metal, and reheats ingots and equipment. Alloys belong in the alloy forges. Craft bronze tongs, the bronze smithing hammer and the bronze-based shaping anvil; prepare a pattern before heating stock.
+The workshop route puts three copper ingots in an Alloy Forge's stock slot and one tin ingot in its additive slot, with separate fuel, to produce four bronze ingots. The Charcoal Hearth needs seven cobblestone and one charcoal; it refines smeltable ore and raw metal, and reheats ingots and equipment. Alloys belong in the alloy forges. Start with Wooden Tongs or craft Metal Tongs with bronze. Prepare the hammer, shaping anvil and pattern before heating your stock.
 
 A bronze pickaxe can mine iron. Stone cannot mine iron under the default progression; bronze cannot mine diamond. Shape ordinary iron equipment from heated iron. To produce steel, alloy iron with coal or charcoal; the additive and the fuel are separate costs.
 
@@ -18,7 +18,7 @@ A bronze pickaxe can mine iron. Stone cannot mine iron under the default progres
 | Steel | 1 iron ingot | 1 coal or charcoal | 1 steel ingot | 12 seconds |
 | Netherite (Nether Alloy Forge only) | 4 netherite scraps | 4 gold ingots | 1 netherite ingot | 60 seconds |
 
-Fuel is charged once when a batch starts. Common ingredient tags accept compatible materials without merging existing stacks or changing another mod's canonical output. Small batches still spend whole fuel items. An Alloy Forge costs eight clay balls and one coal or charcoal. A Nether Alloy Forge costs seven clay balls, one coal or charcoal and one netherite scrap. Both accept ordinary furnace fuels at their normal burn durations; fuel and the carbon ingredient for steel are separate. The Nether Alloy Forge also runs every ordinary alloy recipe. The hearth occupies 2 Ã— 2 Ã— 1 blocks; both forges reserve 2 Ã— 2 Ã— 2 blocks, including their actual collision and interaction space.
+The hearth and forges consume fuel as they run. If the fire dies, add more fuel to resume the batch. Common ingredient tags accept compatible materials without merging existing stacks or changing another mod's canonical output. Small batches still spend whole fuel items. An Alloy Forge costs eight clay balls and one coal or charcoal. A Nether Alloy Forge costs seven clay balls, one coal or charcoal and one netherite scrap. Both accept ordinary furnace fuels at their normal burn durations; fuel and the carbon ingredient for steel are separate. The Nether Alloy Forge also runs every ordinary alloy recipe. The hearth occupies 2 × 2 × 1 blocks; both forges reserve 2 × 2 × 2 blocks, including their actual collision and interaction space.
 
 ## Equipment and blueprints
 

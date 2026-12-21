@@ -5,6 +5,7 @@ The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Chec
 ## Automated checks
 
 - Run the rule and motion tests for both targets. In an isolated server, `/temperandtang verify` checks all 150 jewelry combinations, both mastery bonuses, pass timing, save/load, independent station sessions, cancellation, and single collection. The session checks use simulated players. The equipment check puts a ring and necklace on one player, rejects swapped slots, checks that the offhand stays empty and verifies both bonuses after a save and reload.
+- Text checks cover UTF-8 encoding, duplicate keys, formatting placeholders, item names and jewelry prompts.
 - Resource checks cover additive common tags, separate tin/silver categories, recipe counts and serializers, station bindings and the front-facing pattern grid.
 - Every registered block has a blockstate and inventory model. The model audit checks parent and texture links, UV bounds, geometry and scene references.
 - Distribution checks inspect the actual JARs, dependency declarations, recipe-viewer entrypoints, icon, public API and license packaging.

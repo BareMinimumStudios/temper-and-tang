@@ -23,7 +23,6 @@ import net.minecraft.util.ProblemReporter
 import com.bareminimumstudios.temperandtang.platform.doubleOrZero
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.projectile.arrow.Arrow
 import net.minecraft.world.item.*
 import net.minecraft.world.item.component.ItemAttributeModifiers
