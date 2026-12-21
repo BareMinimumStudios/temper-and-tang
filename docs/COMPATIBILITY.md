@@ -1,6 +1,6 @@
 # Compatibility
 
-Temper & Tang owns heating, shaping, quenching, craftsmanship, mastery and finishing. It requires Diegesis, Fzzy Config and the loader's Kotlin runtime.
+Temper & Tang requires Diegesis, Fzzy Config and the Kotlin runtime for your loader. Jewelry also requires Trinkets on Fabric 1.21.1, Trinkets Updated on Fabric 26.3 or Curios API on NeoForge. Install the matching dependencies on both client and server. See [Installation](INSTALLATION.md) for tested versions.
 
 Supported damageable, non-stackable metal equipment includes weapons, tools, shields and armor. Simply Swords, Simply More and Epic Knights are detected by registry namespace without linking their classes. Each integration has a server configuration switch. Wooden/stone gear, leather and animal armor are excluded by default. Datapack inclusion and exclusion tags and deterministic predicates allow other authors to extend support.
 

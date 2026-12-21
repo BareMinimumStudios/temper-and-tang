@@ -13,11 +13,11 @@ Publishing and pushing are separate actions. Keep tokens outside the repository.
 
 ## Review package
 
-After building and staging the release, run `python scripts/prepare_review.py`. It bundles both verified loader builds, documentation, branding, screenshots and the completed showcase when available into `build/review/<version>`. The ZIP includes checksums and the source commit. It does not install, upload or publish anything.
+After staging the release, set `TEMPER_MINECRAFT_TARGET` to the Minecraft version you just built and run `python scripts/prepare_review.py`. It bundles both verified loader builds, documentation, branding, screenshots and the completed showcase when available into `build/review/<minecraft version>/<version>`. The ZIP includes checksums and the source commit. It does not install, upload or publish anything.
 
 ## GitHub, Modrinth, and CurseForge
 
-The **Build and publish** workflow is manual. Select **prepare** to build, test and stage both loader JARs for the selected Minecraft version as a GitHub Actions artifact. To upload, select GitHub, Modrinth, CurseForge, or all three. Choose the Minecraft version, release channel and storefront loader. Storefront versions use `<mod version>+<minecraft version>-<loader>`. GitHub publishes a single `v<mod version>+<minecraft version>` release with both jars, like the other studio projects. It uses the built-in GitHub Actions token. Leaving the channel at **beta** marks the files as playtest builds. Use the destination and loader filters to retry only failed uploads.
+The **Build and publish** workflow is manual. Run it once per Minecraft version. The publishing script dispatches the workflow on remote `main`, so confirm it contains the intended commit before dispatching. Select **prepare** to build, test and stage both loader JARs for the selected Minecraft version as a GitHub Actions artifact. To upload, select GitHub, Modrinth, CurseForge, or all three. Choose the Minecraft version, release channel and storefront loader. Storefront versions use `<mod version>+<minecraft version>-<loader>`. GitHub publishes a single `v<mod version>+<minecraft version>` release with both jars, like the other studio projects. It uses the built-in GitHub Actions token. Leaving the channel at **beta** marks the files as playtest builds. Use the destination and loader filters to retry only failed uploads.
 
 - Modrinth project slug is `temper-and-tang`. Set the `MODRINTH_TOKEN` Actions secret before uploading there.
 - CurseForge project ID is `1834462`. Set the `CURSEFORGE_TOKEN` Actions secret before uploading there.

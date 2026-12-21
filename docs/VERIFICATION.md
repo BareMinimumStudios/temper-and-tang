@@ -2,6 +2,23 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## 0.8.6 release checks (2026-12-21)
+
+Clean builds from `6b3989a` passed 34 automated tests per Minecraft target. Both targets passed the model, translation and packaging checks. The same four JARs ran in separate Windows clients and dedicated servers.
+
+| Minecraft | Loader | Jewelry slots | Recipe viewer | Finished piece |
+| --- | --- | --- | --- | --- |
+| 1.21.1 | Fabric | Trinkets | EMI | Masterwork diamond ring |
+| 1.21.1 | NeoForge | Curios | EMI | Inlaid diamond necklace |
+| 26.3 | Fabric | Trinkets Updated | JEI | Masterwork diamond ring |
+| 26.3 | NeoForge | Curios | JEI | Inlaid diamond necklace |
+
+All four clients loaded the recipe plugin and completed a scripted bench run with supplied materials. Captures covered magnification, rotation, steering, cutting, setting, the cloth wipe and the result. The NeoForge 26.3 client used two active processors. The checks did not cover every viewer page or a full survival playthrough.
+
+Each dedicated server passed the progression diagnostic before and after recipe reload. Separate finishing runs checked strike scoring, XP recovery, material and tool costs, cancellation, duplicate collection and saving. Jewelry checks covered 150 designs, dedicated slots, bonuses, save and recovery, and simultaneous sessions with simulated players.
+
+An additional NeoForge 1.21.1 server loaded Simply Swords, Epic Knights, Epic Fight and Cataclysm. It verified 366 patterns, including 28 Epic Knights silver patterns, and preserved craftsmanship through three native Cataclysm upgrades. Epic Fight logged weapon data warnings for `magistuarmory:silver_morgenstern` and `minecraft:wooden_sword`. Their cause and effect on combat remain unconfirmed.
+
 ## Automated checks
 
 - Run the rule and motion tests for both targets. In an isolated server, `/temperandtang verify` checks all 150 jewelry combinations, both mastery bonuses, pass timing, save/load, independent station sessions, cancellation, and single collection. The session checks use simulated players. The equipment check puts a ring and necklace on one player, rejects swapped slots, checks that the offhand stays empty and verifies both bonuses after a save and reload.
@@ -26,7 +43,7 @@ The packaged build passed the progression diagnostic on a separate NeoForge 1.21
 
 In a separate scripted Epic Fight test, two sword attack animations each dealt 9 damage with an unmodified fixture and 11 with the same fixture carrying a +2 craftsmanship-style damage modifier. This exercises the hit path on a server. Player input timing, attack-speed changes, special moves and custom weapon abilities still need client playtesting.
 
-## 0.8.6 jeweler's bench
+## Earlier 0.8.6 client checks
 
 In separate Windows clients, NeoForge 1.21.1 and Fabric 26.3 produced a Masterwork diamond ring. NeoForge 26.3 produced an Inlaid diamond necklace on retry. Each scripted run used supplied materials and four cutting passes to reach 5/5. The captures show the steering prompt, loupe rotation, setting, wipe and finished item. The instruction separators rendered correctly. Recorded grinding audio followed wheel contact and faded after release. Separate placement checks confirmed that both halves appeared and the bench opened.
 
@@ -62,4 +79,4 @@ The test client captures the game window directly. The 0.8.6 ring and necklace c
 
 Server diagnostics cover recipe handling, persistence and the tested station interactions. Client captures cover the visible workflow and current models. They do not certify arbitrary combat overhauls, custom resource packs, unusual network loads or every possible third-party item implementation. Foreign special abilities and projectiles remain controlled by their owning systems.
 
-Operator diagnostics include `/temperandtang verify`, `verify_progression`, `verify_workshops`, `verify_station` and `verify_thermal`. They are intended for disposable verification worlds.
+Operator diagnostics include `/temperandtang verify`, `verify_progression`, `verify_workshops`, `verify_station`, `verify_thermal` and `verify_metallurgy`. They are intended for disposable verification worlds.
