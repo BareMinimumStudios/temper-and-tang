@@ -16,21 +16,29 @@ Use your recipe viewer for the station and material recipes. Faded icons mark em
 
 ## Heat and refine
 
+<p align="center">
+<img src="images/charcoal-hearth.webp" alt="Two bronze ingots heat up as the bellows blow across the coals" width="864">
+</p>
+
 Put refined ingots or supported raw metal in the charcoal hearth, add furnace fuel and work the bellows with Space. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
 
 Hold tongs in either hand when moving hot metal. Working heat fades with time, and cooled metal can stack with matching furnace output. Choose the shaping pattern before moving your stock if you want more time at the anvil.
 
 ## Make an alloy
 
+<p align="center">
+<img src="images/alloy-forge.webp" alt="Iron and coal melt in the crucible and pour into a mold for two steel ingots" width="864">
+</p>
+
 The regular alloy forge makes bronze and steel. It takes the main metal, a second ingredient and fuel in separate slots. Three copper plus one tin make four bronze; iron plus coal or charcoal makes steel. Carbon is a steel ingredient, separate from the fuel used to run the batch.
 
 The hearth and both forges keep working with the GUI closed while their chunk is ticking. If fuel runs out, the batch pauses and resumes when you add more. Finished work stays in the station for pickup.
 
-The Nether alloy forge runs the same ordinary alloys and also combines four scrap with four gold into one netherite ingot. It needs a scrap in its own crafting recipe, so plan for that extra piece. A lava bucket works as fuel and leaves an empty bucket behind.
-
 <p align="center">
-<img src="images/alloy-forges.webp" alt="The Alloy Forge on the left and the Nether Alloy Forge on the right" width="864">
+<img src="images/nether-alloy-forge.webp" alt="Gold and netherite scraps melt and the crucible tips to cast a netherite ingot" width="864">
 </p>
+
+The Nether alloy forge runs the same ordinary alloys and also combines four scrap with four gold into one netherite ingot. It needs a scrap in its own crafting recipe, so plan for that extra piece. A lava bucket works as fuel and leaves an empty bucket behind.
 
 ## Choose the pattern
 
@@ -40,21 +48,29 @@ To scribe a blueprint, select the pattern, place a blank blueprint in its slot a
 
 ## Shape the metal
 
+<p align="center">
+<img src="images/shaping-anvil.webp" alt="Finding the steel sword pattern, laying out the hot ingots and hammering the blade into shape" width="864">
+</p>
+
 Keep the cursor empty. Press Space when the moving marker meets the green band. Several strikes can arrive in one phrase; strike once for each marker and keep their spacing. Harder metals have tighter timing.
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
 
-<p align="center">
-<img src="images/heat-and-shape.webp" alt="Heating two iron ingots, finding the Iron Sword pattern and timing the hammer strikes" width="864">
-</p>
-
 ## Quench the workpiece
 
-Take the actual workpiece from the anvil and carry it with tongs. Right-click the Water Barrel in the world with a filled container, then open it to add the workpiece and press Space. A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The barrel holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or supplying the barrel spends one use. Lava and animal capture require another container.
+<p align="center">
+<img src="images/quenching-trough.webp" alt="A wooden pail fills the trough halfway, a bucket fills it completely and tongs lower the blade into the water" width="864">
+</p>
+
+Take the actual workpiece from the anvil and carry it with tongs. Right-click the Quenching Trough in the world with a filled container, then open it to add the workpiece and press Space. A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
 
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 
 ## Choose a finish
+
+<p align="center">
+<img src="images/finishing-anvil.webp" alt="A whetstone passes over the steel sword and the tooltip reveals its Keen finish" width="864">
+</p>
 
 Use cooled equipment, a hammer and one finishing material at the finishing anvil. Keep the cursor empty and time your strikes. The default cost is two experience levels, paid when the finish completes.
 
@@ -77,10 +93,6 @@ Use Tempering Compound for a **Tempered** durability finish, or a Lightweight Gr
 
 Epic Knights armor needs its matching reusable blueprint. Ordinary standalone tin, bronze and steel armor does not. Your existing unprocessed armor is not automatically given a new quality grade when you install the mod.
 
-<p align="center">
-<img src="images/quench-and-finish.webp" alt="Filling the Water Barrel with a water bucket, quenching the blade and tempering the sword" width="864">
-</p>
-
 ## Maker’s marks and mastery
 
 Hold Shift over a finished piece to see the original smith and the last person to reforge it. Reforging updates the quality without erasing the original signature.
@@ -88,6 +100,10 @@ Hold Shift over a finished piece to see the original smith and the last person t
 Use `/temperandtang mastery` to check your general level and specialties. Every five levels in weapons, armor or tools add one effective smithing level on matching work, up to level 20. Shields count toward armor. Precision refining earns metallurgy experience. Older saves retain their general experience and start the new specialties at zero.
 
 ## Improve the equipment
+
+<p align="center">
+<img src="images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="864">
+</p>
 
 Bronze opens iron mining. Iron and carbon become steel. Upgrade steel gear to diamond at a smithing table with a structure-found Diamond Upgrade Template and a diamond. Use a normal Netherite Upgrade Template and the alloyed netherite ingot for the next step.
 
@@ -97,13 +113,29 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 
 ## Jeweler’s Bench
 
+<p align="center">
+<img src="images/diamond-loupe.webp" alt="A diamond slides under the mounted magnifying glass and turns before the first cut" width="864">
+</p>
+
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
+
+<p align="center">
+<img src="images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
+</p>
 
 Place an amethyst shard, emerald, lapis, quartz or diamond on the wheel. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Inspection never counts as a pass.
 
+<p align="center">
+<img src="images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="864">
+</p>
+
 After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. Choose a ring with **R** or a necklace with **N**. Use **T** to cycle unlocked settings and **Space** to set the stone. Collect the piece from the leather pad.
+
+<p align="center">
+<img src="images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
+</p>
 
 Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free.
 

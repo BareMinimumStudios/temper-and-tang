@@ -12,58 +12,117 @@ Client & Server
 
 </div>
 
-Temper & Tang turns smithing into a hands-on workshop. Heat metal, find a pattern, shape it with timed hammer blows, then quench and finish the workpiece. Accuracy, material and mastery influence the result, from **Rough** to **Masterwork**.
+**Temper & Tang** turns a few ingots into a piece of gear with your name on it. Work the bellows, time each hammer blow and watch the blade take shape. At the Jeweler’s Bench, a steady hand can turn a rough diamond into a stone worth setting in gold.
 
-## Your first forge
+<p align="center"><strong>Seven workstations · Five craftsmanship grades · Rings and necklaces</strong></p>
 
-1. **Craft Wooden Tongs** from three sticks. Hold them in either hand to carry hot metal. Metal Tongs last longer.
-2. **Heat or refine** at the Charcoal Hearth. The hearth and both alloy forges keep working with the GUI closed while their chunk is ticking. If a batch runs out of fuel, add more to resume. Finished work stays in the station until you collect it.
-3. **Shape a weapon, tool or piece of armor.** Press **F** to find a pattern and see its ingredients. Press **Space** as the marker crosses the green band. Advanced recipes can require a reusable blueprint, and copies of the same pattern stack together.
-4. **Quench and finish.** Pour water straight into the Water Barrel with a filled pail or bucket. Open the barrel and use your tongs to quench the hot workpiece. Apply a finishing material at the finishing anvil. Choose a finish that suits the gear, from added durability to quicker handling.
+---
 
-**Heat and shape**
-
-Heat a pair of bronze ingots at the hearth. For a steel sword, collect hot steel from the Alloy Forge, place two ingots above a stick in the middle column and add your hammer.
+## The Charcoal Hearth
 
 <p align="center">
-<img src="docs/images/heat-and-shape.webp" alt="Heating bronze at the hearth and shaping a steel sword at the anvil" width="864">
+<img src="docs/images/charcoal-hearth.webp" alt="Two bronze ingots heat up as the bellows blow across the coals" width="864">
 </p>
 
-**Quench and finish**
+Make **Wooden Tongs** from three sticks. For your first batch of bronze, combine three copper ingots and one tin ingot, then smelt the blend in a furnace.
 
-A Wooden Pail supplies one quench. A Water Bucket supplies two. Once the blade has cooled in the barrel, use Tempering Compound at the finishing anvil for extra durability.
+Lay the ingots on the grate, add fuel and press **Space** to work the bellows. The hearth also refines raw metal. When the metal glows, pick it up with tongs in either hand. [Metal Tongs](docs/images/tongs-in-hand.png) last longer.
+
+## The Alloy Forge
 
 <p align="center">
-<img src="docs/images/quench-and-finish.webp" alt="Quenching a steel sword and honing the edge at the finishing anvil" width="864">
+<img src="docs/images/alloy-forge.webp" alt="Iron and coal melt in the crucible and pour into a mold for two steel ingots" width="864">
 </p>
+
+Mine iron with your bronze pickaxe. To make steel, put iron on one side of the forge and **coal or charcoal** on the other. Give the fire its own fuel and watch the crucible tip into the mold. For more bronze, the forge takes three copper ingots and one tin.
+
+Tin, bronze and steel each have a sword, four tools and a full armor set. Silver is available for compatible recipes. You can toggle tin and silver ore generation separately in the [configuration](docs/CONFIGURATION.md).
+
+The hearth and both forges keep working while you’re away if the chunk stays active. Run out of fuel? Top it up and the batch picks up where it left off.
+
+## The Shaping Anvil
 
 <p align="center">
-<img src="docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
+<img src="docs/images/shaping-anvil.webp" alt="Finding the steel sword pattern, laying out the hot ingots and hammering the blade into shape" width="864">
 </p>
 
-## At the Jeweler’s Bench
+Press **F** to find a weapon, tool or armor pattern before the metal starts cooling. To save the pattern, insert a blank blueprint and press **B**. The steel sword shown here works with or without one.
 
-Start with lapis while you learn the wheel. Diamonds leave less room for error. Place a gem on the wheel and press **Space** to start cutting. Before or between passes, press **I** to inspect it under the magnifying glass. Rotate with **A** or **D** and press **I** again to return.
+Lay two hot steel ingots above a stick and fit the hammer. With your cursor empty, press **Space** as each marker crosses the green band. Watch for double and triple strikes on harder metals.
 
-1. Hold **left click** and move sideways to keep the top pointer in green.
-2. Release when the lower pointer reaches cyan. The five diamonds show the stone’s quality. Four precise passes earn **5/5**.
-3. Add a bronze, iron, silver, gold or netherite ingot to the tray. Choose **R** for a ring or **N** for a necklace, cycle settings with **T**, then press **Space**. Take the finished piece from the leather pad.
+## The Quenching Trough
 
 <p align="center">
-<img src="docs/images/cut-and-set.webp" alt="Steering a diamond against the wheel and setting it in gold" width="864">
+<img src="docs/images/quenching-trough.webp" alt="A wooden pail fills the trough halfway, a bucket fills it completely and tongs lower the blade into the water" width="864">
 </p>
 
-Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free. The gem gives a bonus to armor, luck, mining speed, attack speed or knockback resistance. The metal adds its own bonus. Gem Cutting and Jewelry improve separately. **Inlaid** unlocks at Jewelry level 5 and **Masterwork** at 10.
+Pour water straight into the trough. Craft a **Wooden Pail** with two wooden slabs and a plank. Each fill gives you one quench, and the pail lasts five uses. A **Water Bucket** fills an empty trough for two. Open the trough, add the hot workpiece and press **Space** to dip it. If it cools on the way, warm it at the hearth.
 
-## Metals and equipment
-
-Tin, bronze and steel each have a sword, four tools and a full armor set. Alloy copper and tin into bronze so you can mine iron. Use iron and coal or charcoal to make steel. Structure-found smithing templates unlock steel-to-diamond upgrades. Combine gold and scraps in the Nether Alloy Forge for the final netherite upgrade. Supported upgrades carry craftsmanship and finishing forward.
+## The Finishing Anvil
 
 <p align="center">
-<img src="docs/images/alloy-forges.webp" alt="Pouring steel and netherite in the two alloy forges" width="864">
+<img src="docs/images/finishing-anvil.webp" alt="A whetstone passes over the steel sword and the tooltip reveals its Keen finish" width="864">
 </p>
 
-Silver is available for compatible recipes. Tin and silver generate in new Overworld chunks and can be toggled independently. See the [metallurgy guide](docs/METALLURGY.md) for mining tiers and recipe details.
+The blade is usable after quenching. For a sharper edge, add **Honing Compound** and time the final strikes. A Keen blade hits harder but wears out sooner. Tempering Compound gives you more durability instead.
+
+Accuracy, mastery and luck determine craftsmanship, from **Rough** to **Masterwork**. The grade can affect durability, weapon damage, handling, mining speed and protection. Changing the finish keeps that grade. Hold **Shift** to see who made the piece.
+
+## The Nether Alloy Forge
+
+<p align="center">
+<img src="docs/images/nether-alloy-forge.webp" alt="Gold and netherite scraps melt and the crucible tips to cast a netherite ingot" width="864">
+</p>
+
+Save an extra netherite scrap to build this forge. It handles bronze and steel too, but its hottest recipe takes **four scraps and four gold ingots** to cast one netherite ingot.
+
+### Taking steel to diamond and netherite
+
+<p align="center">
+<img src="docs/images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="864">
+</p>
+
+Look for a **Diamond Upgrade Smithing Template** in structure chests. At a smithing table, combine it with steel gear and a diamond. For the last upgrade, use the Netherite Upgrade Smithing Template and your cast ingot. Supported gear keeps its craftsmanship, finish and maker’s mark.
+
+---
+
+## The Jeweler’s Bench
+
+<p align="center">
+<img src="docs/images/diamond-loupe.webp" alt="A diamond slides under the mounted magnifying glass and turns before the first cut" width="864">
+</p>
+
+Set a gem on the wheel. Press **I** to bring it under the glass, **A** or **D** to turn it and **I** to return. You can inspect the stone between passes without spending a cut. Start with lapis while you learn the wheel. Diamond leaves less room for error.
+
+### Cutting and polishing
+
+<p align="center">
+<img src="docs/images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
+</p>
+
+Press **Space** to begin. Hold the **left mouse button** and move sideways to angle the dop stick. Keep the upper pointer in green. Lift when the lower pointer reaches cyan. Four precise passes earn **5/5**. A cloudy facet gets one more chance on the wheel.
+
+### Setting a ring
+
+<p align="center">
+<img src="docs/images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="864">
+</p>
+
+Put bronze, iron, silver, gold or netherite in the tray. Choose **R** for a ring, cycle the settings with **T** and press **Space**. Watch the prongs close over the stone, then take the polished ring from the leather pad.
+
+### Setting a necklace
+
+<p align="center">
+<img src="docs/images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
+</p>
+
+Choose **N** for a necklace. You start with **Solitaire**, unlock **Inlaid** at Jewelry level 5 and **Masterwork** at level 10. Gem Cutting and Jewelry improve separately. The setting changes the design. The stone’s grade and your choice of metal shape the bonuses.
+
+Wear both pieces together in their ring and necklace slots. Diamond adds armor and emerald adds luck. Lapis helps you mine faster, quartz speeds up attacks and amethyst helps you resist knockback.
+
+[Workshop guide](docs/THERMAL_WORKSHOP.md) · [Metals and progression](docs/METALLURGY.md) · [Traits and finishes](docs/MATERIALS_AND_TRAITS.md)
+
+---
 
 ## Install and configure
 

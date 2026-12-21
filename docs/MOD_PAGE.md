@@ -13,55 +13,117 @@
 
 <p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 and 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
-Heat an ingot at the Charcoal Hearth, carry it with tongs, and shape it one hammer blow at a time. **Temper & Tang** gives smithing its own workshop, from your first bronze pickaxe to the netherite gear you carry into the End.
+**Temper & Tang** turns a few ingots into a piece of gear with your name on it. Work the bellows, time each hammer blow and watch the blade take shape. At the Jeweler’s Bench, a steady hand can turn a rough diamond into a stone worth setting in gold.
 
-## From hot metal to finished gear
+<p align="center"><strong>Seven workstations · Five craftsmanship grades · Rings and necklaces</strong></p>
 
-**Heat and shape.** Refine raw metal or reheat an ingot at the Charcoal Hearth. Make Wooden Tongs from three sticks to carry hot metal before you have bronze. Metal Tongs last longer. The barrel animation shows whichever pair you're holding.
+---
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png" alt="First-person comparison of Wooden Tongs and Metal Tongs" width="704">
-</p>
-
-Find a weapon, tool, or armor pattern with **F**. For an iron sword, place two hot iron ingots above a stick in the middle column. At the anvil, strike when the marker crosses the green band. Harder materials have tighter timing and can call for several strikes in a row. Some patterns need a reusable blueprint. Copies of the same blueprint stack together. Faded icons show where to place the hammer and fuel.
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/heat-and-shape.webp" alt="Heating bronze at the hearth and shaping a steel sword at the anvil" width="864">
-</p>
-
-**Quench and finish.** Right-click the Water Barrel with a filled pail or bucket to pour in water. Open the barrel and dip the hot workpiece with your tongs. A wooden pail supplies one quench and a reusable iron bucket supplies two. The clip shows the whetstone pass with Honing Compound. Use Tempering Compound for extra durability. Other finishes offer harder hits or quicker handling. Armor can be tempered for durability or lightened for movement at a durability cost.
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quench-and-finish.webp" alt="Quenching a steel sword and honing the edge at the finishing anvil" width="864">
-</p>
-
-Craftsmanship runs from **Rough** to **Masterwork**. Strike accuracy matters most, with smithing mastery and luck also playing a part. Quality can affect durability, mining speed, weapon damage and handling, or armor protection.
-
-## From bronze to netherite
-
-The Charcoal Hearth and both alloy forges keep working with the GUI closed while their chunk is ticking. Add fuel to resume a paused batch. Finished metal stays in the station for pickup.
-
-Tin, bronze, and steel have their own swords, tools, and armor. Bronze lets you mine iron. Use the **Alloy Forge** to combine copper and tin for bronze or iron and coal or charcoal for steel. Silver is available for compatible recipes, and new Overworld generation for tin and silver can be toggled separately.
-
-Find a Diamond Upgrade Smithing Template in a structure chest to upgrade steel gear. The **Nether Alloy Forge** makes netherite ingots from gold and netherite scraps for the final smithing upgrade. Supported upgrades carry craftsmanship and finishing forward.
+## The Charcoal Hearth
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forges.webp" alt="Pouring steel and netherite in the two alloy forges" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/charcoal-hearth.webp" alt="Two bronze ingots heat up as the bellows blow across the coals" width="864">
 </p>
 
-## At the Jeweler’s Bench
+Make **Wooden Tongs** from three sticks. For your first batch of bronze, combine three copper ingots and one tin ingot, then smelt the blend in a furnace.
 
-Start with lapis while you learn the wheel. Diamonds leave less room for error. Place a gem on the wheel and press **Space** to start cutting. Before or between passes, press **I** to inspect it under the magnifying glass. Rotate with **A** or **D** and press **I** again to return.
+Lay the ingots on the grate, add fuel and press **Space** to work the bellows. The hearth also refines raw metal. When the metal glows, pick it up with tongs in either hand. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer.
 
-1. Hold **left click** and move sideways to keep the top pointer in green.
-2. Release when the lower pointer reaches cyan. The five diamonds show the stone’s quality. Four precise passes earn **5/5**.
-3. Add a bronze, iron, silver, gold or netherite ingot to the tray. Choose **R** for a ring or **N** for a necklace, cycle settings with **T**, then press **Space**. Take the finished piece from the leather pad.
+## The Alloy Forge
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cut-and-set.webp" alt="Steering a diamond against the wheel and setting it in gold" width="864">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forge.webp" alt="Iron and coal melt in the crucible and pour into a mold for two steel ingots" width="864">
 </p>
 
-Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free. The gem gives a bonus to armor, luck, mining speed, attack speed or knockback resistance. The metal adds its own bonus. Gem Cutting and Jewelry improve separately. **Inlaid** unlocks at Jewelry level 5 and **Masterwork** at 10.
+Mine iron with your bronze pickaxe. To make steel, put iron on one side of the forge and **coal or charcoal** on the other. Give the fire its own fuel and watch the crucible tip into the mold. For more bronze, the forge takes three copper ingots and one tin.
+
+Tin, bronze and steel each have a sword, four tools and a full armor set. Silver is available for compatible recipes. You can toggle tin and silver ore generation separately in the [configuration](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md).
+
+The hearth and both forges keep working while you’re away if the chunk stays active. Run out of fuel? Top it up and the batch picks up where it left off.
+
+## The Shaping Anvil
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" alt="Finding the steel sword pattern, laying out the hot ingots and hammering the blade into shape" width="864">
+</p>
+
+Press **F** to find a weapon, tool or armor pattern before the metal starts cooling. To save the pattern, insert a blank blueprint and press **B**. The steel sword shown here works with or without one.
+
+Lay two hot steel ingots above a stick and fit the hammer. With your cursor empty, press **Space** as each marker crosses the green band. Watch for double and triple strikes on harder metals.
+
+## The Quenching Trough
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" alt="A wooden pail fills the trough halfway, a bucket fills it completely and tongs lower the blade into the water" width="864">
+</p>
+
+Pour water straight into the trough. Craft a **Wooden Pail** with two wooden slabs and a plank. Each fill gives you one quench, and the pail lasts five uses. A **Water Bucket** fills an empty trough for two. Open the trough, add the hot workpiece and press **Space** to dip it. If it cools on the way, warm it at the hearth.
+
+## The Finishing Anvil
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/finishing-anvil.webp" alt="A whetstone passes over the steel sword and the tooltip reveals its Keen finish" width="864">
+</p>
+
+The blade is usable after quenching. For a sharper edge, add **Honing Compound** and time the final strikes. A Keen blade hits harder but wears out sooner. Tempering Compound gives you more durability instead.
+
+Accuracy, mastery and luck determine craftsmanship, from **Rough** to **Masterwork**. The grade can affect durability, weapon damage, handling, mining speed and protection. Changing the finish keeps that grade. Hold **Shift** to see who made the piece.
+
+## The Nether Alloy Forge
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/nether-alloy-forge.webp" alt="Gold and netherite scraps melt and the crucible tips to cast a netherite ingot" width="864">
+</p>
+
+Save an extra netherite scrap to build this forge. It handles bronze and steel too, but its hottest recipe takes **four scraps and four gold ingots** to cast one netherite ingot.
+
+### Taking steel to diamond and netherite
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="864">
+</p>
+
+Look for a **Diamond Upgrade Smithing Template** in structure chests. At a smithing table, combine it with steel gear and a diamond. For the last upgrade, use the Netherite Upgrade Smithing Template and your cast ingot. Supported gear keeps its craftsmanship, finish and maker’s mark.
+
+---
+
+## The Jeweler’s Bench
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-loupe.webp" alt="A diamond slides under the mounted magnifying glass and turns before the first cut" width="864">
+</p>
+
+Set a gem on the wheel. Press **I** to bring it under the glass, **A** or **D** to turn it and **I** to return. You can inspect the stone between passes without spending a cut. Start with lapis while you learn the wheel. Diamond leaves less room for error.
+
+### Cutting and polishing
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
+</p>
+
+Press **Space** to begin. Hold the **left mouse button** and move sideways to angle the dop stick. Keep the upper pointer in green. Lift when the lower pointer reaches cyan. Four precise passes earn **5/5**. A cloudy facet gets one more chance on the wheel.
+
+### Setting a ring
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="864">
+</p>
+
+Put bronze, iron, silver, gold or netherite in the tray. Choose **R** for a ring, cycle the settings with **T** and press **Space**. Watch the prongs close over the stone, then take the polished ring from the leather pad.
+
+### Setting a necklace
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
+</p>
+
+Choose **N** for a necklace. You start with **Solitaire**, unlock **Inlaid** at Jewelry level 5 and **Masterwork** at level 10. Gem Cutting and Jewelry improve separately. The setting changes the design. The stone’s grade and your choice of metal shape the bonuses.
+
+Wear both pieces together in their ring and necklace slots. Diamond adds armor and emerald adds luck. Lapis helps you mine faster, quartz speeds up attacks and amethyst helps you resist knockback.
+
+[Workshop guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md) · [Metals and progression](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/METALLURGY.md) · [Traits and finishes](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/MATERIALS_AND_TRAITS.md)
+
+---
 
 ## Installation and compatibility
 
