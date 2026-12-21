@@ -9,6 +9,8 @@ import com.pockyl.diegesis.api.Diegesis
 import com.pockyl.diegesis.api.state.*
 import com.pockyl.diegesis.api.station.*
 import net.minecraft.nbt.CompoundTag
+import com.bareminimumstudios.temperandtang.content.DopRules
+import com.bareminimumstudios.temperandtang.platform.intOrZero
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.player.Player
@@ -30,6 +32,10 @@ object JewelerStation {
                 .control("setting", ControlSpec.range(1f,10f,1f).locked())
                 .control("style", ControlSpec.range(0f,2f,0f).locked())
                 .control("kind", ControlSpec.range(0f,1f,0f).locked())
+                .control("pass",ControlSpec.range(0f,52f,0f).locked())
+                .control("steady",ControlSpec.range(0f,52f,0f).locked())
+                .control("depth_error",ControlSpec.range(-50f,50f,0f).locked())
+                .control("score",ControlSpec.range(-1f,100f,-1f).locked())
                 .output("result").build())
             .exclusive().openWhen { player, pos, state -> !player.isSpectator && TemperAndTang.config.enabled.get() && WorkshopBlock.ensureSpace(player.level(), pos, state, player) }
             .logic { Logic() }.register()
@@ -37,6 +43,53 @@ object JewelerStation {
 
     private class Logic : StationLogic {
         private var last = Long.MIN_VALUE
+        private class Contact(val owner:Player,val cut:Lapidary.Cut,var angle:Float,var sampled:Long,val level:Int) {
+            var tick=0
+            var clean=0
+            var released=false
+        }
+        private var contact:Contact?=null
+        private fun release(s:StationContext) {
+            contact=null
+            s.state().setControl("pass",0f)
+            s.state().setControl("steady",0f)
+        }
+        override fun onSlotChanged(s:StationContext,slot:SlotRef) {
+            if(!s.isClientSide && slot==stone) {
+                if(contact!=null)release(s)
+                s.state().setControl("score",-1f)
+            }
+        }
+        override fun tick(s:StationContext) {
+            if(s.isClientSide)return
+            val job=contact ?: return
+            val time=s.level().gameTime
+            if(time==job.sampled)return
+            val state=s.state()
+            val input=state.getItem(stone)
+            if(job.owner.isRemoved || job.owner.level() !== s.level() || !job.owner.isAlive || job.owner.isSpectator || !TemperAndTang.config.enabled.get() ||
+                input.count!=1 || Lapidary.read(input)!=job.cut || !state.getItem(finished).isEmpty) {
+                release(s)
+                return
+            }
+            job.sampled=time
+            if(job.tick>=DopRules.LEAD && DopRules.aligned(job.cut,job.tick.toFloat(),job.angle,job.level))job.clean++
+            job.tick++
+            state.setControl("pass",job.tick.toFloat())
+            state.setControl("steady",job.clean.toFloat())
+            if(!job.released && job.tick<DopRules.TOTAL)return
+            val count=job.tick-DopRules.LEAD
+            if(count<=1){release(s);return}
+            val delta=count-DopRules.depth(job.cut)
+            val percent=DopRules.percent(job.clean,count)
+            val next=job.cut.finishPass(percent,delta)
+            release(s)
+            state.setItem(stone,next.stack())
+            state.setControl("depth_error",delta.toFloat())
+            state.setControl("score",percent.toFloat())
+            if(next.done)state.setControl("cutting",mastery(job.owner,"cutting",next.grade).toFloat())
+            s.level().playSound(null,s.pos(),SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.5f,if(next.misses==job.cut.misses && !job.cut.correcting || next.misses<job.cut.misses)1.5f else .62f)
+        }
         private fun mastery(player: Player, skill: String, gain: Int = 0): Int {
             val prefix = "temperandtang.$skill."
             val tag = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
@@ -51,12 +104,17 @@ object JewelerStation {
         override fun onOpen(s: StationContext, player: Player) {
             WorkshopRecovery.opened(s, player)
             if (s.isClientSide) return
+            release(s)
+            s.state().setControl("score", -1f)
             for (skill in listOf("cutting", "setting"))
                 s.state().setControl(skill, mastery(player, skill).toFloat())
             s.state().setControl("style", 0f)
             s.state().setControl("kind", 0f)
         }
-        override fun onClose(s: StationContext, player: Player) = WorkshopRecovery.closed(s, player)
+        override fun onClose(s: StationContext, player: Player) {
+            if (!s.isClientSide && contact?.owner === player) release(s)
+            WorkshopRecovery.closed(s,player)
+        }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
             val state = s.state()
             if (s.isClientSide || player.isSpectator || !TemperAndTang.config.enabled.get() ||
@@ -65,10 +123,18 @@ object JewelerStation {
             if (stack.count != 1) return
             val cut = Lapidary.read(stack)
             val time = s.level().gameTime
+            val job=contact
+            if(job!=null) {
+                if (job.released || !data.contains("step")) return
+                if(action=="lift" && job.owner===player && job.cut==cut && data.intOrZero("step")==job.cut.step)job.released=true
+                if(action=="angle" && job.owner===player && job.cut==cut && data.contains("tilt") && data.intOrZero("step")==job.cut.step)
+                    job.angle=(data.intOrZero("tilt")*.1f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
+                return
+            }
             if (time == last) return
             last = time
             var sound = SoundEvents.AMETHYST_BLOCK_HIT
-            var pitch = 1.2f
+            val pitch = 1.2f
             if (cut?.done == true) {
                 val level = mastery(player, "setting")
                 val max = if (level >= 10) 2 else if (level >= 5) 1 else 0
@@ -96,15 +162,16 @@ object JewelerStation {
             } else {
                 val next = if (cut == null) {
                     if (action != "work") return
-                    Lapidary.Cut(Lapidary.raw(stack) ?: return, s.level().random.nextInt(8))
+                    Lapidary.Cut(Lapidary.raw(stack) ?: return, s.level().random.nextInt(8),grain=s.level().random.nextInt(32768))
                 } else {
                     val index = listOf("1","2","3","4").indexOf(action)
-                    if (index < 0) return
-                    pitch = if (index == cut.target) 1.5f else .6f
-                    cut.tap(index)
+                    if(index!=cut.target || !data.contains("step") || !data.contains("tilt") || data.intOrZero("step")!=cut.step)return
+                    val angle=(data.intOrZero("tilt")*.1f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
+                    contact=Contact(player,cut,angle,time,mastery(player,"cutting"))
+                    state.setControl("pass",1f)
+                    return
                 }
                 state.setItem(stone, next.stack())
-                if (next.done) state.setControl("cutting", mastery(player,"cutting",next.grade).toFloat())
             }
             s.level().playSound(null, s.pos(), sound, SoundSource.BLOCKS, .45f, pitch)
         }

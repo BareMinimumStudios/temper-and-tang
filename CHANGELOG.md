@@ -12,6 +12,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Watch the jeweler close Solitaire prongs, burnish an Inlaid bezel or engrave a Masterwork setting. Leaving before the setting is finished returns both materials.
 - Set gems in bronze, gold, silver, iron or netherite rings and necklaces. Unlock Inlaid at Jewelry level 5 and Masterwork at 10.
+- Steer the dop stick against a continuously spinning wheel. Each stone has its own cutting difficulty. Follow the angle and depth inlays, then polish out a cloudy facet if needed.
 - Cut amethyst, lapis, quartz, emeralds and diamonds at the two-block Jeweler's Bench.
 - Reforged gear keeps its original maker and records the latest smith in the expanded tooltip.
 - Track weapons, armor, tools and precision refining with `/temperandtang mastery`. Every five levels in a gear specialty count as one additional smithing level for matching quality rolls, capped at 20.

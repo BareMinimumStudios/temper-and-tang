@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
+import kotlin.math.abs
 
 internal object Lapidary {
     private val stones by lazy { mapOf(
@@ -24,19 +25,31 @@ internal object Lapidary {
     ) }
     private val stages = listOf("chip", "facet", "facet", "polish")
 
-    data class Cut(val stone: String, val seed: Int, val step: Int = 0, val misses: Int = 0) {
-        val done get() = step == stages.size
+    data class Cut(val stone: String, val seed: Int, val step: Int = 0, val misses: Int = 0,
+        val grain:Int=0, val flaws:Int=0, val perfect:Int=0, val repaired:Boolean=false) {
+        val correcting get() = step==stages.size && flaws>0 && !repaired
+        val done get() = step==stages.size && !correcting
         val target get() = (seed + step * (if (seed < 4) 1 else 3)) % 4
-        val grade get() = 5 - misses
-        fun tap(section: Int): Cut {
-            require(!done && section in 0..3)
-            return copy(step = step + 1, misses = misses + if (target == section) 0 else 1)
+        val grade get() = (1+step-misses).coerceAtMost(if(perfect==4)5 else 4)
+        fun finishPass(percent:Int,delta:Int):Cut {
+            require(!done)
+            val onTime=abs(delta)<=DopRules.band(this)
+            val excellent=onTime && percent>=95
+            if(correcting) {
+                val recover=if(excellent)1 else 0
+                return copy(misses=misses-recover,flaws=flaws-recover,repaired=true)
+            }
+            val ok=onTime && percent>=75
+            return copy(step=step+1,misses=misses+if(ok)0 else 1,
+                flaws=flaws+if(onTime && !ok)1 else 0,
+                perfect=perfect+if(excellent)1 else 0)
         }
 
         fun description(): Component {
             val name = Component.translatable("temperandtang.gem.$stone")
+            if (correcting) return Component.translatable("temperandtang.gem.correct", name)
             return if (done) Component.translatable("temperandtang.gem.finished", name, grade)
-            else Component.translatable("temperandtang.gem.${stages[step]}", name, target + 1)
+            else Component.translatable("temperandtang.gem.${stages[step]}", name)
         }
 
         fun stack(): ItemStack {
@@ -46,6 +59,10 @@ internal object Lapidary {
                 putInt("path", seed)
                 putInt("step", step)
                 putInt("misses", misses)
+                putInt("grain",grain)
+                putInt("flaws",flaws)
+                putInt("perfect",perfect)
+                putInt("repaired",if(repaired)1 else 0)
             }))
             result.set(DataComponents.ITEM_NAME, description())
             return result
@@ -55,9 +72,14 @@ internal object Lapidary {
     fun read(stack: ItemStack): Cut? {
         val data = stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: return null
         val cut = Cut(data.stringOrEmpty("stone"), data.intOrZero("path"),
-            data.intOrZero("step"), data.intOrZero("misses"))
+            data.intOrZero("step"), data.intOrZero("misses"),data.intOrZero("grain"),
+            data.intOrZero("flaws"),// Older stones had no precision counter. Preserve their successful passes.
+            if (data.contains("perfect")) data.intOrZero("perfect") else data.intOrZero("step") - data.intOrZero("misses"),
+            data.intOrZero("repaired") == 1)
         return cut.takeIf { it.stone in stones.values && it.seed in 0..7 &&
             it.step in 0..stages.size && it.misses in 0..it.step &&
+            it.flaws in 0..it.misses && it.perfect in 0..(it.step-it.misses) &&
+            it.grain in 0..32767 && (!it.repaired || it.step==4) &&
             (stack.item == TemperContent.item(if (it.done) "cut_${it.stone}" else "rough_${it.stone}") ||
                 !it.done && stack.item == TemperContent.item("rough_gem") ||
                 it.done && stack.item == TemperContent.item("cut_gem")) }

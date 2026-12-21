@@ -21,6 +21,7 @@ import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.content.Lapidary
+import com.bareminimumstudios.temperandtang.content.DopRules
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
@@ -251,7 +252,7 @@ object CraftVerification {
                 var stone = Lapidary.Cut("amethyst", path)
                 repeat(4) { step ->
                     check(Lapidary.read(stone.stack().copy()) == stone)
-                    stone = stone.tap((stone.target + if (step < errors) 1 else 0) % 4)
+                    stone = stone.finishPass(100, if (step < errors) 8 else 0)
                 }
                 for (gold in listOf(false, true)) {
                     val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", false, false)
@@ -260,6 +261,32 @@ object CraftVerification {
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
             }
         }
+        for (material in listOf("lapis", "quartz", "amethyst", "emerald", "diamond")) {
+            for (seed in 0..7) {
+                val raw = Lapidary.Cut(material, seed, grain = 32767)
+                var cut = raw
+                repeat(4) {
+                    val band = DopRules.band(cut)
+                    check(cut.finishPass(95, band).perfect == cut.perfect + 1)
+                    check(cut.finishPass(100, -band - 1).misses == cut.misses + 1)
+                    check(cut.finishPass(75, 0).misses == cut.misses)
+                    for (tick in DopRules.LEAD..DopRules.LEAD + DopRules.depth(cut)) {
+                        val target = DopRules.goal(cut, tick.toFloat())
+                        check(target in -DopRules.LIMIT..DopRules.LIMIT)
+                        check(DopRules.aligned(cut, tick.toFloat(), target, 1))
+                    }
+                    cut = cut.finishPass(if (it == 0) 74 else 100, 0)
+                }
+                check(cut.correcting && Lapidary.read(cut.stack()) == cut)
+                val missed = cut.finishPass(94, 0)
+                val repaired = cut.finishPass(95, 0)
+                check(missed.done && missed.flaws == 1)
+                check(repaired.done && repaired.flaws == 0 && repaired.grade == 4)
+                check(Lapidary.read(repaired.stack()) == repaired)
+                check(runCatching { repaired.finishPass(100, 0) }.isFailure)
+            }
+        }
+        TemperAndTang.logger.info("LAPIDARY_VERIFY_PASSED")
         val firstMark = Craftsmanship.apply(ItemStack(Items.IRON_SWORD), CraftRules.roll(.9, 7, .4), "First", "fixture")
         val nextMark = Craftsmanship.apply(firstMark, CraftRules.roll(.7, 3, .2), "Second", "reforge:fixture")
         val mark = Craftsmanship.data(nextMark)

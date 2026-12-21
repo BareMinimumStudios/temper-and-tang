@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.mixin
 
 import com.bareminimumstudios.temperandtang.client.PatternPicker
+import com.bareminimumstudios.temperandtang.client.JewelerView
 import com.pockyl.diegesis.impl.client.focus.FocusScreen
 import org.spongepowered.asm.mixin.Mixin
 import org.spongepowered.asm.mixin.injection.At
@@ -10,9 +11,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 /** Diegesis overlays block station keyboard callbacks. Capture input only for our own picker. */
 @Mixin(value=[FocusScreen::class],remap=false)
 abstract class PatternInputMixin {
+    @Inject(method=["mouseClicked(DDI)Z","method_25402(DDI)Z"],at=[At("HEAD")],cancellable=true,remap=false)
+    private fun dopDown(x:Double,y:Double,button:Int,cir:CallbackInfoReturnable<Boolean>) {
+        if(JewelerView.current?.press(button)==true)cir.returnValue=true
+    }
+
     @Inject(method=["mouseReleased(DDI)Z","method_25406(DDI)Z"],at=[At("HEAD")],cancellable=true,remap=false)
     private fun temperPatternRelease(x:Double,y:Double,button:Int,cir:CallbackInfoReturnable<Boolean>) {
-        if(PatternPicker.consumeRelease(button))cir.returnValue=true
+        if(JewelerView.current?.release(button)==true || PatternPicker.consumeRelease(button))cir.returnValue=true
     }
 
     // FocusScreen overrides Minecraft input methods: Mojmap on NeoForge, intermediary on Fabric.

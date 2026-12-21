@@ -1,45 +1,45 @@
 {
-  "camera":{
-    "position":[
+  "camera": {
+    "position": [
       18,
       42,
       -19
     ],
-    "target":[
+    "target": [
       18,
       14,
       7
     ],
-    "fov":51
+    "fov": 51
   },
-  "interface":{
-    "inventory_panel":true,
-    "show_counts":true,
-    "hide_player":true,
-    "shadows":false
+  "interface": {
+    "inventory_panel": true,
+    "show_counts": true,
+    "hide_player": true,
+    "shadows": false
   },
-  "nodes":[
+  "nodes": [
     {
-      "id":"stone",
-      "pos":[
+      "id": "stone",
+      "pos": [
         23,
         18.8,
         8
       ],
-      "tooltip":"temperandtang.jewel.stone",
-      "slot":{
-        "slot":"stone",
-        "size":5,
-        "display":"flat",
-        "idle_highlight":0.15
+      "tooltip": "temperandtang.jewel.stone",
+      "slot": {
+        "slot": "stone",
+        "size": 5,
+        "display": "flat",
+        "idle_highlight": 0.15
       },
-      "collider":{
-        "from":[
+      "collider": {
+        "from": [
           -3,
           -0.35,
           -3
         ],
-        "to":[
+        "to": [
           3,
           0.35,
           3
@@ -47,26 +47,26 @@
       }
     },
     {
-      "id":"metal",
-      "pos":[
+      "id": "metal",
+      "pos": [
         11,
         17.2,
         12.75
       ],
-      "tooltip":"temperandtang.jewel.ingot",
-      "slot":{
-        "slot":"metal",
-        "size":5,
-        "display":"flat",
-        "idle_highlight":0.15
+      "tooltip": "temperandtang.jewel.ingot",
+      "slot": {
+        "slot": "metal",
+        "size": 5,
+        "display": "flat",
+        "idle_highlight": 0.15
       },
-      "collider":{
-        "from":[
+      "collider": {
+        "from": [
           -3,
           -0.35,
           -3
         ],
-        "to":[
+        "to": [
           3,
           0.35,
           3
@@ -74,43 +74,43 @@
       }
     },
     {
-      "id":"result",
-      "pos":[
+      "id": "result",
+      "pos": [
         8.5,
         17.05,
         5
       ],
-      "tooltip":"temperandtang.jewel.result",
-      "output":{
-        "output":"result",
-        "size":6,
-        "display":"flat"
+      "tooltip": "temperandtang.jewel.result",
+      "output": {
+        "output": "result",
+        "size": 6,
+        "display": "flat"
       },
-      "collider":{
-        "from":[
+      "collider": {
+        "from": [
           -3,
           -0.35,
           -3
         ],
-        "to":[
+        "to": [
           3,
           0.35,
           3
         ]
       },
-      "hidden":true
+      "hidden": true
     },
     {
-      "id":"cutting_wheel",
-      "pos":[
+      "id": "cutting_wheel",
+      "pos": [
         16,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_wheel",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_wheel",
+        "anchor": [
           0,
           0,
           0
@@ -118,16 +118,16 @@
       }
     },
     {
-      "id":"bench_body",
-      "pos":[
+      "id": "bench_body",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_body",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_body",
+        "anchor": [
           0,
           0,
           0
@@ -135,166 +135,307 @@
       }
     },
     {
-      "id":"glass",
-      "pos":[
+      "id": "glass",
+      "pos": [
         10.5,
         21.375,
         13
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_glass",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_glass",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"wheel",
-      "pos":[
+      "id": "wheel",
+      "pos": [
         23,
         17,
         8
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_disc",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_disc",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"spindle",
-      "pos":[
+      "id": "spindle",
+      "pos": [
         33,
         13.25,
         7.5
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_spindle",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_spindle",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"tweezer0",
-      "pos":[
+      "id": "tweezer0",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_tweezer",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_tweezer",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"tweezer1",
-      "pos":[
+      "id": "tweezer1",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_tweezer",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_tweezer",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"bezel",
-      "pos":[
+      "id": "bezel",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false
+      "pickable": false
     },
     {
-      "id":"setter",
-      "pos":[
+      "id": "setter",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_setter",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_setter",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"cloth",
-      "pos":[
+      "id": "cloth",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_cloth",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_cloth",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":false
+        "emissive": false
       }
     },
     {
-      "id":"glint",
-      "pos":[
+      "id": "glint",
+      "pos": [
         0,
         0,
         0
       ],
-      "pickable":false,
-      "visual":{
-        "model":"temperandtang:diegesis/lapidary_glint",
-        "anchor":[
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_glint",
+        "anchor": [
           0,
           0,
           0
         ],
-        "emissive":true
+        "emissive": true
       }
+    },
+    {
+      "id": "angle_guide",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "pickable": false
+    },
+    {
+      "id": "dop",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_dop",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "grit0",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "grit1",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "grit2",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "grit3",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "grit4",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flicker",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "facet_shine",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/flat_glint",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": true
+      },
+      "hidden": true,
+      "pickable": false
     }
   ],
-  "inventory_drawer":{
-    "side":"bottom",
-    "style":"minimal",
-    "always_open":true,
-    "compact":true,
-    "margin":12,
-    "carry_size":3.5
+  "inventory_drawer": {
+    "side": "bottom",
+    "style": "minimal",
+    "always_open": true,
+    "compact": true,
+    "margin": 12,
+    "carry_size": 3.5
   },
-  "work_plane":17
+  "work_plane": 17
 }

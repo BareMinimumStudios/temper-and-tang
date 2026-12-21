@@ -43,7 +43,7 @@ A Wooden Pail supplies one quench. A Water Bucket supplies two. Once the blade h
 
 ## At the Jeweler's Bench
 
-Leave room for both halves of the bench. Put a gem on the wheel and an ingot in the tray. Press Space to examine the stone, then follow the cutting prompts. Choose a ring (R) or necklace (N) and cycle available settings with T. Press Space to set the stone and take the piece from the leather pad.
+Leave room for both halves of the bench. Put a gem on the wheel and an ingot in the tray. Press Space to examine the stone, then hold left click and move the mouse sideways to keep the upper pointer in green. Release when the lower pointer reaches cyan. Four precise passes earn 5/5. You can polish out one cloudy facet, but a corrective pass cannot earn a perfect cut. Choose a ring (R) or necklace (N) and cycle available settings with T. Press Space to set the stone and take the piece from the leather pad.
 
 Gem Cutting and Jewelry improve separately. Jewelry unlocks Inlaid at level 5 and Masterwork at level 10. Equip the finished piece in your offhand for its bonus.
 

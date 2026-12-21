@@ -5,6 +5,8 @@ import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.pockyl.diegesis.api.client.StationBehavior
 import com.pockyl.diegesis.api.client.StationView
 import net.minecraft.ChatFormatting
+import com.bareminimumstudios.temperandtang.content.DopRules
+import kotlin.math.roundToInt
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -14,6 +16,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 internal class JewelerView : StationBehavior {
+    private val faceting=Faceting()
     private var previous: Component? = null
     private var animation: JewelrySetting? = null
     private var start = 0.0
@@ -21,6 +24,7 @@ internal class JewelerView : StationBehavior {
     private var rotation = 0f
     private var lastStroke = Double.NEGATIVE_INFINITY
     private var lastFrame = 0.0
+    private var wheelFocus=0.0
     private val now get() = System.nanoTime() / 1e9
 
     override fun onOpen(view: StationView) {
@@ -32,20 +36,65 @@ internal class JewelerView : StationBehavior {
                 animation?.let { it.draw(pose.last(), buffers.jewelryBuffer(it.texture), light) }
             }
         }
+        wheelFocus=0.0
         lastFrame = now
+        held = null
+        lastSent = Int.MIN_VALUE
+        faceting.update(null, now)
+        faceting.open(view)
+        current=this
+        station=view
     }
 
     override fun onClose(view: StationView) {
-        animation = null
-        previous = null
+        if(current===this)current=null
+        held=null
+        station=null
+        animation=null
+        previous=null
         finish = Double.NEGATIVE_INFINITY
         lastStroke = finish
         view.moveCamera(0f, 0f, 0f)
     }
 
-    override fun onItemClick(view: StationView, id: String, stack: ItemStack, button: Int, shift: Boolean) = busy
-    override fun onInventoryShiftClick(view: StationView, slot: Int, stack: ItemStack) = busy
+    override fun onItemClick(view: StationView, id: String, stack: ItemStack, button: Int, shift: Boolean) = busy || view.state().getControl("pass")>0f
+    override fun onInventoryShiftClick(view: StationView, slot: Int, stack: ItemStack) = busy || view.state().getControl("pass")>0f
 
+    companion object {
+        var current: JewelerView? = null
+            private set
+    }
+    private var station:StationView?=null
+    private var held:Lapidary.Cut?=null
+    fun press(button:Int):Boolean {
+        val v=station?:return false
+        if(button!=0 || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
+        val cut=Lapidary.read(v.state().getItem(JewelerStation.stone))?:return false
+        if(cut.done)return false
+        if(held==null && v.state().getControl("pass")==0f && now-lastStroke>.4) {
+            held=cut
+            lastStroke=now
+            v.sendAction((cut.target+1).toString(),tilt(cut))
+        }
+        return true
+    }
+    fun release(button:Int):Boolean {
+        if(button!=0)return false
+        val cut=held?:return false
+        held=null
+        station?.sendAction("lift",tilt(cut))
+        return true
+    }
+    private fun angle():Float {
+        val mc=Minecraft.getInstance()
+        val x=mc.mouseHandler.xpos()/mc.window.screenWidth.coerceAtLeast(1)
+        return ((x.toFloat()-.5f)*120f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
+    }
+    private fun tilt(c:Lapidary.Cut)=CompoundTag().also {
+        it.putInt("step",c.step)
+        it.putInt("tilt",(angle()*10).roundToInt())
+    }
+    private var lastSent=Int.MIN_VALUE
     private val busy get() = animation != null && !finish.isFinite()
 
     override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
@@ -59,7 +108,6 @@ internal class JewelerView : StationBehavior {
             'R'.code -> "ring"
             'N'.code -> "necklace"
             'T'.code -> "style"
-            in '1'.code..'4'.code -> (keyCode - '0'.code).toString()
             else -> return false
         }
         val cut = Lapidary.read(state.getItem(JewelerStation.stone))
@@ -74,7 +122,9 @@ internal class JewelerView : StationBehavior {
                 return true
             }
         }
-        if (cut != null && !cut.done && action.length == 1) lastStroke = now
+        if(cut!=null && !cut.done) {
+            return true
+        }
         view.sendAction(action, CompoundTag())
         return true
     }
@@ -85,6 +135,14 @@ internal class JewelerView : StationBehavior {
         val ready = !state.getOutput("result").isEmpty
         val stack = state.getItem(JewelerStation.stone)
         val cut = Lapidary.read(stack)
+        if (cut != held) held = null
+        faceting.update(cut,now)
+        val contact=state.getControl("pass")>0f
+        if(contact && cut!=null && held == cut && !cut.done){
+            val value=(angle()*10).roundToInt()
+            if(lastSent!=value)view.sendAction("angle",tilt(cut))
+            lastSent=value
+        }else lastSent=Int.MIN_VALUE
         val ring = state.getControl("kind") == 0f
         val tier = state.getControl("style").toInt()
         val metal = Lapidary.metal(state.getItem(JewelerStation.ingot))
@@ -111,10 +169,40 @@ internal class JewelerView : StationBehavior {
             metal == null -> "metal"
             else -> "set"
         }
-        val caption = if (busy) Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.GOLD)
+        val caption = if(cut!=null && !cut.done && !ready) {
+            val stage=when(cut.step){0->"Chip";3->"Polish";4->"Correct";else->"Facet"}
+            val score=state.getControl("score").toInt()
+            val diff=state.getControl("depth_error").toInt()
+            val margin=DopRules.band(cut.copy(step=(cut.step-1).coerceAtLeast(0)))
+            val feedback=when {
+                diff < -margin ->"Early"
+                diff > margin ->"Overground"
+                score<75 ->"Cloudy"
+                score<95 ->"Clean"
+                else->"Precise"
+            }
+            val primary=if(contact)"Track green  •  Lift in cyan" else "Hold left click  •  Steer"
+            Component.literal("$stage  ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(primary).withStyle(ChatFormatting.WHITE))
+                .append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
+                .apply {
+                    if(cut.correcting)append(Component.literal("\nPolish out one flaw  •  95%").withStyle(ChatFormatting.YELLOW))
+                    else if(!contact && cut.step>0 && score >= 0)append(Component.literal("\n$feedback  $score%").withStyle(if(score>=75 && kotlin.math.abs(diff)<=margin)ChatFormatting.GREEN else ChatFormatting.YELLOW))
+                }
+        } else if (busy) Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.GOLD)
         else Component.translatable("temperandtang.jewel.level", state.getControl("cutting").toInt(),
             state.getControl("setting").toInt(), "$style $kind").withStyle(ChatFormatting.GOLD)
             .append("\n").append(Component.translatable("temperandtang.jewel.$hint", stack.hoverName).withStyle(ChatFormatting.WHITE))
+        if (!busy && !ready && cut!=null && metal==null && cut.done) {
+            val score=cut.grade
+            caption.append("\n").append(Component.literal("Cut quality ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("$score/5").withStyle(if(score==5) ChatFormatting.AQUA else ChatFormatting.YELLOW))
+            if(cut.step>0)caption.append(Component.literal(when {
+                cut.repaired && cut.flaws == 0 -> "  •  Polished"
+                cut.repaired->"  •  Cloudy facet"
+                else->"  •  ${cut.perfect}/4 precise"
+            }).withStyle(ChatFormatting.GRAY))
+        }
         if (previous != caption) {
             view.showCaption(caption, 0f)
             previous = caption
@@ -126,7 +214,7 @@ internal class JewelerView : StationBehavior {
         val t = now
         val delta = (t - lastFrame).coerceIn(0.0, .1)
         lastFrame = t
-        rotation = (rotation + 210f * delta.toFloat() * ease(1 - (t - lastStroke) / .72)) % 360f
+        rotation=(rotation+119f*delta.toFloat())%360f
         view.node("wheel").ifPresent { it.rotateTo(0f, rotation * 2, 0f, 0f) }
         view.node("spindle").ifPresent { it.rotateTo(-rotation, 0f, 0f, 0f) }
         view.node("result").ifPresent { it.rotateTo(0f, 8.4f, 0f, 0f) }
@@ -135,16 +223,22 @@ internal class JewelerView : StationBehavior {
         val age = if (busy) (t - start).toFloat() else 0f
         val bench = if (busy) ease(age / .8) else ease(1.75 - (t - finish) / .93)
         val focus = if (busy) ease((age - 1.48) / 1.12) else bench
-        view.moveCamera(-8 * bench - 1.5f * focus, -4 * bench - 11 * focus, 4 * bench + 11 * focus)
+        val atLap = faceting.atWheel(t) && !busy && !ready
+        wheelFocus=(wheelFocus + delta * (if(atLap) 1.38 else -1.55)).coerceIn(0.0,1.0)
+        val lap=ease(wheelFocus)
+        view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap,
+            -4 * bench - 11 * focus - 12.3f*lap, 4 * bench + 11 * focus + 15.65f*lap)
         val pick = ease((age - 1.28) / 1.24)
         val x = 23f + ((piece?.seatX ?: 23f) - 23f) * pick
         val y = 18.8f - 1.46f * pick + 10.8f * pick * (1 - pick)
         val z = 8f + ((piece?.seatZ ?: 8f) - 8f) * pick
         view.node("stone").ifPresent {
+            it.setEnabled(!atLap && wheelFocus<.1)
             it.setVisible(!ready && age < 2.48f)
             it.moveTo(x - 23f, y - 18.8f, z - 8f, 0f)
             it.scaleTo(1f - .42f * pick, 0f)
         }
+        faceting.frame(view,t,busy || ready,angle(),delta.toFloat())
         view.node("metal").ifPresent { it.setVisible(!ready && !busy) }
         view.node("bezel").ifPresent { it.setVisible(piece != null && (busy || ready)) }
         for (i in 0..1) {
