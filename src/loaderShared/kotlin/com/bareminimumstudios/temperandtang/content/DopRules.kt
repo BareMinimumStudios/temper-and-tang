@@ -8,10 +8,10 @@ internal object DopRules {
     const val TOTAL=52
     const val LIMIT=38f
     private fun hardness(c:Lapidary.Cut)=when(c.stone) {
-        "lapis"->0
-        "quartz"->1
-        "amethyst"->2
-        "emerald"->3
+        "lapis", "amber" -> 0
+        "quartz", "nacre" -> 1
+        "amethyst", "coral" -> 2
+        "emerald", "prismarine" -> 3
         else->4
     }
     fun depth(c:Lapidary.Cut)=31+2*hardness(c)-c.step*2+(c.seed%3-1)*2

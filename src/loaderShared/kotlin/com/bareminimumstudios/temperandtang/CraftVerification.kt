@@ -188,7 +188,7 @@ object CraftVerification {
         pending.close()
         pending.close()
         check(pending.count(product.item) == 1 && pending.count(saved.item) == 0 && pending.count(Items.GOLD_INGOT) == 0)
-        for (stone in listOf("amethyst", "emerald", "lapis", "quartz", "diamond")) {
+        for (stone in Lapidary.names) {
             for (metal in Lapidary.metals) for (style in Lapidary.styles) for (kind in listOf("ring", "necklace")) {
                 val perfect = finished.copy(stone = stone)
                 fun stats(piece: Lapidary.Cut, master: Boolean) =
@@ -210,7 +210,7 @@ object CraftVerification {
                 }
             }
         }
-        TemperAndTang.logger.info("JEWELRY_VERIFY_PASSED: 150 designs, mastery, isolated users, cancellation, save and recovery")
+        TemperAndTang.logger.info("JEWELRY_VERIFY_PASSED: 300 designs, mastery, isolated users, cancellation, save and recovery")
     }
 
 
@@ -332,7 +332,19 @@ object CraftVerification {
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
             }
         }
-        for (material in listOf("lapis", "quartz", "amethyst", "emerald", "diamond")) {
+        check(Lapidary.names.size == 10)
+        check(Lapidary.inputs.size in 9..10 && Lapidary.names - Lapidary.inputs.keys == setOf("amber") - Lapidary.inputs.keys)
+        for ((name, rawItem) in Lapidary.inputs) {
+            val rawStack = ItemStack(rawItem)
+            check(Lapidary.raw(rawStack) == name)
+            rawStack.set(DataComponents.CUSTOM_NAME, Component.literal("Protected"))
+            check(Lapidary.raw(rawStack) == null)
+        }
+        check(Lapidary.raw(ItemStack(Items.FIRE_CORAL)) == null)
+        check(Lapidary.raw(ItemStack(Items.DEAD_FIRE_CORAL)) == "coral")
+        check(("amber" in Lapidary.inputs) == ("solitaire_gold_amber_ring" in TemperContent.creativeIds))
+        TemperAndTang.logger.info("Lapidary inputs: {}", Lapidary.inputs.keys)
+        for (material in Lapidary.names) {
             for (seed in 0..7) {
                 val raw = Lapidary.Cut(material, seed, grain = 32767)
                 var cut = raw

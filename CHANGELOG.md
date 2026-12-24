@@ -12,12 +12,14 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Press G at a workstation to open the Smith's Handbook. Browse ingredients, pin a recipe or drag the spine. F opens pattern search directly at the shaping anvil.
 - The hearth and alloy forges show the server's refining and alloy recipes.
+- Cut ender pearl, prismarine, nacre, coral and amber at the bench. The handbook lists amber when resin clumps are available. All five support every band, setting and necklace.
 - Turn the stone under the lens to read the next pass. The wheel shows your starting angle.
 - Reduced workstation motion keeps automatic close-ups off. The option is local to each player.
 - Root & Remedy pressed oil can replace clay in tempering compound.
 
 ### Changed
 
+- Retouched the ten cut stones, workshop supplies, blueprints and tin, bronze and steel gear. The creative tab skips unfinished stone placeholders.
 - Anvils show the last strike and running accuracy. Finished grades use the same colors as equipment tooltips.
 - The hearth and forges identify the current process. The trough reports the remaining quenches and the finishing anvil shows the XP cost before work begins.
 - A 95% run guarantees at least Superior. Masterwork requires at least 92% accuracy. Better timing earns more experience, especially on new pieces.

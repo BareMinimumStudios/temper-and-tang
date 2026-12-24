@@ -49,7 +49,7 @@ def artifacts():
             if loader is None: continue
             for kind in ("ring", "necklace"):
                 ids = json.loads(z.read(f"data/temperandtang/tags/item/{kind}s.json"))["values"]
-                assert len(set(ids)) == 75 and all(name.endswith("_" + kind) for name in ids)
+                assert len(ids) == len(set(ids)) == 150 and all(name.endswith("_" + kind) for name in ids)
             main_class = z.read("com/bareminimumstudios/temperandtang/TemperAndTang.class")
             assert int.from_bytes(main_class[6:8], "big") == TARGET_JAVA + 44, p.name
             assert loader not in found, f"Multiple {loader} distributions: clean the build directory"

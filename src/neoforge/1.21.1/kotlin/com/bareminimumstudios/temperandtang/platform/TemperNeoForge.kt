@@ -89,7 +89,7 @@ class TemperNeoForge(bus: IEventBus) {
         items.register(bus)
         bus.addListener { event: FMLCommonSetupEvent -> event.enqueueWork { TemperAndTang.initialize { ModList.get().isLoaded(it) } } }
         bus.addListener { event: BuildCreativeModeTabContentsEvent ->
-            (TemperContent.blocks.keys+TemperContent.items.keys).filter {it!="unrefined_netherite_alloy"}.map(TemperContent::item).filter {WorkshopCatalog.tab(it)==event.tabKey}.forEach {event.accept(it)}
+            TemperContent.creativeIds.map(TemperContent::item).filter {WorkshopCatalog.tab(it)==event.tabKey}.forEach {event.accept(it)}
         }
     }
 }

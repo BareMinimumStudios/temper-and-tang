@@ -103,6 +103,8 @@ Look for a **Diamond Upgrade Smithing Template** in structure chests. At a smith
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-loupe.webp" alt="Turn the diamond under the lens to read its grain before the first pass" width="864">
 </p>
 
+Start with lapis, quartz, amethyst, emerald or diamond. The same wheel cuts ender pearls and prismarine shards, polishes nautilus shells into nacre and shapes dried fire coral. If your world has resin clumps, you can polish one into amber.
+
 Set a gem on the wheel. Press **I** to bring it under the glass, **A** or **D** to turn it and **I** to return. Turn to the indicated facet to see where to start and end your next pass. Inspection costs nothing. If a facet goes cloudy, you get one chance to polish that face again. Start with lapis while you learn the wheel. Diamond leaves less room for error.
 
 ### Cutting and polishing
@@ -129,7 +131,7 @@ Put bronze, iron, silver, gold or netherite in the tray. Choose **R** for a ring
 
 Choose **N** for a necklace. You start with **Solitaire**, unlock **Inlaid** at Jewelry level 5 and **Masterwork** at level 10. Gem Cutting and Jewelry improve separately. Solitaire adds 4% to the gem bonus. Inlaid adds 4% to the metal bonus. Masterwork adds 2.5% to each. A master cutter’s touch stays with the stone even if another player sets it.
 
-Wear both pieces together in their ring and necklace slots. Diamond adds armor and emerald adds luck. Lapis helps you mine faster, quartz speeds up attacks and amethyst helps you resist knockback.
+Wear both pieces together in their ring and necklace slots. Diamond adds armor and emerald adds luck. Lapis helps you mine faster, quartz speeds up attacks and amethyst helps you resist knockback. Ender pearl lets you fall a little farther safely. Prismarine helps you move underwater and nacre helps you hold your breath. Coral adds health and amber adds movement speed.
 
 [Workshop guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md) · [Metals and progression](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/METALLURGY.md) · [Traits and finishes](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/MATERIALS_AND_TRAITS.md)
 

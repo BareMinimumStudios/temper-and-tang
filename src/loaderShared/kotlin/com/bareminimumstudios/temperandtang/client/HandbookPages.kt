@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
@@ -86,9 +87,14 @@ internal object HandbookPages {
                     phrase("book.finish", TemperAndTang.config.experienceLevels.get()))
             }
             "lapidary_bench" -> {
-                val gems = mapOf("amethyst" to Items.AMETHYST_SHARD, "emerald" to Items.EMERALD,
-                    "lapis" to Items.LAPIS_LAZULI, "quartz" to Items.QUARTZ, "diamond" to Items.DIAMOND)
-                for ((gem, raw) in gems) page(gem, item("cut_$gem"), listOf(raw), phrase("book.stone"), phrase("book.gem.$gem"))
+                val gems = Lapidary.inputs
+                for ((gem, raw) in gems) {
+                    val hint = when (gem) {
+                        "coral", "amber", "nacre" -> phrase("book.prepare.$gem")
+                        else -> phrase("book.stone")
+                    }
+                    page(gem, item("cut_$gem"), listOf(raw), hint, phrase("book.gem.$gem"))
+                }
                 val metals = mapOf("bronze" to item("bronze_ingot"), "iron" to Items.IRON_INGOT,
                     "gold" to Items.GOLD_INGOT, "silver" to item("silver_ingot"), "netherite" to Items.NETHERITE_INGOT)
                 for ((style, level) in listOf("solitaire" to 1, "inlaid" to 5, "masterwork" to 10))

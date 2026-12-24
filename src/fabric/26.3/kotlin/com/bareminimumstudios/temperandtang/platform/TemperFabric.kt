@@ -50,7 +50,7 @@ object TemperFabric : ModInitializer {
         TemperContent.items.forEach { (name, factory) -> Registry.register(BuiltInRegistries.ITEM, TemperAndTang.id(name), factory()) }
         for(tab in listOf(CreativeModeTabs.INGREDIENTS,CreativeModeTabs.TOOLS_AND_UTILITIES,CreativeModeTabs.COMBAT,CreativeModeTabs.FUNCTIONAL_BLOCKS,CreativeModeTabs.BUILDING_BLOCKS))
             CreativeModeTabEvents.modifyOutputEvent(tab).register {entries ->
-                (TemperContent.blocks.keys+TemperContent.items.keys).filter {it!="unrefined_netherite_alloy"}.map(TemperContent::item).filter {WorkshopCatalog.tab(it)==tab}.forEach {entries.accept(it)}
+                TemperContent.creativeIds.map(TemperContent::item).filter {WorkshopCatalog.tab(it)==tab}.forEach {entries.accept(it)}
             }
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
             ResourceKey.create(Registries.PLACED_FEATURE, TemperAndTang.id("tin_ore")))

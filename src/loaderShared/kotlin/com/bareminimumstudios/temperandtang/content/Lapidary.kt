@@ -4,6 +4,7 @@ import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.itemById
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.TagKey
 import net.minecraft.core.Holder
@@ -22,10 +23,19 @@ import kotlin.math.abs
 internal data class JewelStat(val attribute: Holder<Attribute>, val modifier: AttributeModifier)
 
 internal object Lapidary {
-    private val stones by lazy { mapOf(
-        Items.AMETHYST_SHARD to "amethyst", Items.EMERALD to "emerald",
-        Items.LAPIS_LAZULI to "lapis", Items.QUARTZ to "quartz", Items.DIAMOND to "diamond"
-    ) }
+    // Resolve inputs after registration. Older worlds can still load amber without a resin provider.
+    private val sources = linkedMapOf(
+        "amethyst" to "amethyst_shard", "emerald" to "emerald", "lapis" to "lapis_lazuli",
+        "quartz" to "quartz", "diamond" to "diamond", "ender_pearl" to "ender_pearl",
+        "prismarine" to "prismarine_shard", "nacre" to "nautilus_shell",
+        "coral" to "dead_fire_coral", "amber" to "resin_clump"
+    )
+    val names get() = sources.keys
+    val inputs by lazy {
+        sources.mapValues { (_, path) -> itemById(ResourceLocation.fromNamespaceAndPath("minecraft", path)) }
+            .filterValues { it != Items.AIR }
+    }
+    private val stones by lazy { inputs.entries.associate { (stone, item) -> item to stone } }
     private val stages = listOf("chip", "facet", "facet", "polish")
 
     data class Cut(val stone: String, val seed: Int, val step: Int = 0, val misses: Int = 0,
@@ -89,7 +99,7 @@ internal object Lapidary {
             if (data.contains("perfect")) data.intOrZero("perfect") else data.intOrZero("step") - data.intOrZero("misses"),
             data.intOrZero("repaired") == 1, data.intOrZero("cloudyFace") - 1,
             data.intOrZero("masterCut") == 1)
-        return cut.takeIf { it.stone in stones.values && it.seed in 0..7 &&
+        return cut.takeIf { it.stone in names && it.seed in 0..7 &&
             it.step in 0..stages.size && it.misses in 0..it.step &&
             it.cloudyFace in -1..3 && (it.cloudyFace == -1 || it.flaws > 0) &&
             (!it.masterCut || it.done) && it.flaws in 0..it.misses && it.perfect in 0..(it.step-it.misses) &&
@@ -101,7 +111,6 @@ internal object Lapidary {
 
     val metals = listOf("bronze", "gold", "silver", "iron", "netherite")
     val styles = listOf("solitaire", "inlaid", "masterwork")
-    private val names = listOf("amethyst", "emerald", "lapis", "quartz", "diamond")
     val ids = buildList {
         for (stone in names) {
             add("cut_$stone")
@@ -137,18 +146,28 @@ internal object Lapidary {
             "emerald" -> Attributes.LUCK
             "lapis" -> Attributes.BLOCK_BREAK_SPEED
             "quartz" -> Attributes.ATTACK_SPEED
-            else -> Attributes.KNOCKBACK_RESISTANCE
+            "amethyst" -> Attributes.KNOCKBACK_RESISTANCE
+            "ender_pearl" -> Attributes.SAFE_FALL_DISTANCE
+            "prismarine" -> Attributes.WATER_MOVEMENT_EFFICIENCY
+            "nacre" -> Attributes.OXYGEN_BONUS
+            "coral" -> Attributes.MAX_HEALTH
+            "amber" -> Attributes.MOVEMENT_SPEED
+            else -> error("Unknown stone: ${cut.stone}")
         }
         val amount = when (cut.stone) {
             "diamond", "emerald" -> .2
             "lapis" -> .02
+            "ender_pearl", "coral" -> .2
+            "prismarine" -> .05
+            "nacre" -> .1
+            "amber" -> .005
             else -> .01
         } * cut.grade * (if (cut.masterCut) 1.05 else 1.0) * when (style) {
             "solitaire" -> 1.04
             "masterwork" -> 1.025
             else -> 1.0
         }
-        val operation = if (cut.stone == "quartz" || cut.stone == "lapis")
+        val operation = if (cut.stone == "quartz" || cut.stone == "lapis" || cut.stone == "amber")
             AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
         val bonus = when (metal) {
             "gold" -> Attributes.LUCK

@@ -138,7 +138,7 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 <img src="images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
 </p>
 
-Place an amethyst shard, emerald, lapis, quartz or diamond on the wheel. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
+Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 
@@ -161,6 +161,11 @@ Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses w
 | Lapis | 2% mining speed |
 | Quartz | 1% attack speed |
 | Amethyst | 1% knockback resistance |
+| Ender pearl | 0.2 blocks of safe fall distance |
+| Prismarine | 0.05 water movement efficiency |
+| Nacre | 0.1 oxygen bonus |
+| Coral | 0.2 health |
+| Amber | 0.5% movement speed |
 
 Bronze adds 2% mining speed, iron adds 2% knockback resistance, silver adds 0.5 armor, gold adds 0.5 luck and netherite adds 0.5 toughness. At level 10, Gem Cutting increases the gem contribution by 5% and Jewelry increases the metal contribution by 5%. A level 10 cutter leaves that bonus on the stone when the final pass is complete. Solitaire favors the gem (+4%), Inlaid favors the metal (+4%, Jewelry 5) and Masterwork improves both (+2.5% each, Jewelry 10). These percentages multiply the contribution from that part of the piece. A Masterwork setting can hold a stone of any quality.
 

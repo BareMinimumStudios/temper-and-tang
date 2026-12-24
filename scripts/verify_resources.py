@@ -149,11 +149,25 @@ for node in bench["nodes"]:
         model = node["visual"]["model"].removeprefix("temperandtang:")
         assert (assets / f"models/{model}.json").exists(), model
 
+stones = ("amethyst", "lapis", "quartz", "emerald", "diamond", "ender_pearl", "prismarine", "nacre", "coral", "amber")
+def check_sprite(name):
+    path = assets / "textures/item" / f"{name}.png"
+    assert path.read_bytes()[16:24] == (16).to_bytes(4, "big") * 2, path
+    model = json.loads((assets / f"models/item/{name}.json").read_text(encoding="utf-8"))
+    assert model["textures"]["layer0"] == f"temperandtang:item/{name}", name
+    assert "item.temperandtang." + name in translations, name
+
+for gem in stones:
+    check_sprite("cut_" + gem)
+    assert "temperandtang.gem." + gem in translations
+    assert "temperandtang.book.gem." + gem in translations
+    assert (assets / f"models/item/rough_{gem}.json").exists()
+assert "minecraft:block/dead_fire_coral" in (assets / "models/item/rough_coral.json").read_text(encoding="utf-8")
+
 # The animated band samples the pixels of the same 16x16 item the server grants.
 for style in ("solitaire", "inlaid", "masterwork"):
     for metal in ("bronze", "gold", "silver", "iron", "netherite"):
-        for gem in ("amethyst", "lapis", "quartz", "emerald", "diamond"):
+        for gem in stones:
             for kind in ("ring", "necklace"):
-                path = assets / "textures/item" / f"{style}_{metal}_{gem}_{kind}.png"
-                assert path.read_bytes()[16:24] == (16).to_bytes(4, "big") * 2, path
-print("Verified jeweler tools, scene bindings and all 150 jewelry sprite sizes.")
+                check_sprite(f"{style}_{metal}_{gem}_{kind}")
+print("Verified jeweler tools, scene bindings and all 300 jewelry sprite sizes.")
