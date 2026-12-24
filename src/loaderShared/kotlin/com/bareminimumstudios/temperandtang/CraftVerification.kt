@@ -102,6 +102,14 @@ object CraftVerification {
         fun press(key:String,custom:Boolean=true,data:CompoundTag=CompoundTag()) {ActionHandler.apply(context,logic,player,if(custom)StationAction.Custom(key,data)else StationAction.Press(key))}
         fun tick()=logic.tick(context)
         fun take()=logic.takeOutput(context,player,"result")
+        fun rejectGuest(guest: Fixture, action: String) {
+            check(guest.player !in context.users())
+            val sparksBefore = sparks
+            val progress = state.getControl("progress")
+            logic.onButton(context, guest.player, action)
+            check(progress == state.getControl("progress") && sparksBefore == sparks) { "A guest advanced the station" }
+            check(logic.takeOutput(context, guest.player, "result").isEmpty) { "A guest collected the output" }
+        }
         fun close() {logic.onClose(context,player);ActionHandler.returnItems(context,logic,player,true)}
         fun count(item:Item)=player.inventory.storageItems().filter {it.item==item}.sumOf {it.count}
         fun aim()=state.getControl("target")==0f
@@ -413,12 +421,15 @@ object CraftVerification {
         jobs[key]=Job(source,listOf(f,p)) {
             check(source.level.gameTime-start<1800) {"Finishing scenario timed out"}
             if(phase==0 && f.aim()) {
+                f.rejectGuest(p, "strike")
                 val before=f.state.getControl("progress")
                 f.press("strike");f.press("strike",false)
                 check(f.state.getControl("progress")==before+1) {"Finishing spam bypass"}
                 if(!f.state.getOutput("result").isEmpty) {
                     check(f.take().isEmpty && f.state.getItem(F.MATERIAL).count==2 && f.state.getItem(F.HAMMER).damageValue==0)
                     f.player.experienceLevel=TemperAndTang.config.experienceLevels.get()+3
+                    f.rejectGuest(p, "strike")
+                    check(p.player.experienceLevel == 10 && f.state.getItem(F.MATERIAL).count == 2)
                     val result=f.take();check(!result.isEmpty && f.player.experienceLevel==3 && f.take().isEmpty)
                     check(f.state.getItem(F.HAMMER).damageValue==TemperAndTang.config.requiredStrikes.get())
                     check(f.sparks==TemperAndTang.config.requiredStrikes.get())
@@ -543,17 +554,23 @@ object CraftVerification {
             check(level.gameTime-start<4000) {"Thermal scenario timed out phase $phase"}
             when(phase) {
                 0->if(!hearth.state.getOutput("result").isEmpty) {
+                    hearth.rejectGuest(shaper, "heat")
                     val hot=hearth.take();check(hot.count==8 && ThermalState.hot(hot,level) && hearth.take().isEmpty)
                     plan.ghosts.forEachIndexed {i,it->shaper.put(T.grid(i),it)};shaper.put(T.HAMMER,ItemStack(hammer));shaper.press("strike");check(shaper.state.getControl("progress")==0f)
                     prepare(shaper);phase=1
                 }
-                1->if(shaper.aim()) {shaper.press("strike");phase=11}
+                1->if(shaper.aim()) {
+                    shaper.rejectGuest(hearth, "strike")
+                    shaper.press("strike")
+                    phase=11
+                }
                 11->if(shaper.state.getControl("misses")>=1f) {check(shaper.state.getControl("progress")==1f);phase=2}
                 2->if(shaper.aim()) {
                     val before=shaper.state.getControl("progress");shaper.press("strike",false);shaper.press("strike")
                     check(shaper.state.getControl("progress")==before+1) {"Shaping spam bypass"}
                     if(!shaper.state.getOutput("result").isEmpty) {
                         val xp=SmithingProgress.get(source.server).xp(shaper.player.uuid)
+                        shaper.rejectGuest(hearth, "strike")
                         shaped=shaper.take();check(ThermalState.blank(shaped) && shaper.take().isEmpty)
                         check(SmithingProgress.get(source.server).xp(shaper.player.uuid)==xp && xp>0)
                         val contents=decodeStack(level.registryAccess(),ThermalState.data(shaped).compoundOrEmpty("weapon"))
@@ -569,12 +586,15 @@ object CraftVerification {
                         check(BarrelWater.charges(level,barrelPos)==1)
                         check(pourIntoBarrel(ItemStack(Items.WATER_BUCKET)).`is`(Items.WATER_BUCKET))
                         check(BarrelWater.charges(level,barrelPos)==1)
+                        trough.rejectGuest(shaper, "quench")
+                        check(BarrelWater.charges(level,barrelPos)==1)
                         trough.press("quench")
                         check(BarrelWater.charges(level,barrelPos)==0)
                         phase=3
                     }
                 }
                 3->if(!trough.state.getOutput("result").isEmpty) {
+                    trough.rejectGuest(shaper, "quench")
                     val result=trough.take();check(result.item==TemperContent.item("bronze_pickaxe") && Craftsmanship.grade(result)==grade && result.damageValue==3 && result.isEnchanted && result.hoverName.string=="Craft persistence")
                     check(!ThermalState.pending(result) && trough.take().isEmpty && shaper.sparks==plan.required())
                     val ore = Blocks.IRON_ORE.defaultBlockState()
@@ -726,6 +746,7 @@ object CraftVerification {
         jobs[key]=Job(source,fixtures) {
             check(level.gameTime-start<3000){"Metallurgy verification timed out"}
             for((f,item,count) in outcomes)if(f !in collected && !f.state.getOutput("result").isEmpty) {
+                f.rejectGuest(missing, "heat")
                 val hot=f.take();check(hot.item==item && hot.count==count && ThermalState.hot(hot,level));check(f.take().isEmpty)
                 val saved=decodeStack(source.registryAccess(),hot.encodeStack(source.registryAccess()) as CompoundTag)
                 check(ItemStack.isSameItemSameComponents(saved,hot) && saved.count==count)

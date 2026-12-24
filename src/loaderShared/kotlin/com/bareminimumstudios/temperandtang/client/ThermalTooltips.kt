@@ -30,8 +30,7 @@ object ThermalTooltips {
         val shown=if(ThermalState.blank(stack))decodeStack(level.registryAccess(),ThermalState.data(stack).compoundOrEmpty("weapon"))else stack
         val grade=Craftsmanship.grade(shown)
         if(grade!=null) {
-            val color=when(grade) {CraftGrade.ROUGH->0xA29A91;CraftGrade.SERVICEABLE->0xE4E2DB;CraftGrade.FINE->0x7FC78C;CraftGrade.SUPERIOR->0x69B8EB;CraftGrade.MASTERWORK->0xE6BC63}
-            lines.add(WorkshopText.style(Component.translatable("temperandtang.quality."+grade.key),color))
+            lines.add(WorkshopText.craftsmanship(grade))
         }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").withStyle(ChatFormatting.DARK_GRAY))
         val finish=Finish.entries.firstOrNull {it.key==Craftsmanship.root(shown).stringOrEmpty("finish")}
         if(finish!=null)lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish",

@@ -50,4 +50,34 @@ class CraftRulesTest {
         assertEquals(0,CraftRules.level(0));assertEquals(1,CraftRules.level(25));assertEquals(20,CraftRules.level(Long.MAX_VALUE))
         assertTrue(CraftRules.earnedXp(1.0,false)>CraftRules.earnedXp(1.0,true))
     }
+    @Test fun `training and luck respect skill floors and ceilings even at config limits`() {
+        for (luck in listOf(0.0, 0.5, 1.0)) for (level in 0..20) {
+            var previous = CraftGrade.ROUGH
+            for (percent in 0..100) {
+                val grade = CraftRules.roll(percent / 100.0, level, luck, .35, .20).grade
+                assertTrue(grade >= previous)
+                if (percent < 30) assertEquals(CraftGrade.ROUGH, grade)
+                if (percent < 92) assertTrue(grade < CraftGrade.MASTERWORK)
+                if (percent >= 95) assertTrue(grade >= CraftGrade.SUPERIOR)
+                previous = grade
+            }
+        }
+        assertEquals(CraftGrade.ROUGH, CraftRules.roll(.1, 20, 1.0, Double.NaN, Double.NaN).grade)
+        assertEquals(CraftGrade.MASTERWORK, CraftRules.roll(1.0, 0, .0, .0, .0).grade)
+    }
+
+    @Test fun `masterwork odds grow with training and accuracy without rewarding spam`() {
+        fun count(skill: Double, level: Int) = (0 until 1000).count {
+            CraftRules.roll(skill, level, (it + .5) / 1000).grade == CraftGrade.MASTERWORK
+        }
+        assertEquals(100, count(1.0, 0))
+        assertEquals(350, count(.95, 20))
+        assertEquals(600, count(1.0, 20))
+        assertEquals(0, count(6.0 / 7.0, 20))
+        assertEquals(0, CraftRules.earnedXp(0.0, false))
+        assertEquals(1, CraftRules.earnedXp(.10, false))
+        assertEquals(0, CraftRules.earnedXp(.10, true))
+        assertEquals(30, CraftRules.earnedXp(1.0, false))
+        assertEquals(5, CraftRules.earnedXp(1.0, true))
+    }
 }

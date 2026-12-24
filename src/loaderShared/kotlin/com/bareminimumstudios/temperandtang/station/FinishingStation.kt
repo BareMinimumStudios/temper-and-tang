@@ -57,7 +57,7 @@ object FinishingStation {
         }
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {if(action=="timing_ack")timing.acknowledge(s,player,data)else if(action=="strike")onButton(s,player,action)}
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(s.isClientSide || control!="strike" || player.isSpectator || !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() || !s.state().getItem(FINISHED).isEmpty)return
+            if(s.isClientSide || control!="strike" || player.isSpectator || player !in s.users() || !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() || !s.state().getItem(FINISHED).isEmpty)return
             updateOutputs(s)
             if(!valid(s))return
             val job=work?:return
@@ -105,7 +105,7 @@ object FinishingStation {
             state.setControl("beat",if(job!=null && abs(s.level().gameTime-job.target)<=job.perfectWindow)1f else 0f)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
-            if(s.isClientSide || output!="result" || player.isSpectator || !TemperAndTang.config.enabled.get())return ItemStack.EMPTY
+            if(s.isClientSide || output!="result" || player.isSpectator || player !in s.users() || !TemperAndTang.config.enabled.get())return ItemStack.EMPTY
             if(s.state().getItem(FINISHED).isEmpty)commit(s,player)
             val result=s.state().getItem(FINISHED).copy()
             if(!result.isEmpty) {s.state().setItem(FINISHED,ItemStack.EMPTY);work=null;s.state().setControl("progress",0f)}

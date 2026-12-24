@@ -262,7 +262,7 @@ object ThermalStations {
             s.effect(TemperAndTang.id("pattern_list"), "stock", CompoundTag().also { it.put("patterns", entries) })
         }
         override fun onButton(s: StationContext, player: Player, control: String) {
-            if (s.isClientSide || control != "heat" || !active() || player.isSpectator || start >= 0 || completed) return
+            if (s.isClientSide || control != "heat" || !active() || player.isSpectator || player !in s.users() || start >= 0 || completed) return
             val stock = s.state().getItem(STOCK)
             if (stock.isEmpty || ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty) { updateOutputs(s); return }
             val candidate = resolve(s,stock) ?: return
@@ -370,7 +370,7 @@ object ThermalStations {
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock = s.state().getItem(STOCK)
-            if (s.isClientSide || player.isSpectator || output != "result" || !active() || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            if (s.isClientSide || player.isSpectator || player !in s.users() || output != "result" || !active() || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
             val result = ThermalState.normalize(stock,s.level()).copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             return result
         }
@@ -489,7 +489,7 @@ object ThermalStations {
             if(action in setOf("strike","next","previous","scribe","category","mode"))onButton(s,player,action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(s.isClientSide || !active() || player.isSpectator || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
+            if(s.isClientSide || !active() || player.isSpectator || player !in s.users() || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
             if(refiningAttempt!=null && control!="strike")return
             if(plans.isEmpty())refresh(s)
             if(control=="mode") {
@@ -604,7 +604,7 @@ object ThermalStations {
             if(data!=before)state.setData(data)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
-            if(s.isClientSide || player.isSpectator || output!="result" || !active())return ItemStack.EMPTY
+            if(s.isClientSide || player.isSpectator || player !in s.users() || output!="result" || !active())return ItemStack.EMPTY
             val result=s.state().getItem(WORKPIECE).copy()
             if(result.isEmpty)return result
             s.state().setItem(WORKPIECE,ItemStack.EMPTY);reset(s);return result
@@ -626,7 +626,7 @@ object ThermalStations {
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) { if (action == "quench") onButton(s,player,action) }
         override fun onButton(s: StationContext, player: Player, control: String) {
-            if (s.isClientSide || !active() || player.isSpectator || control != "quench" || start>=0 || completed) return
+            if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || control != "quench" || start>=0 || completed) return
             val stock = s.state().getItem(STOCK)
             if (!ThermalState.hot(stock,s.level()) || BarrelWater.charges(s.level(), s.pos()) == 0) { updateOutputs(s); return }
             if (ThermalState.quenched(stock,s.level()).isEmpty) { note(s,"invalid"); return }
@@ -667,7 +667,7 @@ object ThermalStations {
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock=s.state().getItem(STOCK)
-            if (s.isClientSide || !active() || player.isSpectator || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
             val result=stock.copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             return result
         }

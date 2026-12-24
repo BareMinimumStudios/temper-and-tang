@@ -17,18 +17,36 @@ enum class CraftGrade(val durability:Double,val damage:Double,val armor:Double,v
 
 data class CraftRoll(val grade:CraftGrade,val accuracy:Double,val effective:Double,val luck:Double,val mastery:Int)
 object CraftRules {
-    fun roll(accuracy:Double,mastery:Int,random:Double,luckWeight:Double=0.20,masteryWeight:Double=0.10,maxLevel:Int=20):CraftRoll {
-        val skill=accuracy.takeIf {it.isFinite()}?.coerceIn(0.0,1.0)?:0.0
-        val luck=random.takeIf {it.isFinite()}?.coerceIn(0.0,Math.nextDown(1.0))?:0.0
-        val lw=luckWeight.coerceIn(0.0,0.35);val mw=masteryWeight.coerceIn(0.0,0.20)
-        val level=mastery.coerceIn(0,maxLevel.coerceAtLeast(1))
-        val effective=skill*(1-lw-mw)+luck*lw+level.toDouble()/maxLevel.coerceAtLeast(1)*mw
-        val index=when {effective<0.22->0;effective<0.48->1;effective<0.72->2;effective<0.90->3;else->4}
-        return CraftRoll(CraftGrade.entries[index],skill,effective,luck,level)
+    private fun fraction(value: Double) = if (value.isFinite()) value.coerceIn(0.0, 1.0) else 0.0
+
+    /** Accuracy sets hard limits. Luck and training can decide a close result only. */
+    fun roll(
+        accuracy: Double, mastery: Int, random: Double,
+        luckWeight: Double = 0.20, masteryWeight: Double = 0.10, maxLevel: Int = 20
+    ): CraftRoll {
+        val skill = fraction(accuracy)
+        val luck = fraction(random)
+        val range = fraction(luckWeight).coerceAtMost(0.35)
+        val training = fraction(masteryWeight).coerceAtMost(0.20)
+        val cap = maxLevel.coerceAtLeast(1)
+        val level = mastery.coerceIn(0, cap)
+        val effective = fraction(skill + (luck - 0.5) * range + (level.toDouble() / cap - 0.8) * training)
+        val grade = when {
+            skill >= 0.92 && effective >= 1.0 -> CraftGrade.MASTERWORK
+            skill >= 0.95 || (skill >= 0.76 && effective >= 0.76) -> CraftGrade.SUPERIOR
+            skill >= 0.80 || (skill >= 0.55 && effective >= 0.52) -> CraftGrade.FINE
+            skill >= 0.55 || (skill >= 0.30 && effective >= 0.25) -> CraftGrade.SERVICEABLE
+            else -> CraftGrade.ROUGH
+        }
+        return CraftRoll(grade, skill, effective, luck, level)
     }
     fun level(xp:Long,maxLevel:Int=20)=sqrt(xp.coerceAtLeast(0).toDouble()/25.0).toInt().coerceIn(0,maxLevel.coerceAtLeast(1))
     fun nextLevelXp(level:Int)=25L*(level.coerceAtLeast(0)+1)*(level.coerceAtLeast(0)+1)
-    fun earnedXp(accuracy:Double,reforge:Boolean)=if(reforge) 1+(accuracy.coerceIn(0.0,1.0)*4).toInt() else 10+(accuracy.coerceIn(0.0,1.0)*20).toInt()
+    fun earnedXp(accuracy: Double, reforge: Boolean): Int {
+        val skill = fraction(accuracy)
+        val maximum = if (reforge) 5 else 30
+        return (maximum * skill * (0.5 + skill * 0.5)).toInt()
+    }
 }
 
 /** Server-timed rhythm phrases. Future notes stay fixed even if a preceding strike is early or late. */
