@@ -28,7 +28,7 @@ Use your recipe viewer for the station and material recipes. Faded icons mark em
 ## Heat and refine
 
 <p align="center">
-<img src="images/charcoal-hearth.webp" alt="Loading bronze, opening the fuel hatch and working the bellows until the ingot glows" width="736" loading="lazy" decoding="async">
+<img src="images/charcoal-hearth.webp" alt="The fuel hatch opens and the bellows fan the fire under a bronze ingot" width="736" loading="lazy" decoding="async">
 </p>
 
 Put ingots or raw metal on the grate. Drag fuel into the hatch to start heating. You can leave items on a workstation and come back for them later. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
@@ -38,7 +38,7 @@ Hold tongs in either hand when moving hot metal. Working heat fades with time, a
 ## Make an alloy
 
 <p align="center">
-<img src="images/alloy-forge.webp" alt="Iron and coal melt in the forge and pour into a mold for two steel ingots" width="736" loading="lazy" decoding="async">
+<img src="images/alloy-forge.webp" alt="A batch of steel pours into the mold and solidifies" width="736" loading="lazy" decoding="async">
 </p>
 
 The regular alloy forge makes bronze and steel. It takes the main metal, a second ingredient and fuel in separate slots. Three copper plus one tin make four bronze; iron plus coal or charcoal makes steel. Carbon is a steel ingredient, separate from the fuel used to run the batch.
@@ -46,7 +46,7 @@ The regular alloy forge makes bronze and steel. It takes the main metal, a secon
 The hearth and both forges keep working with the GUI closed while their chunk is ticking. If fuel runs out, the batch pauses and resumes when you add more. Finished work stays in the station for pickup.
 
 <p align="center">
-<img src="images/nether-alloy-forge.webp" alt="Loading scrap and gold and watching the molten metal fill the netherite mold" width="736" loading="lazy" decoding="async">
+<img src="images/nether-alloy-forge.webp" alt="A stream of molten netherite fills the mold and cools into an ingot" width="736" loading="lazy" decoding="async">
 </p>
 
 The Nether alloy forge runs the same ordinary alloys and also combines four scrap with four gold into one netherite ingot. It needs a scrap in its own crafting recipe, so plan for that extra piece. A lava bucket works as fuel and leaves an empty bucket behind.
@@ -86,7 +86,7 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 ## Choose a finish
 
 <p align="center">
-<img src="images/finishing-anvil.webp" alt="Working honing compound into a steel sword and inspecting the finished edge" width="736" loading="lazy" decoding="async">
+<img src="images/finishing-anvil.webp" alt="A smith hones a steel sword on the finishing anvil" width="736" loading="lazy" decoding="async">
 </p>
 
 Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.

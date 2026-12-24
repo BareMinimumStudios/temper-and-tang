@@ -18,7 +18,7 @@ A bronze pickaxe can mine iron. Stone cannot mine iron under the default progres
 | Steel | 1 iron ingot | 1 coal or charcoal | 1 steel ingot | 12 seconds |
 | Netherite (Nether Alloy Forge only) | 4 netherite scraps | 4 gold ingots | 1 netherite ingot | 60 seconds |
 
-The hearth and forges consume fuel as they run. If the fire dies, add more fuel to resume the batch. Common ingredient tags accept compatible materials without merging existing stacks or changing another mod's canonical output. Small batches still spend whole fuel items. An Alloy Forge costs eight clay balls and one coal or charcoal. A Nether Alloy Forge costs seven clay balls, one coal or charcoal and one netherite scrap. Both accept ordinary furnace fuels at their normal burn durations; fuel and the carbon ingredient for steel are separate. The Nether Alloy Forge also runs every ordinary alloy recipe. The hearth occupies 2 × 2 × 1 blocks; both forges reserve 2 × 2 × 2 blocks, including their actual collision and interaction space.
+The hearth and forges consume fuel as they run. If the fire dies, add more fuel to resume the batch. Common ingredient tags accept compatible materials without merging existing stacks or changing another mod's canonical output. Small batches still spend whole fuel items. An Alloy Forge costs eight clay balls and one coal or charcoal. A Nether Alloy Forge costs seven clay balls, one coal or charcoal and one netherite scrap. Both accept ordinary furnace fuels at their normal burn durations; fuel and the carbon ingredient for steel are separate. The Nether Alloy Forge also runs every ordinary alloy recipe. Allow two blocks side by side for the hearth. Each forge is one block wide, two blocks deep and two blocks tall.
 
 ## Equipment and blueprints
 
