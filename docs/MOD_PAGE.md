@@ -16,7 +16,7 @@
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/workshop-preview.webp" decoding="async" alt="A hot ingot on the hearth, molten steel, a hammer strike, a quench and a diamond set in gold" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/workshop-preview.webp" decoding="async" alt="Heating bronze, casting steel, shaping a sword and quenching it, then inspecting, cutting and setting a diamond in gold" width="736">
 </p>
 
 In **Temper & Tang**, you make your own tools, weapons, armor and jewelry. The way you swing the hammer and hold a stone against the wheel makes a difference long after you leave the workshop.
@@ -119,22 +119,22 @@ Playing without structures? All five sheets are in Creative under **Ingredients*
 ## Looking through the loupe
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/loupe-preview.webp" loading="lazy" decoding="async" alt="A diamond slides under the magnifying glass and rotates to show its facets" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/loupe-preview.webp" loading="lazy" decoding="async" alt="Turning a diamond under the loupe to read the grain on the third facet" width="736">
 </p>
 
 To build the bench, lay three smooth stone slabs across the top, put a crafting table between two planks and add a plank under each side.
 
-Start with **lapis lazuli**. It's easy to replace and gives you the widest window to lift the stone. Put it on the Jeweler's Bench and press **I**. Turn it with **A** and **D** to find the next facet and see where your sweep starts and ends. Press **I** again to go back to the wheel.
+Try **lapis lazuli** for your first cut. It gives you the most time to lift the stone. Press **I** to slide it under the loupe, then turn it with **A** or **D**. On the diamond above, turn to **facet 3** to see which way to sweep. Press **I** again to return to the wheel.
 
 ## Cutting and polishing a gem
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="A diamond on the dop stick follows the moving guide on the spinning wheel" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering the dop stick against the wheel and checking the finished 4/5 diamond" width="736">
 </p>
 
 Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Steer sideways to keep the upper pointer in green. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release.
 
-Four precise passes give you **5/5**. If a facet goes cloudy, inspect it and try one corrective polish on that face. An early or late release sticks, so take your time lining up the next pass.
+The diamond above came out **4/5** with two precise passes. Land all four precisely for **5/5**. If a facet goes cloudy, inspect it and try one corrective polish on that face. An early or late release sticks, so take your time lining up the next pass.
 
 ## Which stone should I cut?
 
@@ -164,16 +164,18 @@ For an ocean monument, try nacre for air and prismarine for movement. Swap one f
 ## Setting a ring or necklace
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/ring-preview.webp" loading="lazy" decoding="async" alt="The gold band forms, the diamond settles into its setting and a cloth wipes the finished ring" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/ring-preview.webp" loading="lazy" decoding="async" alt="Tweezers carry a diamond to a gold Masterwork ring before the prongs close and the cloth sweeps across" width="736">
 </p>
 
-Put a **bronze, gold, silver, iron or netherite ingot** in the tray. Press **R** for a ring or **N** for a necklace. Use **T** to choose a setting, then drag your cut gem into place. Collect the piece from the leather pad.
+Put a **bronze, gold, silver, iron or netherite ingot** in the tray. Press **R** for a ring or **N** for a necklace. Use **T** to choose the setting. Grab the cut stone on the wheel and drag it onto the leather pad. The tweezers follow your hand.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/necklace-preview.webp" loading="lazy" decoding="async" alt="The jeweler seats a diamond in a gold necklace and polishes the setting" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/necklace-preview.webp" loading="lazy" decoding="async" alt="Burnishing the gold bezel around a diamond on an Inlaid necklace" width="736">
 </p>
 
-Wear one of each in the ring and necklace slots. The metal changes the look. **Solitaire** and **Inlaid** (Jewelry 5) are decorative. **Masterwork** (Jewelry 10) needs a cut of **4/5 or better** to give a bonus. For the full effect, use a 5/5 stone finished by a level 10 cutter. Finished jewelry carries the jeweler's name.
+Watch the gold around the stone. The **Masterwork ring** has prongs that close over the diamond. On the **Inlaid necklace**, the jeweler smooths the bezel around its edge. Once the cloth lifts, pick up your piece from the pad. It bears the jeweler's name.
+
+Wear a ring and a necklace together. **Solitaire** and **Inlaid** (Jewelry 5) are decorative. **Masterwork** (Jewelry 10) needs a cut of **4/5 or better** to give a bonus. The diamond ring adds armor. For the full effect, use a 5/5 stone finished by a level 10 cutter. Choose the metal for its color.
 
 Watch the full [inspection](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-loupe.webp), [cut](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-cutting.webp), [ring](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-ring.webp) or [necklace](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-necklace.webp) at the bench.
 

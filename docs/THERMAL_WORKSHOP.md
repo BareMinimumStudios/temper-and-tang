@@ -172,13 +172,13 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 ## Jeweler’s Bench
 
 <p align="center">
-<img src="images/diamond-loupe.webp" alt="Turn the diamond under the lens to read its grain before the first pass" width="736" loading="lazy" decoding="async">
+<img src="images/diamond-loupe.webp" alt="Checking the grain before cutting and inspecting the finished diamond under the loupe" width="736" loading="lazy" decoding="async">
 </p>
 
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
 
 <p align="center">
-<img src="images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="736" loading="lazy" decoding="async">
+<img src="images/diamond-cutting.webp" alt="Four passes on the wheel followed by a closer look at a 4/5 cut under the lens" width="736" loading="lazy" decoding="async">
 </p>
 
 Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Follow the moving guide and release in the cyan band. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
@@ -186,13 +186,13 @@ Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismar
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 
 <p align="center">
-<img src="images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="736" loading="lazy" decoding="async">
+<img src="images/diamond-ring.webp" alt="Tweezers carry a cut diamond to the pad before the jeweler closes the prongs on a Masterwork ring" width="736" loading="lazy" decoding="async">
 </p>
 
 After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. Choose a ring with **R** or a necklace with **N**. Use **T** to cycle unlocked settings and drag the cut stone into the setting or press **Space**. Collect the piece from the leather pad.
 
 <p align="center">
-<img src="images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="736" loading="lazy" decoding="async">
+<img src="images/diamond-necklace.webp" alt="The jeweler burnishes the bezel around a diamond and polishes the Inlaid necklace" width="736" loading="lazy" decoding="async">
 </p>
 
 Wear a ring and a necklace together in their accessory slots. Each new piece records its jeweler. Solitaire and Inlaid (Jewelry 5) are decorative. Masterwork (Jewelry 10) grants a small effect with a cut of at least 4/5. Metal changes the look. Older pieces keep their names, and the workshop leaves an unknown maker blank.
