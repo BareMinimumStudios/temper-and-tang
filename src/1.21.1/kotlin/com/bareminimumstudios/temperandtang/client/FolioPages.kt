@@ -1,0 +1,77 @@
+package com.bareminimumstudios.temperandtang.client
+
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
+import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.util.FormattedCharSequence
+import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.world.item.ItemStack
+
+internal typealias BookBuffers = MultiBufferSource
+internal fun focalLength(h: Int) = h * com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m11() / 2f
+
+/** Local book coordinates in model pixels, with the origin at each page's top left. */
+internal class FolioPages(private val pose: PoseStack, private val buffers: MultiBufferSource) {
+    private val game = Minecraft.getInstance()
+    private val font = game.font
+
+    fun rect(x: Int, y: Int, w: Int, h: Int, color: Int, depth: Float = 0.2f) {
+        val out = buffers.getBuffer(surface)
+        fun point(a: Int, b: Int) {
+            out.addVertex(pose.last(), a.toFloat(), b.toFloat(), depth)
+                .setColor(color or 0xff000000.toInt()).setUv(a / 200f, b / 140f)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(pose.last(), 0f, 0f, 1f)
+        }
+        point(x,y)
+        point(x,y+h)
+        point(x+w,y+h)
+        point(x+w,y)
+    }
+
+    fun paper(left: Boolean) {
+        val out = buffers.getBuffer(paperType)
+        fun vertex(x: Float, y: Float) {
+            val u = if (left) 90f - x else x
+            out.addVertex(pose.last(), x, y, 0f).setColor(-1)
+                .setUv(u / 160f, y / 160f).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0f, 0f, 1f)
+        }
+        vertex(0f,0f)
+        vertex(0f,120f)
+        vertex(90f,120f)
+        vertex(90f,0f)
+        rect(if (left) 87 else 0,0,3,120,0xe6d5b0)
+    }
+
+    fun ink(line: FormattedCharSequence, x: Int, y: Int, color: Int, raised: Boolean = false) {
+        pose.pushPose()
+        pose.translate(0f,0f,if (raised) 4f else 1f)
+        font.drawInBatch(line, x.toFloat(), y.toFloat(), color or -0x1000000, false, pose.last().pose(), buffers,
+            Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT)
+        pose.popPose()
+    }
+
+    fun icon(item: ItemStack, x: Int, y: Int, size: Float = 16f) {
+        if (item.isEmpty) return
+        pose.pushPose()
+        pose.translate(x.toFloat(), y.toFloat(), 2f)
+        pose.scale(size, -size, 1.5f)
+        game.itemRenderer.renderStatic(item, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
+            OverlayTexture.NO_OVERLAY, pose, buffers, game.level, 0)
+        pose.popPose()
+    }
+
+    companion object {
+        private val paperType = RenderType.entityCutoutNoCull(TemperAndTang.id("textures/entity/recipe_book_paper.png"))
+        private val surface = RenderType.entityCutoutNoCull(ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png"))
+    }
+}
+
+internal fun bookRotation() = Minecraft.getInstance().gameRenderer.mainCamera.rotation()

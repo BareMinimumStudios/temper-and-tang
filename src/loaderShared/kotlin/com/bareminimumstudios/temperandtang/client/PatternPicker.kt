@@ -15,7 +15,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.PI
 import kotlin.math.roundToInt
-import com.bareminimumstudios.temperandtang.platform.bookLeaf
+import com.bareminimumstudios.temperandtang.platform.rotateWorkshop
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.math.Axis
 import net.minecraft.sounds.SoundEvents
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.world.item.Item
@@ -25,6 +27,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     companion object {
         private const val W = 218
         private const val H = 156
+        private const val OPEN_ANGLE = 1.4625f
         internal const val PAGE = 16
         private val file by lazy { Minecraft.getInstance().gameDirectory.resolve("config/temperandtang-handbook.properties") }
         private val marks by lazy { Properties().apply {
@@ -49,7 +52,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     private var searching = quick
     private var openingKey = if (quick) 'f' else 'g'
     private var query = ""
-    private var left = 12
+    private var left = 26
     private var top = -1
     private var drag = false
     private var dx = 0
@@ -64,7 +67,12 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     private var stock = HandbookPages.stock(view, station)
     var open = true
         private set
-    init { active = this }
+    init {
+        active = this
+        view.node("folio").ifPresent { node ->
+            node.setPainter { pose, buffers, light -> if (active === this && view.isFocused) paint(pose,buffers,light) }
+        }
+    }
 
     private fun filter() {
         flipped = 0L
@@ -147,16 +155,39 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         if (start in filtered.indices) move(start - selected)
     }
 
+    // Invert the resting leaf projection so tooltips and selections follow the painted page.
+    private val model by lazy { RecipeBookModel() }
+    private var focal = 0f
+    private var zoom = 1f
+    private var midX = 0f
+    private var midY = 0f
+    private var tip: Component? = null
+    private var hovered = -1
+    private var pointerX = -1
+    private var pointerY = -1
+    private val spineX get() = left + W*.5f
+    private val spineY get() = top + lift + 74f
+    private val slope get() = cos(OPEN_ANGLE)
+    private fun localX(x: Double): Int {
+        val offset = (x - spineX).toFloat()
+        val signed = if (offset < 0) -1 else 1
+        val projected = sin(OPEN_ANGLE) + signed * (x-midX).toFloat()*slope/focal.coerceAtLeast(1f)
+        return (109f + offset / (zoom * projected)).toInt()
+    }
+    private fun leafY(x: Int, y: Double): Int {
+        val k = abs(x-109) * slope / focal.coerceAtLeast(1f)
+        return (74f + (y-spineY)/zoom - k*(y-midY)).toInt()
+    }
     private fun cell(x: Int, y: Int): Int {
-        if (x !in 12..95 || y !in 37..120) return -1
+        if (x !in 12..95 || y !in 37..119) return -1
         return selected / PAGE * PAGE + (y - 37) / 21 * 4 + (x - 12) / 21
     }
 
     override fun mouseClicked(x: Double, y: Double, button: Int): Boolean {
         if (!open) return false
         pendingRelease = button
-        val u = x.toInt() - left
-        val v = (y - top - lift).toInt()
+        val u = localX(x)
+        val v = leafY(u, y)
         val now = System.nanoTime()
         if (opening(now) < .93f || !WorkshopCamera.steady && flipped != 0L && now - flipped < 315_000_000L && v < 121) return true
         val hit = cell(u, v)
@@ -164,7 +195,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         searching = false
         when {
             u !in 0 until W || v !in 0 until H || (u in 194..209 && v in 5..28) -> close()
-            u in 102..115 -> { drag = true; dx = u; dy = v }
+            u in 102..115 -> { drag = true; dx = x.toInt()-left; dy = (y-top-lift).roundToInt() }
             u in 10..98 && v in 15..33 -> {
                 if (u >= 86) { query = ""; filter() }
                 searching = true
@@ -173,9 +204,9 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
                 selected = hit
                 if (filtered[hit].pattern) choose()
             }
-            v in 121..141 && u in 8..37 -> turn(-1)
-            v in 121..141 && u in 72..100 -> turn(1)
-            v in 121..141 && u in 118..209 -> {
+            v in 120..141 && u in 8..37 -> turn(-1)
+            v in 120..141 && u in 72..100 -> turn(1)
+            v in 120..141 && u in 118..209 -> {
                 val page = filtered.getOrNull(selected) ?: return true
                 if (page.pattern && u >= 157) choose() else pin(page)
             }
@@ -199,69 +230,40 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         if (top < 0) top = (sh - H) / 2
         val now = System.nanoTime()
         val steady = WorkshopCamera.steady
-        val inside = mouseX in left-4..left+W+4 && mouseY in top-6..top+H+6
-        // Freeze the current pose while reading or dragging, and resume from the same phase.
-        if (!steady && !inside && !drag && !searching) {
-            motionTime += ((now - lastFrame) / 1e9).coerceIn(0.0, .075)
-        }
+        if (!steady && !drag) motionTime += ((now-lastFrame)/1e9).coerceIn(0.0, .075)
         lastFrame = now
-        lift = if (steady) 0f else (2.6 * sin(motionTime * PI * .8)).toFloat()
+        lift = if (steady) 0f else 2.95f * sin(motionTime * PI * .8).toFloat()
+        midX = sw*.5f
+        midY = sh*.5f
+        zoom = minOf(.96f, (sh-36)/190f, (sw-12)/256f).coerceAtLeast(.25f)
         if (drag) { left = mouseX - dx; top = mouseY - dy - lift.roundToInt() }
-        left = left.coerceIn(1, (sw - W - 1).coerceAtLeast(1))
-        top = top.coerceIn(4, (sh - H - 4).coerceAtLeast(4))
+        // Leave space for the outer corner as the page arcs towards the camera.
+        val margin = (139f * zoom - W*.5f).roundToInt().coerceAtLeast(5)
+        left = left.coerceIn(margin, (sw - W - margin).coerceAtLeast(margin))
+        top = top.coerceIn(23, (sh - H - 18).coerceAtLeast(23))
         if (view.level().gameTime != lastTick) {
             lastTick = view.level().gameTime
             stock = HandbookPages.stock(view, station)
         }
         val open = opening(now)
         val turn = if (steady || flipped == 0L) 1f else ease((now - flipped) / 370_000_000f)
-        val pageY = top + lift + 2f
-        val u = mouseX - left
-        val v = (mouseY - top - lift).toInt()
+        val pageY = top + lift
+        val u = localX(mouseX.toDouble())
+        val v = leafY(u, mouseY.toDouble())
         val hover = cell(u, v)
         if (hover in filtered.indices && !drag && !searching && turn == 1f && open == 1f &&
             (mouseX != lastX || mouseY != lastY)) selected = hover
         lastX = mouseX
         lastY = mouseY
-        val spine = left + W / 2
-        val spread = sin(open * PI.toFloat() / 2).coerceAtLeast(.01f)
-        val forward = selected > prior
-        var tip: Component? = null
-        val page = HandbookLeaf(g, font, stock, marks.getProperty(station))
-        fun renderLeaf(index: Int, right: Boolean, width: Float, lift: Float, turning: Boolean) {
-            val live = !drag && !turning && turn == 1f && open == 1f
-            // Let the leather and outer edges slope away from the spine. Keep printed lines level at rest.
-            val side = if (right) -1f else 1f
-            val slope = if (turning) lift else lift + side * .045f * open
-            g.bookLeaf(spine, pageY, width, slope, turning) {
-                if (!turning) page.cover(right)
-                page.paper(right, turning)
-            }
-            if (width < .12f) return
-            g.bookLeaf(spine, pageY - if (turning) 0f else 2f * open, width, lift, turning) {
-                if (right) {
-                    val detail = page.recipe(filtered.getOrNull(index), if (live) u else -1, v)
-                    if (live) tip = detail
-                } else page.index(filtered, index, query, searching, live && hover in filtered.indices)
-            }
-        }
-        val rise = .15f * (1f - open)
-        renderLeaf(if (turn < 1 && forward) prior else selected, false, spread, rise, false)
-        renderLeaf(if (turn < 1 && !forward) prior else selected, true, spread, -rise, false)
-        if (turn < 1f) {
-            val radians = (if (forward) turn else 1f - turn) * PI.toFloat()
-            val projection = cos(radians)
-            val right = projection >= 0f
-            val edge = sin(radians) * .19f
-            renderLeaf(if (right == forward) prior else selected, right, abs(projection).coerceAtLeast(.015f),
-                if (right) -edge else edge, true)
-        }
+        pointerX = u
+        pointerY = v
+        hovered = hover
         tip?.let { value ->
             val wrapped = font.split(value, minOf(sw - 20, 205))
             val width = wrapped.maxOfOrNull { font.width(it) } ?: return
             val h = 10 * wrapped.size + 8
             val x = (mouseX - width / 2).coerceIn(2, (sw - width - 14).coerceAtLeast(2))
-            val y = (if (pageY + H + h + 8 < sh) pageY + H + 5 else pageY - h - 5).roundToInt().coerceAtLeast(1)
+            val y = (if (pageY + H + h + 19 < sh) pageY + H + 16 else pageY - h - 22).roundToInt().coerceAtLeast(1)
             g.fill(x, y, x + width + 12, y + h, WorkshopText.LEATHER)
             g.fill(x, y + 2, x + 1, y + h - 2, 0xFFCA975C.toInt())
             wrapped.forEachIndexed { i, line ->
@@ -269,6 +271,60 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             }
         }
     }
+
+    private fun paint(pose: PoseStack, buffers: BookBuffers, light: Int) {
+        if (top<0 || !open) return
+        val mc = Minecraft.getInstance()
+        val now = System.nanoTime()
+        val angle = OPEN_ANGLE * opening(now)
+        val turn = if (WorkshopCamera.steady || flipped==0L) 1f else ease((now-flipped)/370_000_000f)
+        val forward = selected > prior
+        focal = focalLength(mc.window.guiScaledHeight)
+        if (focal<=0f) return
+        // Map the handbook grid onto the physical 90 by 120 page. The cursor uses
+        // the inverse projection above, including the depth change across the spine.
+        val scale = zoom*103f/90f
+        val pixel = .74f/focal
+        val hinge = (sin(angle)+.09f)*15f
+        pose.pushPose()
+        pose.setIdentity()
+        pose.rotateWorkshop(bookRotation())
+        pose.translate((spineX-midX)*pixel, (midY-spineY)*pixel, -.74f - hinge*scale*pixel)
+        pose.scale(scale*pixel,scale*pixel,scale*pixel)
+        model.render(pose,buffers,light,angle)
+        val canvas = FolioPages(pose,buffers)
+        val page = HandbookLeaf(canvas,mc.font,stock,marks.getProperty(station))
+        val tilt = PI.toFloat()/2 - angle
+        tip = null
+        fun sheet(left: Boolean, rotation: Float, index: Int, turning: Boolean) {
+            pose.pushPose()
+            pose.translate(0f,0f,hinge + if (turning) 4.4f else 0f)
+            pose.rotateWorkshop(Axis.YP.rotation(rotation))
+            pose.translate(if(left) -90f else 0f,60f,0f)
+            pose.scale(1f,-1f,1f)
+            canvas.paper(left)
+            pose.scale(90f/103f,120f/139f,1f)
+            pose.translate(if(left) -6f else -109f,-4f,0f)
+            val live = !turning && !drag && turn==1f && angle==OPEN_ANGLE
+            if (left) page.index(filtered,index,query,searching,live && hovered in filtered.indices)
+            else {
+                val detail = page.recipe(filtered.getOrNull(index),if(live) pointerX else -1,pointerY)
+                if(live) tip = detail
+            }
+            pose.popPose()
+        }
+        if (angle>.19f) {
+            sheet(true,tilt,if (turn<1f && forward) prior else selected,false)
+            sheet(false,-tilt,if (turn<1f && !forward) prior else selected,false)
+            if(turn<1f) {
+                val rotation = -tilt - 2f*angle*(if(forward) turn else 1f-turn)
+                val back = rotation < -PI.toFloat()/2
+                sheet(back,if(back) rotation + PI.toFloat() else rotation,if(back==forward) selected else prior,true)
+            }
+        }
+        pose.popPose()
+    }
+
 
     private var lastX = Int.MIN_VALUE
     private var lastY = Int.MIN_VALUE

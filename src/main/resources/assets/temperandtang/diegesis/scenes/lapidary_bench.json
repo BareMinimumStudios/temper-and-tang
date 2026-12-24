@@ -438,6 +438,15 @@
       },
       "hidden": true,
       "pickable": false
+    },
+    {
+      "id": "folio",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "pickable": false
     }
   ],
   "inventory_drawer": {

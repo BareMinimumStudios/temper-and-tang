@@ -106,6 +106,9 @@ def artifacts():
             assert "assets/temperandtang/models/block/finishing_anvil.json" in files
             assert not any(n.startswith("com/bareminimumstudios/temperandtang/qa/") for n in files)
             assert "HiddenWindowMixin" not in z.read("temperandtang.mixins.json").decode()
+            for page in ("recipe_book", "recipe_book_paper"):
+                assert f"assets/temperandtang/textures/entity/{page}.png" in files
+            assert "META-INF/HandsOnDelight-LICENSE.txt" in files
             dish = json.loads(z.read("assets/temperandtang/models/diegesis/temper_dish.json"))
             if MINECRAFT_TARGET == "26.3":
                 assert set(dish["textures"].values()) == {"temperandtang:block/temper_dish"}

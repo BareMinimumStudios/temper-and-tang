@@ -638,6 +638,15 @@
         ]
       },
       "pickable": false
+    },
+    {
+      "id": "folio",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "pickable": false
     }
   ],
   "work_plane": 13

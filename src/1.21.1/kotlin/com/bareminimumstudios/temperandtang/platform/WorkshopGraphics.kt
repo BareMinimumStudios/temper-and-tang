@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft
 import com.mojang.blaze3d.vertex.PoseStack
 import org.joml.Quaternionf
 
-import org.joml.Matrix4f
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
 import net.minecraft.util.FormattedCharSequence
@@ -23,21 +22,6 @@ internal fun WorkshopGraphics.workshopText(font: Font, text: FormattedCharSequen
 }
 internal fun WorkshopGraphics.workshopItem(stack: ItemStack, x: Int, y: Int) {
     renderItem(stack, x, y)
-}
-
-/** Project a hinged page into GUI coordinates. Transform its text, slots and item sprites together. */
-internal inline fun WorkshopGraphics.bookLeaf(x: Int, y: Float, width: Float, rise: Float,
-                                              turning: Boolean, draw: () -> Unit) {
-    val matrix = pose()
-    matrix.pushPose()
-    try {
-        matrix.translate(x.toFloat(), y, if (turning) 260f else 0f)
-        matrix.last().pose().mul(Matrix4f().m00(width).m01(rise))
-        matrix.translate(-109f, 0f, 0f)
-        draw()
-    } finally {
-        matrix.popPose()
-    }
 }
 
 internal fun workshopPartialTick() = Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(false)
