@@ -67,6 +67,10 @@ Keep the cursor empty. Press Space when the moving marker meets the green band. 
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
 
+The anvil calls out the last blow next to your overall accuracy. The first beat can pass while you get ready. After the first hit, missed beats count against the average. A perfect hit scores 100%, a good one 75%, a glancing one 40% and an off-beat swing 10%.
+
+At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterwork requires at least 92% and a favorable roll. With the default settings, a perfect run has a 10% chance of Masterwork for a new smith and a 60% chance at full mastery. A miss on a six-blow pattern leaves you at most 6/7, about 86%.
+
 ## Quench the workpiece
 
 <p align="center">

@@ -18,12 +18,17 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Anvils show the last strike and running accuracy. Finished grades use the same colors as equipment tooltips.
+- The hearth and forges identify the current process. The trough reports the remaining quenches and the finishing anvil shows the XP cost before work begins.
+- A 95% run guarantees at least Superior. Masterwork requires at least 92% accuracy. Better timing earns more experience, especially on new pieces.
 - The camera eases toward the pour, quench and final strokes. It stays still during timed strikes.
 - A corrective polish returns to the cloudy facet. A level 10 cutter's bonus travels with a newly cut stone.
 - Solitaire adds 4% to the gem contribution, Inlaid adds 4% to the metal contribution and Masterwork adds 2.5% to both.
 
 ### Fixed
 
+- Anvils, furnaces and the trough reject strikes, starts and output requests from players outside the active session.
+- Nine workshop models now supply their missing particle textures on 26.3.
 - The jeweler's controls use the correct key codes on Minecraft 26.3.
 
 ## [0.8.6] - 2026-12-21
