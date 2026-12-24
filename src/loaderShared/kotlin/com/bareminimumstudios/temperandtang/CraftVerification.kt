@@ -113,7 +113,14 @@ object CraftVerification {
         }
         fun close() {logic.onClose(context,player);ActionHandler.returnItems(context,logic,player,true)}
         fun count(item:Item)=player.inventory.storageItems().filter {it.item==item}.sumOf {it.count}
-        fun aim()=state.getControl("target")==0f
+        fun aim(): Boolean {
+            val face = state.data().intOrZero("hammer_face")
+            if (face != 0 && state.data().intOrZero("hammer_aim") != face) {
+                press(if (face < 0) "left_face" else "right_face")
+                check(state.data().intOrZero("hammer_aim") == face)
+            }
+            return state.getControl("target") == 0f
+        }
     }
     private data class Job(val source:CommandSourceStack,val fixtures:List<Fixture>,val cleanup:()->Unit={},val step:()->Boolean)
     private val jobs=mutableMapOf<Pair<MinecraftServer,String>,Job>()
@@ -316,6 +323,18 @@ object CraftVerification {
     fun verify(source:CommandSourceStack) {
         verifyMining(source)
         verifyTechniques()
+        val worn = WeaponFinishes.preview(edgeTool(), Finish.TEMPERED).also { it.damageValue = it.maxDamage / 2 }
+        val stock = ItemStack(Items.IRON_INGOT)
+        val flint = ItemStack(Items.FLINT)
+        check(Maintenance.repair(worn, flint, 1.0).isEmpty)
+        check(Maintenance.repair(worn, ItemStack(Items.GOLD_INGOT), 1.0).isEmpty)
+        check(Maintenance.repair(worn, ThermalState.heated(stock, source.level), 1.0).isEmpty)
+        val restoredTool = Maintenance.repair(worn, stock, 1.0)
+        check(!restoredTool.isEmpty && restoredTool.damageValue < Maintenance.repair(worn, stock, .5).damageValue)
+        val sharpened = Maintenance.repair(restoredTool, flint, 1.0)
+        check(!sharpened.isEmpty && sharpened.damageValue == 0 && Maintenance.repair(sharpened, stock, 1.0).isEmpty)
+        check(ItemStack.matches(sharpened, worn.copy().also { it.damageValue = 0 }))
+        TemperAndTang.logger.info("REPAIR_PASSED: material match, deep wear, flint, finish retention and full durability refusal")
         val stacks=mutableListOf(ItemStack(Items.IRON_SWORD),ItemStack(Items.IRON_CHESTPLATE),ItemStack(Items.DIAMOND_HELMET))
         for(id in listOf("simplyswords:iron_longsword","magistuarmory:armet","magistuarmory:steel_bastardsword")) {
             val item=itemById(ResourceLocation.parse(id));if(item!=Items.AIR && GearSupport.supported(ItemStack(item)))stacks.add(ItemStack(item))

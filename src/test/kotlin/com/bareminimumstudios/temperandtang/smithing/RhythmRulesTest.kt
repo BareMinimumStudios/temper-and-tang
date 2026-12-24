@@ -1,6 +1,20 @@
 package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 class RhythmRulesTest {
+    @Test fun directionalBurst() {
+        val work = HammerWork(4, 22, 3, 0) { 0 }.withFaces(true).configureRhythm(100, 100, 12, 1, 8)
+        work.arm(0)
+        assertEquals(-1, work.face)
+        work.aimAt(1)
+        assertEquals(.25, work.strike(work.target))
+        work.aimAt(-1)
+        repeat(2) { assertEquals(1.0, work.strike(work.target)) }
+        assertEquals(1, work.face)
+        work.aimAt(1)
+        assertEquals(1.0, work.strike(work.target))
+        assertTrue(work.ready && work.accuracy < .95)
+    }
+
     @Test fun `hard materials demand tighter faster strikes`() {
         val bronze=RhythmRules.profile(ForgeMaterial.BRONZE,20,3,3)
         val iron=RhythmRules.profile(ForgeMaterial.IRON,20,3,3)

@@ -51,13 +51,27 @@ object WorkshopRhythm {
         val c=TemperAndTang.config
         return RhythmRules.profile(material(gear,inputs),c.shapingBeatTicks.get(),c.shapingWindowTicks.get(),c.timingJitter.get(),c.materialDifficulty.get())
     }
-    fun create(required:Int,profile:WorkRhythm,now:Long):HammerWork {
+    fun aim(s: StationContext, player: Player, action: String, job: HammerWork?): Boolean {
+        if (action != "left_face" && action != "right_face") return false
+        if (!s.isClientSide && job != null && job.face != 0 && player in s.users() && !player.isSpectator &&
+            player.inventoryMenu.carried.isEmpty && TemperAndTang.config.enabled.get()) {
+            job.aimAt(if (action == "left_face") -1 else 1)
+            val data = s.state().data().copy()
+            data.putInt("hammer_aim", job.aim)
+            if (data != s.state().data()) s.state().setData(data)
+        }
+        return true
+    }
+    fun create(required:Int,profile:WorkRhythm,now:Long,advanced:Boolean=false):HammerWork {
         val c=TemperAndTang.config
         return HammerWork(required,profile.period,profile.window,profile.jitter,ForgeRandom::nextInt)
+            .withFaces(c.directionalStrikes.get() && (advanced || profile.key == "demanding" || profile.key == "expert"))
             .configureRhythm(if(c.rhythmPhrases.get())profile.doubles else 0,profile.triples,profile.gap,profile.perfect,c.strikeIntervalTicks.get()).also {it.arm(now)}
     }
     fun sync(state:StationState,job:HammerWork?,profile:WorkRhythm) {
         val data=state.data().copy()
+        data.putInt("hammer_face", job?.face ?: 0)
+        data.putInt("hammer_aim", job?.aim ?: 0)
         data.putLong("rhythm_target",job?.target?:0L)
         if(data!=state.data())state.setData(data)
         state.setControl("period",(job?.tempo?:profile.period).toFloat())

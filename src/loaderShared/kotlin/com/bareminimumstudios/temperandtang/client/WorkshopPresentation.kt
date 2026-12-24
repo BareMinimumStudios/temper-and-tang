@@ -15,6 +15,7 @@ import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 import com.bareminimumstudios.temperandtang.smithing.RhythmLatency
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.smithing.ThermalState
+import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.WorkshopMotion as Motion
 import com.bareminimumstudios.temperandtang.smithing.WorkshopPlans
@@ -43,10 +44,11 @@ class HammerPresentation(private val finishing:Boolean) {
     private val camera = WorkshopCamera()
     private var reveal = 0f
     private var gripLoad = 0f
+    private var aimOffset = 0f
     private var recovery = 1f
     private var strength = 0f
     private var swingStart = 0f
-    private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float)
+    private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float,val side:Int)
     private val pending=ArrayDeque<Strike>()
     private var strike:Strike?=null
     private var elapsed=0f
@@ -99,7 +101,7 @@ class HammerPresentation(private val finishing:Boolean) {
 
     fun effect(effect:ResourceLocation,data:CompoundTag) {
         if(effect!=TemperAndTang.id("hammer_strike"))return
-        if(pending.size<40)pending.addLast(Strike(data.floatOrZero("pitch"),data.booleanOrFalse("sparks"),data.floatOrZero("accuracy")))
+        if(pending.size<40)pending.addLast(Strike(data.floatOrZero("pitch"),data.booleanOrFalse("sparks"),data.floatOrZero("accuracy"),data.intOrZero("aim")))
     }
     fun frame(view:StationView,dt:Float) {
         acknowledgeTiming(view)
@@ -140,7 +142,9 @@ class HammerPresentation(private val finishing:Boolean) {
             if (landing) draw.contact(ready && pending.isEmpty())
         }
         val linger = shaping && ready && draw.hold
-        val sweep = if (shaping) draw.sideOffset else 0f
+        val sideTarget = (strike?.side ?: state.data().intOrZero("hammer_aim")) * .68f
+        aimOffset += (sideTarget - aimOffset) * if (landing) 1f else (1f - exp(-dt * 17f))
+        val sweep = if (shaping) draw.sideOffset + aimOffset else aimOffset
         val show=working || busy || linger
         if(!finishing) {
             view.node("blueprint").ifPresent { it.setVisible(!show && !ready && !state.data().booleanOrFalse("reforging")) }
@@ -352,7 +356,8 @@ class HammerPresentation(private val finishing:Boolean) {
             view.node("result").ifPresent {it.rotateTo(0f,-90f,0f,0f)}
             view.node("weapon").ifPresent {it.rotateTo(0f,-90f,0f,0f)}
         }
-        if(finishing)polish.frame(view,dt,working,ready,landing,WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.key ?: "keen",pending.isEmpty())
+        if(finishing)polish.frame(view,dt,working,ready,landing,WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.key ?:
+            if (state.getItem(FinishingStation.MATERIAL).item == Items.FLINT || MiningEdge.accepts(state.getItem(FinishingStation.MATERIAL))) "keen" else "repair",pending.isEmpty())
     }
 }
 

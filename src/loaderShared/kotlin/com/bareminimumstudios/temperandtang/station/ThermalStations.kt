@@ -455,6 +455,7 @@ object ThermalStations {
             }
         }
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
+            if (WorkshopRhythm.aim(s, player, action, work)) return
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
             if (action == "list_patterns") {
                 if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || reforgeMode || work != null) return
@@ -582,7 +583,7 @@ object ThermalStations {
             state.setOutput("result",if(active())actual.copy() else ItemStack.EMPTY)
             val status=status(s)
             if(status=="work" && work==null && !s.isClientSide) {
-                work=WorkshopRhythm.create(required(s),WorkshopRhythm.profile(target,stocks(s)),s.level().gameTime)
+                work=WorkshopRhythm.create(required(s),WorkshopRhythm.profile(target,stocks(s)),s.level().gameTime,plan()?.polishing == true)
             }
             val job=work
             WorkshopRhythm.sync(state,job,WorkshopRhythm.profile(target,stocks(s)))

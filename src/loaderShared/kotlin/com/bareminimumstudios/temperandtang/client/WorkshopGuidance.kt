@@ -9,6 +9,8 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.station.*
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.pockyl.diegesis.api.client.StationView
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -18,6 +20,16 @@ import java.util.WeakHashMap
 /** Keep normal play to stage, next action and ingredients. Extra help is deliberately opt-in. */
 object WorkshopGuidance {
     private val expanded=WeakHashMap<StationView,Boolean>()
+    fun aim(view: StationView, keyCode: Int): Boolean {
+        if (!view.isFocused || view.state().data().intOrZero("hammer_face") == 0) return false
+        val action = when (keyCode) {
+            InputConstants.KEY_A -> "left_face"
+            InputConstants.KEY_D -> "right_face"
+            else -> return false
+        }
+        view.sendAction(action, CompoundTag())
+        return true
+    }
     fun toggle(view:StationView) {expanded[view]=expanded[view]!=true}
     private fun key(name:String)=WorkshopText.style(Component.literal(name),WorkshopText.STAGE)
     private fun item(id:String)=ResourceLocation.tryParse(id)?.let {ItemStack(itemById(it))}?:ItemStack.EMPTY
@@ -110,6 +122,19 @@ object WorkshopGuidance {
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text=Component.empty().append(WorkshopText.style(header,WorkshopText.MUTED)).append(Component.literal("\n")).append(WorkshopText.style(message,color))
         val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
+        val face = data.intOrZero("hammer_face")
+        if (working && face != 0) {
+            val aimed = face == data.intOrZero("hammer_aim")
+            val side = if (face < 0) "left" else "right"
+            val prompt = Component.translatable("temperandtang.face." + side + if (aimed) "_ready" else "")
+            text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
+                if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
+        }
+        if (working && action == "finish" && step == null && edge == null) {
+            val fixed = Maintenance.repair(input, state.getItem(FinishingStation.MATERIAL), 1.0)
+            if (!fixed.isEmpty) text.append(Component.literal("\n")).append(WorkshopText.style(
+                Component.translatable("temperandtang.short.restore", input.damageValue - fixed.damageValue), WorkshopText.BENEFIT))
+        }
         if (step != null && working) {
             val title = Component.translatable("temperandtang.finish_name." + step.finish.key).append(step.numeral)
             val goal = if (step.accuracy == 0) title else Component.translatable("temperandtang.edge.target", title, step.accuracy)

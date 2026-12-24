@@ -213,12 +213,12 @@ class FinalPass {
         val finishing=terminal && ready && age<1.90f
         if (!finishing && !visibleLastFrame) return
         visibleLastFrame=finishing
-        val hone=type=="keen"
+        val hone = type == "keen" || type == "optimized"
         if(finishing && hone && !heard && age>=.55f) {
             v.playSound(SoundEvents.GRINDSTONE_USE,"impact",.29f,1.14f)
             heard=true
         }
-        val weighted = type == "weighted"
+        val weighted = type == "weighted" || type == "plated" || type == "cushioned"
         val arrival = age.ramp(.24f,.58f)
         val contact = age.ramp(.49f,.65f) * (1f - age.ramp(1.36f,1.58f))
         val travel = age.ramp(.57f,1.43f)
@@ -228,7 +228,12 @@ class FinalPass {
         // A weighted treatment seats at the heel with two firm presses.
         val phase = (age-.55f)*16f
         val orbit = if (!hone && !weighted) contact * .32f else 0f
-        val path = if (weighted) .37f + .15f*travel else travel
+        val path = when (type) {
+            "plated" -> .22f + .56f * age.ramp(.82f, 1.04f)
+            "cushioned" -> .68f + .15f * travel
+            "weighted" -> .37f + .15f * travel
+            else -> travel
+        }
         val x = 8.64f - 3.17f*path + 1.75f*(1f-arrival) - .95f*lift + orbit*cos(phase)
         val z = 8.36f + 3.17f*path + 1.45f*(1f-arrival) + .78f*lift + orbit*sin(phase)
         val tamp = if (weighted) .44f * contact * (1f + cos(phase)) else 0f

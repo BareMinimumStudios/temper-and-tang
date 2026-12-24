@@ -76,6 +76,19 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
     val phraseStep get()=noteIndex+1
     val nextGap get()=if(noteIndex+1<notes.size)(notes[noteIndex+1]-target).toInt()else 0
     val tempo get()=if(noteIndex>0)spacing else period.coerceIn(12,80)
+    private var directional = false
+    var face = 0
+        private set
+    var aim = 0
+        private set
+    fun withFaces(enabled: Boolean): HammerWork {
+        check(!armed)
+        directional = enabled
+        return this
+    }
+    fun aimAt(side: Int) {
+        if (directional && armed && !ready && (side == -1 || side == 1)) aim = side
+    }
     var armed=false;private set
     val ready get()=hits>=requiredBlows
     val accuracy get()=(points/(hits+misses).coerceAtLeast(1)).coerceIn(0.0,1.0)
@@ -87,6 +100,8 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
     }
     fun arm(now:Long) {if(!armed && !ready){armed=true;newPhrase(now)}}
     private fun newPhrase(now:Long) {
+        // A burst works one face throughout. Change the requested side only between phrases.
+        if (directional) face = if (face == 0) (if (random(2) == 0) -1 else 1) else -face
         val remaining=(requiredBlows-hits).coerceAtLeast(1)
         val size=if(remaining>=2 && phraseChance>0 && random(100)<phraseChance) {if(remaining>=3 && tripleChance>0 && random(100)<tripleChance)3 else 2}else 1
         val span=jitter.coerceIn(0,12)
@@ -115,7 +130,7 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
         if(arrivalTick<0 || lastArrival!=Long.MIN_VALUE && (arrivalTick<lastArrival || arrivalTick-lastArrival<minGap.coerceAtLeast(1)))return null
         tick(now)
         val delta=abs(now-target)
-        val score=when {delta<=perfectWindow.toLong()->1.0;delta<=window->.75;delta<=window*2L->.40;else->.10}
+        val score=when {face != aim -> .25;delta<=perfectWindow.toLong()->1.0;delta<=window->.75;delta<=window*2L->.40;else->.10}
         lastOffset=(now-target).coerceIn(-120,120).toInt()
         minimumGap=minGap.coerceIn(1,40)
         lastHit=now;lastArrival=arrivalTick;lastScore=score;hits++;points+=score;if(score==1.0)perfect++

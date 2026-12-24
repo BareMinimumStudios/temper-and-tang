@@ -3,6 +3,7 @@ package com.bareminimumstudios.temperandtang.client
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
+import com.bareminimumstudios.temperandtang.smithing.Maintenance
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.station.FinishingStation
@@ -53,6 +54,7 @@ object TemperClient {
                 PatternPicker.show(view)
                 return true
             }
+            if (WorkshopGuidance.aim(view, keyCode)) return true
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             if (keyCode != InputConstants.KEY_SPACE || !view.isFocused) return false
             if (Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) {
@@ -79,11 +81,14 @@ object TemperClient {
                 if (step == null) "maxed" else WeaponFinishes.problem(tool, abrasive, step,
                     state.getControl(FinishingStation.levelKey(tool)).toInt())
             }
+            val upkeep = if (finish == null && edge == null && !tool.isEmpty && !abrasive.isEmpty)
+                Maintenance.problem(tool, abrasive) else null
             val key = when {
                 !state.getOutput("result").isEmpty && state.getItem(FinishingStation.WEAPON).isEmpty -> "take_result"
                 carrying -> "empty_cursor"
                 state.getItem(FinishingStation.WEAPON).isEmpty -> "insert_weapon"
                 state.getItem(FinishingStation.MATERIAL).isEmpty -> "insert_material"
+                upkeep != null -> upkeep
                 issue != null -> issue
                 blocked != null -> "edge_$blocked"
                 state.getItem(FinishingStation.HAMMER).isEmpty -> "insert_hammer"

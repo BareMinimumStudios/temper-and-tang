@@ -13,6 +13,8 @@ import com.bareminimumstudios.temperandtang.platform.listOrEmpty
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.smithing.PatternSearch
 import com.bareminimumstudios.temperandtang.smithing.Finish
+import com.bareminimumstudios.temperandtang.smithing.Maintenance
+import com.bareminimumstudios.temperandtang.smithing.ForgeMaterial
 import com.bareminimumstudios.temperandtang.smithing.FinishStep
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
@@ -103,6 +105,10 @@ internal object HandbookPages {
                     add(BookPage(finish.key, supply, listOf(BookInput(supply.item)), hint, note,
                         name = phrase("finish_name." + finish.key) + step.numeral))
                 }
+                val material = Maintenance.material(gear).takeIf { it != ForgeMaterial.NEUTRAL } ?: ForgeMaterial.IRON
+                val stock = Maintenance.sample(material)
+                page("mend", stock, listOf(stock), phrase("book.mend_hint"), title = phrase("book.mend"))
+                page("sharpen", Items.FLINT, listOf(Items.FLINT), phrase("book.sharpen_hint"), title = phrase("book.sharpen"))
                 for (edge in MiningEdge.entries) {
                     val stone = item("cut_" + edge.gem)
                     page(edge.key, stone, listOf(stone),

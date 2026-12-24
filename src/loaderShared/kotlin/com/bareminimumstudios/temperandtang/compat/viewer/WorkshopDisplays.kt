@@ -75,6 +75,20 @@ object WorkshopDisplays {
                 listOf(listOf(gear), listOf(supply)), preview, listOf(ItemStack(TemperContent.item("smithing_hammer"))),
                 note, finish.slot.key.replaceFirstChar { it.uppercaseChar() } + " / See G for ranks and costs.")
         }
+        for (gear in supports) {
+            val stock = Maintenance.sample(Maintenance.material(gear))
+            for (supply in listOf(stock, Items.FLINT)) {
+                if (supply == Items.AIR) continue
+                val worn = gear.copy().also { it.damageValue = it.maxDamage / if (supply == Items.FLINT) 8 else 2 }
+                val repaired = Maintenance.repair(worn, ItemStack(supply), 1.0)
+                if (repaired.isEmpty) continue
+                val name = if (supply == Items.FLINT) "sharpen" else "mend"
+                out += WorkshopDisplay(id(name + "_" + WorkshopVariants.key(gear), BuiltInRegistries.ITEM.getKey(gear.item)),
+                    WorkshopCategory.FINISHING, listOf(listOf(worn), list(supply)), repaired,
+                    listOf(ItemStack(TemperContent.item("smithing_hammer"))),
+                    if (supply == Items.FLINT) "Light edge wear only." else "Match the gear material.", "Accurate strikes restore more durability.")
+            }
+        }
         val cuts = (1..5).map { grade ->
             Lapidary.Cut("diamond", 0, step = 4, misses = 5 - grade, perfect = if (grade == 5) 4 else 0).stack()
         }

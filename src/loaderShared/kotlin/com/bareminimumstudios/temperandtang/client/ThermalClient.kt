@@ -91,6 +91,7 @@ object ThermalClient {
                 view.sendAction("list_patterns", CompoundTag())
                 return true
             }
+            if (action == "strike" && WorkshopGuidance.aim(view, keyCode)) return true
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             val command=when {
                 keyCode==InputConstants.KEY_SPACE -> action
