@@ -87,16 +87,22 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 <img src="images/finishing-anvil.webp" alt="A whetstone passes over the steel sword and the tooltip reveals its Keen finish" width="864">
 </p>
 
-Use cooled equipment, a hammer and one finishing material at the finishing anvil. Keep the cursor empty and time your strikes. The default cost is two experience levels, paid when the finish completes.
+Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** before pressing **Space** on green. The wrong side earns only 25% for that blow.
 
-| Material | Finish | Main trade-off at full precision |
-| --- | --- | --- |
-| Tempering compound | Tempered | +15% durability |
-| Honing compound | Keen | +5% damage, -10% durability |
-| Balance weight | Weighted | +10% damage, -5% attack speed |
-| Lightweight grip | Lightened | +5% weapon attack speed or +1% armor movement per piece, -10% durability |
+Each item can hold one technique in each slot. For example, a sword can keep its honed edge when you temper it and fit a grip. Ranking up keeps the other two slots intact. Miss the required accuracy and you keep the material for another try. You pay no experience levels by default.
 
-Lower precision reduces the treatment's strength. If refinishing is enabled, a new finish replaces the previous one. Craftsmanship is separate and has the larger effect on equipment quality.
+| Slot | Supply | Technique | Effect |
+| --- | --- | --- | --- |
+| Geometry | Honing Compound | Honed Edge I–V | More damage at a cost to durability |
+| Geometry | Cut lapis | Optimized Geometry I–V | Faster mining at a cost to durability. Cut grade must meet the rank. |
+| Geometry | Cut quartz or amethyst | Mining edges | Extra drops or intact blocks |
+| Treatment | Tempering Compound | Reinforced Temper I–III | More durability |
+| Treatment | Steel nugget | Reinforced Plating I–IV | More protection on armor |
+| Fittings | Balance Weight | Weighted Head I–II | Slower, harder blows and more melee knockback |
+| Fittings | Lightweight Grip | Lightweight Grip | Faster attacks or movement with armor, at a cost to durability |
+| Fittings | Leather | Cushioned Soles I–IV | Fall farther safely in boots |
+
+For repairs, use the matching material to recover 20–40% of maximum durability, depending on accuracy. Flint restores 5–12.5% on a melee weapon or mining tool that has lost at most one sixth of its durability. Repairs preserve the smith’s signature, craftsmanship and finishes.
 
 ## Mining edges
 
@@ -121,7 +127,7 @@ Search for the helmet, chestplate, leggings or boots you want at the shaping anv
 
 Craftsmanship affects durability, armor protection and existing toughness. Armor traits can favor durability, protection or movement, with a trade-off. Hold Shift over the finished piece to read its effects.
 
-Use Tempering Compound for a **Tempered** durability finish, or a Lightweight Grip for **Lightened** movement at a durability cost. Honing Compound and Balance Weight are for weapons. Finishing does not reroll craftsmanship.
+Choose between tempering for durability and plating for protection. On boots, choose between movement speed and safer falls. Finishing preserves the original craftsmanship.
 
 Epic Knights armor needs its matching reusable blueprint. Ordinary standalone tin, bronze and steel armor does not. Your existing unprocessed armor is not automatically given a new quality grade when you install the mod.
 
@@ -167,7 +173,7 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 <img src="images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
 </p>
 
-Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
+Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Follow the moving guide and release in the cyan band. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 
@@ -181,22 +187,22 @@ After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. 
 <img src="images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
 </p>
 
-Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses work together and your offhand stays free.
+Wear a ring and a necklace together in their accessory slots. Each new piece records its jeweler. Solitaire and Inlaid (Jewelry 5) are decorative. Masterwork (Jewelry 10) grants a small effect with a cut of at least 4/5. Metal changes the look. Older pieces keep their names, and the workshop leaves an unknown maker blank.
 
-| Gem | Bonus per grade |
-| --- | --- |
-| Diamond | 0.2 armor |
-| Emerald | 0.2 luck |
-| Lapis | 2% mining speed |
-| Quartz | 1% attack speed |
-| Amethyst | 1% knockback resistance |
-| Ender pearl | 0.2 blocks of safe fall distance |
-| Prismarine | 0.05 water movement efficiency |
-| Nacre | 0.1 oxygen bonus |
-| Coral | 0.2 health |
-| Amber | 0.5% movement speed |
+The percentages below measure time on angle. For the full effect, use a 5/5 stone finished by a level 10 cutter. A grade 4 stone gives 75% of the effect. Without the master cut, multiply by 0.95.
 
-Bronze adds 2% mining speed, iron adds 2% knockback resistance, silver adds 0.5 armor, gold adds 0.5 luck and netherite adds 0.5 toughness. At level 10, Gem Cutting increases the gem contribution by 5% and Jewelry increases the metal contribution by 5%. A level 10 cutter leaves that bonus on the stone when the final pass is complete. Solitaire favors the gem (+4%), Inlaid favors the metal (+4%, Jewelry 5) and Masterwork improves both (+2.5% each, Jewelry 10). These percentages multiply the contribution from that part of the piece. A Masterwork setting can hold a stone of any quality.
+| Stone | Clean | Precise | Maximum per piece |
+| --- | --- | --- | --- |
+| Lapis | 76% | 94% | +0.5 mining efficiency |
+| Amber | 78% | 95% | +1% movement speed |
+| Quartz | 79% | 95% | +1.5% attack speed |
+| Nacre | 81% | 96% | +0.25 oxygen bonus |
+| Amethyst | 80% | 96% | +0.025 knockback resistance |
+| Coral | 84% | 97% | +0.05 submerged mining speed |
+| Prismarine | 82% | 96% | +0.05 water movement efficiency |
+| Emerald | 85% | 97% | +0.5 luck |
+| Ender pearl | 86% | 97% | +0.5 safe fall distance |
+| Diamond | 88% | 98% | +0.5 armor |
 
 ### Pressed oil
 

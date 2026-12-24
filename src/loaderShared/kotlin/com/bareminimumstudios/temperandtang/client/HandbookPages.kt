@@ -90,18 +90,26 @@ internal object HandbookPages {
             "finishing_anvil" -> {
                 val state = view.state()
                 val gear = state.getItem(FinishingStation.WEAPON)
+                val trade = if (gear.isEmpty) null else FinishingStation.levelKey(gear)
+                val level = trade?.let { phrase("book.trade", phrase("trade.$it"), state.getControl(it).toInt()) }
                 for (finish in Finish.entries) {
                     val supply = WeaponFinishes.supply(finish)
-                    val step = WeaponFinishes.step(gear, finish) ?: FinishStep(finish, finish.ranks)
+                    val next = WeaponFinishes.step(gear, finish)
+                    val step = next ?: FinishStep(finish, finish.ranks)
+                    val grade = step.quality
                     val slot = phrase("slot." + finish.slot.key)
-                    val grade = step.quality?.let { phrase("quality." + it.key) }
                     val note = when {
-                        !gear.isEmpty && WeaponFinishes.step(gear, finish) == null -> phrase("short.finish_maxed")
-                        grade == null -> slot
-                        else -> phrase("book.rank", step.level, step.accuracy, grade)
+                        next == null -> phrase("short.finish_maxed")
+                        !gear.isEmpty && !WeaponFinishes.fits(gear, finish) -> phrase("book.unsuitable")
+                        grade == null -> listOfNotNull(slot, level).joinToString("\n")
+                        else -> listOfNotNull(level ?: slot, phrase("book.rank", step.level, step.accuracy),
+                            phrase("book.grade." + grade.key)).joinToString("\n")
                     }
-                    val hint = phrase("finish_benefit." + finish.key) +
-                        if (finish == Finish.OPTIMIZED) " " + phrase("short.finish_lapis", step.rank) else ""
+                    val hint = when {
+                        finish == Finish.OPTIMIZED -> phrase("book.lapis", step.rank)
+                        finish == Finish.LIGHTENED && trade == "armor_level" -> phrase("book.light_armor")
+                        else -> phrase("finish_benefit." + finish.key)
+                    }
                     add(BookPage(finish.key, supply, listOf(BookInput(supply.item)), hint, note,
                         name = phrase("finish_name." + finish.key) + step.numeral))
                 }

@@ -42,7 +42,7 @@ object WeaponFinishes {
         return if (rank > finish.ranks) null else FinishStep(finish, rank)
     }
 
-    private fun fits(gear: ItemStack, finish: Finish) = when (finish) {
+    internal fun fits(gear: ItemStack, finish: Finish) = when (finish) {
         Finish.KEEN, Finish.WEIGHTED -> GearSupport.weapon(gear)
         Finish.LIGHTENED -> GearSupport.weapon(gear) || GearSupport.armor(gear)
         Finish.OPTIMIZED -> gear.isMiningTool()

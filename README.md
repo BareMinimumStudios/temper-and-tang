@@ -58,7 +58,7 @@ The hearth and both forges keep working while you’re away if the chunk stays a
 
 Press **F** to find a weapon, tool or armor pattern before the metal starts cooling. To save the pattern, insert a blank blueprint and press **B**. The steel sword shown here works with or without one.
 
-Lay two hot steel ingots above a stick and fit the hammer. With your cursor empty, press **Space** as each marker crosses the green band. Watch for double and triple strikes on harder metals.
+Lay two hot steel ingots above a stick and fit the hammer. When the anvil calls for a side, aim with **A** or **D**. Press **Space** on green for each blow. Keep your aim through a double or triple strike, then watch for the next side.
 
 ## The Quenching Trough
 
@@ -74,11 +74,13 @@ Pour water straight into the trough. Craft a **Wooden Pail** with two wooden sla
 <img src="docs/images/finishing-anvil.webp" alt="A whetstone passes over the steel sword and the tooltip reveals its Keen finish" width="864">
 </p>
 
-The blade is usable after quenching. For a sharper edge, add **Honing Compound** and time the final strikes. A Keen blade hits harder but wears out sooner. Tempering Compound gives you more durability instead.
+You can use the blade straight out of the trough. For a sharper edge, work in **Honing Compound**. If the blade wears too quickly, add **Tempering Compound** without losing the edge. A **Lightweight Grip** speeds up your swing. Each piece has room for one geometry, one treatment and one fitting.
 
 Accuracy, mastery and luck determine craftsmanship, from **Rough** to **Masterwork**. The grade can affect durability, weapon damage, handling, mining speed and protection. Changing the finish keeps that grade. Hold **Shift** to see who made the piece.
 
-For mining tools, put **cut quartz** in the material slot to work through **Precision Cutting I–III** for extra drops. Use **cut amethyst** for **Delicate Extraction** to lift blocks intact. Pick one path per tool. Press **G** at the finishing anvil to check the required Tools level, cut grade and accuracy.
+Want more drops? Work **cut quartz** into a forged tool for **Precision Cutting I–III**. Choose **cut amethyst** for **Delicate Extraction** to lift blocks intact, or **cut lapis** for faster mining. They share one slot. Press **G** to check the next rank before spending a stone.
+
+Bring worn gear back with matching metal to repair it. A piece of flint is enough to touch up a lightly worn edge. Finishing uses materials and skill by default. You keep your XP levels.
 
 ## The Nether Alloy Forge
 
@@ -132,9 +134,9 @@ Put bronze, iron, silver, gold or netherite in the tray. Choose **R** for a ring
 <img src="docs/images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
 </p>
 
-Choose **N** for a necklace. You start with **Solitaire**, unlock **Inlaid** at Jewelry level 5 and **Masterwork** at level 10. Gem Cutting and Jewelry improve separately. Solitaire adds 4% to the gem bonus. Inlaid adds 4% to the metal bonus. Masterwork adds 2.5% to each. A master cutter’s touch stays with the stone even if another player sets it.
+Choose **N** for a necklace. Every piece bears the jeweler’s name. **Solitaire** and **Inlaid** (Jewelry level 5) are decorative. At level 10, set a **4/5 or 5/5** stone in a **Masterwork** piece for a small bonus. Pick the metal you like. The stone determines the effect.
 
-Wear both pieces together in their ring and necklace slots. Diamond adds armor and emerald adds luck. Lapis helps you mine faster, quartz speeds up attacks and amethyst helps you resist knockback. Ender pearl lets you fall a little farther safely. Prismarine helps you move underwater and nacre helps you hold your breath. Coral adds health and amber adds movement speed.
+Wear a ring and a necklace together. For a dive, try **prismarine** to swim more freely and **nacre** to stretch your air supply. Swap one for **coral** to mine faster underwater. Diamond adds armor, emerald adds luck and lapis helps with mining. Quartz speeds up attacks, amethyst resists knockback, amber helps you move faster and ender pearl cushions falls.
 
 [Workshop guide](docs/THERMAL_WORKSHOP.md) · [Metals and progression](docs/METALLURGY.md) · [Traits and finishes](docs/MATERIALS_AND_TRAITS.md)
 

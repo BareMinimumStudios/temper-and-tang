@@ -14,6 +14,12 @@ Settings live in `config/temperandtang/config.json5`. Use the supplied configura
 
 Use recipe and item/block tags in datapacks for material costs and accepted ingredients. Reload datapacks after changing recipe integration. A changed setting does not silently rewrite every existing item; recorded workmanship stays with the equipment.
 
+## Workshop progression
+
+- `directionalStrikes` defaults to `true`. Hard metals and advanced techniques ask players to aim with A or D before timing each burst. Turn this off for timing alone.
+- `chargeVanillaLevels` defaults to `false`. Enable it to charge the configured `experienceLevels` for finishing.
+- `reserveTechniques` defaults to `true`. On supported equipment, the enchanting table and vanilla anvil reserve Fortune, Silk Touch, Efficiency, Sharpness, Knockback, Protection, Feather Falling, Unbreaking and Mending for workshop alternatives. Existing enchantments remain. Other mods that apply enchantments directly may bypass these menus.
+
 ## Craftsmanship
 
 The server adds a random adjustment and a training adjustment to shaping accuracy, then limits the result to 0–100%. By default, `qualityLuck` of 0.20 gives a spread of ±10 percentage points. With `qualityMastery` of 0.10, the training adjustment ranges from −8 points for a beginner to +2 at full mastery. Set either value to zero to remove its contribution. With both at zero, a perfect run always produces Masterwork.

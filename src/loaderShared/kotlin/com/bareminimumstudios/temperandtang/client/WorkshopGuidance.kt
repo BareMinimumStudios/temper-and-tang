@@ -120,9 +120,12 @@ object WorkshopGuidance {
             else->Component.translatable("temperandtang.short."+status)
         }
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
-        val text=Component.empty().append(WorkshopText.style(header,WorkshopText.MUTED)).append(Component.literal("\n")).append(WorkshopText.style(message,color))
-        val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
+        val text = Component.empty().append(WorkshopText.style(header, WorkshopText.MUTED))
         val face = data.intOrZero("hammer_face")
+        if (!working || face == 0 || state.getControl("progress") > 0f) {
+            text.append(Component.literal("\n")).append(WorkshopText.style(message, color))
+        }
+        val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
         if (working && face != 0) {
             val aimed = face == data.intOrZero("hammer_aim")
             val side = if (face < 0) "left" else "right"

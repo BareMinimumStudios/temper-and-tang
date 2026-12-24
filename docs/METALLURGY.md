@@ -40,7 +40,7 @@ Upgrade matching diamond equipment at a smithing table with the normal **Netheri
 
 Craftsmanship has five grades: **Rough, Serviceable, Fine, Superior and Masterwork**. Accuracy has the largest influence, with smaller random and mastery contributions. Poor equipment stays usable; masterwork is not guaranteed by perfect timing. Applicable bonuses affect durability, damage or protection, handling and mining speed. Material and trait trade-offs are described in [materials and traits](MATERIALS_AND_TRAITS.md).
 
-Finishing is a smaller final treatment, not another craftsmanship roll. Tempered favors durability; Keen trades durability for damage; Weighted trades speed for damage; Lightened trades durability for speed or a small armor movement bonus. Enchantments can enrich the result afterward. Reforging spends flux and hammer wear and replaces the previous quality rather than stacking bonuses or repairing gear for free.
+Finishing preserves craftsmanship. Combine one geometry, one treatment and one fitting. Improve each independently as you gain mastery. Repair wear with matching stock or touch up a lightly worn edge with flint. Reforging spends flux and hammer wear to reroll quality. See [finishing techniques](THERMAL_WORKSHOP.md#choose-a-finish).
 
 
 ## Tin and silver

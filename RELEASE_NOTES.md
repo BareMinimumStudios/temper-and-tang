@@ -6,11 +6,13 @@ Cut a diamond at the Jeweler's Bench before upgrading steel. Grade 3 is neutral.
 
 At the finishing anvil, use cut quartz for extra mining drops or cut amethyst to collect blocks intact. Precision Cutting has three ranks. Pick one path per forged tool. If you miss the accuracy target, you keep the stone and can try again.
 
+Improve the edge, treatment and fittings separately. Aim with **A** or **D** when a side appears, then strike on green. Cut lapis speeds up mining. Matching material repairs wear. Finishing costs no XP levels by default, and the enchanting table and vanilla anvil now leave overlapping upgrades to the workshop.
+
 Each blow shows how well you timed it. Reach 95% accuracy to guarantee Superior or better. A perfect run gives a new smith a 10% chance of Masterwork at the default settings. At full mastery that rises to 60%. Existing gear keeps its grade.
 
 Bring ender pearls, prismarine shards, nautilus shells or dried fire coral to the wheel. In worlds with resin clumps, you can also cut amber. The ten stones fit all three settings and all five metals. Tools, armor and workshop materials have updated textures.
 
-At the jeweler's bench, inspect a facet with **I** and turn the stone with **A** or **D** to read the grain. The loupe shows the angles for your next pass. The setting you choose favors the gem, the band or both.
+At the jeweler's bench, inspect a facet with **I** and turn the stone with **A** or **D** to read the grain. The loupe shows the angles for your next pass. Each stone has its own timing and precision requirements. New jewelry carries your name. Solitaire and Inlaid are decorative. Set a grade 4 or 5 stone in a Masterwork ring or necklace at Jewelry level 10 for a small gem-specific bonus. Coral helps you mine underwater, prismarine helps you swim and nacre helps you breathe.
 
 We've fixed jewelry controls on 26.3. You can also keep a steady camera with **Reduced workstation motion**. If you use Root & Remedy, try pressed oil in place of clay in tempering compound.
 

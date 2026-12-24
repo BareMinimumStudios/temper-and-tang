@@ -10,6 +10,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Rank up geometry, treatment and fittings independently. Repair worn gear with matching stock or touch up a lightly worn edge with flint.
+- Aim left or right during advanced hammer work. The handbook shows your trade level and the next rank.
+- New rings and necklaces carry the jeweler’s name. Each stone has its own cutting thresholds and a distinct effect.
+
 - Finish forged mining tools with cut quartz for Precision Cutting I-III or cut amethyst for Delicate Extraction. The handbook shows the Tools level, cut grade and strike accuracy for each step.
 - Press G at a workstation to open the Smith's Handbook. Browse ingredients, pin a recipe or drag the spine. F opens pattern search directly at the shaping anvil.
 - The hearth and alloy forges show the server's refining and alloy recipes.
@@ -20,10 +24,14 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Only a Masterwork setting with a grade 4 or 5 cut grants a jewelry bonus. Existing workshop jewelry follows the same rule. Metal choice is cosmetic.
+- Both anvils share a working height. Finishing materials rest directly on the iron face.
+- By default, the enchanting table and vanilla anvil reserve nine overlapping enchantments for workshop techniques on supported gear.
+
 - Steel upgrades now need a finished Cut Diamond. Its grade affects durability and damage, armor or mining speed. The same cut carries over to netherite. Existing gear without a cut keeps its stats.
 - Retouched the ten cut stones, workshop supplies, blueprints and tin, bronze and steel gear. The creative tab skips unfinished stone placeholders.
 - Anvils show the last strike and running accuracy. Finished grades use the same colors as equipment tooltips.
-- The hearth and forges identify the current process. The trough reports the remaining quenches and the finishing anvil shows the XP cost before work begins.
+- The hearth and forges identify the current process. The trough reports the remaining quenches and finishing no longer costs XP levels by default.
 - A 95% run guarantees at least Superior. Masterwork requires at least 92% accuracy. Better timing earns more experience, especially on new pieces.
 - The bellows draw and compress in separate strokes. Ingots turn on the grate, and the crucible tips as molten metal runs into the mould.
 - Tongs steady the blank as the hammer draws it out. Watch the shaped metal cool in the trough before the final polish.
