@@ -319,24 +319,6 @@
         "model": "temperandtang:block/empty_workshop_part",
         "y": 270
       }
-    },
-    {
-      "when": {
-        "part": "0",
-        "water_level": "1"
-      },
-      "apply": {
-        "model": "temperandtang:block/quench_water_1"
-      }
-    },
-    {
-      "when": {
-        "part": "0",
-        "water_level": "2"
-      },
-      "apply": {
-        "model": "temperandtang:block/quench_water_2"
-      }
     }
   ]
 }

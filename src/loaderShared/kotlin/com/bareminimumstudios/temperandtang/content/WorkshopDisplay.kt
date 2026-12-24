@@ -1,0 +1,235 @@
+package com.bareminimumstudios.temperandtang.content
+
+import com.bareminimumstudios.temperandtang.client.MetalSurface
+import com.bareminimumstudios.temperandtang.client.MoltenCharge
+import com.bareminimumstudios.temperandtang.client.WorkshopSixBellows
+import com.bareminimumstudios.temperandtang.smithing.ThermalState
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
+import com.mojang.math.Axis
+import com.pockyl.diegesis.api.client.DiegesisClient
+import net.minecraft.client.renderer.BiomeColors
+import net.minecraft.client.multiplayer.ClientLevel
+import com.bareminimumstudios.temperandtang.platform.rotateWorkshop
+import net.minecraft.core.Direction
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+
+/** Frame data only. No reference to the world or to the station escapes extraction. */
+internal class WorkshopDisplay {
+    var angle = 0f
+    var fold = 0f
+    var water = 0f
+    var tint = 0
+    var hearth = false
+    var alloy = false
+    var visible = false
+    var hotBars = false
+    var split = false
+    var glow = false
+    var casting = false
+    val charge = MoltenCharge()
+
+    fun sample(be: WorkshopSupply, partial: Float, emit: (ItemStack, Float, Float, Float, Float, Float, Boolean) -> Unit) {
+        visible = false
+        water = 0f
+        val level = be.level as? ClientLevel ?: return
+        val b = be.blockState.block as? SupplyWorkshopBlock ?: return
+        hearth = b.kind == "hearth"
+        alloy = b.kind.endsWith("alloy_forge")
+        if (b.kind == "trough") {
+            val amount = be.blockState.getValue(BarrelWater.LEVEL)
+            val moving = level.gameTime - be.waterFrame in 0L..2L && DiegesisClient.station(be.blockPos).map { it.isInUse }.orElse(false)
+            water = when {
+                moving -> be.waterY
+                amount == 2 -> 13.99f
+                amount == 1 -> 11.49f
+                else -> 0f
+            } / 16f
+            if (water > 0) tint = BiomeColors.getAverageWaterColor(level, be.blockPos)
+        }
+        if (!hearth && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
+        if (DiegesisClient.station(be.blockPos).map { it.isBlockHidden || (!hearth && it.isInUse) }.orElse(false)) return
+        visible = true
+        glow = be.glow
+        casting = alloy && be.working
+        angle = when (be.blockState.getValue(WorkshopBlock.FACING)) {
+            Direction.SOUTH -> 180f
+            Direction.WEST -> 90f
+            Direction.EAST -> -90f
+            else -> 0f
+        }
+        if (hearth) fold = WorkshopSixBellows.angle(level.gameTime, partial, glow)
+        split = be.stock.count > 1
+        hotBars = hearth && glow && BuiltInRegistries.ITEM.getKey(be.stock.item).path.endsWith("_ingot")
+        if (casting || hearth && glow) {
+            val elapsed = if (glow) (level.gameTime - be.synced + partial).coerceIn(0f, 21f) else 0f
+            charge.p = ((be.workTicks + elapsed) / be.workDuration.coerceAtLeast(1)).coerceIn(0f, 1f)
+            charge.time = (level.gameTime % 2400 + partial) * .05f
+            charge.copper = be.stock.item == Items.COPPER_INGOT
+            charge.nether = be.stock.item == Items.NETHERITE_SCRAP
+            charge.flowing = glow
+        }
+        fun show(item: ItemStack?, x: Float, y: Float, z: Float, size: Float, twist: Float = 0f) {
+            if (item == null || item.isEmpty) return
+            val cube = item.item is BlockItem
+            val scale = if (cube) size * .8f else size
+            emit(item, x, y + scale * (if (cube) .25f else .021f) + .03f, z, scale, twist, glow || ThermalState.hot(item, level))
+        }
+        val items=be.bench
+        when(b.kind){
+            "finishing"->{
+                show(items["weapon"]?:items["finished"],8.3f,13.30f,7.65f,9.7f,84f)
+                show(items["material"],13f,13.32f,10.5f,4.0f)
+                show(items["hammer"],2.1f,13.30f,8f,6.65f,46f)
+            }
+            "forge"->{
+                show(items["workpiece"]?:items["gear"],8f,13.30f,8f,9.7f,84f)
+                for(i in 0..8)show(items["grid"+i],12f-4*(i%3),13.25f,12f-4*(i/3),6.1f)
+                show(items["hammer"],1.6f,13.29f,9.3f,6.1f,44f)
+                show(items["blueprint"],15f,13.35f,9f,5.3f)
+                show(items["flux"],15f,13.32f,5f,4.8f)
+            }
+            "jeweler"->{
+                show(items["stone"],23f,18.82f,8f,6.6f)
+                show(items["metal"],11f,17.23f,12.75f,6f)
+                show(items["finished"],8.5f,17.1f,5f,8f)
+            }
+            "trough"-> show(items["stock"],12.5f,16.12f,8f,4.8f,180f)
+            "hearth" -> if (!hotBars) {
+                show(be.stock, 10.84f, 9.44f, if (split) 13.95f else 16f, 11.2f, 1f)
+                if (split) show(be.stock, 10.84f, 9.44f, 18.25f, 11.2f, -4f)
+            }
+            else -> if (!casting) {
+                if (be.cast) show(be.stock, 16f, 4.69f, 8.95f, 7.4f)
+                else {
+                    show(be.supply, 19.9f, 12.1f, 9.53f, 3.4f)
+                    show(be.stock, 12.3f, 11.84f, 9.42f, 3.75f)
+                    show(be.additive, 16f, 11.84f, 9.42f, 3.65f)
+                }
+            }
+        }
+    }
+
+    fun align(ps: PoseStack) {
+        ps.translate(.5,0.0,.5)
+        ps.rotateWorkshop(Axis.YP.rotationDegrees(angle))
+        ps.translate(-.5,0.0,-.5)
+        ps.scale(.0625f,.0625f,.0625f)
+        if (hearth) {
+            ps.translate(0.0,0.0,-4.76)
+            ps.scale(1f,1f,.855f)
+        } else if(alloy) {
+            ps.translate(-7.68,0.0,0.0)
+            ps.scale(.98f,1f,1f)
+        }
+    }
+
+    fun itemPose(ps: PoseStack, x: Float, y: Float, z: Float, size: Float, twist: Float) {
+        ps.translate(x, y, z)
+        ps.rotateWorkshop(Axis.YP.rotationDegrees(twist))
+        ps.rotateWorkshop(Axis.XP.rotationDegrees(-90f))
+        ps.scale(size, size, size)
+    }
+
+    fun metal(pose: PoseStack.Pose, buf: VertexConsumer) {
+        val metal = MetalSurface(pose, buf)
+        if (glow) metal.fire(hearth, charge.time)
+        if (casting) charge.render(metal)
+        if (hotBars) {
+            val fraction = charge.p
+            val heat=0xFF0000 or ((82+107*fraction).toInt() shl 8) or (32+66*fraction).toInt()
+            fun bar(z:Float) {
+                metal.box(5.41f,4.71f,z,1.82f,.46f,.76f,heat)
+                metal.box(5.41f,5.17f,z,1.56f,.08f,.61f,heat+0x001808)
+            }
+            bar(if(split)6.91f else 8f)
+            if(split)bar(9.09f)
+        }
+    }
+
+    fun bellowsPose(ps: PoseStack) {
+        ps.translate(23.7168,10.24,16.0)
+        ps.scale(.48f,.48f,.48f)
+    }
+
+    fun bellows(pose: PoseStack.Pose, buf: VertexConsumer, light: Int, overlay: Int, wood: Boolean) {
+        fun point(x:Float,y:Float,z:Float,u:Float,v:Float,nx:Float,ny:Float,nz:Float) {
+            buf.addVertex(pose,x,y,z).setColor(255,255,255,255).setUv(u,v).setOverlay(overlay)
+                .setLight(light).setNormal(pose,nx,ny,nz)
+        }
+        if (!wood) {
+            WorkshopSixBellows.fold(fold, ::point)
+            return
+        }
+        point(11.311752f,1.349472f,-5.2f,0.0703125f,0.73046875f,0f,0f,-1f)
+        point(11.311752f,-0.250528f,-5.2f,0.0703125f,0.73828125f,0f,0f,-1f)
+        point(-3.888248f,-0.250528f,-5.2f,0.12890625f,0.73828125f,0f,0f,-1f)
+        point(-3.888248f,1.349472f,-5.2f,0.12890625f,0.73046875f,0f,0f,-1f)
+        point(16.90136f,1.3438f,-0.8f,0.5234375f,0.73046875f,0f,0f,-1f)
+        point(16.90136f,-0.2562f,-0.8f,0.5234375f,0.73828125f,0f,0f,-1f)
+        point(11.30136f,-0.2562f,-0.8f,0.54296875f,0.73828125f,0f,0f,-1f)
+        point(11.30136f,1.3438f,-0.8f,0.54296875f,0.73046875f,0f,0f,-1f)
+        point(-3.888248f,1.349472f,5.2f,0.0703125f,0.73046875f,0f,0f,1f)
+        point(-3.888248f,-0.250528f,5.2f,0.0703125f,0.73828125f,0f,0f,1f)
+        point(11.311752f,-0.250528f,5.2f,0.12890625f,0.73828125f,0f,0f,1f)
+        point(11.311752f,1.349472f,5.2f,0.12890625f,0.73046875f,0f,0f,1f)
+        point(11.30136f,1.3438f,0.8f,0.5234375f,0.73046875f,0f,0f,1f)
+        point(11.30136f,-0.2562f,0.8f,0.5234375f,0.73828125f,0f,0f,1f)
+        point(16.90136f,-0.2562f,0.8f,0.54296875f,0.73828125f,0f,0f,1f)
+        point(16.90136f,1.3438f,0.8f,0.54296875f,0.73046875f,0f,0f,1f)
+        point(-3.888248f,1.349472f,-5.2f,0.13671875f,0.73046875f,-1f,0f,0f)
+        point(-3.888248f,-0.250528f,-5.2f,0.13671875f,0.73828125f,-1f,0f,0f)
+        point(-3.888248f,-0.250528f,5.2f,0.17578125f,0.73828125f,-1f,0f,0f)
+        point(-3.888248f,1.349472f,5.2f,0.17578125f,0.73046875f,-1f,0f,0f)
+        point(11.30136f,1.3438f,-0.8f,0.83203125f,0.63671875f,-1f,0f,0f)
+        point(11.30136f,-0.2562f,-0.8f,0.83203125f,0.64453125f,-1f,0f,0f)
+        point(11.30136f,-0.2562f,0.8f,0.83984375f,0.64453125f,-1f,0f,0f)
+        point(11.30136f,1.3438f,0.8f,0.83984375f,0.63671875f,-1f,0f,0f)
+        point(11.311752f,1.349472f,5.2f,0.13671875f,0.73046875f,1f,0f,0f)
+        point(11.311752f,-0.250528f,5.2f,0.13671875f,0.73828125f,1f,0f,0f)
+        point(11.311752f,-0.250528f,-5.2f,0.17578125f,0.73828125f,1f,0f,0f)
+        point(11.311752f,1.349472f,-5.2f,0.17578125f,0.73046875f,1f,0f,0f)
+        point(16.90136f,1.3438f,0.8f,0.83203125f,0.63671875f,1f,0f,0f)
+        point(16.90136f,-0.2562f,0.8f,0.83203125f,0.64453125f,1f,0f,0f)
+        point(16.90136f,-0.2562f,-0.8f,0.83984375f,0.64453125f,1f,0f,0f)
+        point(16.90136f,1.3438f,-0.8f,0.83984375f,0.63671875f,1f,0f,0f)
+        point(-3.888248f,1.349472f,-5.2f,0.42578125f,0.73046875f,0f,1f,0f)
+        point(-3.888248f,1.349472f,5.2f,0.42578125f,0.76953125f,0f,1f,0f)
+        point(11.311752f,1.349472f,5.2f,0.484375f,0.76953125f,0f,1f,0f)
+        point(11.311752f,1.349472f,-5.2f,0.484375f,0.73046875f,0f,1f,0f)
+        point(11.30136f,1.3438f,-0.8f,0.5234375f,0.73046875f,0f,1f,0f)
+        point(11.30136f,1.3438f,0.8f,0.5234375f,0.73828125f,0f,1f,0f)
+        point(16.90136f,1.3438f,0.8f,0.54296875f,0.73828125f,0f,1f,0f)
+        point(16.90136f,1.3438f,-0.8f,0.54296875f,0.73046875f,0f,1f,0f)
+        point(-3.888248f,-0.250528f,5.2f,0.18359375f,0.73046875f,0f,-1f,0f)
+        point(-3.888248f,-0.250528f,-5.2f,0.18359375f,0.76953125f,0f,-1f,0f)
+        point(11.311752f,-0.250528f,-5.2f,0.2421875f,0.76953125f,0f,-1f,0f)
+        point(11.311752f,-0.250528f,5.2f,0.2421875f,0.73046875f,0f,-1f,0f)
+        point(11.30136f,-0.2562f,0.8f,0.5234375f,0.73046875f,0f,-1f,0f)
+        point(11.30136f,-0.2562f,-0.8f,0.5234375f,0.73828125f,0f,-1f,0f)
+        point(16.90136f,-0.2562f,-0.8f,0.54296875f,0.73828125f,0f,-1f,0f)
+        point(16.90136f,-0.2562f,0.8f,0.54296875f,0.73046875f,0f,-1f,0f)
+    }
+
+    fun surface(pose: PoseStack.Pose, buf: VertexConsumer, light: Int, overlay: Int, u0: Float, v0: Float, u1: Float, v1: Float) {
+        fun point(x:Float,z:Float,u:Float,v:Float) {
+            buf.addVertex(pose,x,water,z).setColor(tint shr 16 and 255,tint shr 8 and 255,tint and 255,215)
+                .setUv(u,v).setOverlay(overlay).setLight(light).setNormal(pose,0f,1f,0f)
+        }
+        point(.25f,.25f,u0,v0)
+        point(.25f,.75f,u0,v1)
+        point(.75f,.75f,u1,v1)
+        point(.75f,.25f,u1,v0)
+    }
+
+    companion object {
+        val skin = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/workshop_six/blacksmith_bellows.png")
+        val board = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/wrought1.png")
+        val white = ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png")
+        val stillWater = ResourceLocation.withDefaultNamespace("block/water_still")
+    }
+}

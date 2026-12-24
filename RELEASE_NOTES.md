@@ -1,5 +1,7 @@
 # Temper & Tang 0.9.0
 
+Your tools and materials stay where you leave them. Drag fuel into the hatch to start heating. At the trough, pour in a pail or bucket of water, set the hot piece on the left rim and drag it into the water with the tongs.
+
 Press **G** at a workstation to browse the Smith's Handbook. Search for a pattern with **F** at the shaping anvil. Pin it before heating your metal, then select it when you are ready to shape.
 
 Cut a diamond at the Jeweler's Bench before upgrading steel. Grade 3 is neutral. Each grade above or below it changes durability by 5% and weapon damage, armor or mining speed by 2.5%. The grade carries over to netherite.

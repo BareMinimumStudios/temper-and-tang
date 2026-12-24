@@ -130,7 +130,7 @@ class HammerPresentation(private val finishing:Boolean) {
         if (!ready || working && !finishing) reveal = 0f
         reveal = (reveal - dt).coerceAtLeast(0f)
         val focus = Motion.ease(reveal / .52f)
-        camera.follow(view, dt, focus, if (finishing) 12.8f else 9.4f, if (finishing) -5f else -4.3f)
+        camera.follow(view, dt, focus, if (finishing) 3.2f else 2.8f, -1.25f)
         // Anticipate a beat with the wrist. Only confirmed hits can make contact.
         recovery = if (landing) 0f else (recovery + dt).coerceAtMost(1f)
         val raised = if (working && !busy && beatArmed) Motion.ease((8f - marker) / 7f) else 0f
@@ -388,68 +388,78 @@ private class WorkshopTongs(private val prefix: String) {
 }
 
 class QuenchPresentation {
+    val dragging get() = grab.occupied || pour.active
+    val prompt get() = if (!grab.held) 0 else if (grab.overWater) 2 else 1
+    private val grab = QuenchGrip()
+    private var showingPiece = false
+    private var startPhase = 0f
+    private val pour = TroughPour()
+    fun close(view: StationView) {
+        grab.close()
+        pour.reset()
+        for (id in listOf("stock","result","quench","quench_blank","water","pouring_vessel"))
+            view.node(id).ifPresent { it.setVisible(false) }
+        showingPiece = false
+        elapsed = -1f
+    }
     private val water=WaterResponse()
     private val camera = WorkshopCamera()
     private val tongs = WorkshopTongs("")
-    private var blank: Visual? = null
-    private var hot = false
-
-    private fun carryBlank(view: StationView, u: Float, down: Float, cool: Float): Boolean {
-        if (u < .17f || u > .95f) {
-            if (blank != null) view.node("quench_blank").ifPresent { it.setVisible(false) }
-            blank = null
-            return false
-        }
-        val refresh = blank == null || hot != (cool < .72f)
-        if (blank == null) {
-            val stock = view.state().getItem(ThermalStations.STOCK)
-            if (stock.isEmpty) return false
-            val gear = WorkpieceAppearance.shown(stock)
-            val metal = CraftMaterials.recorded(stock).takeUnless { it == ForgeMaterial.NEUTRAL }
-                ?: CraftMaterials.identify(gear)
-            val form = WorkpieceForms.model(gear.item)
-            blank = Visual.ofModel(TemperAndTang.id("diegesis/materials/"+metal.key+"/"+form))
-        }
-        val model = blank ?: return false
-        val node = view.node("quench_blank").orElse(null) ?: return false
-        if (refresh) {
-            hot = cool < .72f
-            node.setVisual((if (hot) model.asEmissive() else model).withAnchor(Vector3f(8f,8f,8f)))
-        }
-        val point = Motion.quenchPiece(u)
-        node.setVisible(true)
-        node.moveTo(point.x,point.y-down,point.z,0f)
-        node.rotateTo(0f,-90f,0f,0f)
-        node.setTint(Motion.heatTint(1f-cool,0f))
-        return true
+    fun open(view: StationView) {
+        tongs.reset()
+        water.reset()
+        pour.open(view)
     }
-    fun resetTongs() = tongs.reset()
 
     private var elapsed=-1f
     private var duration=2f
     private var hiss=false
     val busy get()=elapsed>=0f && elapsed<duration
     fun effect(effect:ResourceLocation,data:CompoundTag) {
+        if (effect == TemperAndTang.id("trough_pour")) {
+            pour.start(data.intOrZero("from"), data.intOrZero("to"))
+            return
+        }
         if(effect!=TemperAndTang.id("quench_started"))return
+        pour.reset()
+        startPhase = grab.started()
         elapsed=0f;duration=(data.intOrZero("ticks")/20f).coerceAtLeast(.5f);hiss=false
     }
     fun frame(view:StationView,dt:Float) {
         val status=view.state().data().stringOrEmpty("status")
-        if(busy && status !in listOf("quenching","ready"))elapsed=-1f
+        if (busy && status != "quenching" && status != "ready" && elapsed > .15f) elapsed = -1f
         if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration+.36f)
-        val u=if(busy)(elapsed/duration).coerceIn(0f,1f) else 0f
-        val down=water.frame(view,dt,busy,u)
+        if (!view.isFocused) {
+            if (QuenchGrip.current === grab) grab.close()
+            return
+        }
+        if (pour.active) {
+            water.reset()
+            pour.frame(view, dt)
+        }
+        val heldPhase = grab.frame(view,dt,pour.active)
+        if (grab.occupied && !busy) elapsed = -1f
+        val u = if (busy) startPhase + (1f-startPhase)*(elapsed/duration).coerceIn(0f,1f) else heldPhase
+        view.node("water").ifPresent {
+            it.setVisible(!dragging && !busy && status != "quenching" && view.state().data().intOrZero("water_charges") < 2)
+        }
+        val down = if (pour.active) 0f else water.frame(view,dt,busy,u)
         val reach = Motion.ease(u / .33f) * (1f - Motion.ease((u-.79f)/.21f))
-        camera.follow(view, dt, reach, 14.2f, -10.6f - down * .68f, 2.3f * (1f-Motion.ease((u-.23f)/.26f)))
+        camera.follow(view, dt, if (busy) reach else 0f, 1.4f, -1f - down * .16f)
         val rest = if (elapsed < 0f) 0f else (elapsed-duration).coerceAtLeast(0f)
-        val grip = Motion.tongGrip(if (busy) minOf(u,.95f) else if (elapsed >= duration) .95f+.05f*Motion.ease(rest/.36f) else 0f)
+        val grip = Motion.tongGrip(if (busy || grab.occupied) minOf(u,.95f) else if (elapsed >= duration) .95f+.05f*Motion.ease(rest/.36f) else 0f)
         val piece=Motion.quenchPiece(u)
+        // Keep the handle in the mouth of the trough as the long end goes under.
+        val immersed = Motion.ease((u-.42f)/.16f) * (1f-Motion.ease((u-.74f)/.12f))
+        val x = piece.x + 1.05f*immersed
+        val y = piece.y - down + .72f*immersed
+        val z = piece.z + grab.depth + 1.38f*immersed
         // Swing around the jaw contact, independently of the downward pitch.
-        val engage = Motion.ease((u-.05f)/.15f) * (1f-Motion.ease((u-.93f)/.07f))
-        val turn = engage * (36f + 17f * Motion.ease((u-.29f)/.13f) * (1f-Motion.ease((u-.77f)/.14f)))
+        val engage = Motion.ease((u-.04f)/.125f) * (1f-Motion.ease((u-.93f)/.07f))
+        val turn = engage * (48f + 18f * Motion.ease((u-.30f)/.19f) * (1f-Motion.ease((u-.745f)/.198f)))
         view.node("quench_sweep").ifPresent {
-            it.moveTo(piece.x - 1.24f*engage,piece.y-down,piece.z,0f)
-            it.scaleTo(1f-.28f*engage,0f)
+            it.moveTo(x - 1.72f*engage,y+.13f*engage,z-1.68f*engage,0f)
+            it.scaleTo(.66f - .045f*engage,0f)
             it.rotateTo(0f,turn,0f,0f)
         }
         view.node("quench").ifPresent {
@@ -457,19 +467,26 @@ class QuenchPresentation {
             it.moveTo(grip.point.x-2.15f-piece.x,grip.point.y-16.5f-piece.y,grip.point.z-2.6f-piece.z,0f)
             it.rotateTo(grip.angle,0f,0f,0f)
         }
-        val closure = Motion.ease((u-.14f)/.07f) * (1f-Motion.ease((u-.95f)/.05f))
-        val open=6f*(1f-closure)
+        val closure = Motion.ease((u-.165f)/.06f) * (1f-Motion.ease((u-.95f)/.05f))
+        val open=11f - 10.5f*closure
         if (view.isFocused) tongs.show(view, tongs.held(), open)
-        view.node("quench_hand").ifPresent {it.setVisible(false)}
         val ready=!view.state().getOutput("result").isEmpty
         val cool=Motion.ease((u-.5f)/.245f)
-        val carrying = carryBlank(view, u, down, cool)
-        view.node("stock").ifPresent {
-            it.setVisible(!carrying && (!ready || busy))
-            it.moveTo(piece.x-12.5f,piece.y-16.15f-down,piece.z-8f,0f)
-            val heat=if(busy) (1f-cool)*Motion.ease(u/.15f) else 0f
-            it.setTint(0xFFFF0000.toInt() or ((255-80*heat).toInt() shl 8) or (255-160*heat).toInt())
+        val carrying = busy || grab.occupied
+        view.node("quench_blank").ifPresent { node ->
+            if (carrying && !showingPiece) {
+                val gear = WorkpieceAppearance.shown(view.state().getItem(ThermalStations.STOCK))
+                node.setVisual(Visual.ofItem(gear.item).withAnchor(Vector3f(8f,8f,8f)))
+            }
+            showingPiece = carrying
+            node.setVisible(carrying)
+            if (carrying) {
+                node.moveTo(x,y,z,0f)
+                node.rotateTo(-90f,180f,0f,0f)
+                node.setTint(Motion.heatTint((1f-cool)*Motion.ease(u/.24f),0f))
+            }
         }
+        view.node("stock").ifPresent { it.setVisible(!ready && !carrying) }
         view.node("result").ifPresent {it.setVisible(ready && !busy)}
         view.node("steam").ifPresent {
             it.setEmitting(busy && u>.52f && u<.83f)

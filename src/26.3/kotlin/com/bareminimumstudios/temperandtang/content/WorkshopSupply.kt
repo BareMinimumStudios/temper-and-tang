@@ -12,12 +12,10 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.core.BlockPos
-import net.minecraft.nbt.CompoundTag
-import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResult
-import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.StateDefinition
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -25,18 +23,46 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockBehaviour
+import net.minecraft.util.Prediction
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
+import com.mojang.serialization.Codec
+import net.minecraft.core.HolderLookup
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 
-open class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, private val kind: String) : WorkshopBlock(properties, kind), EntityBlock {
+internal fun Player.returnVessel(stack: ItemStack) = inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY)
+
+private val firedStations = setOf("hearth", "alloy_forge", "nether_alloy_forge")
+
+internal fun bindWorkshopItems(context: StationContext) {
+    if (context.isClientSide || context.blockState().block !is SupplyWorkshopBlock) return
+    if (context.level().getBlockState(context.pos()).block != context.blockState().block) return
+    val level = context.level()
+    val state = level.getBlockState(context.pos())
+    if (state.getValue(WorkshopBlock.PART) != 0) return
+    val supply = level.getBlockEntity(context.pos()) as? WorkshopSupply
+        ?: WorkshopSupply(context.pos(),state).also { level.setBlockEntity(it) }
+    supply.bindBench(context)
+}
+
+open class SupplyWorkshopBlock(properties: BlockBehaviour.Properties, val kind: String) : WorkshopBlock(properties, kind), EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity? =
         if (state.getValue(PART) == 0) WorkshopSupply(pos, state) else null
 
     override fun <T : BlockEntity> getTicker(level: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? =
-        if (level is ServerLevel && kind != "trough" && state.getValue(PART) == 0 && type == WorkshopSupply.TYPE)
+        if (level is ServerLevel && kind in firedStations && state.getValue(PART) == 0 && type == WorkshopSupply.TYPE)
             BlockEntityTicker { world, _, _, entity -> (entity as WorkshopSupply).tickHeating(world as ServerLevel) }
         else null
 
+}
+
+class HeatedWorkshop(properties: BlockBehaviour.Properties,kind:String): SupplyWorkshopBlock(properties,kind) {
+    init { registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT,false)) }
+    override fun createBlockStateDefinition(builder:StateDefinition.Builder<Block,BlockState>) {
+        super.createBlockStateDefinition(builder)
+        builder.add(BlockStateProperties.LIT)
+    }
 }
 
 class QuenchingBarrelBlock(properties: BlockBehaviour.Properties) : SupplyWorkshopBlock(properties, "trough") {
@@ -45,28 +71,83 @@ class QuenchingBarrelBlock(properties: BlockBehaviour.Properties) : SupplyWorksh
         builder.add(BarrelWater.LEVEL)
     }
 
-    override fun useItemOn(
-        stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player,
-        hand: InteractionHand, hit: BlockHitResult
-    ): InteractionResult {
-        if (BarrelWater.fill(level, pos, player, hand)) return InteractionResult.SUCCESS
-        return super.useItemOn(stack, state, level, pos, player, hand, hit)
-    }
 }
 
 class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, state), SlotStorage {
-    private var supply = ItemStack.EMPTY
-    private var stock = ItemStack.EMPTY
-    private var additive = ItemStack.EMPTY
-    internal val heating = ThermalStations.Hearth(::setChanged)
+    internal var supply = ItemStack.EMPTY
+    internal var stock = ItemStack.EMPTY
+    internal var additive = ItemStack.EMPTY
+    internal val heating = ThermalStations.Hearth(::publish)
     private var offline: StationContext? = null
+
+    // 0 is idle, -1 is ready, otherwise the tick when the paid quench completes.
+    internal var quenchUntil = 0L
+        set(value) {
+            if (field == value) return
+            field = value
+            setChanged()
+        }
+    internal val bench = linkedMapOf<String, ItemStack>()
+    internal var waterY=0f
+    internal var waterFrame=-10L
+    internal var glow=false
+    internal var cast=false
+    internal var working=false
+    internal var synced=0L
+    internal var workTicks=0
+    internal var workDuration=1
+    private var syncAt=Long.MIN_VALUE
+    internal fun publish() {
+        setChanged()
+        val world=level as? ServerLevel ?: return
+        val state=blockState
+        val on=heating.burning
+        if(glow!=on) {
+            glow=on
+            world.chunkSource.lightEngine.checkBlock(worldPosition)
+        }
+        // A chunk update is collected after the tick, including any subsequent slot changes.
+        if(syncAt!=world.gameTime) {
+            syncAt=world.gameTime
+            world.sendBlockUpdated(worldPosition,state,state,Block.UPDATE_CLIENTS)
+        }
+    }
+    override fun getUpdatePacket()=ClientboundBlockEntityDataPacket.create(this)
+    override fun getUpdateTag(registries:HolderLookup.Provider):CompoundTag {
+        val tag=saveWithoutMetadata(registries)
+        tag.remove("batch")
+        tag.putBoolean("fired",heating.burning)
+        tag.putBoolean("working",heating.busy)
+        tag.putLong("synced",level?.gameTime?:0L)
+        tag.putInt("ticks",heating.elapsed)
+        tag.putInt("duration",heating.duration)
+        tag.putBoolean("cast",heating.readyForPickup)
+        return tag
+    }
+    internal fun bindBench(context:StationContext) {
+        if((blockState.block as? SupplyWorkshopBlock)?.kind in firedStations) return
+        for((name,group) in context.type().schema().slotGroups()) {
+            if(name=="water" || context.state().isBound(name))continue
+            val n=group.size()
+            context.state().bindSlots(name,object:SlotStorage {
+                override fun size()=n
+                private fun key(i:Int)=if(n==1)name else name+i
+                override fun get(slot:Int)=bench[key(slot)]?:ItemStack.EMPTY
+                override fun set(slot:Int,stack:ItemStack) {
+                    if(stack.isEmpty)bench.remove(key(slot)) else bench[key(slot)]=stack.copy()
+                    publish()
+                }
+            })
+        }
+    }
+
 
     private fun storage(read: () -> ItemStack, write: (ItemStack) -> Unit) = object : SlotStorage {
         override fun size() = 1
         override fun get(slot: Int) = read()
         override fun set(slot: Int, stack: ItemStack) {
             write(stack.copy())
-            setChanged()
+            publish()
         }
     }
 
@@ -76,10 +157,9 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         state.bindSlots("additive", storage({ additive }, { additive = it }))
     }
 
-    internal fun tickHeating(world: ServerLevel) {
-        if (stock.isEmpty || !heating.needsDetachedTick()) return
+    private fun detached(world: ServerLevel):StationContext? {
         val context = offline ?: run {
-            val type = Diegesis.stationFor(blockState).orElse(null) ?: return
+            val type = Diegesis.stationFor(blockState).orElse(null) ?: return null
             val state = StationState(type.schema())
             bindHeatingSlots(state)
             object : StationContext {
@@ -94,19 +174,49 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             }.also { offline = it }
         }
         context.state().pollStorages()
-        heating.tick(context)
+        return context
     }
-
+    private var residual=0
+    private var footprintChecked = false
+    internal fun tickHeating(world: ServerLevel) {
+        if (!footprintChecked && (world.gameTime + worldPosition.asLong()) % 20L == 0L)
+            footprintChecked = (blockState.block as WorkshopBlock).clearRetired(world, worldPosition, blockState)
+        if(heating.burning)residual=64 else if(residual>0)residual--
+        val lit=residual>0
+        if(blockState.getValue(BlockStateProperties.LIT)!=lit)
+            world.setBlock(worldPosition,blockState.setValue(BlockStateProperties.LIT,lit),Block.UPDATE_CLIENTS)
+        if (lit) {
+            val hearth = (blockState.block as SupplyWorkshopBlock).kind == "hearth"
+            val age = world.gameTime + worldPosition.asLong()
+            if (age % (if (hearth || !heating.burning) 13L else 4L) == 0L) {
+                val d = blockState.getValue(WorkshopBlock.FACING)
+                val side = if (hearth) .18 else 0.0
+                val back = if (hearth) .0575 else .705
+                val x = worldPosition.x + .5 - d.stepZ * side - d.stepX * back
+                val z = worldPosition.z + .5 + d.stepX * side - d.stepZ * back
+                val y = worldPosition.y + if (hearth) .61 else 1.92
+                if (!hearth && heating.burning) {
+                    world.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 0, .006, .062, -.003, 1.0)
+                    if (age % 16L == 0L)
+                        world.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, .004, .055, 0.0, 1.0)
+                } else world.sendParticles(if (hearth && heating.burning) ParticleTypes.SMALL_FLAME else ParticleTypes.SMOKE,
+                    x, y, z, 1, .072, .016, .065, .006)
+            }
+        }
+        if (stock.isEmpty || !heating.needsDetachedTick()) return
+        detached(world)?.let(heating::tick)
+    }
     override fun size() = 1
     override fun get(slot: Int): ItemStack = supply
     override fun set(slot: Int, stack: ItemStack) {
         supply = stack.copy()
-        setChanged()
+        publish()
     }
 
     fun drop() {
         val level = level ?: return
-        val items = listOf(supply, stock, additive)
+        val items = listOf(supply, stock, additive)+bench.values.toList()
+        bench.clear()
         supply = ItemStack.EMPTY
         stock = ItemStack.EMPTY
         additive = ItemStack.EMPTY
@@ -116,17 +226,28 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
+        quenchUntil = input.getLongOr("quenchUntil", 0L)
         supply = input.read("supply", ItemStack.CODEC).orElse(ItemStack.EMPTY)
         stock = input.read("stock", ItemStack.CODEC).orElse(ItemStack.EMPTY)
         additive = input.read("additive", ItemStack.CODEC).orElse(ItemStack.EMPTY)
         heating.loadBatch(input.read("batch", CompoundTag.CODEC).orElseGet(::CompoundTag))
+        bench.clear()
+        input.read("bench", itemsCodec).ifPresent { bench.putAll(it) }
+        glow = input.getBooleanOr("fired", false)
+        cast = input.getBooleanOr("cast", false)
+        working = input.getBooleanOr("working", false)
+        synced = input.getLongOr("synced", 0L)
+        workTicks = input.getIntOr("ticks", 0)
+        workDuration = input.getIntOr("duration", 1)
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
+        if (quenchUntil != 0L) output.putLong("quenchUntil", quenchUntil)
         if (!supply.isEmpty) output.store("supply", ItemStack.CODEC, supply)
         if (!stock.isEmpty) output.store("stock", ItemStack.CODEC, stock)
         if (!additive.isEmpty) output.store("additive", ItemStack.CODEC, additive)
+        if (bench.isNotEmpty()) output.store("bench", itemsCodec, bench)
         val batch = heating.saveBatch()
         if (!batch.isEmpty) output.store("batch", CompoundTag.CODEC, batch)
     }
@@ -137,11 +258,12 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
     }
 
     companion object {
+        private val itemsCodec = Codec.unboundedMap(Codec.STRING, ItemStack.CODEC)
         lateinit var TYPE: BlockEntityType<WorkshopSupply>
             private set
 
         fun createType(): BlockEntityType<WorkshopSupply> {
-            val blocks = listOf("charcoal_hearth", "alloy_forge", "nether_alloy_forge", "quenching_trough")
+            val blocks = listOf("charcoal_hearth", "alloy_forge", "nether_alloy_forge", "quenching_trough","lapidary_bench","shaping_anvil","finishing_anvil")
                 .map(TemperContent::block).toSet()
             return BlockEntityType(::WorkshopSupply, blocks).also { TYPE = it }
         }

@@ -14,7 +14,7 @@ At the shaping anvil, **F** goes straight to search. Choose a pattern to lay it 
 
 Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
 
-Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer and fuel slots. Leave room around the blocks: the hearth uses a 2x2 footprint, and the alloy forges also need the space above them. Both alloy forges have the same shape, with darker colors on the Nether version.
+Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for the hearth or jeweler’s bench. Each alloy forge is one block wide, two deep and two high. Both alloy forges have the same shape, with darker colors on the Nether version.
 
 | Key | What it does |
 | --- | --- |
@@ -31,7 +31,7 @@ Use your recipe viewer for the station and material recipes. Faded icons mark em
 <img src="images/charcoal-hearth.webp" alt="Two bronze ingots heat up as the bellows blow across the coals" width="864">
 </p>
 
-Put refined ingots or supported raw metal in the charcoal hearth, add furnace fuel and work the bellows with Space. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
+Put ingots or raw metal on the grate. Drag fuel into the hatch to start heating. You can leave items on a workstation and come back for them later. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
 
 Hold tongs in either hand when moving hot metal. Working heat fades with time, and cooled metal can stack with matching furnace output. Choose the shaping pattern before moving your stock if you want more time at the anvil.
 
@@ -77,7 +77,9 @@ At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterw
 <img src="images/quenching-trough.webp" alt="A wooden pail fills the trough halfway, a bucket fills it completely and tongs lower the blade into the water" width="864">
 </p>
 
-Take the actual workpiece from the anvil and carry it with tongs. Right-click the Quenching Trough in the world with a filled container, then open it to add the workpiece and press Space. A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
+Take the actual workpiece from the anvil and carry it with tongs. Open the trough and drag a filled container over the center. Set the workpiece on the left rim. Hold the workpiece and drag it over the water. Release when the prompt turns green, or press Space from the rim. If you miss, the tongs put it back without using water.
+
+A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
 
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 

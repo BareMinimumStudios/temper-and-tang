@@ -4,6 +4,7 @@ import com.bareminimumstudios.temperandtang.smithing.Finish
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.item.*
 import net.minecraft.world.level.block.*
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 
 object TemperContent {
     val blocks: Map<String, () -> Block> = linkedMapOf(
@@ -13,17 +14,17 @@ object TemperContent {
         "raw_silver_block" to { Block(blockProperties("raw_silver_block", Blocks.RAW_IRON_BLOCK)) },
         "tin_ore" to { Block(blockProperties("tin_ore", Blocks.IRON_ORE)) },
         "deepslate_tin_ore" to { Block(blockProperties("deepslate_tin_ore", Blocks.DEEPSLATE_IRON_ORE)) },
-        "lapidary_bench" to { WorkshopBlock(blockProperties("lapidary_bench", Blocks.CRAFTING_TABLE).noOcclusion(), "jeweler") },
+        "lapidary_bench" to { SupplyWorkshopBlock(blockProperties("lapidary_bench", Blocks.CRAFTING_TABLE).noOcclusion(), "jeweler") },
         "tin_block" to { Block(blockProperties("tin_block", Blocks.IRON_BLOCK)) },
         "bronze_block" to { Block(blockProperties("bronze_block", copperBlock())) },
         "steel_block" to { Block(blockProperties("steel_block", Blocks.IRON_BLOCK)) },
         "raw_tin_block" to { Block(blockProperties("raw_tin_block", Blocks.RAW_IRON_BLOCK)) },
-        "alloy_forge" to { SupplyWorkshopBlock(blockProperties("alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"alloy_forge") },
-        "nether_alloy_forge" to { SupplyWorkshopBlock(blockProperties("nether_alloy_forge", Blocks.BLAST_FURNACE).lightLevel { 0 }.noOcclusion(),"nether_alloy_forge") },
-        "charcoal_hearth" to { SupplyWorkshopBlock(blockProperties("charcoal_hearth", Blocks.FURNACE).lightLevel { 0 }.noOcclusion(),"hearth") },
-        "shaping_anvil" to { WorkshopBlock(blockProperties("shaping_anvil", Blocks.ANVIL).noOcclusion(),"forge") },
+        "alloy_forge" to { HeatedWorkshop(blockProperties("alloy_forge", Blocks.BLAST_FURNACE).lightLevel { if(it.getValue(BlockStateProperties.LIT)) 11 else 0 }.noOcclusion(),"alloy_forge") },
+        "nether_alloy_forge" to { HeatedWorkshop(blockProperties("nether_alloy_forge", Blocks.BLAST_FURNACE).lightLevel { if(it.getValue(BlockStateProperties.LIT)) 11 else 0 }.noOcclusion(),"nether_alloy_forge") },
+        "charcoal_hearth" to { HeatedWorkshop(blockProperties("charcoal_hearth", Blocks.FURNACE).lightLevel { if(it.getValue(BlockStateProperties.LIT)) 11 else 0 }.noOcclusion(),"hearth") },
+        "shaping_anvil" to { SupplyWorkshopBlock(blockProperties("shaping_anvil", Blocks.ANVIL).noOcclusion(),"forge") },
         "quenching_trough" to { QuenchingBarrelBlock(blockProperties("quenching_trough", Blocks.OAK_PLANKS).noOcclusion()) },
-        "finishing_anvil" to { WorkshopBlock(blockProperties("finishing_anvil", Blocks.ANVIL).noOcclusion(),"finishing") },
+        "finishing_anvil" to { SupplyWorkshopBlock(blockProperties("finishing_anvil", Blocks.ANVIL).noOcclusion(),"finishing") },
     )
     val items: Map<String, () -> Item> = linkedMapOf(
         "unrefined_netherite_alloy" to { Item(itemProperties("unrefined_netherite_alloy").fireResistant()) },

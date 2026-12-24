@@ -90,7 +90,9 @@ object WorkshopGuidance {
         val edge = if (action == "finish") MiningEdge.next(input, state.getItem(FinishingStation.MATERIAL)) else null
         val step = if (action == "finish" && !input.isEmpty) WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))
             ?.let { WeaponFinishes.step(input, it) } else null
+        val release = action == "quench" && QuenchGrip.current?.overWater == true && QuenchGrip.current?.held == true
         val message=when {
+            release -> Component.translatable("temperandtang.short.release_quench")
             step != null && status == "mastery" -> Component.translatable("temperandtang.short.finish_mastery",
                 Component.translatable("temperandtang.trade." + FinishingStation.levelKey(input)), step.level)
             step != null && status == "quality" -> Component.translatable("temperandtang.short.finish_quality",
@@ -110,15 +112,17 @@ object WorkshopGuidance {
             status=="ready_cold"->Component.translatable("temperandtang.short.take_cooled")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
             action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")
+            action=="quench" && status=="stock" && data.intOrZero("water_charges")==0->Component.translatable("temperandtang.short.water_needed")
             action=="quench" && status=="stock"->Component.translatable("temperandtang.short.workpiece")
             action=="finish"->Component.translatable("temperandtang.short.finish_"+status)
+            action=="quench" && status=="idle"->Component.translatable("temperandtang.short.start_quench")
             status=="idle"->Component.translatable("temperandtang.short.start_"+if(action=="heat")process else action,key("SPACE"))
             status=="fuel_paused"->Component.translatable("temperandtang.short.fuel_paused", WorkshopText.number(state.getControl("progress").toInt()))
             status=="fuel"->Component.translatable("temperandtang.short.fuel_needed")
             status=="water"->Component.translatable("temperandtang.short.water_needed")
             else->Component.translatable("temperandtang.short."+status)
         }
-        val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
+        val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text = Component.empty().append(WorkshopText.style(header, WorkshopText.STAGE))
         val face = data.intOrZero("hammer_face")
         if (!working || face == 0 || state.getControl("progress") > 0f) {

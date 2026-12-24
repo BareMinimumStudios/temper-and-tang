@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.workshopPartialTick
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -10,11 +11,10 @@ import kotlin.math.*
 /** A hinged lid and six flexible leather folds, rather than a scaled solid box. */
 class BellowsPresentation {
     private val fire=FirePresentation()
+    fun toggle() = fire.toggle()
     fun open(v:StationView)=fire.open(v)
-    private var time=0f
     private var opening=3f
     private var gust=0f
-    private var drive=0f
     private var blast=0f
     fun frame(view:StationView,dt:Float) {
         view.node("hearth_body").ifPresent {it.setVisible(view.isBlockHidden)}
@@ -27,15 +27,11 @@ class BellowsPresentation {
             view.node("furnace_body").ifPresent {it.setVisible(view.isBlockHidden)}
             return
         }
-        drive+=((if(heating)1f else 0f)-drive)*(1-exp(-dt*7f))
-        // Draw air slowly, close firmly, then let the leather recover before the next stroke.
-        time = (time + dt * drive * .76f) % 1f
-        val inhale = ease((time / .56f).toDouble())
-        val exhale = ease(((time - .55f) / .32f).toDouble())
-        val target = 3f + drive * (-.95f + 3.72f * (inhale - exhale))
         val previousOpening=opening
-        opening+=(target-opening)*(1-exp(-dt*15f))
-        if (view.node("workshop_six_bellows_base").isPresent) WorkshopSixBellows.frame(view, opening)
+        val angle=WorkshopSixBellows.angle(view.level().gameTime,workshopPartialTick(),heating)
+        opening=2f+(angle-8f)/4.2f
+        view.node("heat").ifPresent {it.setVisible(view.isBlockHidden)}
+        if (view.isBlockHidden) WorkshopSixBellows.frame(view,angle)
         val compression=(previousOpening-opening)/dt.coerceAtLeast(.0001f)
         val push = if (heating) (compression / 10f).coerceIn(0f, 1f) else 0f
         blast += (push - blast) * (1f - exp(-dt * if (push > blast) 24f else 7f))
@@ -43,7 +39,7 @@ class BellowsPresentation {
         fire.frame(view,dt,pressure)
         view.node("fire").ifPresent {it.setEmitRate(6f+20f*pressure)}
         val r=(216+39*pressure).toInt();val g=(183+72*pressure).toInt();val b=(158+97*pressure).toInt()
-        view.node("embers").ifPresent {it.setTint((0xFF000000L or (r.toLong() shl 16) or (g.toLong() shl 8) or b.toLong()).toInt())}
+        view.node("embers").ifPresent {it.setVisible(view.isBlockHidden && heating);it.setTint((0xFF000000L or (r.toLong() shl 16) or (g.toLong() shl 8) or b.toLong()).toInt())}
         // Keep distinct compression bursts, but retain sub-frame time instead of resetting the clock per puff.
         gust=if(pressure>.29f)gust+dt.coerceIn(0f,.1f) else .065f
         var emitted=0

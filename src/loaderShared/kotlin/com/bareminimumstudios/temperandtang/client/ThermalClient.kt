@@ -11,7 +11,6 @@ import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.pockyl.diegesis.api.client.*
 import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -44,7 +43,7 @@ object ThermalClient {
             when (action) {
                 "heat" -> view.node("fuel").ifPresent { it.setGhostItems(listOf(ItemStack(Items.CHARCOAL))) }
                 "quench" -> {
-                    quench.resetTongs()
+                    quench.open(view)
                 }
                 "strike" -> {
                     view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
@@ -55,6 +54,7 @@ object ThermalClient {
         }
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {if(action=="strike")hammer.sync(view);refresh(view)}
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {
+            if (action == "heat" && effect == TemperAndTang.id("toggle_hatch") && view.isFocused) bellows.toggle()
             if (effect == TemperAndTang.id("pattern_list") && requestedPatterns && view.isFocused) {
                 requestedPatterns = false
                 patterns = PatternPicker(view, data, quickSearch)
@@ -66,8 +66,16 @@ object ThermalClient {
         override fun frame(view:StationView,deltaSeconds:Float) {
 
             if(action=="heat")bellows.frame(view,deltaSeconds)
-            if(action=="strike")hammer.frame(view,deltaSeconds)
-            if(action=="quench")quench.frame(view,deltaSeconds)
+            if(action=="strike") {
+                hammer.frame(view,deltaSeconds)
+                if(!view.isFocused) for(id in listOf("previous","next","category","scribe","mode"))
+                    view.node(id).ifPresent { it.setVisible(false) }
+            }
+            if (action == "quench") {
+                val prior = quench.prompt
+                quench.frame(view,deltaSeconds)
+                if (view.isFocused && prior != quench.prompt) refresh(view)
+            }
         }
         override fun onClose(view: StationView) {
             view.moveCamera(0f, 0f, 0f)
@@ -75,7 +83,9 @@ object ThermalClient {
             patterns = null
             requestedPatterns = false
             if (action == "strike") view.node("pattern_board").ifPresent { it.setVisible(false) }
-            if (action == "quench") view.node("quench").ifPresent { it.setVisible(false) }
+            if (action == "quench") {
+                quench.close(view)
+            }
         }
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
@@ -93,6 +103,7 @@ object ThermalClient {
             }
             if (action == "strike" && WorkshopGuidance.aim(view, keyCode)) return true
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
+            if (action == "quench" && quench.dragging && keyCode == InputConstants.KEY_SPACE) return true
             val command=when {
                 keyCode==InputConstants.KEY_SPACE -> action
                 action=="strike" && keyCode==InputConstants.KEY_LEFT -> "previous"
@@ -111,7 +122,7 @@ object ThermalClient {
         private fun refresh(view: StationView) {
             val visibleState=view.state()
             val ready=!visibleState.getOutput("result").isEmpty
-            view.node("result").ifPresent {it.setVisible(ready)}
+            view.node("result").ifPresent {it.setVisible(ready && (action != "quench" || view.isFocused))}
             if(action=="strike") {
                 val reforging=visibleState.data().booleanOrFalse("reforging")
                 for(i in 0..8)view.node("grid_"+i).ifPresent {it.setVisible(!reforging && !ready)}
@@ -127,21 +138,12 @@ object ThermalClient {
                 view.node("flux").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_flux"))))}
                 view.node("blueprint").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("blank_blueprint"))))}
             } else {
-                view.node("stock").ifPresent {it.setVisible(!ready)}
+                view.node("stock").ifPresent {it.setVisible(!ready && (action != "quench" || view.isFocused))}
                 val status=visibleState.data().stringOrEmpty("status")
                 if(action=="heat") {
                     view.node("additive").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("tin_ingot")),ItemStack(Items.CHARCOAL)))}
                     view.node("embers").ifPresent {it.setVisible(status in listOf("heating","ready"))}
                     view.node("fire").ifPresent {it.setEmitting(status=="heating")}
-                } else {
-                    val charges = visibleState.data().intOrZero("water_charges")
-                    view.node("water_surface").ifPresent {
-                        it.setVisible(view.isFocused && (charges > 0 || status == "quenching"))
-                        it.moveTo(0f, if (charges < 2) -2.5f else 0f, 0f, 0f)
-                        val tint = Minecraft.getInstance().level?.let { level -> BiomeColors.getAverageWaterColor(level, view.pos()) } ?: 0x3F76E4
-                        it.setTint(0xFF000000.toInt() or tint)
-                    }
-
                 }
             }
             val state=view.state()

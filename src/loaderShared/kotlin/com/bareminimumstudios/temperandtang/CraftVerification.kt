@@ -39,7 +39,6 @@ import com.bareminimumstudios.temperandtang.content.WorkshopCatalog
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.bareminimumstudios.temperandtang.station.FinishingStation as F
 import com.bareminimumstudios.temperandtang.station.JewelerStation
-import kotlin.math.abs
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
 import com.google.gson.JsonParser
 import com.mojang.authlib.GameProfile
@@ -156,7 +155,7 @@ object CraftVerification {
         }
         first.close()
         first.close()
-        check(first.count(input.item) == 1 && first.state.getControl("pass") == 0f)
+        check(first.count(input.item) == 1 && first.state.getControl("pass") == 0f) { "Closed bench: inventory=${first.count(input.item)}, bound=${first.state.isBound("stone")}, stone=${first.state.getItem(JewelerStation.stone)}, pass=${first.state.getControl("pass")}" }
         check(second.state.getControl("pass") > 0f)
         second.put(JewelerStation.stone, ItemStack.EMPTY)
         check(second.state.getControl("pass") == 0f)
@@ -651,7 +650,7 @@ object CraftVerification {
                 }
             } else if(phase==1 && p.aim()) {
                 p.press("strike");p.close()
-                check(p.count(Items.IRON_SWORD)==1 && p.count(material)==2 && p.player.experienceLevel==10)
+                check(p.count(Items.IRON_SWORD)==1 && p.count(material)==2 && p.player.experienceLevel==10) { "Cancelled: sword=${p.count(Items.IRON_SWORD)}, stock=${p.count(material)}, bound=${p.state.isBound("weapon")}, left=${p.state.getItem(F.WEAPON)}" }
                 check(p.player.inventory.storageItems().first {it.item==hammer}.damageValue==0)
                 edge.put(F.HAMMER, ItemStack(hammer))
                 phase=2;TemperAndTang.logger.info("TEMPER_CRAFT_FINISHING_PASSED: scored strikes, tiny sparks, XP recovery, tool/material costs, duplicate refusal and partial cancellation")
@@ -690,13 +689,20 @@ object CraftVerification {
         val barrelPos = BlockPos.containing(source.position).above(5)
         val barrelBlock = TemperContent.block("quenching_trough")
         check(level.getBlockState(barrelPos).isAir)
-        val trough = Fixture(source, "quenching_trough", barrelPos).also { fixtures.add(it) }
-        val barrelHit = BlockHitResult(Vec3.atCenterOf(barrelPos), Direction.UP, barrelPos, false)
+        var trough = Fixture(source, "quenching_trough", barrelPos).also { fixtures.add(it) }
+        fun reopenTrough() {
+            trough.close()
+            fixtures.remove(trough)
+            trough = Fixture(source, "quenching_trough", barrelPos).also { fixtures.add(it) }
+        }
         fun pourIntoBarrel(stack: ItemStack): ItemStack {
-            val hand = InteractionHand.OFF_HAND
-            trough.player.setItemInHand(hand, stack.copy())
-            level.getBlockState(barrelPos).useItemOn(trough.player.getItemInHand(hand), level, trough.player, hand, barrelHit)
-            return trough.player.getItemInHand(hand)
+            val water = SlotRef.of("water")
+            val inventory = trough.player.inventory
+            inventory.clearContent()
+            trough.put(water, stack)
+            trough.tick()
+            check(trough.state.getItem(water).isEmpty)
+            return inventory.storageItems().single { !it.isEmpty }.copy()
         }
 
         val plan=plans.first {it.recipe.workshopResult(level.registryAccess()).item==TemperContent.item("bronze_pickaxe")}
@@ -815,7 +821,10 @@ object CraftVerification {
                         shaped=ThermalState.unquenched(contents,level)
                         trough.put(T.STOCK,decodeStack(level.registryAccess(),shaped.encodeStack(level.registryAccess()) as CompoundTag));trough.press("quench");check(trough.take().isEmpty)
                         check(level.setBlockAndUpdate(barrelPos, barrelBlock.defaultBlockState()))
-                        check("water" !in trough.type.schema().slotGroups())
+                        // Repeat with a real block and storage after testing the missing-trough path.
+                        reopenTrough()
+                        trough.put(T.STOCK, shaped)
+                        check("water" in trough.type.schema().slotGroups())
                         check(ItemStack.matches(pourIntoBarrel(filledPail), PailWear.emptyAfterUse(filledPail)))
                         check(BarrelWater.charges(level,barrelPos)==1)
                         check(pourIntoBarrel(ItemStack(Items.WATER_BUCKET)).`is`(Items.WATER_BUCKET))
@@ -842,9 +851,13 @@ object CraftVerification {
                     trough.put(T.STOCK,ThermalState.unquenched(result,level))
                     trough.press("quench")
                     check(BarrelWater.charges(level,barrelPos)==1)
+                    reopenTrough()
+                    trough.press("quench")
+                    check(BarrelWater.charges(level,barrelPos)==1)
                     phase=31
                 }
                 31->if(!trough.state.getOutput("result").isEmpty) {
+                    reopenTrough()
                     val result = trough.take()
                     check(result.item==TemperContent.item("bronze_pickaxe"))
                     trough.put(T.STOCK,ThermalState.unquenched(result,level))
@@ -973,7 +986,8 @@ object CraftVerification {
         run(ItemStack(TemperContent.item("bronze_blend"),4),ItemStack.EMPTY,bronze,4)
         run(ThermalState.heated(ItemStack(Items.IRON_INGOT),level),ItemStack(Items.CHARCOAL),steel,1)
         val closed=make();closed.put(T.STOCK,ItemStack(Items.COPPER_INGOT,3));closed.put(T.ADDITIVE,ItemStack(tin));closed.put(T.FUEL,ItemStack(Items.COAL));closed.press("heat");closed.close()
-        check(closed.state.getItem(T.STOCK).count==3 && closed.state.getItem(T.ADDITIVE).count==1 && closed.take().isEmpty)
+        check(closed.count(Items.COPPER_INGOT) == 3 && closed.count(tin) == 1 && closed.take().isEmpty)
+        check(closed.state.getItem(T.STOCK).isEmpty && closed.state.getItem(T.ADDITIVE).isEmpty)
         val changed=make();changed.put(T.STOCK,ItemStack(Items.COPPER_INGOT,3));changed.put(T.ADDITIVE,ItemStack(tin));changed.put(T.FUEL,ItemStack(Items.COAL));changed.press("heat");changed.put(T.ADDITIVE,ItemStack(Items.CHARCOAL))
         val missing=make();missing.put(T.STOCK,ItemStack(Items.COPPER_INGOT,3));missing.put(T.ADDITIVE,ItemStack(tin));missing.press("heat");check(missing.state.getControl("progress")==0f && missing.take().isEmpty)
         val collected=mutableSetOf<Fixture>();val start=level.gameTime

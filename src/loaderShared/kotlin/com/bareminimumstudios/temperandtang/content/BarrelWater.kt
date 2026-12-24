@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -27,21 +26,17 @@ internal object BarrelWater {
 
     fun canFill(stack: ItemStack): Boolean = amount(stack) > 0
 
-    fun fill(level: Level, pos: BlockPos, player: Player, hand: InteractionHand): Boolean {
-        val stack = player.getItemInHand(hand)
+    fun pour(level: Level, pos: BlockPos, player: Player, stack: ItemStack): ItemStack {
         val incoming = amount(stack)
-        if (incoming == 0) return false
-        if (level.isClientSide || player.isSpectator || !level.mayInteract(player, pos)) return true
+        if (incoming == 0 || stack.count != 1 || level.isClientSide || player.isSpectator || !level.mayInteract(player, pos)) return stack
         val current = charges(level, pos)
         if (current + incoming > CAPACITY) {
             player.workshopMessage(Component.translatable("temperandtang.barrel.no_room"), true)
-            return true
+            return stack
         }
-        if (set(level, pos, current + incoming)) {
-            if (!player.isCreative) player.setItemInHand(hand, QuenchWater.remainder(stack))
-            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f)
-        }
-        return true
+        if (!set(level, pos, current + incoming)) return stack
+        level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f)
+        return if (player.isCreative) stack else QuenchWater.remainder(stack)
     }
 
     fun spend(level: Level, pos: BlockPos): Boolean {

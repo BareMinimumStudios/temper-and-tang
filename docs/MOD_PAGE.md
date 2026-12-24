@@ -37,7 +37,7 @@ At the shaping anvil, **F** goes straight to search. Choose a pattern to lay it 
 
 Make **Wooden Tongs** from three sticks. For your first batch of bronze, combine three copper ingots and one tin ingot, then smelt the blend in a furnace.
 
-Lay the ingots on the grate, add fuel and press **Space** to work the bellows. The hearth also refines raw metal. When the metal glows, pick it up with tongs in either hand. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer.
+Lay the ingots on the grate and drag fuel into the hatch. The fire starts once the hearth has what it needs. The hearth also refines raw metal. When the metal glows, pick it up with tongs in either hand. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer.
 
 ## The Alloy Forge
 
@@ -67,7 +67,9 @@ Lay two hot steel ingots above a stick and fit the hammer. When the anvil calls 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" alt="A wooden pail fills the trough halfway, a bucket fills it completely and tongs lower the blade into the water" width="864">
 </p>
 
-Pour water straight into the trough. Craft a **Wooden Pail** with two wooden slabs and a plank. Each fill gives you one quench, and the pail lasts five uses. A **Water Bucket** fills an empty trough for two. Open the trough, add the hot workpiece and press **Space** to dip it. If it cools on the way, warm it at the hearth.
+Drag a filled pail or bucket over the open trough and watch the water rise. Put the hot workpiece on the left rim. Grab it with the tongs and release over the water when the prompt turns green. Miss the opening and the piece goes back on the rim. You can also press **Space** to dip it.
+
+Before you have iron, make a **Wooden Pail** from two wooden slabs and a plank. Each pour supplies one quench. The pail lasts five pours. An iron **Water Bucket** fills an empty trough for two quenches.
 
 ## The Finishing Anvil
 

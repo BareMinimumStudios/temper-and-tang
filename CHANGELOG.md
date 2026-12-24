@@ -10,6 +10,9 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Leave tools, materials and finished work at the station. Break it to pick up the stored items.
+- Drag fuel into the hatch of the hearth or either forge. A loaded batch starts on its own and resumes after refueling.
+- Pour a pail or bucket into the trough and drag hot metal off the rim with tongs. Space still works.
 - Rank up geometry, treatment and fittings independently. Repair worn gear with matching stock or touch up a lightly worn edge with flint.
 - Aim left or right during advanced hammer work. The handbook shows your trade level and the next rank.
 - New rings and necklaces carry the jeweler’s name. Each stone has its own cutting thresholds and a distinct effect.

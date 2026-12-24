@@ -6,6 +6,7 @@ import com.bareminimumstudios.temperandtang.platform.workshopServer
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
+import com.bareminimumstudios.temperandtang.content.bindWorkshopItems
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.pockyl.diegesis.api.Diegesis
 import com.pockyl.diegesis.api.state.*
@@ -29,10 +30,10 @@ object FinishingStation {
         Diegesis.station(TemperAndTang.id("finishing_anvil")).block {TemperContent.block("finishing_anvil")}
             .anchor(WorkshopBlock::anchor)
             .schema(StationSchema.builder()
-                .slots("weapon",1,SlotRules.DEFAULT.maxStack(1).accepts(WeaponFinishes::accepts))
-                .slots("material",1,SlotRules.DEFAULT.accepts(::acceptsMaterial))
-                .slots("hammer",1,SlotRules.DEFAULT.maxStack(1).accepts(::isHammer))
-                .slots("finished",1,SlotRules.DEFAULT.maxStack(1).accepts {false})
+                .slots("weapon",1,SlotRules.DEFAULT.kept().maxStack(1).accepts(WeaponFinishes::accepts))
+                .slots("material",1,SlotRules.DEFAULT.kept().accepts(::acceptsMaterial))
+                .slots("hammer",1,SlotRules.DEFAULT.kept().maxStack(1).accepts(::isHammer))
+                .slots("finished",1,SlotRules.DEFAULT.kept().maxStack(1).accepts {false})
                 .control("strike",ControlSpec.button()).control("progress",ControlSpec.range(0f,40f,0f).locked())
                 .control("weapon_level", ControlSpec.range(0f, 20f, 0f).locked())
                 .control("armor_level", ControlSpec.range(0f, 20f, 0f).locked())
@@ -47,7 +48,7 @@ object FinishingStation {
                 .control("beat",ControlSpec.range(0f,1f,0f).locked()).control("accuracy",ControlSpec.range(0f,100f,0f).locked())
                 .control("window",ControlSpec.range(0f,10f,0f).locked())
                 .control("last_score",ControlSpec.range(0f,1f,0f).locked()).output("result").build())
-            .exclusive().openWhen {player,pos,state->TemperAndTang.config.enabled.get() && WorkshopBlock.ensureSpace(player.level(),pos,state,player)}.logic {Logic()}.register()
+            .exclusive().openWhen {player,pos,state->TemperAndTang.config.enabled.get() && WorkshopBlock.ensureSpace(player.level(),pos,state,player)}.logic { context -> bindWorkshopItems(context); Logic() }.register()
     }
     private val trades = mapOf(Specialty.TOOLS to "tool_level", Specialty.WEAPONS to "weapon_level", Specialty.ARMOR to "armor_level")
     fun levelKey(gear: ItemStack) = trades.getValue(Specialty.forGear(gear))

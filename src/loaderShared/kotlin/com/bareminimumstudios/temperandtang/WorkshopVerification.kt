@@ -9,6 +9,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.content.*
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
+import com.pockyl.diegesis.api.state.SlotRef
 import com.pockyl.diegesis.api.Diegesis
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.core.BlockPos
@@ -75,6 +76,12 @@ object WorkshopVerification {
             add("nether_alloy_forge",ItemStack(Items.NETHERITE_SCRAP,4),ItemStack(Items.GOLD_INGOT,4),ItemStack(Items.CHARCOAL),Items.NETHERITE_INGOT,1,1200)
             for ((name, slot, item) in listOf(
                 Triple("charcoal_hearth", T.FUEL, Items.COAL),
+                Triple("shaping_anvil", T.HAMMER, TemperContent.item("smithing_hammer")),
+                Triple("finishing_anvil", SlotRef.of("weapon"), Items.IRON_SWORD),
+                Triple("lapidary_bench", SlotRef.of("metal"), Items.GOLD_INGOT),
+                Triple("quenching_trough", T.STOCK, Items.IRON_INGOT),
+                Triple("alloy_forge", T.STOCK, Items.IRON_INGOT),
+                Triple("nether_alloy_forge", T.ADDITIVE, Items.GOLD_INGOT),
             )) {
                 val pos = BlockPos.containing(source.position).above(8)
                 val level = source.level
@@ -106,8 +113,10 @@ object WorkshopVerification {
             try {reject.put(T.STOCK,ItemStack(Items.NETHERITE_SCRAP,4));reject.put(T.ADDITIVE,ItemStack(Items.GOLD_INGOT,4));reject.put(T.FUEL,ItemStack(Items.COAL));reject.press("heat");check(reject.state.getControl("progress")==0f && reject.state.getItem(T.FUEL).count==1 && reject.take().isEmpty)}finally{reject.close()}
             val cancel=CraftVerification.Fixture(source,"alloy_forge")
             cancel.put(T.STOCK,ItemStack(Items.IRON_INGOT));cancel.put(T.ADDITIVE,ItemStack(Items.CHARCOAL));cancel.put(T.FUEL,ItemStack(Items.OAK_PLANKS));cancel.press("heat");cancel.close()
-            check(cancel.state.getItem(T.STOCK).`is`(Items.IRON_INGOT) &&
-                cancel.state.getItem(T.ADDITIVE).`is`(Items.CHARCOAL) && cancel.take().isEmpty)
+            // A detached test session without block storage must return its inputs exactly once.
+            cancel.close()
+            check(cancel.count(Items.IRON_INGOT) == 1 && cancel.count(Items.CHARCOAL) == 1)
+            check(cancel.state.getItem(T.STOCK).isEmpty && cancel.state.getItem(T.ADDITIVE).isEmpty && cancel.take().isEmpty)
             val hearth=CraftVerification.Fixture(source,"charcoal_hearth")
             try {check(!hearth.type.schema().slotGroups().getValue("additive").rules().accepts().test(ItemStack(tin)))}finally{hearth.close()}
             val unattended = BlockPos.containing(source.position).above(10)
@@ -189,7 +198,19 @@ object WorkshopVerification {
                 level.removeBlock(blocked,false)
                 check(WorkshopBlock.ensureSpace(level,root,state)){"Legacy root could not reserve clear space"}
                 block.setPlacedBy(level,root,state,null,ItemStack(block))
-                check(occupied.size==block.width*block.width*block.height)
+                check(occupied.size==block.width*block.depth*block.height)
+                val oldCells = if (name == "charcoal_hearth") listOf(2, 3) else listOf(1, 3, 5, 7)
+                for (id in oldCells) {
+                    val old = root.relative(facing.clockWise, id and 1)
+                        .relative(facing.opposite, (id shr 1) and 1).above(id shr 2)
+                    check(old !in occupied && level.getBlockState(old).isAir)
+                    level.setBlock(old, state.setValue(WorkshopBlock.PART, id), 3)
+                    check(block.clearRetired(level, root, state))
+                    check(level.getBlockState(old).isAir && level.getBlockState(root) == state)
+                    level.setBlock(old, Blocks.STONE.defaultBlockState(), 3)
+                    check(block.clearRetired(level, root, state) && level.getBlockState(old).`is`(Blocks.STONE))
+                    level.removeBlock(old, false)
+                }
                 for(pos in occupied){val part=level.getBlockState(pos);check(part.`is`(block) && block.root(pos,part)==root);val type=Diegesis.stationFor(part).orElseThrow();check(type.anchor().resolve(level,pos,part)==root);val shape=part.getShape(level,pos);if(!shape.isEmpty){val b=shape.bounds();check(b.minX>=0 && b.minY>=0 && b.minZ>=0 && b.maxX<=1 && b.maxY<=1 && b.maxZ<=1)}}
                 val region=AABB(root).inflate(5.0);check(level.getEntitiesOfClass(ItemEntity::class.java,region).isEmpty())
                 val loot=Block.getDrops(state,level,root,null)

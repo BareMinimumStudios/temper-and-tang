@@ -1,39 +1,32 @@
 {
   "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
     "particle": "minecraft:block/magma",
-    "coal": "minecraft:block/magma"
+    "fire": "minecraft:block/magma"
   },
   "elements": [
     {
       "from": [
-        3,
-        0,
-        3
+        2,
+        8,
+        3.6
       ],
       "to": [
-        13,
-        0.15,
-        13
+        14,
+        8,
+        12.4
       ],
+      "light_emission": 15,
       "faces": {
-        "north": {
-          "texture": "#coal"
-        },
-        "south": {
-          "texture": "#coal"
-        },
-        "east": {
-          "texture": "#coal"
-        },
-        "west": {
-          "texture": "#coal"
-        },
         "up": {
-          "texture": "#coal"
-        },
-        "down": {
-          "texture": "#coal"
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
         }
       }
     }

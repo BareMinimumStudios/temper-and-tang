@@ -1,5 +1,9 @@
 package com.bareminimumstudios.temperandtang.platform
 
+import net.minecraft.client.Minecraft
+import com.mojang.blaze3d.vertex.PoseStack
+import org.joml.Quaternionf
+
 import org.joml.Matrix4f
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
@@ -35,3 +39,6 @@ internal inline fun WorkshopGraphics.bookLeaf(x: Int, y: Float, width: Float, ri
         matrix.popPose()
     }
 }
+
+internal fun workshopPartialTick() = Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(false)
+internal fun PoseStack.rotateWorkshop(turn: Quaternionf) = mulPose(turn)

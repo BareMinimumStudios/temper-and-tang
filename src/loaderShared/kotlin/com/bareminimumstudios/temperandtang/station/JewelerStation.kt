@@ -2,6 +2,7 @@ package com.bareminimumstudios.temperandtang.station
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
+import com.bareminimumstudios.temperandtang.content.bindWorkshopItems
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.jewelryTags
@@ -25,9 +26,9 @@ object JewelerStation {
             .anchor(WorkshopBlock::anchor)
             .hidesBlocks(WorkshopBlock::span)
             .schema(StationSchema.builder()
-                .slots("stone", 1, SlotRules.DEFAULT.maxStack(1).accepts { Lapidary.raw(it) != null || Lapidary.read(it) != null })
-                .slots("metal", 1, SlotRules.DEFAULT.maxStack(1).accepts { Lapidary.metal(it) != null })
-                .slots("finished", 1, SlotRules.DEFAULT.maxStack(1).accepts { false })
+                .slots("stone", 1, SlotRules.DEFAULT.kept().maxStack(1).accepts { Lapidary.raw(it) != null || Lapidary.read(it) != null })
+                .slots("metal", 1, SlotRules.DEFAULT.kept().maxStack(1).accepts { Lapidary.metal(it) != null })
+                .slots("finished", 1, SlotRules.DEFAULT.kept().maxStack(1).accepts { false })
                 .control("cutting", ControlSpec.range(1f,10f,1f).locked())
                 .control("setting", ControlSpec.range(1f,10f,1f).locked())
                 .control("style", ControlSpec.range(0f,2f,0f).locked())
@@ -38,7 +39,7 @@ object JewelerStation {
                 .control("score",ControlSpec.range(-1f,100f,-1f).locked())
                 .output("result").build())
             .exclusive().openWhen { player, pos, state -> !player.isSpectator && TemperAndTang.config.enabled.get() && WorkshopBlock.ensureSpace(player.level(), pos, state, player) }
-            .logic { Logic() }.register()
+            .logic { context -> bindWorkshopItems(context); Logic() }.register()
     }
 
     private class Logic : StationLogic {

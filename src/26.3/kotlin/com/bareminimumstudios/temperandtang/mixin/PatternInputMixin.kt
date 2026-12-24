@@ -2,6 +2,7 @@ package com.bareminimumstudios.temperandtang.mixin
 
 import com.bareminimumstudios.temperandtang.client.JewelerView
 import com.bareminimumstudios.temperandtang.client.PatternPicker
+import com.bareminimumstudios.temperandtang.client.QuenchGrip
 import com.pockyl.diegesis.impl.client.focus.FocusScreen
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
@@ -15,12 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 abstract class PatternInputMixin {
     @Inject(method = ["mouseClicked"], at = [At("HEAD")], cancellable = true)
     private fun temperDopPress(event: MouseButtonEvent, doubleClick: Boolean, result: CallbackInfoReturnable<Boolean>) {
-        if (PatternPicker.active == null && JewelerView.current?.press(event.button()) == true) result.returnValue = true
+        if (PatternPicker.active == null && QuenchGrip.current?.press(event.button(), event.x(), event.y()) == true || JewelerView.current?.press(event.button()) == true) result.returnValue = true
     }
 
     @Inject(method = ["mouseReleased"], at = [At("HEAD")], cancellable = true)
     private fun temperPatternRelease(event: MouseButtonEvent, result: CallbackInfoReturnable<Boolean>) {
-        if (JewelerView.current?.release(event.button()) == true || PatternPicker.consumeRelease(event.button())) result.returnValue = true
+        if (QuenchGrip.current?.release(event.button(), event.x(), event.y()) == true || JewelerView.current?.release(event.button()) == true || PatternPicker.consumeRelease(event.button())) result.returnValue = true
     }
 
     @Inject(method = ["keyPressed"], at = [At("HEAD")], cancellable = true)

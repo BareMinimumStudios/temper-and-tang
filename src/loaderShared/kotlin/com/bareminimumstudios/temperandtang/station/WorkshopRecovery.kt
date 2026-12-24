@@ -24,14 +24,14 @@ object WorkshopRecovery {
     }
     fun clear(server:MinecraftServer) {active.keys.removeIf {it.workshopServer()===server}}
     fun closed(station:StationContext,player:Player) {
-        val owner=player as? ServerPlayer?:return
-        active.remove(owner)
+        val owner = player
+        if (owner is ServerPlayer) active.remove(owner)
         if(station.isClientSide || owner.isDeadOrDying)return
         val items=mutableListOf<ItemStack>()
         val cursor=owner.inventoryMenu.carried
         if(!cursor.isEmpty){items.add(cursor.copy());owner.inventoryMenu.carried=ItemStack.EMPTY}
-        for(group in station.type().schema().slotGroups().values) {
-            if(!group.rules().returnOnClose())continue
+        for ((key, group) in station.type().schema().slotGroups()) {
+            if (station.state().isBound(key)) continue
             for(i in 0 until group.size()) {
                 val ref=group.ref(i);val stack=station.state().getItem(ref)
                 if(!stack.isEmpty){items.add(stack.copy());station.state().setItem(ref,ItemStack.EMPTY)}
@@ -48,6 +48,6 @@ object WorkshopRecovery {
             }
         }
         // Logout callbacks may follow vanilla's normal save; persist the returned inventory explicitly.
-        if(owner.hasDisconnected())(owner.workshopServer()?.playerList as? PlayerListSaveAccess)?.temperSaveWorkshopOwner(owner)
+        if(owner is ServerPlayer && owner.hasDisconnected())(owner.workshopServer()?.playerList as? PlayerListSaveAccess)?.temperSaveWorkshopOwner(owner)
     }
 }

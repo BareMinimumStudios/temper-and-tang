@@ -2,13 +2,13 @@
   "camera": {
     "position": [
       10.84,
-      46.08,
-      -24.96
+      44.68,
+      -32.04
     ],
     "target": [
       10.84,
-      14.08,
-      16.0
+      12.68,
+      8.92
     ],
     "fov": 50
   },
@@ -30,14 +30,14 @@
     {
       "id": "workshop_scale",
       "pos": [
-        0.0,
         0,
-        0.0
+        0,
+        -4.76
       ],
       "scale": [
-        2.0,
-        2.0,
-        2.0
+        2,
+        2,
+        1.71
       ],
       "children": [
         {
@@ -81,13 +81,14 @@
               "id": "fuel",
               "pos": [
                 8,
-                4.5,
-                1.5
+                2.64,
+                0.95
               ],
               "slot": {
                 "slot": "fuel",
-                "size": 3,
-                "idle_highlight": 0.12
+                "size": 3.55,
+                "idle_highlight": 0.12,
+                "item_size": 2.65
               },
               "tooltip": "temperandtang.thermal.slot.fuel"
             },
@@ -188,12 +189,17 @@
               "id": "embers",
               "pos": [
                 8,
-                6.1,
+                6.095,
                 8
               ],
               "visual": {
                 "model": "temperandtang:diegesis/hearth_embers",
-                "emissive": true
+                "emissive": true,
+                "anchor": [
+                  8,
+                  8,
+                  8
+                ]
               },
               "hidden": true
             },
@@ -368,10 +374,66 @@
               },
               "hidden": true,
               "pickable": false
+            },
+            {
+              "id": "door",
+              "pos": [
+                5,
+                0,
+                0.48
+              ],
+              "visual": {
+                "model": "temperandtang:diegesis/hearth_gate",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pickable": false
+            },
+            {
+              "id": "hatch",
+              "pos": [
+                8,
+                2.74,
+                0.35
+              ],
+              "control": {
+                "control": "hatch",
+                "type": "button"
+              },
+              "collider": {
+                "from": [
+                  -3,
+                  -1.86,
+                  -0.31
+                ],
+                "to": [
+                  3,
+                  1.86,
+                  0.31
+                ]
+              },
+              "tooltip": "temperandtang.hatch"
             }
           ]
         }
       ]
+    },
+    {
+      "id": "liquid",
+      "pos": [
+        0,
+        0,
+        -4.76
+      ],
+      "scale": [
+        1,
+        1,
+        0.855
+      ],
+      "pickable": false
     }
   ],
   "work_plane": 7.68

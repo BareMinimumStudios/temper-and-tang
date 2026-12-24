@@ -5,6 +5,9 @@ import com.bareminimumstudios.temperandtang.content.TemperContent
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.renderer.BiomeColors
 import net.fabricmc.api.ClientModInitializer
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
+import com.bareminimumstudios.temperandtang.content.DisplayItems
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
 import net.minecraft.client.renderer.RenderType
@@ -12,6 +15,7 @@ import net.minecraft.client.renderer.RenderType
 object TemperFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
         TemperClient.initialize()
+        BlockEntityRendererRegistry.register(WorkshopSupply.TYPE, ::DisplayItems)
         ColorProviderRegistry.BLOCK.register({ _, level, pos, _ ->
             if (level != null && pos != null) BiomeColors.getAverageWaterColor(level, pos) else 0x3F76E4
         }, TemperContent.block("quenching_trough"))

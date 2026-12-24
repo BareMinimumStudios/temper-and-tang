@@ -1,16 +1,16 @@
 {
   "camera": {
     "position": [
-      16,
-      43,
+      8,
+      42.2,
       -33
     ],
     "target": [
-      16,
-      15,
+      8,
+      14.2,
       18
     ],
-    "fov": 42
+    "fov": 47
   },
   "interface": {
     "inventory_panel": true,
@@ -30,14 +30,14 @@
     {
       "id": "workshop_scale",
       "pos": [
-        0.0,
+        -7.68,
         0,
-        0.0
+        0
       ],
       "scale": [
-        2.0,
-        2.0,
-        2.0
+        1.96,
+        2,
+        2
       ],
       "children": [
         {
@@ -60,15 +60,15 @@
         {
           "id": "stock",
           "pos": [
-            6,
-            10.33,
-            4.9
+            5.95,
+            6.69,
+            4.66
           ],
           "slot": {
             "slot": "stock",
-            "size": 2.0,
-            "idle_highlight": 0.12,
-            "item_size": 1.65,
+            "size": 1.97,
+            "idle_highlight": 0.19,
+            "item_size": 1.72,
             "counts": "hover"
           },
           "tooltip": "temperandtang.thermal.slot.stock"
@@ -76,15 +76,15 @@
         {
           "id": "fuel",
           "pos": [
-            8,
-            2.85,
-            4.4
+            10.05,
+            6.69,
+            4.66
           ],
           "slot": {
             "slot": "fuel",
-            "size": 1.8,
-            "idle_highlight": 0.12,
-            "item_size": 1.35,
+            "size": 1.97,
+            "idle_highlight": 0.19,
+            "item_size": 1.72,
             "counts": "hover"
           },
           "tooltip": "temperandtang.thermal.slot.fuel"
@@ -93,12 +93,12 @@
           "id": "result",
           "pos": [
             8,
-            10.33,
-            4.9
+            2.79,
+            4.42
           ],
           "output": {
             "output": "result",
-            "size": 2.0,
+            "size": 2.58,
             "display": "flat"
           },
           "tooltip": "temperandtang.scene.result"
@@ -106,15 +106,15 @@
         {
           "id": "additive",
           "pos": [
-            10,
-            10.33,
-            4.9
+            8.0,
+            6.69,
+            4.66
           ],
           "slot": {
             "slot": "additive",
-            "size": 2.0,
-            "idle_highlight": 0.12,
-            "item_size": 1.65,
+            "size": 1.97,
+            "idle_highlight": 0.19,
+            "item_size": 1.72,
             "counts": "hover"
           },
           "tooltip": "temperandtang.thermal.slot.additive"
@@ -123,8 +123,8 @@
           "id": "heat",
           "pos": [
             8,
-            7.0,
-            5.0
+            10.07,
+            6
           ],
           "control": {
             "control": "heat",
@@ -132,70 +132,17 @@
           },
           "collider": {
             "from": [
-              -2.5,
-              -1.5,
-              -0.3
+              -2.8,
+              -0.23,
+              -0.49
             ],
             "to": [
-              2.5,
-              1.5,
-              0.3
+              2.8,
+              0.23,
+              0.49
             ]
           },
           "tooltip": "temperandtang.furnace.stoke"
-        },
-        {
-          "id": "nether_fire",
-          "pos": [
-            0,
-            0,
-            0
-          ],
-          "visual": {
-            "model": "temperandtang:diegesis/nether_alloy_forge_fire",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "pickable": false
-        },
-        {
-          "id": "cup",
-          "pos": [
-            0,
-            0,
-            0
-          ],
-          "visual": {
-            "model": "temperandtang:diegesis/graphite_pot",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "hidden": true,
-          "pickable": false
-        },
-        {
-          "id": "cast",
-          "pos": [
-            0,
-            0,
-            0
-          ],
-          "visual": {
-            "model": "temperandtang:diegesis/ingot_mould",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "hidden": true,
-          "pickable": false
         },
         {
           "id": "spark0",
@@ -291,17 +238,91 @@
           },
           "hidden": true,
           "pickable": false
+        },
+        {
+          "id": "door",
+          "pos": [
+            4.65,
+            0,
+            4.27
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/nether_alloy_forge_gate",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pickable": false
+        },
+        {
+          "id": "hatch",
+          "pos": [
+            8,
+            7.05,
+            4.1
+          ],
+          "control": {
+            "control": "hatch",
+            "type": "button"
+          },
+          "collider": {
+            "from": [
+              -3,
+              -1.86,
+              -0.31
+            ],
+            "to": [
+              3,
+              1.86,
+              0.31
+            ]
+          },
+          "tooltip": "temperandtang.hatch"
+        },
+        {
+          "id": "firelight",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "visual": {
+            "model": "temperandtang:diegesis/nether_alloy_forge_ember",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pickable": false,
+          "hidden": true
+        },
+        {
+          "id": "nether_fire",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "pickable": false
         }
       ]
     },
     {
       "id": "liquid",
       "pos": [
-        0,
+        -7.68,
         0,
         0
       ],
-      "pickable": false
+      "pickable": false,
+      "scale": [
+        0.98,
+        1,
+        1
+      ]
     }
   ],
   "work_plane": 32.0

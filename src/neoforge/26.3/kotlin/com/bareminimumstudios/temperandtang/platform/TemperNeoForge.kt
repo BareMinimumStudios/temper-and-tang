@@ -39,6 +39,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.neoforged.neoforge.registries.DeferredRegister
 
 import com.bareminimumstudios.temperandtang.content.WorkshopSupply
+import com.bareminimumstudios.temperandtang.content.DisplayItems
+import net.neoforged.neoforge.client.event.EntityRenderersEvent
 @Mod(TemperAndTang.MOD_ID)
 class TemperNeoForge(bus: IEventBus) {
     private val blocks = DeferredRegister.create(Registries.BLOCK, TemperAndTang.MOD_ID)
@@ -73,6 +75,9 @@ class TemperNeoForge(bus: IEventBus) {
         NeoForge.EVENT_BUS.addListener { event: ServerTickEvent.Post -> HotMetalHandling.tick(event.server); StationVerification.tick(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppingEvent -> WorkshopRecovery.stopping(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppedEvent -> StationVerification.stop(event.server); WorkshopRecovery.clear(event.server); HotMetalHandling.clear() }
+        bus.addListener { event: EntityRenderersEvent.RegisterRenderers ->
+            event.registerBlockEntityRenderer(WorkshopSupply.TYPE, ::DisplayItems)
+        }
         bus.addListener { event: RegisterColorHandlersEvent.BlockTintSources ->
             event.register(listOf(BlockTintSources.water()), TemperContent.block("quenching_trough"))
         }
