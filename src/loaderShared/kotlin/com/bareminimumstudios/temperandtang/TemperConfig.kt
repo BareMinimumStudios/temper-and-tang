@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 import me.fzzyhmstrs.fzzy_config.annotations.RootConfig
+import me.fzzyhmstrs.fzzy_config.annotations.NonSync
 import me.fzzyhmstrs.fzzy_config.annotations.Version
 import me.fzzyhmstrs.fzzy_config.api.FileType
 import me.fzzyhmstrs.fzzy_config.config.Config
@@ -17,6 +18,10 @@ import com.bareminimumstudios.temperandtang.smithing.FinishBalance
 class TemperConfig : Config(TemperAndTang.id("config")) {
     val station = ConfigGroup("station", false)
     var enabled = ValidatedBoolean(true)
+    @NonSync
+    @Translatable.Name("Reduced workstation motion")
+    @Translatable.Desc("Keep the camera still during automatic workshop actions. Inspection uses a fixed close-up.")
+    var reducedStationMotion = ValidatedBoolean(false)
     var experienceLevels = ValidatedInt(2, 30, 0)
     var requiredStrikes = ValidatedInt(6, 40, 1)
     var strikeIntervalTicks = ValidatedInt(8, 40, 1)

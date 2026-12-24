@@ -93,7 +93,7 @@ internal object HandbookPages {
                 for ((style, level) in listOf("solitaire" to 1, "inlaid" to 5, "masterwork" to 10))
                     for (gem in gems.keys) for ((metal, ingot) in metals) for (kind in listOf("ring", "necklace")) {
                         val id = "${style}_${metal}_${gem}_$kind"
-                        page(id, item(id), listOf(item("cut_$gem"), ingot), phrase("book.band"), phrase("book.setting", level))
+                        page(id, item(id), listOf(item("cut_$gem"), ingot), phrase("book.$style"), phrase("book.setting", level))
                     }
             }
             "shaping_anvil" -> if (data.isEmpty) page("repair", item("smithing_flux"), listOf(item("smithing_flux")),

@@ -46,6 +46,7 @@ object TemperClient {
                 refresh(view)
             }
         }
+        override fun onClose(view: StationView) { view.moveCamera(0f, 0f, 0f) }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             if (keyCode == InputConstants.KEY_G && view.isFocused) {
                 PatternPicker.show(view)

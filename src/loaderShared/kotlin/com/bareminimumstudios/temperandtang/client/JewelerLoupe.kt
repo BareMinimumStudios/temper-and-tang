@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.mojang.blaze3d.platform.InputConstants
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.pockyl.diegesis.api.client.StationView
@@ -7,6 +8,8 @@ import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import org.joml.Vector4f
 import kotlin.math.exp
+import kotlin.math.roundToInt
+import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.sin
 
 /** Inspection only moves the displayed stone. The server keeps it in its original slot. */
@@ -53,15 +56,15 @@ internal class JewelerLoupe {
     }
 
     fun key(key: Int): Boolean {
-        if (key == 'I'.code) {
+        if (key == InputConstants.KEY_I) {
             inspecting = !inspecting
             return true
         }
         if (!active) return false
         when (key) {
-            'A'.code, 263 -> turn -= 45f
-            'D'.code, 262 -> turn += 45f
-            ' '.code -> inspecting = false
+            InputConstants.KEY_A, InputConstants.KEY_LEFT -> turn -= 45f
+            InputConstants.KEY_D, InputConstants.KEY_RIGHT -> turn += 45f
+            InputConstants.KEY_SPACE -> inspecting = false
         }
         return true
     }
@@ -70,6 +73,21 @@ internal class JewelerLoupe {
         val name = Component.translatable("temperandtang.gem.$stone")
         val title = Component.translatable("temperandtang.jewel.loupe", name).withStyle(ChatFormatting.GOLD)
         if (cut?.done == true) title.append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
+        // A quarter turn brings the next indexed facet into the light.
+        val face = (yaw / 90f).roundToInt().mod(4)
+        val detail = when {
+            cut == null -> phrase("loupe.raw")
+            cut.done -> phrase(if (cut.masterCut) "loupe.master" else "loupe.grade", cut.perfect, cut.flaws)
+            face == cut.target -> {
+                val start = DopRules.goal(cut, DopRules.LEAD.toFloat()).roundToInt()
+                val end = DopRules.goal(cut, (DopRules.LEAD + DopRules.depth(cut)).toFloat()).roundToInt()
+                phrase(if (cut.correcting) "loupe.polish" else "loupe.sweep", start, end)
+            }
+            face == cut.cloudyFace -> phrase("loupe.cloud")
+            else -> phrase("loupe.find", face + 1, cut.target + 1)
+        }
+        title.append("\n").append(Component.literal(detail).withStyle(
+            if (cut != null && !cut.done && face == cut.target) ChatFormatting.GREEN else ChatFormatting.AQUA))
         return title.append("\n").append(Component.translatable("temperandtang.jewel.rotate").withStyle(ChatFormatting.WHITE))
     }
 

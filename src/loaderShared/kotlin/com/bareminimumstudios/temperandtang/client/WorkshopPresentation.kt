@@ -38,6 +38,8 @@ import org.joml.Vector3f
 /** One accepted server event drives the contact pose, particles and local sound together. */
 class HammerPresentation(private val finishing:Boolean) {
     private val polish = FinalPass()
+    private val camera = WorkshopCamera()
+    private var reveal = 0f
     private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float)
     private val pending=ArrayDeque<Strike>()
     private var strike:Strike?=null
@@ -108,6 +110,11 @@ class HammerPresentation(private val finishing:Boolean) {
         }
         val advance = if (shaping) dt.coerceAtMost(.065f) * (if (pending.isNotEmpty()) 1.38f else .94f) else dt*1.35f
         val landing = strike!=null && !impacted && elapsed<Motion.IMPACT && elapsed+advance>=Motion.IMPACT
+        // No camera motion while a strike still needs timing.
+        if (landing && ready && pending.isEmpty()) reveal = if (finishing) 1.38f else .66f
+        if (!ready || working && !finishing) reveal = 0f
+        reveal = (reveal - dt).coerceAtLeast(0f)
+        camera.follow(view, dt, (reveal * 3f).coerceAtMost(1f), if (finishing) 1.8f else 1.25f)
         if (shaping) {
             draw.frame(dt, working, ready, busy, elapsed)
             if (landing) draw.contact(ready && pending.isEmpty())
@@ -308,6 +315,7 @@ class HammerPresentation(private val finishing:Boolean) {
 
 class QuenchPresentation {
     private val water=WaterResponse()
+    private val camera = WorkshopCamera()
     private var displayedWooden: Boolean? = null
 
     fun resetTongs() {
@@ -343,6 +351,7 @@ class QuenchPresentation {
         if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration)
         val u=if(busy)(elapsed/duration).coerceIn(0f,1f) else 0f
         val down=water.frame(view,dt,busy,u)
+        camera.follow(view, dt, down, 1.6f, -.42f)
         val grip=Motion.tongGrip(u)
         val piece=Motion.quenchPiece(u)
         view.node("quench").ifPresent {

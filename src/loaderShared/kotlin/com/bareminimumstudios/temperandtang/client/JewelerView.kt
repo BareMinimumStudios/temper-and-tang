@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.mojang.blaze3d.platform.InputConstants
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.pockyl.diegesis.api.client.StationBehavior
@@ -124,10 +125,10 @@ internal class JewelerView : StationBehavior {
     private val busy get() = animation != null && !finish.isFinite()
 
     override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (!view.isFocused || keyCode == 256 ||
+        if (!view.isFocused || keyCode == InputConstants.KEY_ESCAPE ||
             Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) return false
         if (busy) return true
-        if (keyCode == 'G'.code && held == null && !loupe.active && view.state().getControl("pass") == 0f) {
+        if (keyCode == InputConstants.KEY_G && held == null && !loupe.active && view.state().getControl("pass") == 0f) {
             PatternPicker.show(view)
             return true
         }
@@ -138,10 +139,10 @@ internal class JewelerView : StationBehavior {
         if (held == null && state.getControl("pass") == 0f &&
             (cut != null || Lapidary.raw(input) != null) && loupe.key(keyCode)) return true
         val action = when (keyCode) {
-            ' '.code -> "work"
-            'R'.code -> "ring"
-            'N'.code -> "necklace"
-            'T'.code -> "style"
+            InputConstants.KEY_SPACE -> "work"
+            InputConstants.KEY_R -> "ring"
+            InputConstants.KEY_N -> "necklace"
+            InputConstants.KEY_T -> "style"
             else -> return false
         }
         if (action == "work" && cut?.done == true) {
@@ -287,7 +288,10 @@ internal class JewelerView : StationBehavior {
         wheelFocus=(wheelFocus + delta * (if(atLap) 1.38 else -1.55)).coerceIn(0.0,1.0)
         val zoom = loupe.focus
         val lap = ease(wheelFocus) * (1f - zoom)
-        view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap - 7.5f*zoom,
+        if (WorkshopCamera.steady) {
+            val close = if (zoom > .5f) 1f else 0f
+            view.moveCamera(-7.5f * close, -10.65f * close, 22.73f * close)
+        } else view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap - 7.5f*zoom,
             -4 * bench - 11 * focus - 12.3f*lap - 10.65f*zoom,
             4 * bench + 11 * focus + 15.65f*lap + 22.73f*zoom)
         val pick = ease((age - 1.28) / 1.24)

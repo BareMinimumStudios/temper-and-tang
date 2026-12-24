@@ -30,12 +30,17 @@ class FirePresentation {
     private var p=0f
     private var active=false
     private val melt=MoltenCharge()
+    private val camera = WorkshopCamera()
     fun open(v:StationView)=melt.open(v)
     fun frame(v:StationView,dt:Float,pressure:Float=0f) {
         val state=v.state()
         val status=state.data().stringOrEmpty("status")
         val run=status=="heating" || status=="fuel_paused"
         val forge=v.node("furnace_body").isPresent
+        val focus = if (status != "heating") 0f else if (forge)
+            p.ramp(.44f, .61f) * (1f - p.ramp(.82f, .97f))
+        else p.ramp(.58f, .8f) * (1f - p.ramp(.85f, 1f))
+        camera.follow(v, dt, focus, if (forge) 1.55f else 1.15f)
         if(!run && !active) return
         active=run
         if(status=="heating")clock+=dt

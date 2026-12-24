@@ -140,6 +140,23 @@ object CraftVerification {
         val finished = (1..4).fold(cut) { piece, _ -> piece.finishPass(100, 0) }
         val saved = decodeStack(source.registryAccess(), finished.stack().encodeStack(source.registryAccess()) as CompoundTag)
         check(Lapidary.read(saved) == finished)
+        val signed = finished.copy(masterCut = true)
+        val traded = checkNotNull(Lapidary.read(signed.stack()))
+        check(traded == signed)
+        fun bonus(piece: Lapidary.Cut, style: String, master: Boolean = false) =
+            jewelryModifiers(Lapidary.jewel(piece, "gold", "ring", style, master)).map { it.amount() }
+        val plain = bonus(finished, "solitaire")
+        val inlaid = bonus(finished, "inlaid")
+        val ornate = bonus(finished, "masterwork")
+        check(plain[0] > ornate[0] && ornate[0] > inlaid[0])
+        check(inlaid[1] > ornate[1] && ornate[1] > plain[1])
+        check(bonus(traded, "solitaire")[0] > plain[0] && bonus(traded, "solitaire")[1] == plain[1])
+        check(bonus(finished, "solitaire", true)[0] == plain[0])
+        var cloudy = cut.finishPass(100, 0)
+        val face = cloudy.target
+        cloudy = cloudy.finishPass(70, 0).finishPass(100, 0).finishPass(100, 0)
+        check(cloudy.correcting && Lapidary.read(cloudy.stack())?.target == face)
+        check(cloudy.finishPass(95, 0).cloudyFace == -1)
         val bench = Fixture(source, "lapidary_bench")
         bench.put(JewelerStation.stone, saved)
         bench.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
@@ -153,7 +170,7 @@ object CraftVerification {
         bench.close()
         check(bench.count(saved.item) == 0 && bench.count(Items.GOLD_INGOT) == 0 && bench.count(product.item) == 0)
 
-        val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", false, false)
+        val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", false)
         verifyJewelrySlots(bench.player, product, necklace)
         TemperAndTang.logger.info("JEWELRY_SLOTS_PASSED: ring and necklace equipped together, wrong slots rejected, offhand free")
         val pending = Fixture(source, "lapidary_bench")
@@ -167,7 +184,7 @@ object CraftVerification {
             for (metal in Lapidary.metals) for (style in Lapidary.styles) for (kind in listOf("ring", "necklace")) {
                 val perfect = finished.copy(stone = stone)
                 fun stats(piece: Lapidary.Cut, master: Boolean) =
-                    Lapidary.jewel(piece, metal, kind, style, master, master).let { jewel ->
+                    Lapidary.jewel(piece.copy(masterCut = master), metal, kind, style, master).let { jewel ->
                         check(jewel.get(DataComponents.ATTRIBUTE_MODIFIERS)?.modifiers().isNullOrEmpty())
                         val restored = decodeStack(source.registryAccess(), jewel.encodeStack(source.registryAccess()) as CompoundTag)
                         check(jewelryModifiers(restored) == jewelryModifiers(jewel))
@@ -301,7 +318,7 @@ object CraftVerification {
                     stone = stone.finishPass(100, if (step < errors) 8 else 0)
                 }
                 for (gold in listOf(false, true)) {
-                    val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", false, false)
+                    val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", false)
                     check(jewelryModifiers(ring).size == 2)
                 }
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)

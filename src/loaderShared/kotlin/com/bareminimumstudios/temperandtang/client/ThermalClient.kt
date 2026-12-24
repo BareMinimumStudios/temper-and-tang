@@ -70,6 +70,7 @@ object ThermalClient {
             if(action=="quench")quench.frame(view,deltaSeconds)
         }
         override fun onClose(view: StationView) {
+            view.moveCamera(0f, 0f, 0f)
             patterns?.close()
             patterns = null
             requestedPatterns = false

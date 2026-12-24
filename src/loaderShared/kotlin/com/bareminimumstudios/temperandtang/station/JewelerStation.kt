@@ -82,7 +82,8 @@ object JewelerStation {
             if(count<=1){release(s);return}
             val delta=count-DopRules.depth(job.cut)
             val percent=DopRules.percent(job.clean,count)
-            val next=job.cut.finishPass(percent,delta)
+            val pass = job.cut.finishPass(percent, delta)
+            val next = if (pass.done && job.level == 10) pass.copy(masterCut = true) else pass
             release(s)
             state.setItem(stone,next.stack())
             state.setControl("depth_error",delta.toFloat())
@@ -148,7 +149,7 @@ object JewelerStation {
                         val metal = Lapidary.metal(band) ?: return
                         val kind = if (state.getControl("kind") == 0f) "ring" else "necklace"
                         val result = Lapidary.jewel(cut, metal, kind, Lapidary.styles[style],
-                            mastery(player, "cutting") == 10, level == 10)
+                            level == 10)
                         if (result.isEmpty) return
                         state.setItem(stone, ItemStack.EMPTY)
                         state.setItem(ingot, band.copy().also { it.shrink(1) })

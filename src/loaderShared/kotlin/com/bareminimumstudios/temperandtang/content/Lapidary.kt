@@ -29,10 +29,11 @@ internal object Lapidary {
     private val stages = listOf("chip", "facet", "facet", "polish")
 
     data class Cut(val stone: String, val seed: Int, val step: Int = 0, val misses: Int = 0,
-        val grain:Int=0, val flaws:Int=0, val perfect:Int=0, val repaired:Boolean=false) {
+        val grain:Int=0, val flaws:Int=0, val perfect:Int=0, val repaired:Boolean=false,
+        val cloudyFace: Int = -1, val masterCut: Boolean = false) {
         val correcting get() = step==stages.size && flaws>0 && !repaired
         val done get() = step==stages.size && !correcting
-        val target get() = (seed + step * (if (seed < 4) 1 else 3)) % 4
+        val target get() = if (correcting && cloudyFace >= 0) cloudyFace else (seed + step * (if (seed < 4) 1 else 3)) % 4
         // A cloudy facet costs one grade until polished. Only four precise passes earn five.
         val grade get() = when {
             perfect == 4 -> 5
@@ -45,11 +46,12 @@ internal object Lapidary {
             val excellent=onTime && percent>=95
             if(correcting) {
                 val recover=if(excellent)1 else 0
-                return copy(misses=misses-recover,flaws=flaws-recover,repaired=true)
+                return copy(misses=misses-recover,flaws=flaws-recover,repaired=true, cloudyFace = if (recover == flaws) -1 else cloudyFace)
             }
             val ok=onTime && percent>=75
             return copy(step=step+1,misses=misses+if(ok)0 else 1,
                 flaws=flaws+if(onTime && !ok)1 else 0,
+                cloudyFace = if (onTime && !ok && cloudyFace < 0) target else cloudyFace,
                 perfect=perfect+if(excellent)1 else 0)
         }
 
@@ -71,6 +73,8 @@ internal object Lapidary {
                 putInt("flaws",flaws)
                 putInt("perfect",perfect)
                 putInt("repaired",if(repaired)1 else 0)
+                if (cloudyFace >= 0) putInt("cloudyFace", cloudyFace + 1)
+                if (done && masterCut) putInt("masterCut", 1)
             }))
             result.set(DataComponents.ITEM_NAME, description())
             return result
@@ -83,10 +87,12 @@ internal object Lapidary {
             data.intOrZero("step"), data.intOrZero("misses"),data.intOrZero("grain"),
             data.intOrZero("flaws"),// Older stones had no precision counter. Preserve their successful passes.
             if (data.contains("perfect")) data.intOrZero("perfect") else data.intOrZero("step") - data.intOrZero("misses"),
-            data.intOrZero("repaired") == 1)
+            data.intOrZero("repaired") == 1, data.intOrZero("cloudyFace") - 1,
+            data.intOrZero("masterCut") == 1)
         return cut.takeIf { it.stone in stones.values && it.seed in 0..7 &&
             it.step in 0..stages.size && it.misses in 0..it.step &&
-            it.flaws in 0..it.misses && it.perfect in 0..(it.step-it.misses) &&
+            it.cloudyFace in -1..3 && (it.cloudyFace == -1 || it.flaws > 0) &&
+            (!it.masterCut || it.done) && it.flaws in 0..it.misses && it.perfect in 0..(it.step-it.misses) &&
             it.grain in 0..32767 && (!it.repaired || it.step==4) &&
             (stack.item == TemperContent.item(if (it.done) "cut_${it.stone}" else "rough_${it.stone}") ||
                 !it.done && stack.item == TemperContent.item("rough_gem") ||
@@ -122,7 +128,7 @@ internal object Lapidary {
         ItemStack.isSameItemSameComponents(stack, ItemStack(stack.item))
     }
 
-    fun jewel(cut: Cut, metal: String, kind: String, style: String, masterCut: Boolean, masterSetting: Boolean): ItemStack {
+    fun jewel(cut: Cut, metal: String, kind: String, style: String, masterSetting: Boolean): ItemStack {
         require(cut.done)
         val result = ItemStack(TemperContent.item("${style}_${metal}_${cut.stone}_$kind"))
 
@@ -137,7 +143,11 @@ internal object Lapidary {
             "diamond", "emerald" -> .2
             "lapis" -> .02
             else -> .01
-        } * cut.grade * if (masterCut) 1.05 else 1.0
+        } * cut.grade * (if (cut.masterCut) 1.05 else 1.0) * when (style) {
+            "solitaire" -> 1.04
+            "masterwork" -> 1.025
+            else -> 1.0
+        }
         val operation = if (cut.stone == "quartz" || cut.stone == "lapis")
             AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
         val bonus = when (metal) {
@@ -147,7 +157,11 @@ internal object Lapidary {
             "iron" -> Attributes.KNOCKBACK_RESISTANCE
             else -> Attributes.ARMOR
         }
-        val base = if (metal == "bronze" || metal == "iron") .02 else .5
+        val base = (if (metal == "bronze" || metal == "iron") .02 else .5) * when (style) {
+            "inlaid" -> 1.04
+            "masterwork" -> 1.025
+            else -> 1.0
+        }
         val bandOperation = if (metal == "bronze") AttributeModifier.Operation.ADD_MULTIPLIED_BASE
             else AttributeModifier.Operation.ADD_VALUE
         applyJewelryStats(result, kind,
