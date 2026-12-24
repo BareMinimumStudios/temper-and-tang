@@ -13,6 +13,8 @@ import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import java.util.WeakHashMap
+import com.bareminimumstudios.temperandtang.content.Lapidary
+import com.bareminimumstudios.temperandtang.platform.refreshWornJewelry
 
 /** Owned heat is processed once per player, including the cursor, rather than once per hot stack. */
 object HotMetalHandling {
@@ -20,7 +22,10 @@ object HotMetalHandling {
     private val exposures=WeakHashMap<Player,Exposure>()
     fun isTongs(stack:ItemStack)=!stack.isEmpty && stack.`is`(TemperAndTangApi.TONGS)
     fun tick(server:MinecraftServer) {
-        server.playerList.players.forEach { if(it.level().gameTime%10L==0L) process(it) }
+        server.playerList.players.forEach { player ->
+            if (player.level().gameTime % 10L == 0L) process(player)
+            if (player.tickCount == 1 || player.tickCount % 100 == 0) refreshWornJewelry(player)
+        }
     }
     fun process(player:Player) {
         val level=player.level()
@@ -31,7 +36,7 @@ object HotMetalHandling {
             if(stack.isEmpty) return stack
             val thermal = ThermalState.data(stack)
             if (thermal.longOrZero("hot_until") > now) exposed = true
-            return ThermalState.normalize(stack, level, thermal)
+            return Lapidary.refreshLegacy(ThermalState.normalize(stack, level, thermal))
         }
         for(i in 0 until player.inventory.containerSize) {
             val before=player.inventory.getItem(i)

@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.platform
 
 import com.bareminimumstudios.temperandtang.content.JewelStat
+import com.bareminimumstudios.temperandtang.content.Lapidary
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -17,6 +18,18 @@ internal fun applyJewelryStats(stack: ItemStack, kind: String, vararg stats: Jew
 
 internal fun jewelryModifiers(stack: ItemStack): List<AttributeModifier> =
     stack.get(CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS.get())?.modifiers()?.map { it.modifier() }.orEmpty()
+
+internal fun refreshWornJewelry(player: Player) {
+    val inventory = CuriosApi.getCuriosInventory(player).orElse(null) ?: return
+    for (kind in listOf("ring", "necklace")) {
+        val slots = inventory.getStacksHandler(kind).orElse(null)?.stacks ?: continue
+        for (i in 0 until slots.slots) {
+            val before = slots.getStackInSlot(i)
+            val after = Lapidary.refreshLegacy(before)
+            if (after !== before) slots.setStackInSlot(i, after)
+        }
+    }
+}
 
 internal fun verifyJewelrySlots(player: Player, ring: ItemStack, necklace: ItemStack) {
     val inventory = CuriosApi.getCuriosInventory(player).orElseThrow()

@@ -15,6 +15,10 @@ import com.bareminimumstudios.temperandtang.platform.workshopIngredients
 import com.bareminimumstudios.temperandtang.platform.workshopResult
 
 import com.bareminimumstudios.temperandtang.platform.jewelryModifiers
+import com.bareminimumstudios.temperandtang.platform.applyJewelryStats
+import com.bareminimumstudios.temperandtang.platform.refreshWornJewelry
+import com.bareminimumstudios.temperandtang.content.JewelStat
+import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import com.bareminimumstudios.temperandtang.platform.verifyJewelrySlots
 import com.bareminimumstudios.temperandtang.platform.decodeStack
 import com.bareminimumstudios.temperandtang.platform.encodeStack
@@ -192,7 +196,24 @@ object CraftVerification {
         check(Craftsmanship.root(product).stringOrEmpty("jeweler") == bench.player.scoreboardName)
         check(jewelryModifiers(product).isEmpty())
         val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", 1, "SmithFixture")
-        verifyJewelrySlots(bench.player, product, necklace)
+        fun legacy(piece: ItemStack, kind: String): ItemStack {
+            val old = piece.copy()
+            old.remove(DataComponents.CUSTOM_DATA)
+            fun stat(part: String) = JewelStat(Attributes.ARMOR,
+                AttributeModifier(TemperAndTang.id("$kind/$part"), 1.0, AttributeModifier.Operation.ADD_VALUE))
+            applyJewelryStats(old, kind, stat("band"), stat("gem"))
+            return decodeStack(source.registryAccess(), old.encodeStack(source.registryAccess()) as CompoundTag)
+        }
+        check(jewelryModifiers(Lapidary.refreshLegacy(legacy(necklace, "necklace"))).isEmpty())
+        val oldRing = legacy(product, "ring")
+        val oldPendant = legacy(Lapidary.jewel(traded, "silver", "necklace", "masterwork", 10, "Test"), "necklace")
+        check(jewelryModifiers(Lapidary.refreshLegacy(oldRing)).isEmpty())
+        val converted = Lapidary.refreshLegacy(oldPendant)
+        check(jewelryModifiers(converted).single().amount() == .475)
+        check(Lapidary.refreshLegacy(converted) === converted)
+        check(Lapidary.refreshLegacy(product) === product)
+        verifyJewelrySlots(bench.player, oldRing, oldPendant)
+        refreshWornJewelry(bench.player)
         TemperAndTang.logger.info("JEWELRY_SLOTS_PASSED: ring and necklace equipped together, wrong slots rejected, offhand free")
         val pending = Fixture(source, "lapidary_bench")
         pending.put(JewelerStation.stone, saved)

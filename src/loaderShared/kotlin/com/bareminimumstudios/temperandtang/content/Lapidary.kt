@@ -13,6 +13,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import com.bareminimumstudios.temperandtang.platform.applyJewelryStats
 import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.network.chat.contents.TranslatableContents
+import com.bareminimumstudios.temperandtang.platform.jewelryModifiers
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -149,7 +152,36 @@ internal object Lapidary {
         result.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply { put("temperandtang", mark) }))
         result.set(DataComponents.ITEM_NAME, Component.translatable("temperandtang.jewel.grade", result.hoverName, cut.grade))
         if (style != "masterwork" || level < 10 || cut.grade < 4) return result
-        val (attribute, ceiling) = when (cut.stone) {
+        return setBonus(result, kind, cut.stone, cut.grade, cut.masterCut)
+    }
+
+    /** Old saves stored the grade in the translated name. Only replace our original pair of bonuses. */
+    fun refreshLegacy(stack: ItemStack): ItemStack {
+        val name = stack.get(DataComponents.ITEM_NAME)?.contents as? TranslatableContents ?: return stack
+        if (name.key != "temperandtang.jewel.grade") return stack
+        val id = BuiltInRegistries.ITEM.getKey(stack.item)
+        if (id.namespace != TemperAndTang.MOD_ID) return stack
+        val mods = jewelryModifiers(stack)
+        if (mods.size != 2) return stack
+        val kind = id.path.substringAfterLast('_')
+        if (kind != "ring" && kind != "necklace") return stack
+        if (mods.none { it.id() == TemperAndTang.id("$kind/band") } ||
+            mods.none { it.id() == TemperAndTang.id("$kind/gem") }) return stack
+        val parts = id.path.split('_', limit = 3)
+        if (parts.size != 3 || parts[0] !in styles || parts[1] !in metals) return stack
+        val stone = parts[2].substringBeforeLast('_')
+        if (stone !in names) return stack
+        val arg = name.args.getOrNull(1)
+        val grade = ((arg as? Component)?.string ?: arg.toString()).toIntOrNull() ?: return stack
+        if (grade !in 1..5) return stack
+        val copy = stack.copy()
+        if (parts[0] == "masterwork" && grade >= 4) return setBonus(copy, kind, stone, grade, false)
+        applyJewelryStats(copy, kind)
+        return copy
+    }
+
+    private fun setBonus(result: ItemStack, kind: String, stone: String, grade: Int, masterCut: Boolean): ItemStack {
+        val (attribute, ceiling) = when (stone) {
             "diamond" -> Attributes.ARMOR to .5
             "emerald" -> Attributes.LUCK to .5
             "lapis" -> Attributes.MINING_EFFICIENCY to .5
@@ -162,9 +194,9 @@ internal object Lapidary {
             "amber" -> Attributes.MOVEMENT_SPEED to .01
             else -> error("Unknown gem")
         }
-        val operation = if (cut.stone == "quartz" || cut.stone == "amber")
+        val operation = if (stone == "quartz" || stone == "amber")
             AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
-        val amount = ceiling * (if (cut.grade == 5) 1.0 else .75) * (if (cut.masterCut) 1.0 else .95)
+        val amount = ceiling * (if (grade == 5) 1.0 else .75) * (if (masterCut) 1.0 else .95)
         applyJewelryStats(result, kind, JewelStat(attribute,
             AttributeModifier(TemperAndTang.id("$kind/gem"), amount, operation)))
         return result
