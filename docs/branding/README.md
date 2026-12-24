@@ -1,8 +1,11 @@
-# Temper & Tang branding
+# Temper & Tang artwork
 
-The banner combines a crop of the in-game shaping capture in `docs/images/shaping.png` with a typeset wordmark and the project emblem. The emblem is a 32 × 32 pixel drawing of an anvil and hot workpiece, enlarged with nearest-neighbor scaling. It uses ivory and copper against charcoal.
+The banner shows a hammer strike captured in Minecraft 1.21.1 with Temper & Tang 0.9.0 on Fabric. The sparks, tongs and anvil are all from the same frame. The icon uses a 32 × 32 pixel grid. The title and button labels use Georgia.
 
-- `banner.png` is the 1800 × 600 storefront and README header.
-- `icon.png` is the 512 × 512 project icon. The same image is packaged as `assets/temperandtang/icon.png`.
+## Refresh the banner
 
-The replacement art was assembled with a drawing script. It uses no image-generation output or pixels from the previous banner or icon.
+1. Save a HUD-free 738 × 515 crop from the workshop as `strike.png`.
+2. From the repository root on Windows, run `./docs/branding/render.ps1` in PowerShell.
+3. Check the banner and all five buttons in the README. The script also writes the 512 × 512 icon to both this directory and `src/main/resources/assets/temperandtang/icon.png`.
+
+Keep the original capture and the drawing script alongside the exports. The README uses relative paths and the shared mod page reads the images from the main branch.

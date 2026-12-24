@@ -2,7 +2,6 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.pockyl.diegesis.api.client.SceneBuffers
 
-import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft

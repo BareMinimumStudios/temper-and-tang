@@ -1,16 +1,16 @@
-<div align="center">
+<p align="center">
+<img src="docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing and jewelry for Minecraft" width="100%">
+</p>
 
-<img src="docs/branding/banner.png" alt="Temper &amp; Tang" width="100%">
+<p align="center">
+<a href="https://modrinth.com/mod/temper-and-tang"><img src="docs/branding/modrinth.png" width="126" alt="Modrinth" height="30"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/temper-tang"><img src="docs/branding/curseforge.png" width="145" alt="CurseForge" height="30"></a>
+<a href="docs/THERMAL_WORKSHOP.md"><img src="docs/branding/guide.png" width="97" alt="Guide" height="30"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang"><img src="docs/branding/source.png" width="108" alt="Source" height="30"></a>
+<a href="https://discord.com/invite/pcRw79hwey"><img src="docs/branding/community.png" width="144" alt="Community" height="30"></a>
+</p>
 
-![Minecraft 1.21.1 and 26.3](https://img.shields.io/badge/MINECRAFT-1.21.1%20%7C%2026.3-D7B16A?style=for-the-badge&labelColor=252322)
-![Fabric and NeoForge](https://img.shields.io/badge/LOADERS-Fabric_%2B_NeoForge-91B7BC?style=for-the-badge&labelColor=252322)
-[![License: BML 1.1](https://img.shields.io/badge/LICENSE-BML_1.1-D7B16A?style=for-the-badge&labelColor=252322)](LICENSE)
-
-Client & Server
-
-[Getting started](docs/THERMAL_WORKSHOP.md) · [Metals and progression](docs/METALLURGY.md) · [Configuration](docs/CONFIGURATION.md) · [Report an issue](https://github.com/BareMinimumStudios/temper-and-tang/issues)
-
-</div>
+<p align="center"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
@@ -232,10 +232,12 @@ Pack makers can adjust timing, mastery and hot-metal handling in the [config](do
 
 ## Project
 
-[Modrinth](https://modrinth.com/project/temper-and-tang) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/temper-tang) · [Discord community](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
+<p align="center">
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/issues?q=is%3Aissue%20state%3Aopen"><img src="https://img.shields.io/github/issues/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Report an issue" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Forks" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Stars" height="28"></a>
+</p>
 
-[Source](https://github.com/BareMinimumStudios/temper-and-tang) · [Issues](https://github.com/BareMinimumStudios/temper-and-tang/issues) · [Documentation](docs/README.md) · [Development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md)
-
-[Modrinth and CurseForge page copy](docs/MOD_PAGE.md)
+[Documentation](docs/README.md) · [Development](DEVELOPMENT.md) · [Modrinth and CurseForge page copy](docs/MOD_PAGE.md) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 The project uses the [Bare Minimum License v1.1](LICENSE). Supplied artwork is credited in [Third-party notices](THIRD_PARTY_NOTICES.txt).

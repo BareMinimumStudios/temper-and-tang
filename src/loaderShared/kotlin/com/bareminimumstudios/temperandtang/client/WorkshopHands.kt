@@ -172,20 +172,20 @@ internal object WorkshopHands {
         tool=null
     }
     fun release(button:Int,x:Double,y:Double):Boolean {
-        if(button!=0 || tool==null) return false
+        if(button!=0) return false
+        val heldTool=tool ?: return false
         val v=view ?: return false
         if(!v.isFocused || !empty() || PatternPicker.active!=null) { cancel(); return true }
         val w=Minecraft.getInstance().window
         val u=x.toFloat()/w.guiScaledWidth
         val t=y.toFloat()/w.guiScaledHeight
-        val p=if(tool==Tool.HAMMER) null else steer(v,u,t)
-        when(tool) {
+        val p=if(heldTool==Tool.HAMMER) null else steer(v,u,t)
+        when(heldTool) {
             Tool.HATCH -> stove?.endDrag(if(abs(travel)<.09f) initial<.5f else initial+travel>.5f)
             Tool.BELLOWS -> if (travel>=.72f && t<.86f && abs(u-origin)<.15f &&
                 v.state().data().stringOrEmpty("status")=="heating") v.sendAction("pump",CompoundTag())
             Tool.HAMMER -> raised=false
             Tool.STONE -> craft?.dropStone(p!=null && p.x in 4.75f..12.25f && p.z in 1.25f..8.75f)
-            null -> Unit
         }
         tool=null
         return true

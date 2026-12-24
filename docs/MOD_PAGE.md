@@ -1,17 +1,16 @@
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/0191f498b37d81a4130700e47ab74a471e845b71/docs/branding/banner.png" alt="Temper &amp; Tang" width="1080">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing and jewelry for Minecraft" width="1080">
 </p>
 
-<p align="center" style="text-align: center;">
-<a href="https://modrinth.com/mod/temper-and-tang"><img src="https://img.shields.io/badge/Modrinth-252322?logo=modrinth&amp;logoColor=EBD9B9&amp;style=for-the-badge" alt="Modrinth" height="28"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/temper-tang"><img src="https://img.shields.io/badge/CurseForge-252322?logo=curseforge&amp;logoColor=D69D79&amp;style=for-the-badge" alt="CurseForge" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang"><img src="https://img.shields.io/badge/Source-252322?logo=github&amp;logoColor=EBD9B9&amp;style=for-the-badge" alt="GitHub source" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/issues?q=is%3Aissue%20state%3Aopen"><img src="https://img.shields.io/github/issues/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=252322&amp;color=805036" alt="Report an issue" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=252322&amp;color=805036" alt="Forks" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=252322&amp;color=805036" alt="Stars" height="28"></a>
+<p align="center">
+<a href="https://modrinth.com/mod/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/modrinth.png" width="126" alt="Modrinth" height="30"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/temper-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/curseforge.png" width="145" alt="CurseForge" height="30"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/guide.png" width="97" alt="Guide" height="30"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/source.png" width="108" alt="Source" height="30"></a>
+<a href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/community.png" width="144" alt="Community" height="30"></a>
 </p>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 and 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
+<p align="center"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
@@ -229,7 +228,13 @@ On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3,
 
 ## Links and support
 
-[Player guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md) · [Pack configuration](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md) · [Discord community](https://discord.com/invite/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells) · [Bare Minimum License v1.1](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/LICENSE)
+<p align="center">
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/issues?q=is%3Aissue%20state%3Aopen"><img src="https://img.shields.io/github/issues/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Report an issue" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Forks" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Stars" height="28"></a>
+</p>
+
+[Pack configuration](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md) · [Changelog](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/CHANGELOG.md) · [Ko-fi](https://ko-fi.com/pokesmells) · [Bare Minimum License v1.1](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/LICENSE)
 
 ## Sponsor
 

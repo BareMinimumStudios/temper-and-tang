@@ -92,7 +92,10 @@ def artifacts():
             assert "assets/temperandtang/models/diegesis/crossbow_blank.json" in files
             assert "assets/temperandtang/models/block/alloy_forge.json" in files
             assert "assets/temperandtang/models/diegesis/alloy_forge_body.json" in files
-            assert "assets/temperandtang/textures/block/workshop_six/blacksmith_water_barrel.png" in files
+            assert "assets/temperandtang/models/block/quenching_trough.json" in files
+            for atlas in ("wrought1", "wrought2"):
+                assert f"assets/temperandtang/textures/block/{atlas}.png" in files
+            assert z.read("assets/temperandtang/icon.png") == (ROOT / "docs/branding/icon.png").read_bytes(), "Packaged icon differs from project icon"
             assert not any(n.startswith(("com/pockyl/", "net/minecraft/", "net/sweenus/")) and n.endswith(".class") for n in files)
             assert "com/bareminimumstudios/temperandtang/client/TemperClient.class" in files
             for study in ("advanced_tempering", "precision_cutting", "delicate_extraction", "reinforced_plate", "nether_forging"):

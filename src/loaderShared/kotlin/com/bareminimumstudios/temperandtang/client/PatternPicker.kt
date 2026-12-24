@@ -20,7 +20,6 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import net.minecraft.sounds.SoundEvents
 import com.bareminimumstudios.temperandtang.TemperAndTang
-import net.minecraft.world.item.Item
 
 /** A local reading surface. Only an explicit pattern selection sends a station action. */
 class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boolean) : ScreenOverlay {
