@@ -1,6 +1,13 @@
 package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 class RhythmRulesTest {
+    @Test fun wrongSideCannotImproveAPoorlyTimedStrike() {
+        val work = HammerWork(2, 22, 3, 0) { 0 }.withFaces(true)
+        work.arm(0)
+        work.aimAt(-work.face)
+        assertEquals(.10, work.strike(work.target - 7))
+    }
+
     @Test fun directionalBurst() {
         val work = HammerWork(4, 22, 3, 0) { 0 }.withFaces(true).configureRhythm(100, 100, 12, 1, 8)
         work.arm(0)

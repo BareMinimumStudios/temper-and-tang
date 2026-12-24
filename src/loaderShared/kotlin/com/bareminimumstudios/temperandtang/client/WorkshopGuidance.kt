@@ -48,6 +48,7 @@ object WorkshopGuidance {
             score >= 1f -> "perfect"
             score >= .75f -> "clean"
             score >= .4f -> "glancing"
+            score == .25f -> "wrong_side"
             score > 0f -> "off_beat"
             else -> "missed"
         }

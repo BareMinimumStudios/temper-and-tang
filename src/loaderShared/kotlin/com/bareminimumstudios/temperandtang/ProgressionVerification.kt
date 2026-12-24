@@ -167,6 +167,7 @@ object ProgressionVerification {
             Lapidary.Cut("diamond", 0, step = 2).stack(), Lapidary.Cut("emerald", 0, step = 4).stack())
         fun reload(stack: ItemStack) = decodeStack(registry, stack.encodeStack(registry) as CompoundTag)
         var upgrades=0;var native=0
+        var finishedSword: ItemStack? = null
         for(holder in manager.recipesOfType(RecipeType.SMITHING)) {
             val recipe=holder.value();val output=recipe.workshopResult(registry);val id=BuiltInRegistries.ITEM.getKey(output.item)
             if(!id.path.startsWith("diamond_") || !GearSupport.supported(output) || !recipe.acceptsWorkshopTemplate(template))continue
@@ -201,6 +202,18 @@ object ProgressionVerification {
                 val plainResult = recipe.assembleWorkshop(plain, registry)
                 check(plainResult.maxDamage == output.item.defaultInstance.maxDamage)
                 check(DiamondCut.recorded(Craftsmanship.root(plainResult)) == DiamondCut.THREE)
+            }
+            if (output.item == Items.DIAMOND_SWORD) {
+                val edged = WeaponFinishes.preview(WeaponFinishes.preview(forged, Finish.KEEN), Finish.KEEN, .95, 2)
+                val fitted = WeaponFinishes.preview(edged, Finish.LIGHTENED)
+                val steel = WeaponFinishes.preview(fitted, Finish.TEMPERED, .9)
+                val profile = FinishProfile.read(Craftsmanship.root(steel))
+                check(profile.size == 3 && profile.any { it.finish == Finish.KEEN && it.rank == 2 })
+                val input = SmithingRecipeInput(template, reload(steel), cuts.last())
+                check(recipe.matches(input, level))
+                val upgraded = reload(recipe.assembleWorkshop(input, registry))
+                check(FinishProfile.read(Craftsmanship.root(upgraded)) == profile)
+                finishedSword = upgraded
             }
             val series = cuts.map { stone ->
                 val input = SmithingRecipeInput(template, marked, stone)
@@ -241,6 +254,15 @@ object ProgressionVerification {
             check(result.get(DataComponents.CUSTOM_NAME)==marked.get(DataComponents.CUSTOM_NAME))
             check(Craftsmanship.root(result).intOrZero("origin_durability")==output.item.defaultInstance.maxDamage)
             check(DiamondCut.recorded(Craftsmanship.root(result)) == null)
+            if (output.item == Items.NETHERITE_SWORD) {
+                val diamond = checkNotNull(finishedSword)
+                val swordInput = SmithingRecipeInput(netheriteTemplate, diamond, ItemStack(Items.NETHERITE_INGOT))
+                check(recipe.matches(swordInput, level))
+                val sword = reload(recipe.assembleWorkshop(swordInput, registry))
+                check(FinishProfile.read(Craftsmanship.root(sword)) == FinishProfile.read(Craftsmanship.root(diamond)))
+                check(GearStats.rebuild(sword).workshopModifiers() == sword.workshopModifiers())
+                TemperAndTang.logger.info("RANKED_UPGRADE_PASSED: three slots, rank and precision survived both upgrades")
+            }
             diamondSeries[base.item]?.let { series ->
                 val netherite = series.map { diamond ->
                     val upgrade = SmithingRecipeInput(netheriteTemplate, diamond, ItemStack(Items.NETHERITE_INGOT))

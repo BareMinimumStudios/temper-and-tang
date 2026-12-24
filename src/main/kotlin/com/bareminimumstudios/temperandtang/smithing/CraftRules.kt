@@ -130,7 +130,13 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
         if(arrivalTick<0 || lastArrival!=Long.MIN_VALUE && (arrivalTick<lastArrival || arrivalTick-lastArrival<minGap.coerceAtLeast(1)))return null
         tick(now)
         val delta=abs(now-target)
-        val score=when {face != aim -> .25;delta<=perfectWindow.toLong()->1.0;delta<=window->.75;delta<=window*2L->.40;else->.10}
+        val timing = when {
+            delta <= perfectWindow.toLong() -> 1.0
+            delta <= window -> .75
+            delta <= window * 2L -> .40
+            else -> .10
+        }
+        val score = if (face == aim) timing else minOf(timing, .25)
         lastOffset=(now-target).coerceIn(-120,120).toInt()
         minimumGap=minGap.coerceIn(1,40)
         lastHit=now;lastArrival=arrivalTick;lastScore=score;hits++;points+=score;if(score==1.0)perfect++
