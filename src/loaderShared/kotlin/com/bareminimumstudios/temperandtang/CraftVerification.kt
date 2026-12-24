@@ -218,6 +218,40 @@ object CraftVerification {
     private fun edgeTool() = Craftsmanship.apply(ItemStack(Items.IRON_PICKAXE),
         CraftRoll(CraftGrade.FINE, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
 
+    private fun verifyTechniques() {
+        for (finish in Finish.entries) {
+            val item = when (finish) {
+                Finish.OPTIMIZED -> Items.IRON_PICKAXE
+                Finish.PLATED -> Items.IRON_CHESTPLATE
+                Finish.CUSHIONED -> Items.IRON_BOOTS
+                else -> Items.IRON_SWORD
+            }
+            val supply = WeaponFinishes.supply(finish)
+            check(WeaponFinishes.ingredient(supply) == finish) { "Wrong material for $finish" }
+            var gear = Craftsmanship.apply(ItemStack(item), CraftRoll(CraftGrade.SUPERIOR, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
+            gear.damageValue = 3
+            for (rank in 1..finish.ranks) {
+                val step = FinishStep(finish, rank)
+                if (step.level > 0) {
+                    check(WeaponFinishes.apply(gear, supply, step.level - 1, 1.0).isEmpty)
+                    check(WeaponFinishes.apply(gear, supply, 20, step.accuracy / 100.0 - .01).isEmpty)
+                }
+                val result = WeaponFinishes.apply(gear, supply, step.level, 1.0)
+                check(!result.isEmpty && result.damageValue == 3 && result.enchantments.isEmpty) { "Failed $step" }
+                check(FinishProfile.read(Craftsmanship.root(result)).single().rank == rank)
+                check(ItemStack.matches(result, GearStats.rebuild(result)))
+                gear = result
+            }
+            check(WeaponFinishes.apply(gear, supply, 20, 1.0).isEmpty)
+            if (finish == Finish.OPTIMIZED) {
+                val quartz = Lapidary.Cut("quartz", 0, 4, perfect = 4).stack()
+                check(MiningEdge.PRECISION_I.apply(gear, quartz, 10, 1.0).isEmpty)
+                check(WeaponFinishes.apply(MiningEdge.PRECISION_I.apply(edgeTool(), quartz, 10, 1.0), supply, 10, 1.0).isEmpty)
+            }
+        }
+        TemperAndTang.logger.info("RANKS_PASSED: all techniques, minimum skill, misses, rank limits, wear and exclusive edges")
+    }
+
     private fun verifyMining(source: CommandSourceStack) {
         val level = source.level
         val base = edgeTool().also { it.damageValue = 3 }
@@ -278,6 +312,7 @@ object CraftVerification {
 
     fun verify(source:CommandSourceStack) {
         verifyMining(source)
+        verifyTechniques()
         val stacks=mutableListOf(ItemStack(Items.IRON_SWORD),ItemStack(Items.IRON_CHESTPLATE),ItemStack(Items.DIAMOND_HELMET))
         for(id in listOf("simplyswords:iron_longsword","magistuarmory:armet","magistuarmory:steel_bastardsword")) {
             val item=itemById(ResourceLocation.parse(id));if(item!=Items.AIR && GearSupport.supported(ItemStack(item)))stacks.add(ItemStack(item))
@@ -510,13 +545,18 @@ object CraftVerification {
                 f.rejectGuest(p, "strike")
                 val before=f.state.getControl("progress")
                 f.press("strike");f.press("strike",false)
-                check(f.state.getControl("progress")==before+1) {"Finishing spam bypass"}
+                check(!f.state.getItem(F.FINISHED).isEmpty || f.state.getControl("progress")==before+1) {"Finishing spam bypass"}
                 if(!f.state.getOutput("result").isEmpty) {
-                    check(f.take().isEmpty && f.state.getItem(F.MATERIAL).count==2 && f.state.getItem(F.HAMMER).damageValue==0)
-                    f.player.experienceLevel=TemperAndTang.config.experienceLevels.get()+3
+                    val cost = TemperAndTang.config.experienceLevels.get()
+                    if (cost > 0) {
+                        check(f.take().isEmpty && f.state.getItem(F.MATERIAL).count==2 && f.state.getItem(F.HAMMER).damageValue==0)
+                        f.player.experienceLevel = cost + 3
+                    }
                     f.rejectGuest(p, "strike")
-                    check(p.player.experienceLevel == 10 && f.state.getItem(F.MATERIAL).count == 2)
-                    val result=f.take();check(!result.isEmpty && f.player.experienceLevel==3 && f.take().isEmpty)
+                    check(p.player.experienceLevel == 10 && f.state.getItem(F.MATERIAL).count == if (cost > 0) 2 else 1)
+                    val result = f.take()
+                    check(!result.isEmpty && f.player.experienceLevel == (if (cost > 0) 3 else 0) && f.take().isEmpty)
+                    check(SmithingProgress.get(source.server).xp(f.player.uuid) > 0)
                     check(f.state.getItem(F.HAMMER).damageValue==TemperAndTang.config.requiredStrikes.get())
                     check(f.sparks==TemperAndTang.config.requiredStrikes.get())
                     p.put(F.WEAPON,result);p.put(F.MATERIAL,ItemStack(material,2));p.put(F.HAMMER,ItemStack(hammer));p.press("strike")

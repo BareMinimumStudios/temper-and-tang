@@ -25,7 +25,7 @@ object FinishProfile {
             val record = data.compoundOrEmpty(slot.key)
             val finish = Finish.fromKey(record.stringOrEmpty("id")) ?: return@mapNotNull null
             if (finish.slot != slot) return@mapNotNull null
-            AppliedFinish(finish, accuracy(record, "accuracy"), record.intOrZero("rank").coerceIn(1, 5))
+            AppliedFinish(finish, accuracy(record, "accuracy"), record.intOrZero("rank").coerceIn(1, finish.ranks))
         }
     }
 
@@ -51,9 +51,12 @@ object FinishProfile {
         val balance = TemperAndTang.config.balance()
         return entries.fold(FinishEffect()) { total, entry ->
             val bonus = FinishRules.effect(entry.finish, balance)
-            FinishEffect(total.damage + bonus.damage * entry.strength,
+            val extra = entry.rank - 1
+            val damage = if (entry.finish == Finish.KEEN) extra * .3 else 0.0
+            val durability = if (entry.finish == Finish.TEMPERED) extra * 1.2 else 0.0
+            FinishEffect(total.damage + bonus.damage * (entry.strength + damage),
                 total.speed + bonus.speed * entry.strength,
-                total.durability + bonus.durability * entry.strength)
+                total.durability + bonus.durability * (entry.strength + durability))
         }
     }
 }

@@ -74,6 +74,30 @@ object GearStats {
             val slot=when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
             builder.add(Attributes.MOVEMENT_SPEED,AttributeModifier(TemperAndTang.id("finish_movement_"+slot.name.lowercase(Locale.ROOT)),TemperAndTang.config.lightenedArmorSpeed.get()*strength,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),slot)
         }
+        for (entry in finishes) {
+            val rank = entry.rank * entry.strength
+            val id = TemperAndTang.id("finish_" + entry.finish.key)
+            when (entry.finish) {
+                Finish.OPTIMIZED -> if (miningTool) builder.add(Attributes.MINING_EFFICIENCY,
+                    AttributeModifier(id, (entry.rank * entry.rank + 1) * entry.strength, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                Finish.WEIGHTED -> if (!GearSupport.ranged(input)) builder.add(Attributes.ATTACK_KNOCKBACK,
+                    AttributeModifier(id, .35 * rank, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                Finish.CUSHIONED -> if (input.armorSlot() == EquipmentSlot.FEET) builder.add(Attributes.SAFE_FALL_DISTANCE,
+                    AttributeModifier(id, rank, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET)
+                Finish.PLATED -> {
+                    val slot = when (input.armorSlot()) {
+                        EquipmentSlot.HEAD -> EquipmentSlotGroup.HEAD
+                        EquipmentSlot.CHEST -> EquipmentSlotGroup.CHEST
+                        EquipmentSlot.LEGS -> EquipmentSlotGroup.LEGS
+                        EquipmentSlot.FEET -> EquipmentSlotGroup.FEET
+                        else -> continue
+                    }
+                    val armorId = TemperAndTang.id("finish_plate_" + slot.name.lowercase(Locale.ROOT))
+                    builder.add(Attributes.ARMOR, AttributeModifier(armorId, .25 * rank, AttributeModifier.Operation.ADD_VALUE), slot)
+                }
+                else -> Unit
+            }
+        }
         result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.buildLike(old))
         return result
     }

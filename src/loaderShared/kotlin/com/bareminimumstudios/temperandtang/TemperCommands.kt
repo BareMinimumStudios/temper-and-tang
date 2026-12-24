@@ -83,7 +83,7 @@ object TemperCommands {
         original.set(DataComponents.CUSTOM_NAME, Component.literal("Preserved name"))
         val foreign = CompoundTag().also { it.putString("other_mod", "preserved") }
         original.set(DataComponents.CUSTOM_DATA, CustomData.of(foreign))
-        for (finish in Finish.entries) {
+        for (finish in Finish.basicFinishes) {
             val result = WeaponFinishes.preview(original, finish)
             check(!result.isEmpty) { "No result for $finish" }
             check(result.damageValue == original.damageValue) { "Finishing repaired damage" }

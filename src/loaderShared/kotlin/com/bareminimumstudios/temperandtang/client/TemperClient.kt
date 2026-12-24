@@ -74,15 +74,20 @@ object TemperClient {
             val abrasive = state.getItem(FinishingStation.MATERIAL)
             val edge = if (finish == null) MiningEdge.next(tool, abrasive) else null
             val blocked = edge?.problem(tool, abrasive, state.getControl("tool_level").toInt())
+            val issue = if (finish == null || tool.isEmpty) null else {
+                val step = WeaponFinishes.step(tool, finish)
+                if (step == null) "maxed" else WeaponFinishes.problem(tool, abrasive, step,
+                    state.getControl(FinishingStation.levelKey(tool)).toInt())
+            }
             val key = when {
                 !state.getOutput("result").isEmpty && state.getItem(FinishingStation.WEAPON).isEmpty -> "take_result"
                 carrying -> "empty_cursor"
                 state.getItem(FinishingStation.WEAPON).isEmpty -> "insert_weapon"
                 state.getItem(FinishingStation.MATERIAL).isEmpty -> "insert_material"
+                issue != null -> issue
                 blocked != null -> "edge_$blocked"
                 state.getItem(FinishingStation.HAMMER).isEmpty -> "insert_hammer"
                 !FinishingStation.hammerReady(state.getItem(FinishingStation.HAMMER)) -> "worn_hammer"
-                finish != null && WeaponFinishes.preview(state.getItem(FinishingStation.WEAPON), finish).isEmpty -> "invalid_weapon"
                 !state.getOutput("result").isEmpty && (Minecraft.getInstance().player?.experienceLevel ?: 0) < TemperAndTang.config.experienceLevels.get()
                     && Minecraft.getInstance().player?.isCreative != true -> "need_experience"
                 !state.getOutput("result").isEmpty -> "take_result"

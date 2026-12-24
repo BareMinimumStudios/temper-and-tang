@@ -34,7 +34,7 @@ object ThermalTooltips {
         }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").withStyle(ChatFormatting.DARK_GRAY))
         val mark = Craftsmanship.root(shown)
         for (entry in FinishProfile.read(mark)) {
-            val name = WorkshopText.style(Component.translatable("temperandtang.finish_name." + entry.finish.key), WorkshopText.QUANTITY)
+            val name = WorkshopText.style(Component.translatable("temperandtang.finish_name." + entry.finish.key).append(FinishStep(entry.finish, entry.rank).numeral), WorkshopText.QUANTITY)
             val description = if (details) Component.translatable("temperandtang.finish_benefit." + entry.finish.key)
                 else Component.translatable("temperandtang.slot." + entry.finish.slot.key)
             lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish", name, description), WorkshopText.MUTED))

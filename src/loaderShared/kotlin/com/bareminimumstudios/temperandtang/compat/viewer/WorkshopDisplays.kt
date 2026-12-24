@@ -66,8 +66,14 @@ object WorkshopDisplays {
         for(gear in supports)for(finish in Finish.entries) {
             val preview=WeaponFinishes.preview(gear,finish)
             if(preview.isEmpty)continue
-            val material=TemperContent.item(when(finish){Finish.TEMPERED->"tempering_compound";Finish.KEEN->"honing_compound";Finish.WEIGHTED->"balance_weight";Finish.LIGHTENED->"lightweight_grip"})
-            out+=WorkshopDisplay(id("finishing_"+finish.key+(if(WorkshopVariants.key(gear)=="steel_core")"_steel_core"else""),BuiltInRegistries.ITEM.getKey(gear.item)),WorkshopCategory.FINISHING,listOf(listOf(gear),list(material)),preview,listOf(ItemStack(TemperContent.item("smithing_hammer"))),"Strike, then pay "+TemperAndTang.config.experienceLevels.get()+" levels.","One treatment; quality and wear are preserved.")
+            val supply = WeaponFinishes.supply(finish)
+            val step = FinishStep(finish, 1)
+            val note = if (step.level == 0) "Strike in time with the hammer."
+                else "Forged gear, level 1, aim for 55%."
+            val name = "finishing_" + finish.key + if (WorkshopVariants.key(gear) == "steel_core") "_steel_core" else ""
+            out += WorkshopDisplay(id(name, BuiltInRegistries.ITEM.getKey(gear.item)), WorkshopCategory.FINISHING,
+                listOf(listOf(gear), listOf(supply)), preview, listOf(ItemStack(TemperContent.item("smithing_hammer"))),
+                note, finish.slot.key.replaceFirstChar { it.uppercaseChar() } + " / See G for ranks and costs.")
         }
         val cuts = (1..5).map { grade ->
             Lapidary.Cut("diamond", 0, step = 4, misses = 5 - grade, perfect = if (grade == 5) 4 else 0).stack()

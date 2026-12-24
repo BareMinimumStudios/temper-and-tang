@@ -12,6 +12,9 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.listOrEmpty
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.smithing.PatternSearch
+import com.bareminimumstudios.temperandtang.smithing.Finish
+import com.bareminimumstudios.temperandtang.smithing.FinishStep
+import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.station.FinishingStation
 import com.bareminimumstudios.temperandtang.station.JewelerStation
@@ -83,10 +86,22 @@ internal object HandbookPages {
                 page("dip", item("unquenched_weapon"), listOf(item("unquenched_weapon")), phrase("book.dip"))
             }
             "finishing_anvil" -> {
-                for ((finish, supply) in listOf("tempered" to "tempering_compound", "keen" to "honing_compound",
-                    "weighted" to "balance_weight", "lightened" to "lightweight_grip")) {
-                    page(finish, item(supply), listOf(item(supply)), phrase("finish.$finish"),
-                        phrase("book.finish", TemperAndTang.config.experienceLevels.get()))
+                val state = view.state()
+                val gear = state.getItem(FinishingStation.WEAPON)
+                for (finish in Finish.entries) {
+                    val supply = WeaponFinishes.supply(finish)
+                    val step = WeaponFinishes.step(gear, finish) ?: FinishStep(finish, finish.ranks)
+                    val slot = phrase("slot." + finish.slot.key)
+                    val grade = step.quality?.let { phrase("quality." + it.key) }
+                    val note = when {
+                        !gear.isEmpty && WeaponFinishes.step(gear, finish) == null -> phrase("short.finish_maxed")
+                        grade == null -> slot
+                        else -> phrase("book.rank", step.level, step.accuracy, grade)
+                    }
+                    val hint = phrase("finish_benefit." + finish.key) +
+                        if (finish == Finish.OPTIMIZED) " " + phrase("short.finish_lapis", step.rank) else ""
+                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item)), hint, note,
+                        name = phrase("finish_name." + finish.key) + step.numeral))
                 }
                 for (edge in MiningEdge.entries) {
                     val stone = item("cut_" + edge.gem)

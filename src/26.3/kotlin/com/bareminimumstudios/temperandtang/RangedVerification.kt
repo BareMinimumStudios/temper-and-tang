@@ -75,7 +75,7 @@ object RangedVerification {
             val pending=Arrow(level,0.0,500.0,0.0,ItemStack(Items.ARROW),gear);pending.setBaseDamage(3.0)
             val before=saveArrow(pending);val resumed=Arrow(EntityTypes.ARROW,level);loadArrow(resumed,before);resumed.tick();check(abs(saveArrow(resumed).doubleOrZero("damage")-3.0*multiplier)<.000001)
             val legacy=saved.copy();legacy.remove("temperandtang_power_applied");val old=Arrow(EntityTypes.ARROW,level);loadArrow(old,legacy);old.tick();check(saveArrow(old).doubleOrZero("damage")==once)
-            for(finish in Finish.entries) {
+            for(finish in Finish.basicFinishes) {
                 val finished=WeaponFinishes.preview(gear,finish);check(!finished.isEmpty)
                 check(Craftsmanship.grade(finished)==grade)
             }

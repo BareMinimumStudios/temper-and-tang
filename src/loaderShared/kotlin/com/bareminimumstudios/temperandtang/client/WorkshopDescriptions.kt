@@ -43,7 +43,9 @@ object WorkshopDescriptions {
         return Component.translatable("temperandtang.guide.trait",WorkshopText.style(Component.translatable("temperandtang.trait."+trait.key),WorkshopText.STAGE),effects(if(GearSupport.ranged(stack))values.map {if(it.first=="speed")"loading" to it.second else if(it.first=="damage")"projectile" to it.second else it} else values))
     }
     fun finish(stack:ItemStack,finish:Finish):Component {
-        val effect=FinishRules.effect(finish,TemperAndTang.config.balance())
+        val step = WeaponFinishes.step(stack, finish) ?: return Component.translatable("temperandtang.short.finish_maxed")
+        if (!finish.basic || finish == Finish.WEIGHTED) return Component.translatable("temperandtang.finish_benefit." + finish.key)
+        val effect = FinishProfile.effect(listOf(AppliedFinish(finish, 1.0, step.rank)))
         val values=mutableListOf("durability" to effect.durability)
         if(GearSupport.armor(stack)) {if(finish==Finish.LIGHTENED)values+="movement" to TemperAndTang.config.lightenedArmorSpeed.get()}
         else values+=listOf("damage" to effect.damage,"speed" to effect.speed)
