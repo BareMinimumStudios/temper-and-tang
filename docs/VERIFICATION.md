@@ -2,6 +2,10 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## Mining edge checks
+
+Run `/temperandtang verify` in a separate test world with default loot tables to check mastery and cut gates, saved tools, vanilla enchantment conflicts, diamond drops at each rank, intact ore, stone and glass, and XP suppression. Run `/temperandtang verify_station` to test the finishing anvil with simulated players, including a missed run, retry, hammer wear, XP, material costs and single collection.
+
 ## 0.8.6 release checks (2026-12-21)
 
 Clean builds from `6b3989a` passed 34 automated tests per Minecraft target. Both targets passed the model, translation and packaging checks. The same four JARs ran in separate Windows clients and dedicated servers.

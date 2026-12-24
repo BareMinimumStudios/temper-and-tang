@@ -8,6 +8,8 @@
     "SmithingIngredientsAccess",
     "PlayerListSaveAccess",
     "CrossbowQualityMixin",
+    "MiningLootMixin",
+    "MiningExperienceMixin",
     "ArrowQualityMixin"
   ],
   "injectors": {

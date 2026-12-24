@@ -2,6 +2,7 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
+import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.station.FinishingStation
@@ -28,7 +29,7 @@ object TemperClient {
         private var levels = -1
         private val hammer=HammerPresentation(true)
         override fun onOpen(view: StationView) {
-            view.setInventoryFilter { stack -> WeaponFinishes.accepts(stack) || WeaponFinishes.ingredient(stack) != null || FinishingStation.isHammer(stack) }
+            view.setInventoryFilter { stack -> WeaponFinishes.accepts(stack) || FinishingStation.acceptsMaterial(stack) || FinishingStation.isHammer(stack) }
             view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
             hammer.sync(view)
             refresh(view)
@@ -69,11 +70,16 @@ object TemperClient {
             view.node("result").ifPresent {it.setVisible(ready)}
             view.node("strike").ifPresent {it.setVisible(!ready)}
             val finish = WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))
+            val tool = state.getItem(FinishingStation.WEAPON)
+            val abrasive = state.getItem(FinishingStation.MATERIAL)
+            val edge = if (finish == null) MiningEdge.next(tool, abrasive) else null
+            val blocked = edge?.problem(tool, abrasive, state.getControl("tool_level").toInt())
             val key = when {
                 !state.getOutput("result").isEmpty && state.getItem(FinishingStation.WEAPON).isEmpty -> "take_result"
                 carrying -> "empty_cursor"
                 state.getItem(FinishingStation.WEAPON).isEmpty -> "insert_weapon"
                 state.getItem(FinishingStation.MATERIAL).isEmpty -> "insert_material"
+                blocked != null -> "edge_$blocked"
                 state.getItem(FinishingStation.HAMMER).isEmpty -> "insert_hammer"
                 !FinishingStation.hammerReady(state.getItem(FinishingStation.HAMMER)) -> "worn_hammer"
                 finish != null && WeaponFinishes.preview(state.getItem(FinishingStation.WEAPON), finish).isEmpty -> "invalid_weapon"

@@ -94,6 +94,8 @@ branch=client[client.index("val key = when"):client.index('for(id in listOf("tim
 for status in set(re.findall(r'-> "([a-z_]+)"',branch)) - {"instructions"}:
     key="temperandtang.short.finish_"+status
     assert key in translations, f"Missing finishing caption: {key}"
+for problem in ("forged_tool", "conflict", "occupied", "previous", "grade", "mastery"):
+    assert "temperandtang.short.finish_edge_" + problem in translations, problem
 print("Verified every dynamically composed finishing caption has a readable translation.")
 
 shape=json.loads((assets/'diegesis/scenes/shaping_anvil.json').read_text(encoding="utf-8"))

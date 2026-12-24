@@ -774,5 +774,21 @@
   "item.temperandtang.masterwork_netherite_prismarine_necklace": "Masterwork Netherite Prismarine Necklace",
   "item.temperandtang.masterwork_netherite_nacre_necklace": "Masterwork Netherite Nacre Necklace",
   "item.temperandtang.masterwork_netherite_coral_necklace": "Masterwork Netherite Coral Necklace",
-  "item.temperandtang.masterwork_netherite_amber_necklace": "Masterwork Netherite Amber Necklace"
+  "item.temperandtang.masterwork_netherite_amber_necklace": "Masterwork Netherite Amber Necklace",
+  "temperandtang.edge.precision_1": "Precision Cutting I",
+  "temperandtang.edge.precision_2": "Precision Cutting II",
+  "temperandtang.edge.precision_3": "Precision Cutting III",
+  "temperandtang.edge.delicate": "Delicate Extraction",
+  "temperandtang.edge.intact": "Lift suitable blocks intact.",
+  "temperandtang.edge.yield": "Recover more drops from suitable blocks.",
+  "temperandtang.edge.needs": "Tools %s / Cut %s+ / Aim %s%%",
+  "temperandtang.edge.target": "%s  /  Aim for %s%%",
+  "temperandtang.edge.retry": "Below %s%% accuracy. Try again with the same stone.",
+  "temperandtang.edge.inactive": "%s (inactive)",
+  "temperandtang.short.finish_edge_forged_tool": "Use a forged, quenched mining tool.",
+  "temperandtang.short.finish_edge_occupied": "This edge cannot take that cut.",
+  "temperandtang.short.finish_edge_conflict": "Use a tool without Fortune or Silk Touch.",
+  "temperandtang.short.finish_edge_mastery": "Requires Tools level %2$s.",
+  "temperandtang.short.finish_edge_grade": "Use a grade %s or better cut.",
+  "temperandtang.short.finish_edge_previous": "Apply the previous edge first."
 }

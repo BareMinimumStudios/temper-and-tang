@@ -71,6 +71,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe
 import net.minecraft.world.item.crafting.SmithingRecipeInput
 import net.minecraft.world.item.crafting.SmithingTransformRecipe
 import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
@@ -214,7 +215,69 @@ object CraftVerification {
     }
 
 
+    private fun edgeTool() = Craftsmanship.apply(ItemStack(Items.IRON_PICKAXE),
+        CraftRoll(CraftGrade.FINE, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
+
+    private fun verifyMining(source: CommandSourceStack) {
+        val level = source.level
+        val base = edgeTool().also { it.damageValue = 3 }
+        val quartz = Lapidary.Cut("quartz", 0, 4, perfect = 4).stack()
+        val amethyst = Lapidary.Cut("amethyst", 0, 4, perfect = 4).stack()
+        val delicate = MiningEdge.DELICATE
+        val table = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+        val silk = table.getOrThrow(Enchantments.SILK_TOUCH)
+        val fortune = table.getOrThrow(Enchantments.FORTUNE)
+        val enchanted = base.copy().also { it.enchant(fortune, 1) }
+        check(delicate.apply(enchanted, amethyst, 10, 1.0).isEmpty)
+        check(delicate.apply(ItemStack(Items.IRON_PICKAXE), amethyst, 10, 1.0).isEmpty)
+        check(delicate.apply(base, quartz, 10, 1.0).isEmpty)
+        check(!MiningEdge.accepts(Lapidary.Cut("quartz", 0, 2).stack()))
+        check(MiningEdge.PRECISION_III.apply(base, quartz, 10, 1.0).isEmpty)
+        fun drops(gear: ItemStack, block: Block) =
+            Block.getDrops(block.defaultBlockState(), level, BlockPos.ZERO, null, null, gear)
+        var current = base
+        for (edge in MiningEdge.entries) {
+            val input = if (edge == delicate) base else current
+            val stone = if (edge == delicate) amethyst else quartz
+            check(MiningEdge.next(input, stone) == edge)
+            check(edge.apply(input, stone, edge.tools - 1, 1.0).isEmpty)
+            check(edge.apply(input, stone, 10, (edge.accuracy - 1) / 100.0).isEmpty)
+            check(edge.apply(input, Lapidary.Cut(edge.gem, 0, 4, misses = 3).stack(), 10, 1.0).isEmpty)
+            val made = edge.apply(input, stone, edge.tools, edge.accuracy / 100.0)
+            val tool = decodeStack(source.registryAccess(), made.encodeStack(source.registryAccess()) as CompoundTag)
+            check(MiningEdge.read(tool) == edge && tool.damageValue == 3 && Craftsmanship.grade(tool) == CraftGrade.FINE)
+            check(edge.apply(tool, stone, 20, 1.0).isEmpty)
+            check(MiningEdge.read(WeaponFinishes.preview(tool, Finish.TEMPERED)) == edge)
+            if (edge == delicate) {
+                check(MiningEdge.PRECISION_I.apply(tool, quartz, 10, 1.0).isEmpty)
+                for (block in listOf(Blocks.DIAMOND_ORE, Blocks.STONE, Blocks.GLASS)) {
+                    val drop = drops(tool, block).single()
+                    check(drop.item == block.asItem() && drop.count == 1) { "Delicate Extraction failed for $block" }
+                }
+                check(EnchantmentHelper.processBlockExperience(level, tool, 5) == 0)
+                check(EnchantmentHelper.processBlockExperience(level, base, 5) == 5)
+            } else {
+                check(delicate.apply(tool, amethyst, 10, 1.0).isEmpty)
+                val rolls = List(96) {
+                    val loot = drops(tool, Blocks.DIAMOND_ORE)
+                    check(loot.all { it.item == Items.DIAMOND })
+                    loot.sumOf { it.count }
+                }
+                check(rolls.all { it in 1..(edge.yieldLevel + 1) } && rolls.max() == edge.yieldLevel + 1) {
+                    "Unexpected $edge loot range: " + rolls.distinct()
+                }
+                check(EnchantmentHelper.processBlockExperience(level, tool, 5) == 5)
+                check(drops(tool.copy().also { it.enchant(silk, 1) }, Blocks.DIAMOND_ORE).single().item == Items.DIAMOND_ORE)
+                current = tool
+            }
+            check(!tool.isEnchanted && tool.damageValue == 3)
+        }
+        check(drops(base, Blocks.DIAMOND_ORE).single().count == 1 && MiningEdge.read(base) == null)
+        TemperAndTang.logger.info("MINING_EDGES_PASSED: tier gates, single loot rolls, intact blocks, XP, save and conflicts")
+    }
+
     fun verify(source:CommandSourceStack) {
+        verifyMining(source)
         val stacks=mutableListOf(ItemStack(Items.IRON_SWORD),ItemStack(Items.IRON_CHESTPLATE),ItemStack(Items.DIAMOND_HELMET))
         for(id in listOf("simplyswords:iron_longsword","magistuarmory:armet","magistuarmory:steel_bastardsword")) {
             val item=itemById(ResourceLocation.parse(id));if(item!=Items.AIR && GearSupport.supported(ItemStack(item)))stacks.add(ItemStack(item))
@@ -430,7 +493,18 @@ object CraftVerification {
         val hammer=TemperContent.item("smithing_hammer");val material=TemperContent.item("tempering_compound")
         f.put(F.WEAPON,ItemStack(Items.IRON_CHESTPLATE));f.put(F.MATERIAL,ItemStack(material,2));f.put(F.HAMMER,ItemStack(hammer));f.player.experienceLevel=0
         var phase=0;val start=source.level.gameTime
-        jobs[key]=Job(source,listOf(f,p)) {
+        val edge = Fixture(source, "finishing_anvil")
+        val quartz = Lapidary.Cut("quartz", 0, 4, perfect = 4).stack()
+        edge.put(F.WEAPON, edgeTool())
+        edge.put(F.HAMMER, ItemStack(hammer))
+        edge.put(F.MATERIAL, quartz)
+        edge.press("strike")
+        check(edge.state.getControl("progress") == 0f)
+        edge.put(F.HAMMER, ItemStack.EMPTY)
+        SmithingProgress.get(source.server).award(edge.player.uuid, 100, Specialty.TOOLS)
+        edge.put(F.MATERIAL, quartz)
+        check(edge.state.getControl("tool_level") == 2f)
+        jobs[key]=Job(source,listOf(f,p,edge)) {
             check(source.level.gameTime-start<1800) {"Finishing scenario timed out"}
             if(phase==0 && f.aim()) {
                 f.rejectGuest(p, "strike")
@@ -453,9 +527,31 @@ object CraftVerification {
                 p.press("strike");p.close()
                 check(p.count(Items.IRON_SWORD)==1 && p.count(material)==2 && p.player.experienceLevel==10)
                 check(p.player.inventory.storageItems().first {it.item==hammer}.damageValue==0)
+                edge.put(F.HAMMER, ItemStack(hammer))
                 phase=2;TemperAndTang.logger.info("TEMPER_CRAFT_FINISHING_PASSED: scored strikes, tiny sparks, XP recovery, tool/material costs, duplicate refusal and partial cancellation")
             }
-            phase==2
+            if (phase == 2 && edge.state.getControl("target") > edge.state.getControl("window")) {
+                edge.press("strike")
+                if (edge.sparks == TemperAndTang.config.requiredStrikes.get()) {
+                    check(edge.take().isEmpty && edge.state.getControl("progress") == 0f)
+                    check(edge.state.getItem(F.MATERIAL).count == 1 && edge.state.getItem(F.HAMMER).damageValue == 0)
+                    check(edge.player.experienceLevel == 10 && edge.state.getItem(F.WEAPON).item == Items.IRON_PICKAXE)
+                    phase = 3
+                }
+            } else if (phase == 3 && edge.aim()) {
+                edge.rejectGuest(f, "strike")
+                edge.press("strike")
+                if (!edge.state.getItem(F.FINISHED).isEmpty) {
+                    val made = edge.take()
+                    check(MiningEdge.read(made) == MiningEdge.PRECISION_I && edge.take().isEmpty)
+                    check(edge.state.getItem(F.MATERIAL).isEmpty)
+                    check(edge.state.getItem(F.HAMMER).damageValue == TemperAndTang.config.requiredStrikes.get())
+                    check(edge.player.experienceLevel == 10 - TemperAndTang.config.experienceLevels.get())
+                    TemperAndTang.logger.info("EDGE_STATION_PASSED: mastery gate, guest rejection, missed run, retry, costs and single collection")
+                    phase = 4
+                }
+            }
+            phase==4
         }
         source.sendSuccess({Component.literal("Running isolated scored finishing scenarios...")},false)
     }

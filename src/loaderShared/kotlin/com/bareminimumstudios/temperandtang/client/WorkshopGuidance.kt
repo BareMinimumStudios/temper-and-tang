@@ -76,7 +76,10 @@ object WorkshopGuidance {
         val waiting=action=="finish" && !paid && !state.getOutput("result").isEmpty
         val required=if(action=="finish")TemperAndTang.config.requiredStrikes.get() else if(action=="strike")state.getControl("required").toInt() else 0
         val working=action=="strike" && status=="work" || action=="finish" && status=="instructions"
+        val edge = if (action == "finish") MiningEdge.next(input, state.getItem(FinishingStation.MATERIAL)) else null
         val message=when {
+            edge != null && status.startsWith("edge_") -> Component.translatable(
+                "temperandtang.short.finish_" + status, edge.grade, edge.tools)
             paid->Component.translatable("temperandtang.short.take")
             waiting->Component.translatable(if(status=="need_experience")"temperandtang.short.xp_missing" else "temperandtang.short.pay",WorkshopText.number(TemperAndTang.config.experienceLevels.get()))
             working -> strikeFeedback(state.getControl("progress").toInt(), required,
@@ -100,6 +103,10 @@ object WorkshopGuidance {
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text=Component.empty().append(WorkshopText.style(header,WorkshopText.MUTED)).append(Component.literal("\n")).append(WorkshopText.style(message,color))
         val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
+        if (edge != null && working) {
+            text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable(
+                "temperandtang.edge.target", Component.translatable(edge.translation), edge.accuracy), WorkshopText.QUANTITY))
+        }
         if (status == "ready" && action != "heat" || paid) {
             val result = state.getOutput("result")
             val equipment = if (ThermalState.blank(result)) WorkpieceAppearance.shown(result) else result

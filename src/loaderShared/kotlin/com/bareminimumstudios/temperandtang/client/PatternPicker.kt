@@ -226,6 +226,12 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             box(x+1,y+1,18,18,if(focus)0xF1BA5B else 0xEBD3A1)
             if (page!=null) {
                 g.workshopItem(page.result,left+x+2,top+y+2)
+                if (page.rank > 0) {
+                    // Keep the stone count separate from the technique's Roman numeral.
+                    val leftEdge = x + 17 - page.rank * 2
+                    box(leftEdge, y + 12, page.rank * 2 + 2, 7, 0x593921)
+                    repeat(page.rank) { n -> box(leftEdge + 1 + n * 2, y + 13, 1, 5, 0xFFF2CE) }
+                }
                 if(marks.getProperty(station)==page.id)box(x+15,y,4,6,0xA33726)
             }
         }

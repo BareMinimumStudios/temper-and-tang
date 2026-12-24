@@ -36,6 +36,14 @@ object ThermalTooltips {
         if(finish!=null)lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish",
             WorkshopText.style(Component.translatable("temperandtang.finish_name."+finish.key),WorkshopText.QUANTITY),
             Component.translatable("temperandtang.finish_benefit."+finish.key)),WorkshopText.MUTED).withStyle {it.withItalic(false)})
+        MiningEdge.read(shown)?.let { edge ->
+            val enabled = MiningEdge.active(shown) != null
+            val label = Component.translatable(edge.translation)
+            lines.add(WorkshopText.style(if (enabled) label else Component.translatable("temperandtang.edge.inactive", label),
+                if (enabled) WorkshopText.QUANTITY else WorkshopText.MUTED))
+            if (details && enabled) lines.add(WorkshopText.style(Component.translatable(
+                "temperandtang.edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield"), WorkshopText.MUTED))
+        }
         val material=CraftMaterials.recorded(shown)
         if(material!=ForgeMaterial.NEUTRAL)lines.add(if(details)WorkshopDescriptions.material(shown)else WorkshopText.style(Component.translatable("temperandtang.short.material",WorkshopText.style(Component.translatable("temperandtang.material.name."+material.key),WorkshopText.QUANTITY)),WorkshopText.MUTED))
         val trait=CraftTraits.recorded(shown)

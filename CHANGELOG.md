@@ -10,6 +10,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Finish forged mining tools with cut quartz for Precision Cutting I-III or cut amethyst for Delicate Extraction. The handbook shows the Tools level, cut grade and strike accuracy for each step.
 - Press G at a workstation to open the Smith's Handbook. Browse ingredients, pin a recipe or drag the spine. F opens pattern search directly at the shaping anvil.
 - The hearth and alloy forges show the server's refining and alloy recipes.
 - Cut ender pearl, prismarine, nacre, coral and amber at the bench. The handbook lists amber when resin clumps are available. All five support every band, setting and necklace.

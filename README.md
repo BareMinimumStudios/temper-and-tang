@@ -78,6 +78,8 @@ The blade is usable after quenching. For a sharper edge, add **Honing Compound**
 
 Accuracy, mastery and luck determine craftsmanship, from **Rough** to **Masterwork**. The grade can affect durability, weapon damage, handling, mining speed and protection. Changing the finish keeps that grade. Hold **Shift** to see who made the piece.
 
+For mining tools, put **cut quartz** in the material slot to work through **Precision Cutting I–III** for extra drops. Use **cut amethyst** for **Delicate Extraction** to lift blocks intact. Pick one path per tool. Press **G** at the finishing anvil to check the required Tools level, cut grade and accuracy.
+
 ## The Nether Alloy Forge
 
 <p align="center">

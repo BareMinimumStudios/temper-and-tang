@@ -96,7 +96,24 @@ Use cooled equipment, a hammer and one finishing material at the finishing anvil
 | Balance weight | Weighted | +10% damage, -5% attack speed |
 | Lightweight grip | Lightened | +5% weapon attack speed or +1% armor movement per piece, -10% durability |
 
-Lower precision reduces the treatment's strength. A new finish replaces the previous one. Craftsmanship is separate and has the larger effect on equipment quality.
+Lower precision reduces the treatment's strength. If refinishing is enabled, a new finish replaces the previous one. Craftsmanship is separate and has the larger effect on equipment quality.
+
+## Mining edges
+
+Shape and quench a mining tool, then take it to the finishing anvil with a hammer. Put a finished cut stone in the material slot. Rough stones and raw quartz or amethyst will not work. Earn Tools levels by shaping tools. Check your level with `/temperandtang mastery`.
+
+| Edge | Tools level | Minimum cut | Strike accuracy |
+| --- | --- | --- | --- |
+| Precision Cutting I | 2 | Quartz 3/5 | 65% |
+| Precision Cutting II | 5 | Quartz 4/5 | 80% |
+| Precision Cutting III | 10 | Quartz 5/5 | 95% |
+| Delicate Extraction | 5 | Amethyst 4/5 | 80% |
+
+Work through Precision Cutting in order. Each step improves the chance of extra drops on blocks that support Fortune. Delicate Extraction instead lets you collect blocks that support Silk Touch, without mining XP. You still need the right tool and material tier to harvest a block.
+
+A successful pass costs one cut stone, the usual hammer wear and the configured finishing cost. Miss the target and you can try again with the same materials. The tool keeps its craftsmanship and any existing finish. You can temper it afterward too.
+
+Choose one path per tool. Tools with Fortune or Silk Touch cannot take either edge. If another system adds either enchantment later, the edge becomes inactive until the conflict is gone.
 
 ## Make armor
 

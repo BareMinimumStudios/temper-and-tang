@@ -105,7 +105,7 @@ class HammerPresentation(private val finishing:Boolean) {
         acknowledgeTiming(view)
         val state=view.state();val ready=!state.getOutput("result").isEmpty
         val input=if(finishing)state.getItem(FinishingStation.WEAPON) else state.getItem(ThermalStations.GEAR)
-        val working=if(finishing)!input.isEmpty && !state.getItem(FinishingStation.HAMMER).isEmpty && WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))!=null else state.data().stringOrEmpty("status")=="work"
+        val working = if (finishing) state.getControl("window") > 0f else state.data().stringOrEmpty("status") == "work"
         if(working && !wasWorking){
             initialized=false
             bite=0f
@@ -352,7 +352,7 @@ class HammerPresentation(private val finishing:Boolean) {
             view.node("result").ifPresent {it.rotateTo(0f,-90f,0f,0f)}
             view.node("weapon").ifPresent {it.rotateTo(0f,-90f,0f,0f)}
         }
-        if(finishing)polish.frame(view,dt,working,ready,landing,WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.key,pending.isEmpty())
+        if(finishing)polish.frame(view,dt,working,ready,landing,WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.key ?: "keen",pending.isEmpty())
     }
 }
 

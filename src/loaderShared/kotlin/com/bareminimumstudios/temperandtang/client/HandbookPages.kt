@@ -12,6 +12,7 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.listOrEmpty
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.smithing.PatternSearch
+import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.station.FinishingStation
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
@@ -34,7 +35,7 @@ internal data class BookInput(val items: List<Item>, val count: Int = 1) {
 internal class BookPage(
     val id: String, val result: ItemStack, val inputs: List<BookInput?>,
     val hint: String, val note: String = "", val pattern: Boolean = false,
-    val name: String = result.hoverName.string
+    val name: String = result.hoverName.string, val rank: Int = 0
 ) {
     val search = PatternSearch(name, id, inputs.filterNotNull().flatMap { it.items }
         .distinct().joinToString(" ") { it.defaultInstance.hoverName.string } + " " + note)
@@ -70,8 +71,8 @@ internal object HandbookPages {
         val station = view.type().id().path
         fun item(id: String) = TemperContent.item(id)
         fun page(id: String, icon: Item, inputs: List<Item>, text: String, note: String = "",
-                 title: String = icon.defaultInstance.hoverName.string) {
-            add(BookPage(id, ItemStack(icon), inputs.map { BookInput(it) }, text, note, name = title))
+                 title: String = icon.defaultInstance.hoverName.string, rank: Int = 0) {
+            add(BookPage(id, ItemStack(icon), inputs.map { BookInput(it) }, text, note, name = title, rank = rank))
         }
         when (station) {
             "charcoal_hearth" -> page("heat", Items.IRON_INGOT, listOf(Items.IRON_INGOT),
@@ -81,10 +82,18 @@ internal object HandbookPages {
                 page("bucket", Items.WATER_BUCKET, listOf(Items.WATER_BUCKET), phrase("book.bucket"))
                 page("dip", item("unquenched_weapon"), listOf(item("unquenched_weapon")), phrase("book.dip"))
             }
-            "finishing_anvil" -> for ((finish, supply) in listOf("tempered" to "tempering_compound",
-                "keen" to "honing_compound", "weighted" to "balance_weight", "lightened" to "lightweight_grip")) {
-                page(finish, item(supply), listOf(item(supply)), phrase("finish.$finish"),
-                    phrase("book.finish", TemperAndTang.config.experienceLevels.get()))
+            "finishing_anvil" -> {
+                for ((finish, supply) in listOf("tempered" to "tempering_compound", "keen" to "honing_compound",
+                    "weighted" to "balance_weight", "lightened" to "lightweight_grip")) {
+                    page(finish, item(supply), listOf(item(supply)), phrase("finish.$finish"),
+                        phrase("book.finish", TemperAndTang.config.experienceLevels.get()))
+                }
+                for (edge in MiningEdge.entries) {
+                    val stone = item("cut_" + edge.gem)
+                    page(edge.key, stone, listOf(stone),
+                        phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield"),
+                        phrase("edge.needs", edge.tools, edge.grade, edge.accuracy), phrase("edge." + edge.key), edge.yieldLevel)
+                }
             }
             "lapidary_bench" -> {
                 val gems = Lapidary.inputs
