@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.content.TemperContent
@@ -75,6 +76,12 @@ internal object HandbookPages {
     fun read(view: StationView, data: CompoundTag): List<BookPage> = buildList {
         val station = view.type().id().path
         fun item(id: String) = TemperContent.item(id)
+        fun discovery(id: String, hint: String): String {
+            if (id.isEmpty()) return hint
+            val key = "blueprint." + id.replace(':','.').replace('/','.') + ".source"
+            val source = Component.translatableWithFallback(key, "").string
+            return phrase("study.need", BlueprintStudies.title(id)) + if (source.isEmpty()) "" else "\n" + source
+        }
         fun page(id: String, icon: Item, inputs: List<Item>, text: String, note: String = "",
                  title: String = icon.defaultInstance.hoverName.string, rank: Int = 0) {
             add(BookPage(id, ItemStack(icon), inputs.map { BookInput(it) }, text, note, name = title, rank = rank))
@@ -90,6 +97,7 @@ internal object HandbookPages {
             "finishing_anvil" -> {
                 val state = view.state()
                 val gear = state.getItem(FinishingStation.WEAPON)
+                val locks = state.data().compoundOrEmpty("study_locks")
                 val trade = if (gear.isEmpty) null else FinishingStation.levelKey(gear)
                 val level = trade?.let { phrase("book.trade", phrase("trade.$it"), state.getControl(it).toInt()) }
                 for (finish in Finish.entries) {
@@ -110,7 +118,7 @@ internal object HandbookPages {
                         finish == Finish.LIGHTENED && trade == "armor_level" -> phrase("book.light_armor")
                         else -> phrase("finish_benefit." + finish.key)
                     }
-                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item)), hint, note,
+                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item)), discovery(locks.stringOrEmpty(finish.key), hint), note,
                         name = phrase("finish_name." + finish.key) + step.numeral))
                 }
                 val material = Maintenance.material(gear).takeIf { it != ForgeMaterial.NEUTRAL } ?: ForgeMaterial.IRON
@@ -120,7 +128,7 @@ internal object HandbookPages {
                 for (edge in MiningEdge.entries) {
                     val stone = item("cut_" + edge.gem)
                     page(edge.key, stone, listOf(stone),
-                        phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield"),
+                        discovery(locks.stringOrEmpty(edge.key), phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield")),
                         phrase("edge.needs", edge.tools, edge.grade, edge.accuracy), phrase("edge." + edge.key), edge.yieldLevel)
                 }
             }
@@ -165,11 +173,12 @@ internal object HandbookPages {
                 else -> "alloy"
             }
             val note = when {
+                row.stringOrEmpty("study").isNotEmpty() -> phrase("study.locked")
                 row.booleanOrFalse("blueprint") -> phrase("book.blueprint")
                 shaping -> phrase("book.hits", row.intOrZero("hits"))
                 else -> ""
             }
-            val entry = BookPage(row.stringOrEmpty("id"), output, grid, phrase("book.$hint"), note, shaping)
+            val entry = BookPage(row.stringOrEmpty("id"), output, grid, discovery(row.stringOrEmpty("study"), phrase("book.$hint")), note, shaping)
             if (station == "charcoal_hearth" && output.count == 1 && grid.size == 1 &&
                 ItemStack.isSameItemSameComponents(output, output.item.defaultInstance)) {
                 ores.putIfAbsent(output.item, entry)

@@ -1,4 +1,5 @@
 package com.bareminimumstudios.temperandtang.platform
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable
 import com.bareminimumstudios.temperandtang.StationVerification
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.TemperCommands
@@ -51,14 +52,18 @@ object TemperFabric : ModInitializer {
         TemperContent.items.forEach { (name, factory) -> Registry.register(BuiltInRegistries.ITEM, TemperAndTang.id(name), factory()) }
         for(tab in listOf(CreativeModeTabs.INGREDIENTS,CreativeModeTabs.TOOLS_AND_UTILITIES,CreativeModeTabs.COMBAT,CreativeModeTabs.FUNCTIONAL_BLOCKS,CreativeModeTabs.BUILDING_BLOCKS))
             ItemGroupEvents.modifyEntriesEvent(tab).register {entries ->
-                TemperContent.creativeIds.map(TemperContent::item).filter {WorkshopCatalog.tab(it)==tab}.forEach {entries.accept(it)}
+                TemperContent.populate(tab) { entries.accept(it) }
             }
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
             ResourceKey.create(Registries.PLACED_FEATURE, TemperAndTang.id("tin_ore")))
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
             ResourceKey.create(Registries.PLACED_FEATURE, TemperAndTang.id("silver_ore")))
         TemperAndTang.initialize { FabricLoader.getInstance().isModLoaded(it) }
-        LootTableEvents.MODIFY.register {key,builder,_,_->TemplateLoot.pool(key.location())?.let {builder.withPool(it)} }
+        LootTableEvents.MODIFY.register { key, builder, _, _ ->
+            TemplateLoot.pools(key.location()) {
+                NestedLootTable.lootTableReference(it)
+            }.forEach { builder.withPool(it) }
+        }
         ServerTickEvents.END_SERVER_TICK.register { server -> HotMetalHandling.tick(server); StationVerification.tick(server) }
         ServerLifecycleEvents.SERVER_STOPPING.register { server -> WorkshopRecovery.stopping(server) }
         ServerLifecycleEvents.SERVER_STOPPED.register { server -> StationVerification.stop(server); WorkshopRecovery.clear(server); HotMetalHandling.clear() }

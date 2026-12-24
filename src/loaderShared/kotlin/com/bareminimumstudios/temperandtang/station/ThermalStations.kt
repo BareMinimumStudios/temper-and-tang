@@ -105,7 +105,7 @@ object ThermalStations {
                 .slots("workpiece",1,SlotRules.DEFAULT.kept().maxStack(8).accepts { false })
                 .slots("gear",1,SlotRules.DEFAULT.kept().maxStack(1).accepts(GearSupport::supported))
                 .slots("flux",1,SlotRules.DEFAULT.kept().accepts {it.item==TemperContent.item("smithing_flux")})
-                .slots("blueprint",1,SlotRules.DEFAULT.kept().maxStack(1).accepts {Blueprints.blank(it) || Blueprints.filled(it)})
+                .slots("blueprint",1,SlotRules.DEFAULT.kept().maxStack(1).accepts {Blueprints.blank(it) || (Blueprints.filled(it) && BlueprintStudies.id(it).isEmpty())})
                 .control("scribe",ControlSpec.button()).control("category",ControlSpec.button()).control("mode",ControlSpec.button())
                 .control("accuracy",ControlSpec.range(0f,100f,0f).locked()).control("misses",ControlSpec.range(0f,10000f,0f).locked())
                 .control("target",ControlSpec.range(0f,120f,0f).locked())
@@ -472,6 +472,8 @@ object ThermalStations {
                 val selected=plan()?:return "unsupported"
                 if(!selected.current(s.level()))return "reload"
                 val target=selected.recipe.workshopResult(s.level().registryAccess())
+                val smith = player(s) ?: return "pattern"
+                if (BlueprintStudies.missingPattern(smith, selected.id.toString()) != null) return "study"
                 if(GearSupport.blueprint(target) && Blueprints.pattern(s.state().getItem(BLUEPRINT))!=selected.id.toString())return "blueprint"
                 if(!selected.matches(stocks(s),s.level()))return "pattern"
                 if(!selected.hot(stocks(s),s.level()))return "hot"
@@ -517,6 +519,7 @@ object ThermalStations {
                             if (stack.isEmpty) "-" else BuiltInRegistries.ITEM.getKey(stack.item).toString()
                         })
                         it.putBoolean("blueprint", plan.requiresBlueprint)
+                        BlueprintStudies.missingPattern(player, plan.id.toString())?.let { id -> it.putString("study", id) }
                         it.putBoolean("refining", plan.polishing)
                         it.putInt("hits", plan.hits)
                     })
@@ -560,6 +563,7 @@ object ThermalStations {
             if(control=="scribe") {
                 val selected=plan()?:return
                 if(!Blueprints.blank(s.state().getItem(BLUEPRINT)))return
+                if (BlueprintStudies.missingPattern(player, selected.id.toString()) != null) return
                 val mastery=player.workshopServer()?.let {SmithingProgress.get(it).level(player.uuid)}?:0
                 if(mastery<TemperAndTang.config.blueprintMastery.get()) {
                     player.workshopMessage(Component.translatable("temperandtang.thermal.blueprint_mastery",TemperAndTang.config.blueprintMastery.get()),true);return
@@ -641,6 +645,9 @@ object ThermalStations {
             state.setControl("last_score",job?.lastScore?.toFloat()?:0f)
             note(s,status,target,if(!state.getItem(GEAR).isEmpty || !actual.isEmpty)List(9){ItemStack.EMPTY}else plan()?.ghosts)
             val data=state.data().copy();val before=data.copy()
+            if (status == "study") {
+                player(s)?.let { data.putString("study", BlueprintStudies.missingPattern(it, plan()?.id.toString()).orEmpty()) }
+            } else data.remove("study")
             data.putInt("category",category);data.putString("pattern_id",plan()?.id.toString());data.putBoolean("reforging",reforgeMode)
             val refining=plan()?.recipe as? PrecisionRefiningRecipe
             data.putBoolean("precision_refining",refining!=null)

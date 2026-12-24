@@ -81,6 +81,8 @@ You can use the blade straight out of the trough. For a sharper edge, work in **
 
 Accuracy, mastery and luck determine craftsmanship, from **Rough** to **Masterwork**. The grade can affect durability, weapon damage, handling, mining speed and protection. Changing the finish keeps that grade. Hold **Shift** to see who made the piece.
 
+Find **smithing blueprints** in village smithies, mineshafts, strongholds, ancient cities and bastions. Use a sheet once to learn its technique for that world. You can trade spare copies. Each rank still takes skill, materials and accurate strikes. Playing without structures? Search **Smithing Blueprint** in Creative.
+
 Want more drops? Work **cut quartz** into a forged tool for **Precision Cutting I–III**. Choose **cut amethyst** for **Delicate Extraction** to lift blocks intact, or **cut lapis** for faster mining. They share one slot. Press **G** to check the next rank before spending a stone.
 
 Bring worn gear back with matching metal to repair it. A piece of flint is enough to touch up a lightly worn edge. Finishing uses materials and skill by default. You keep your XP levels.

@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.itemById
@@ -92,6 +94,11 @@ object WorkshopGuidance {
             ?.let { WeaponFinishes.step(input, it) } else null
         val release = action == "quench" && QuenchGrip.current?.overWater == true && QuenchGrip.current?.held == true
         val message=when {
+            status == "study" -> {
+                val id = if (action == "finish") data.compoundOrEmpty("study_locks")
+                    .stringOrEmpty(step?.finish?.key ?: edge?.key.orEmpty()) else data.stringOrEmpty("study")
+                Component.translatable("temperandtang.study.need", BlueprintStudies.title(id))
+            }
             release -> Component.translatable("temperandtang.short.release_quench")
             step != null && status == "mastery" -> Component.translatable("temperandtang.short.finish_mastery",
                 Component.translatable("temperandtang.trade." + FinishingStation.levelKey(input)), step.level)

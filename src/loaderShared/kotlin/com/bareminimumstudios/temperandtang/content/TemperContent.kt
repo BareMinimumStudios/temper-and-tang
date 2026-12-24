@@ -1,7 +1,10 @@
 package com.bareminimumstudios.temperandtang.content
+import com.bareminimumstudios.temperandtang.compat.TemplateLoot
+import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.Finish
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.item.*
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -47,7 +50,7 @@ object TemperContent {
         "bronze_nugget" to { Item(itemProperties("bronze_nugget")) },
         "smithing_flux" to { Item(itemProperties("smithing_flux")) },
         "blank_blueprint" to { Item(itemProperties("blank_blueprint")) },
-        "smithing_blueprint" to { Item(itemProperties("smithing_blueprint")) },
+        "smithing_blueprint" to { BlueprintItem(itemProperties("smithing_blueprint")) },
         "smithing_tongs" to { SmithingTongsItem(itemProperties("smithing_tongs").durability(256).stacksTo(1)) },
         "wooden_tongs" to { SmithingTongsItem(itemProperties("wooden_tongs").durability(24).stacksTo(1), wooden = true) },
         "wooden_pail" to { WoodenPailItem(itemProperties("wooden_pail").stacksTo(16)) },
@@ -71,6 +74,16 @@ object TemperContent {
         blocks.keys + items.keys.filter { id ->
             id !in hidden && !id.startsWith("rough_") && !id.startsWith("cut_") &&
                 (resin || "_amber_" !in id)
+        }
+    }
+
+    fun populate(tab: ResourceKey<CreativeModeTab>, accept: (ItemStack) -> Unit) {
+        for (id in creativeIds) {
+            val item = item(id)
+            if (WorkshopCatalog.tab(item) == tab) accept(item.defaultInstance)
+        }
+        if (tab == CreativeModeTabs.INGREDIENTS) {
+            for (id in TemplateLoot.techniques) accept(BlueprintStudies.sheet(id))
         }
     }
 

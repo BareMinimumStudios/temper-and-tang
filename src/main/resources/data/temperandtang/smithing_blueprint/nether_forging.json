@@ -1,0 +1,9 @@
+{
+  "netherite_only": true,
+  "finishes": {
+    "tempered": 3,
+    "plated": 4,
+    "keen": 5,
+    "optimized": 5
+  }
+}

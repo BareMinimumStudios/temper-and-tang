@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.smithing.Maintenance
@@ -82,12 +84,14 @@ object TemperClient {
             }
             val upkeep = if (finish == null && edge == null && !tool.isEmpty && !abrasive.isEmpty)
                 Maintenance.problem(tool, abrasive) else null
+            val lock = state.data().compoundOrEmpty("study_locks").stringOrEmpty(finish?.key ?: edge?.key.orEmpty())
             val key = when {
                 !state.getOutput("result").isEmpty && state.getItem(FinishingStation.WEAPON).isEmpty -> "take_result"
                 carrying -> "empty_cursor"
                 state.getItem(FinishingStation.WEAPON).isEmpty -> "insert_weapon"
                 state.getItem(FinishingStation.MATERIAL).isEmpty -> "insert_material"
                 upkeep != null -> upkeep
+                lock.isNotEmpty() && issue != "invalid_weapon" && blocked != "forged_tool" -> "study"
                 issue != null -> issue
                 blocked != null -> "edge_$blocked"
                 state.getItem(FinishingStation.HAMMER).isEmpty -> "insert_hammer"

@@ -6,6 +6,7 @@ For Minecraft **1.21.1** and **26.3** on Fabric and NeoForge.
 - [Metals, ores and equipment](METALLURGY.md)
 - [Craftsmanship, materials and traits](MATERIALS_AND_TRAITS.md)
 - [Install](INSTALLATION.md)
+- [Smithing blueprints and custom unlocks](BLUEPRINTS.md)
 - [Configure](CONFIGURATION.md)
 - [Datapacks and integrations](API.md)
 - [Compatibility](COMPATIBILITY.md)

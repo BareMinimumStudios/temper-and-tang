@@ -1,5 +1,7 @@
 # Compatibility API and common tags
 
+See [smithing blueprints](BLUEPRINTS.md) for permanent unlocks, operator commands and a working datapack.
+
 For a copyable datapack layout and item examples, see the [workshop compatibility quick start](WORKSHOP_COMPAT.md).
 
 

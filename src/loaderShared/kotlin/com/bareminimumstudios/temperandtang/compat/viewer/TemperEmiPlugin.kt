@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.compat.viewer
 
+import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.Blueprints
@@ -21,7 +22,7 @@ class TemperEmiPlugin:EmiPlugin {
             registry.addEmiStack(EmiStack.of(example))
             registry.addAlias(EmiStack.of(example),Component.literal("Steel-forged ").append(example.hoverName))
         }
-        registry.setDefaultComparison(TemperContent.item("smithing_blueprint"),Comparison.compareData {Blueprints.pattern(it.itemStack)})
+        registry.setDefaultComparison(TemperContent.item("smithing_blueprint"),Comparison.compareData {stack -> BlueprintStudies.id(stack.itemStack).ifEmpty { Blueprints.pattern(stack.itemStack) }})
         val categories=WorkshopCategory.entries.associateWith {EmiRecipeCategory(TemperAndTang.id(it.key),EmiStack.of(it.icon()))}
         categories.forEach {(kind,category)->registry.addCategory(category);registry.addWorkstation(category,EmiStack.of(kind.icon()))}
         registry.addWorkstation(categories.getValue(WorkshopCategory.ALLOYING),EmiStack.of(ItemStack(TemperContent.item("alloy_forge"))))

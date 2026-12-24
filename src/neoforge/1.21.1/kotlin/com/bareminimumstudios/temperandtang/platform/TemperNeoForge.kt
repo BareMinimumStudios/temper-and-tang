@@ -1,4 +1,5 @@
 package com.bareminimumstudios.temperandtang.platform
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable
 import com.bareminimumstudios.temperandtang.StationVerification
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.TemperCommands
@@ -76,7 +77,11 @@ class TemperNeoForge(bus: IEventBus) {
         blockEntities.register("workshop_supply", Supplier { WorkshopSupply.createType() })
         blockEntities.register(bus)
         TemperContent.items.forEach { (name, factory) -> items.register(name, Supplier<Item> { factory() }) }
-        NeoForge.EVENT_BUS.addListener { event: LootTableLoadEvent -> TemplateLoot.pool(event.name)?.let {event.table.addPool(it.build())} }
+        NeoForge.EVENT_BUS.addListener { event: LootTableLoadEvent ->
+            TemplateLoot.pools(event.name) {
+                NestedLootTable.lootTableReference(it)
+            }.forEach { event.table.addPool(it.build()) }
+        }
         NeoForge.EVENT_BUS.addListener { event: RegisterCommandsEvent -> TemperCommands.register(event.dispatcher) }
         NeoForge.EVENT_BUS.addListener { event: ServerTickEvent.Post -> HotMetalHandling.tick(event.server); StationVerification.tick(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppingEvent -> WorkshopRecovery.stopping(event.server) }
@@ -94,7 +99,7 @@ class TemperNeoForge(bus: IEventBus) {
         items.register(bus)
         bus.addListener { event: FMLCommonSetupEvent -> event.enqueueWork { TemperAndTang.initialize { ModList.get().isLoaded(it) } } }
         bus.addListener { event: BuildCreativeModeTabContentsEvent ->
-            TemperContent.creativeIds.map(TemperContent::item).filter {WorkshopCatalog.tab(it)==event.tabKey}.forEach {event.accept(it)}
+            TemperContent.populate(event.tabKey) { event.accept(it) }
         }
     }
 }

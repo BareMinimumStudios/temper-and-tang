@@ -95,6 +95,15 @@ def artifacts():
             assert "assets/temperandtang/textures/block/workshop_six/blacksmith_water_barrel.png" in files
             assert not any(n.startswith(("com/pockyl/", "net/minecraft/", "net/sweenus/")) and n.endswith(".class") for n in files)
             assert "com/bareminimumstudios/temperandtang/client/TemperClient.class" in files
+            for study in ("advanced_tempering", "precision_cutting", "delicate_extraction", "reinforced_plate", "nether_forging"):
+                assert f"data/temperandtang/smithing_blueprint/{study}.json" in files
+                table = json.loads(z.read(f"data/temperandtang/loot_table/blueprints/{study}.json"))
+                entry = table["pools"][0]["entries"][0]
+                assert entry["name"] == "temperandtang:smithing_blueprint"
+                modern = MINECRAFT_TARGET == "26.3"
+                modifier = entry["modifier" if modern else "functions"][0]
+                assert modifier["type" if modern else "function"] == "minecraft:set_custom_data"
+                assert f'temperandtang_study:"temperandtang:{study}"' in modifier["tag"]
             for name in ("PatternPicker", "WorkshopSixBellows"):
                 assert f"com/bareminimumstudios/temperandtang/client/{name}.class" in files
             assert "com/bareminimumstudios/temperandtang/mixin/PatternInputMixin.class" in files

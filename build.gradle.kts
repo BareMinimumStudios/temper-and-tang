@@ -225,8 +225,8 @@ if (modern) {
                 }
                 else -> value
             }
-            val loot = generated.get().dir("data/temperandtang/loot_table/blocks").asFile
-            loot.listFiles().orEmpty().filter { it.extension == "json" }.forEach { table ->
+            val loot = generated.get().dir("data/temperandtang/loot_table").asFile
+            loot.walkTopDown().filter { it.extension == "json" }.forEach { table ->
                 table.writeText(JsonOutput.toJson(modernLoot(JsonSlurper().parse(table))) + "\n")
             }
             val root = generated.get().dir("assets/temperandtang").asFile

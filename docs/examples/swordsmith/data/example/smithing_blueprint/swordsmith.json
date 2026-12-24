@@ -1,0 +1,8 @@
+{
+  "patterns": [
+    "minecraft:iron_sword"
+  ],
+  "finishes": {
+    "keen": 3
+  }
+}

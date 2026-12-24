@@ -106,6 +106,10 @@ Each item can hold one technique in each slot. For example, a sword can keep its
 
 For repairs, use the matching material to recover 20–40% of maximum durability, depending on accuracy. Flint restores 5–12.5% on a melee weapon or mining tool that has lost at most one sixth of its durability. Repairs preserve the smith’s signature, craftsmanship and finishes.
 
+## Learning techniques
+
+Use a [smithing blueprint](BLUEPRINTS.md) to learn a technique permanently in this world. Look in mineshafts for Precision Cutting and ancient cities for Delicate Extraction. Scribed layouts remain reusable. Studying a sheet unlocks the technique for the reader, and every new piece still requires the full sequence of passes.
+
 ## Mining edges
 
 Shape and quench a mining tool, then take it to the finishing anvil with a hammer. Put a finished cut stone in the material slot. Rough stones and raw quartz or amethyst will not work. Earn Tools levels by shaping tools. Check your level with `/temperandtang mastery`.

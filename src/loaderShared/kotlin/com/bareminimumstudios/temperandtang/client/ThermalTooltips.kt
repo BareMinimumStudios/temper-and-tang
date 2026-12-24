@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.platform.workshopShiftDown
 
 import com.bareminimumstudios.temperandtang.platform.decodeStack
@@ -85,7 +86,15 @@ object ThermalTooltips {
             val reforger = craft.stringOrEmpty("reforged_by")
             if (reforger.isNotBlank()) lines.add(Component.translatable("temperandtang.craft.reforged_by", reforger).tint(WorkshopText.MUTED))
         }
-        if(Blueprints.filled(stack)) {
+        val study = BlueprintStudies.id(stack)
+        if (study.isNotEmpty()) {
+            val key = "blueprint." + study.replace(':','.').replace('/','.')
+            lines.add(BlueprintStudies.title(study).tint(WorkshopText.STAGE))
+            val hint = Component.translatableWithFallback("$key.tip", "")
+            if (hint.string.isNotEmpty()) lines.add(hint.tint(WorkshopText.BENEFIT))
+            lines.add(Component.translatable("temperandtang.study.use").tint(WorkshopText.MUTED))
+            if (details) lines.add(Component.literal(study).tint(WorkshopText.MUTED))
+        } else if(Blueprints.filled(stack)) {
             lines.add(Component.translatable("temperandtang.short.reusable").tint(WorkshopText.MUTED))
             if(details)lines.add(Component.literal(Blueprints.pattern(stack)).tint(WorkshopText.MUTED))
         }

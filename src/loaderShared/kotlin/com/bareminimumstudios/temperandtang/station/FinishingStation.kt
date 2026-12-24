@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.workshopMessage
 import com.bareminimumstudios.temperandtang.platform.workshopServer
 
@@ -64,6 +65,33 @@ object FinishingStation {
         private fun syncLevels(s: StationContext, player: Player) {
             val skills = SmithingProgress.get(player.workshopServer() ?: return).specialties
             for ((trade, control) in trades) s.state().setControl(control, skills.level(player.uuid, trade).toFloat())
+            syncStudies(s, player)
+        }
+
+        // Only send the locks relevant to this book and the current piece, never the player's journal.
+        private fun syncStudies(s: StationContext, player: Player) {
+            val state = s.state()
+            val gear = state.getItem(WEAPON)
+            val locks = CompoundTag()
+            val profile = FinishProfile.read(Craftsmanship.root(gear)).associateBy { it.finish }
+            for (finish in Finish.entries) {
+                val rank = (profile[finish]?.rank ?: 0) + 1
+                if (rank > finish.ranks) continue
+                val step = FinishStep(finish, rank)
+                BlueprintStudies.missing(player, null, step, gear)?.let { locks.putString(finish.key, it) }
+            }
+            for (edge in MiningEdge.entries) {
+                BlueprintStudies.missing(player, edge, null, gear)?.let { locks.putString(edge.key, it) }
+            }
+            val data = state.data()
+            if (locks != data.compoundOrEmpty("study_locks")) {
+                state.setData(data.copy().also { it.put("study_locks", locks) })
+            }
+        }
+
+        private fun unlocked(player: Player, gear: ItemStack, material: ItemStack): Boolean {
+            val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it) }
+            return BlueprintStudies.missing(player, MiningEdge.next(gear, material), step, gear) == null
         }
         override fun onClose(s:StationContext,player:Player)=WorkshopRecovery.closed(s,player)
         private var work:HammerWork?=null
@@ -73,6 +101,8 @@ object FinishingStation {
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
             if (gear.isEmpty || material.isEmpty) return false
+            val player = s.users().firstOrNull() ?: return false
+            if (!unlocked(player, gear, material)) return false
             val finish = WeaponFinishes.ingredient(material)
             if (finish != null) {
                 val step = WeaponFinishes.step(gear, finish) ?: return false
@@ -86,6 +116,7 @@ object FinishingStation {
             val gear = s.state().getItem(WEAPON)
             val material = s.state().getItem(MATERIAL)
             val finish = WeaponFinishes.ingredient(material)
+            if (!unlocked(player, gear, material)) return ItemStack.EMPTY
             val skills = SmithingProgress.get(player.workshopServer() ?: return ItemStack.EMPTY).specialties
             if (finish != null) return WeaponFinishes.apply(gear, material, skills.level(player.uuid, Specialty.forGear(gear)), accuracy)
             val edge = MiningEdge.next(gear, material) ?: return Maintenance.repair(gear, material, accuracy)
@@ -154,6 +185,7 @@ object FinishingStation {
         }
         override fun tick(s:StationContext) {
             if(s.isClientSide)return
+            if (s.level().gameTime % 20L == 0L) s.users().firstOrNull()?.let { syncStudies(s, it) }
             if(!valid(s) && s.state().getItem(FINISHED).isEmpty)work=null
             work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,s.users().firstOrNull()));updateOutputs(s)
         }

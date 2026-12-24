@@ -618,8 +618,61 @@ object CraftVerification {
         edge.put(F.WEAPON, edgeTool())
         edge.put(F.HAMMER, ItemStack(hammer))
         edge.put(F.MATERIAL, quartz)
+        val progress = SmithingProgress.get(source.server)
+        val smith = edge.player
+        val precision = "temperandtang:precision_cutting"
+        val creative = mutableListOf<ItemStack>()
+        TemperContent.populate(CreativeModeTabs.INGREDIENTS) { creative.add(it) }
+        val sheets = creative.filter { it.item == TemperContent.item("smithing_blueprint") }
+        val ids = sheets.map(BlueprintStudies::id)
+        check(ids.size == 5 && "" !in ids && ids.distinct() == ids)
+        check(sheets.all { it.count == 1 })
+        TemperAndTang.logger.info("BLUEPRINT_CREATIVE_PASSED: {} distinct techniques", ids.size)
+        val gatedPlan = WorkshopPlans.forming(source.level).firstOrNull {
+            BlueprintStudies.missingPattern(smith, it.id.toString()) != null
+        }
+        if (gatedPlan != null) {
+            val pattern = gatedPlan.id.toString()
+            val station = Fixture(source, "shaping_anvil")
+            val user = station.player
+            try {
+                station.press("select_pattern", data = CompoundTag().also { it.putString("pattern", pattern) })
+                val studies = BlueprintStudies.catalog(source.server).filter { pattern in it.patterns }
+                for (study in studies) {
+                    station.logic.updateOutputs(station.context)
+                    check(station.state.data().stringOrEmpty("study") == study.id)
+                    check(BlueprintStudies.study(user, BlueprintStudies.sheet(study.id)))
+                }
+                station.logic.updateOutputs(station.context)
+                check(station.state.data().stringOrEmpty("study").isEmpty())
+                check(BlueprintStudies.missingPattern(smith, pattern) != null)
+                TemperAndTang.logger.info("BLUEPRINT_PATTERN_PASSED: {} learned with {} studies", pattern, studies.size)
+            } finally {
+                progress.forgetFixture(user.uuid)
+            }
+        }
+        val unknown = BlueprintStudies.sheet("temperandtang:absent_test_study")
+        check(!BlueprintStudies.study(smith, unknown) && unknown.count == 1)
+        val sheet = sheets.single { BlueprintStudies.id(it) == precision }.copy().also { it.count = 2 }
+        val gated = BlueprintStudies.missing(smith, MiningEdge.PRECISION_I, null, edgeTool())
+        if (gated == precision) {
+            // Enough skill and a perfect stone must not bypass a missing study.
+            progress.award(smith.uuid, 100, Specialty.TOOLS)
+            edge.put(F.MATERIAL, quartz)
+            edge.press("strike")
+            check(edge.sparks == 0 && edge.take().isEmpty && edge.state.getItem(F.MATERIAL).count == 1)
+            progress.forgetFixture(smith.uuid)
+            check(BlueprintStudies.study(smith, sheet) && sheet.count == 1)
+            check(!BlueprintStudies.study(smith, sheet) && sheet.count == 1)
+            check(!progress.journal.knows(p.player.uuid, precision))
+            val restored = SmithingProgress.load(progress.save(CompoundTag(), source.registryAccess()), source.registryAccess())
+            check(restored.journal.knows(smith.uuid, precision) && !restored.journal.knows(f.player.uuid, precision))
+            check(BlueprintStudies.missing(smith, MiningEdge.PRECISION_III, null, edgeTool()) == null)
+            edge.put(F.MATERIAL, quartz)
+            TemperAndTang.logger.info("BLUEPRINT_STUDY_PASSED: locked attempt, study, duplicate, save/load, second player")
+        }
         edge.press("strike")
-        check(edge.state.getControl("progress") == 0f)
+        check(edge.state.getControl("progress") == 0f && edge.sparks == 0)
         edge.put(F.HAMMER, ItemStack.EMPTY)
         SmithingProgress.get(source.server).award(edge.player.uuid, 100, Specialty.TOOLS)
         edge.put(F.MATERIAL, quartz)

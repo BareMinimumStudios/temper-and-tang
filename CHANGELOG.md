@@ -10,6 +10,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Learn five permanent smithing techniques from structure loot. Trade spare sheets or hand them out from Creative in worlds without structures.
+- Define blueprint requirements for shaping recipes, finishing ranks and mining edges in datapacks.
+- Look up missing techniques and their locations in the floating workshop book.
+
 - Leave tools, materials and finished work at the station. Break it to pick up the stored items.
 - Drag fuel into the hatch of the hearth or either forge. A loaded batch starts on its own and resumes after refueling.
 - Pour a pail or bucket into the trough and drag hot metal off the rim with tongs. Space still works.

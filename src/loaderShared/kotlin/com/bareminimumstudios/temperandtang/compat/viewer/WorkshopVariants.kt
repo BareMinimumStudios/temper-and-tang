@@ -10,7 +10,7 @@ import net.minecraft.world.item.component.CustomData
 /** Only recipe-relevant differences affect viewer identity; quality, names and wear do not. */
 object WorkshopVariants {
     fun ironFamily(stack:ItemStack)=GearSupport.steelCore(stack)
-    fun key(stack:ItemStack)=if(Blueprints.filled(stack))Blueprints.pattern(stack)else if(ironFamily(stack) && CraftMaterials.recorded(stack)==ForgeMaterial.STEEL)"steel_core"else "normal"
+    fun key(stack:ItemStack)=if(Blueprints.filled(stack))BlueprintStudies.id(stack).ifEmpty { Blueprints.pattern(stack) } else if(ironFamily(stack) && CraftMaterials.recorded(stack)==ForgeMaterial.STEEL)"steel_core"else "normal"
     fun steel(stack:ItemStack):ItemStack {
         val result=CraftMaterials.stamp(stack,ForgeMaterial.STEEL)
         val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.compoundOrEmpty("temperandtang")
