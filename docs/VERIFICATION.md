@@ -2,6 +2,18 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## 0.9.0 local checks
+
+Each of the four builds passed 35 server checks with the [example datapack](examples/swordsmith). Run the progression checks before and after `/reload`. The iron sword needs the example study. Add a second requirement and check that learning just the first one leaves the pattern locked. Removing the pack should restore the ordinary recipe.
+
+* Check all five sheets in Creative, then switch to Survival. Study one of two matching sheets. The second stays in your hand when you try it again. Have another player learn it and reconnect both players.
+* Try a normal netherite upgrade, then a diamond item with a final finish. Verify all three inputs remain until the smith qualifies. After study, check the result retains the original ranks.
+* In the recipe viewer, check the five discoveries and twelve finishing passes. For custom requirements, use the handbook with the server's current data.
+
+The handbook and forge opened in separate clients on both loaders and both Minecraft versions. JEI registered the workshop on all four, and EMI registered it on both 1.21.1 clients. Two Fabric 1.21.1 players also tested station ownership, disconnects, breaking a station and retaining an unlock across a server restart.
+
+Fabric 26.3 intermittently exited with `0xC0000005` during client startup. A retry completed the visual check. In a separate comparison, six control launches passed and one of two launches with the mod exited early. Three further launches with the mod passed with the test JVM limited to two processors. Earlier controls also recorded this exit without the mod. The cause remains unconfirmed.
+
 ## Diamond upgrade checks
 
 Run `/temperandtang verify_progression` before and after a recipe reload. Each grade goes through steel, diamond and netherite with saved stacks between upgrades. Check the grade against a 3/5 control, repeat the stat calculation and verify the original maker, trait, finish, mining edge, wear, name and enchantments. Ordinary diamonds, unfinished stones, empty cut items and other gemstones must fail.

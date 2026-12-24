@@ -3,12 +3,12 @@
 ## The Smith's Handbook
 
 <p align="center">
-<img src="images/smiths-handbook.webp" alt="Finding a steel axe, checking the ingots and pinning its pattern" width="864">
+<img src="images/smiths-handbook.webp" alt="Turning pages in the floating handbook and finding the steel sword pattern" width="736" loading="lazy" decoding="async">
 </p>
 
 Press **G** at any station to see what you can make there. Hover over an ingredient to check how many you have. **Pin** saves a page for your next visit. Drag the spine to move the book.
 
-At the shaping anvil, **F** goes straight to search. Choose a pattern to lay it out on the board. Recipes that need a blueprint still require the matching one.
+At the shaping anvil, press **F** to search and select a pattern. If a recipe is locked, the book shows which blueprint you need and where to look for it.
 
 ## Set up the workshop
 
@@ -28,7 +28,7 @@ Use your recipe viewer for the station and material recipes. Faded icons mark em
 ## Heat and refine
 
 <p align="center">
-<img src="images/charcoal-hearth.webp" alt="Two bronze ingots heat up as the bellows blow across the coals" width="864">
+<img src="images/charcoal-hearth.webp" alt="Loading bronze, opening the fuel hatch and working the bellows until the ingot glows" width="736" loading="lazy" decoding="async">
 </p>
 
 Put ingots or raw metal on the grate. Drag fuel into the hatch to start heating. You can leave items on a workstation and come back for them later. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
@@ -38,7 +38,7 @@ Hold tongs in either hand when moving hot metal. Working heat fades with time, a
 ## Make an alloy
 
 <p align="center">
-<img src="images/alloy-forge.webp" alt="Iron and coal melt in the crucible and pour into a mold for two steel ingots" width="864">
+<img src="images/alloy-forge.webp" alt="Iron and coal melt in the forge and pour into a mold for two steel ingots" width="736" loading="lazy" decoding="async">
 </p>
 
 The regular alloy forge makes bronze and steel. It takes the main metal, a second ingredient and fuel in separate slots. Three copper plus one tin make four bronze; iron plus coal or charcoal makes steel. Carbon is a steel ingredient, separate from the fuel used to run the batch.
@@ -46,7 +46,7 @@ The regular alloy forge makes bronze and steel. It takes the main metal, a secon
 The hearth and both forges keep working with the GUI closed while their chunk is ticking. If fuel runs out, the batch pauses and resumes when you add more. Finished work stays in the station for pickup.
 
 <p align="center">
-<img src="images/nether-alloy-forge.webp" alt="Gold and netherite scraps melt and the crucible tips to cast a netherite ingot" width="864">
+<img src="images/nether-alloy-forge.webp" alt="Loading scrap and gold and watching the molten metal fill the netherite mold" width="736" loading="lazy" decoding="async">
 </p>
 
 The Nether alloy forge runs the same ordinary alloys and also combines four scrap with four gold into one netherite ingot. It needs a scrap in its own crafting recipe, so plan for that extra piece. A lava bucket works as fuel and leaves an empty bucket behind.
@@ -60,10 +60,10 @@ To scribe a blueprint, select the pattern, place a blank blueprint in its slot a
 ## Shape the metal
 
 <p align="center">
-<img src="images/shaping-anvil.webp" alt="Finding the steel sword pattern, laying out the hot ingots and hammering the blade into shape" width="864">
+<img src="images/shaping-anvil.webp" alt="Laying out a steel sword on the board and hammering the hot metal into shape" width="736" loading="lazy" decoding="async">
 </p>
 
-Keep the cursor empty. Press Space when the moving marker meets the green band. Several strikes can arrive in one phrase; strike once for each marker and keep their spacing. Harder metals have tighter timing.
+Hold the hammer and swing down as the marker crosses green. Lift between blows without letting go. You can also tap **Space** on each beat. Harder metals have tighter timing.
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
 
@@ -74,7 +74,7 @@ At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterw
 ## Quench the workpiece
 
 <p align="center">
-<img src="images/quenching-trough.webp" alt="A wooden pail fills the trough halfway, a bucket fills it completely and tongs lower the blade into the water" width="864">
+<img src="images/quenching-trough.webp" alt="Pouring water from a bucket and lowering the hot blade into the trough with wooden tongs" width="736" loading="lazy" decoding="async">
 </p>
 
 Take the actual workpiece from the anvil and carry it with tongs. Open the trough and drag a filled container over the center. Set the workpiece on the left rim. Hold the workpiece and drag it over the water. Release when the prompt turns green, or press Space from the rim. If you miss, the tongs put it back without using water.
@@ -86,10 +86,10 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 ## Choose a finish
 
 <p align="center">
-<img src="images/finishing-anvil.webp" alt="A whetstone passes over the steel sword and the tooltip reveals its Keen finish" width="864">
+<img src="images/finishing-anvil.webp" alt="Working honing compound into a steel sword and inspecting the finished edge" width="736" loading="lazy" decoding="async">
 </p>
 
-Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** before pressing **Space** on green. The wrong side earns at most 25% for that blow.
+Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.
 
 Each item can hold one technique in each slot. For example, a sword can keep its honed edge when you temper it and fit a grip. Ranking up keeps the other two slots intact. Miss the required accuracy and you keep the material for another try. You pay no experience levels by default.
 
@@ -146,7 +146,7 @@ Use `/temperandtang mastery` to check your general level and specialties. Every 
 ## Improve the equipment
 
 <p align="center">
-<img src="images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="864">
+<img src="images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="736" loading="lazy" decoding="async">
 </p>
 
 Mine a diamond and finish all four passes at the Jeweler's Bench. Check the grade before spending your template. At the smithing table, put a Diamond Upgrade Smithing Template from a structure chest on the left, steel gear in the middle and the finished Cut Diamond on the right. Ordinary diamonds and partly cut stones cannot be used.
@@ -163,6 +163,8 @@ Weapons gain damage, armor gains protection and mining tools gain mining speed. 
 
 For netherite, use a Netherite Upgrade Smithing Template, the upgraded diamond gear and a netherite ingot. The same cut applies once to the new material. It stays separate from the smith's craftsmanship. The maker, trait, finish, mining edge, name, wear and enchantments also carry over. Older equipment without a recorded cut keeps its usual stats.
 
+Carrying a final rank of Tempered, Plated, Keen or Optimized into netherite? Study **Nether Forging** from a bastion first. Ordinary upgrades need no blueprint.
+
 Tin offers a softer, pale equipment set once the workshop is built. Silver is an optional side material mined with an iron-tier pickaxe. Common silver tags make its ingots usable by compatible silver equipment patterns.
 
 Names, enchantments, wear, craftsmanship and finishes follow supported upgrades. An unquenched workpiece and a legacy alloy billet are different items: only the workpiece belongs to the current shaping-to-quenching loop. The old alloy billet remains solely for old-save recovery.
@@ -170,13 +172,13 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 ## Jeweler’s Bench
 
 <p align="center">
-<img src="images/diamond-loupe.webp" alt="Turn the diamond under the lens to read its grain before the first pass" width="864">
+<img src="images/diamond-loupe.webp" alt="Turn the diamond under the lens to read its grain before the first pass" width="736" loading="lazy" decoding="async">
 </p>
 
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
 
 <p align="center">
-<img src="images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
+<img src="images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="736" loading="lazy" decoding="async">
 </p>
 
 Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Follow the moving guide and release in the cyan band. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
@@ -184,13 +186,13 @@ Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismar
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 
 <p align="center">
-<img src="images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="864">
+<img src="images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="736" loading="lazy" decoding="async">
 </p>
 
-After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. Choose a ring with **R** or a necklace with **N**. Use **T** to cycle unlocked settings and **Space** to set the stone. Collect the piece from the leather pad.
+After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. Choose a ring with **R** or a necklace with **N**. Use **T** to cycle unlocked settings and drag the cut stone into the setting or press **Space**. Collect the piece from the leather pad.
 
 <p align="center">
-<img src="images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
+<img src="images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="736" loading="lazy" decoding="async">
 </p>
 
 Wear a ring and a necklace together in their accessory slots. Each new piece records its jeweler. Solitaire and Inlaid (Jewelry 5) are decorative. Masterwork (Jewelry 10) grants a small effect with a cut of at least 4/5. Metal changes the look. Older pieces keep their names, and the workshop leaves an unknown maker blank.

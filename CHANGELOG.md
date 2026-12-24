@@ -12,15 +12,14 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Learn five permanent smithing techniques from structure loot. Trade spare sheets or hand them out from Creative in worlds without structures.
 - Define blueprint requirements for shaping recipes, finishing ranks and mining edges in datapacks.
-- Look up missing techniques and their locations in the floating workshop book.
-
+- Look up missing techniques and their locations in the floating workshop book. JEI and EMI show the five discoveries and their finishing passes on supported versions.
+- Hold the hammer, lift between blows and swing down on green. Space remains available for keyboard play.
 - Leave tools, materials and finished work at the station. Break it to pick up the stored items.
 - Drag fuel into the hatch of the hearth or either forge. A loaded batch starts on its own and resumes after refueling.
 - Pour a pail or bucket into the trough and drag hot metal off the rim with tongs. Space still works.
 - Rank up geometry, treatment and fittings independently. Repair worn gear with matching stock or touch up a lightly worn edge with flint.
 - Aim left or right during advanced hammer work. The handbook shows your trade level and the next rank.
 - New rings and necklaces carry the jeweler’s name. Each stone has its own cutting thresholds and a distinct effect.
-
 - Finish forged mining tools with cut quartz for Precision Cutting I-III or cut amethyst for Delicate Extraction. The handbook shows the Tools level, cut grade and strike accuracy for each step.
 - Press G at a workstation to open the Smith's Handbook. Browse ingredients, pin a recipe or drag the spine. F opens pattern search directly at the shaping anvil.
 - The hearth and alloy forges show the server's refining and alloy recipes.
@@ -34,7 +33,6 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Only a Masterwork setting with a grade 4 or 5 cut grants a jewelry bonus. Existing workshop jewelry follows the same rule. Metal choice is cosmetic.
 - Both anvils share a working height. Finishing materials rest directly on the iron face.
 - By default, the enchanting table and vanilla anvil reserve nine overlapping enchantments for workshop techniques on supported gear.
-
 - Steel upgrades now need a finished Cut Diamond. Its grade affects durability and damage, armor or mining speed. The same cut carries over to netherite. Existing gear without a cut keeps its stats.
 - Retouched the ten cut stones, workshop supplies, blueprints and tin, bronze and steel gear. The creative tab skips unfinished stone placeholders.
 - Anvils show the last strike and running accuracy. Finished grades use the same colors as equipment tooltips.
@@ -44,10 +42,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Tongs steady the blank as the hammer draws it out. Watch the shaped metal cool in the trough before the final polish.
 - The camera follows the pour, dip and final strokes. It stays still during timed strikes.
 - A corrective polish returns to the cloudy facet. A level 10 cutter's bonus travels with a newly cut stone.
-- Solitaire adds 4% to the gem contribution, Inlaid adds 4% to the metal contribution and Masterwork adds 2.5% to both.
 
 ### Fixed
 
+- Upgrading a fully finished diamond item now checks Nether Forging before carrying the final rank into netherite. The smithing table keeps the inputs if the technique is missing.
 - Anvils, furnaces and the trough reject strikes, starts and output requests from players outside the active session.
 - Nine workshop models now supply their missing particle textures on 26.3.
 - The jeweler's controls use the correct key codes on Minecraft 26.3.

@@ -4,7 +4,11 @@ Your tools and materials stay where you leave them. Drag fuel into the hatch to 
 
 Press **G** at a workstation to browse the Smith's Handbook. Search for a pattern with **F** at the shaping anvil. Pin it before heating your metal, then select it when you are ready to shape.
 
-Cut a diamond at the Jeweler's Bench before upgrading steel. Grade 3 is neutral. Each grade above or below it changes durability by 5% and weapon damage, armor or mining speed by 2.5%. The grade carries over to netherite.
+Find five smithing blueprints in village smithies, mineshafts, strongholds, ancient cities and bastions. Use one in hand to learn the technique permanently in that world. Survival consumes the first copy. Share extras with another player or give them out from Creative. Scribing with **B** still makes a reusable pattern. Pack makers can set their own requirements for recipes, finishes and mining edges.
+
+Hold the hammer and swing down as the marker crosses green. Lift between blows without letting go. You can also tap **Space** on each beat.
+
+Cut a diamond at the Jeweler's Bench before upgrading steel. Grade 3 is neutral. Each grade above or below it changes durability by 5% and weapon damage, armor or mining speed by 2.5%. The grade carries over to netherite. Carrying a final rank of Tempered, Plated, Keen or Optimized into netherite? Study **Nether Forging** from a bastion first. Ordinary upgrades need no blueprint.
 
 At the finishing anvil, use cut quartz for extra mining drops or cut amethyst to collect blocks intact. Precision Cutting has three ranks. Pick one path per forged tool. If you miss the accuracy target, you keep the stone and can try again.
 
