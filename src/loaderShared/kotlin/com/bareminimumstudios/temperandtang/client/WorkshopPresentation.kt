@@ -205,16 +205,16 @@ class HammerPresentation(private val finishing:Boolean) {
         else resting = (resting + dt * (if (parked) 2.35f else -4.8f)).coerceIn(0f, 1f)
         val rest = Motion.ease(resting)
         val arc = 4f * rest * (1f-rest)
-        val staging = !finishing && !ready && !show
-        val homeX = if (staging) 12.3f else 2.65f
-        val homeZ = if (staging) 14.2f else 8.0f
+        // Park alongside the pattern so the empty silhouette and the real tool share a hit area.
+        val homeX = if (finishing) 2.65f else 1.85f
+        val homeZ = 8f
         val approach = if (shaping) 1f - draw.travel else 0f
         val lift = if (landing) 0f else approach*1.3f + .46f*load + .31f*kick
         val heldX = grip.x+sweep-side*.44f*load
         val heldY = grip.y+lift
         val heldZ = grip.z-.45f*load
-        val homeYaw = if (staging) 90f else 13f
-        val homeY = if (staging) 15f else surface(view)-.15f+.42f
+        val homeYaw = if (finishing) 13f else 0f
+        val homeY = surface(view) + .27f
         val rotation = homeYaw * (PI.toFloat()/180f)
         val homeGripX = homeX - sin(rotation)*1.8f
         val homeGripZ = homeZ - cos(rotation)*1.8f
@@ -238,10 +238,6 @@ class HammerPresentation(private val finishing:Boolean) {
         slot.ifPresent {
             it.setVisible(!show || rest>.95f)
             if (finishing) it.moveTo(homeX-1.8f, .55f, homeZ-10.7f,0f)
-            else {
-                it.rotateTo(0f,if(staging) 90f else 0f,0f,0f)
-                it.moveTo(homeX-12.3f, if (staging) 0f else -1.1f, homeZ-14.2f,0f)
-            }
         }
         view.node("impact").ifPresent {it.moveTo(0f,contactY,0f,0f)}
         run {
