@@ -23,7 +23,7 @@
       "id": "weapon",
       "pos": [
         8,
-        14.45,
+        13.45,
         9
       ],
       "slot": {
@@ -36,15 +36,15 @@
     {
       "id": "material",
       "pos": [
-        14.2,
-        14.1,
-        14
+        13,
+        13.4,
+        10.5
       ],
       "slot": {
         "slot": "material",
-        "size": 2.2,
-        "idle_highlight": 0.12,
-        "item_size": 1.7,
+        "size": 3.95,
+        "idle_highlight": 0,
+        "item_size": 2.38,
         "counts": "hover"
       },
       "tooltip": "temperandtang.scene.material"
@@ -53,7 +53,7 @@
       "id": "hammer",
       "pos": [
         1.8,
-        14.35,
+        13.35,
         10.7
       ],
       "slot": {
@@ -135,7 +135,7 @@
       "id": "result",
       "pos": [
         8,
-        14.45,
+        13.45,
         9
       ],
       "output": {
@@ -166,7 +166,7 @@
       "id": "timing_band",
       "pos": [
         8,
-        8.540000000000001,
+        8.54,
         1.2
       ],
       "visual": {

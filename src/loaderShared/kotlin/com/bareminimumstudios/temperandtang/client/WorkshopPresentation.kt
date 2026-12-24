@@ -74,7 +74,7 @@ class HammerPresentation(private val finishing:Boolean) {
     private var pulseTime=0f
     private var wasWorking=false
     private var beatArmed=false
-    private fun surface(view:StationView):Float=if(finishing)14.4f else if(view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.4f else 16.4f
+    private fun surface(view:StationView):Float=if (finishing || view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.4f else 16.4f
     private var lastTimingProbe=0
     private fun acknowledgeTiming(view:StationView) {
         val nonce=view.state().data().intOrZero("timing_probe")

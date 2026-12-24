@@ -37,7 +37,7 @@
   "temperandtang.short.finish_metal": "Use the same material as the gear.",
   "temperandtang.short.restore": "Repair up to %s durability",
   "temperandtang.book.mend": "Repair gear",
-  "temperandtang.book.mend_hint": "Use matching stock. Restore 20-40% with timed strikes.",
+  "temperandtang.book.mend_hint": "Use matching stock. Restore 20-40%% with timed strikes.",
   "temperandtang.book.sharpen": "Sharpen",
   "temperandtang.book.sharpen_hint": "Flint restores light wear on blades and tools. Use metal for deep wear.",
   "temperandtang.face.left": "A / Aim left",

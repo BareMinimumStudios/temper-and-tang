@@ -2,6 +2,17 @@ package com.bareminimumstudios.temperandtang.content
 
 /** Collision boxes follow the adapted workstation geometry, in sixteenths of a block. */
 internal object WorkshopShapes {
+    private val anvilBase = listOf(
+        doubleArrayOf(2.0, 0.0625, 2.0, 14.0, 4.0, 14.0),
+        doubleArrayOf(1.75, 0.55, 1.75, 14.25, 1.65, 14.25),
+        doubleArrayOf(1.0, 0.0, 1.35, 4.5, 1.7, 14.65),
+        doubleArrayOf(11.5, 0.0, 1.35, 15.0, 1.7, 14.65),
+        doubleArrayOf(1.52, 3.42, 1.55, 14.48, 4.55, 14.45),
+        doubleArrayOf(2.6, 4.55, 2.55, 13.4, 5.5, 13.45),
+        doubleArrayOf(4.0, 5.5, 3.4, 12.0, 9.25, 12.6),
+        doubleArrayOf(3.0, 9.25, 2.75, 13.0, 10.77, 13.25)
+    )
+
     fun parts(kind:String):List<DoubleArray> = when(kind) {
         "jeweler" -> listOf(
             doubleArrayOf(0.0,10.0,0.0,32.0,16.0,16.0),
@@ -9,24 +20,13 @@ internal object WorkshopShapes {
             doubleArrayOf(26.0,0.0,0.0,30.0,10.0,16.0),
             doubleArrayOf(5.0,3.0,0.0,27.0,4.0,15.0)
         )
-        "forge" -> listOf(
-            doubleArrayOf(3.0,0.0,2.8,13.0,4.140625,13.2),
-            doubleArrayOf(1.0,0.0,1.5,5.5,1.65625,14.5),
-            doubleArrayOf(10.5,0.0,1.5,15.0,1.65625,14.5),
-            doubleArrayOf(4.0,4.140625,3.45,12.0,4.96875,12.55),
-            doubleArrayOf(13.5,7.453125,3.45,16.0,13.25,12.55),
-            doubleArrayOf(0.0,7.453125,3.45,2.5,13.25,12.55),
-            doubleArrayOf(2.5,4.96875,2.15,13.5,13.25,13.85)
+        "forge" -> anvilBase + listOf(
+            doubleArrayOf(0.13, 10.75, 2.5, 13.5, 13.25, 13.5),
+            doubleArrayOf(13.5, 10.75, 4.05, 14.75, 13.25, 11.95),
+            doubleArrayOf(14.75, 11.37, 5.18, 16.0, 13.22, 10.82)
         )
-        "finishing" -> listOf(
-            doubleArrayOf(12.5,13.5,12.25,16.0,14.0,15.75),
-            doubleArrayOf(3.0,0.0,2.8,13.0,4.453125,13.2),
-            doubleArrayOf(1.0,0.0,1.5,5.5,1.78125,14.5),
-            doubleArrayOf(10.5,0.0,1.5,15.0,1.78125,14.5),
-            doubleArrayOf(4.0,4.453125,3.45,12.0,5.34375,12.55),
-            doubleArrayOf(13.5,8.015625,3.45,16.0,14.25,12.55),
-            doubleArrayOf(0.0,8.015625,3.45,2.5,14.25,12.55),
-            doubleArrayOf(2.5,5.34375,2.15,13.5,14.25,13.85)
+        "finishing" -> anvilBase + listOf(
+            doubleArrayOf(0.0, 10.75, 2.5, 16.0, 13.25, 13.5)
         )
         "alloy_forge", "nether_alloy_forge" -> listOf(
             doubleArrayOf(4.0,0.0,5.625,12.0,10.0,13.625), // Body

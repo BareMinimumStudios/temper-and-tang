@@ -237,7 +237,7 @@ class FinalPass {
         val x = 8.64f - 3.17f*path + 1.75f*(1f-arrival) - .95f*lift + orbit*cos(phase)
         val z = 8.36f + 3.17f*path + 1.45f*(1f-arrival) + .78f*lift + orbit*sin(phase)
         val tamp = if (weighted) .44f * contact * (1f + cos(phase)) else 0f
-        val y = 14.57f + 1.84f*(1f-arrival) + 1.79f*lift + tamp
+        val y = 13.57f + 1.84f*(1f-arrival) + 1.79f*lift + tamp
         val roll = 19f*(1-arrival) - 13f*lift - 3f + 11f*orbit*sin(phase-.6f)
         v.tool("stone",x,y,z,-2f,roll,if(hone)weight else 0f,-45f)
         v.tool("rub",x,y,z,0f,roll,if(!hone)weight else 0f,-45f+19f*orbit*cos(phase))
@@ -246,15 +246,15 @@ class FinalPass {
             val u=(age-.66f-.149f*i)/.275f
             val visible=if(hone && finishing && u in 0f..1f) .079f*sin(u*PI.toFloat()) else 0f
             val id=filings[i]
-            v.tool(id,x+.23f+.85f*u,14.61f+.96f*u*(1-u),z-.12f+.83f*u,0f,80f*u,visible)
+            v.tool(id,x+.23f+.85f*u,13.61f+.96f*u*(1-u),z-.12f+.83f*u,0f,80f*u,visible)
             if (visible > 0f) v.paint(id,if(i%2==0)0xE8E4DB else 0xB5CCD4)
         }
         val sweep = age.ramp(.77f,1.75f)
         val gleamX = 8.73f - 3.1f*sweep
         val gleamZ = 8.27f + 3.1f*sweep
-        v.tool("shine",gleamX,14.67f,gleamZ,0f,0f,gleam*(.36f+.24f*travel),-25f)
+        v.tool("shine",gleamX,13.67f,gleamZ,0f,0f,gleam*(.36f+.24f*travel),-25f)
         v.paint("shine",if(hone)0xBBE5FF else 0xFFE9BD)
-        v.tool("sheen",gleamX,14.71f,gleamZ,0f,45f,gleam*.125f)
+        v.tool("sheen",gleamX,13.71f,gleamZ,0f,45f,gleam*.125f)
         v.paint("sheen",0xFFFFF3)
     }
 }
