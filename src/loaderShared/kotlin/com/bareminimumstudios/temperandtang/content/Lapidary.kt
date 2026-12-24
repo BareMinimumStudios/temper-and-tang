@@ -53,12 +53,12 @@ internal object Lapidary {
         fun finishPass(percent:Int,delta:Int):Cut {
             require(!done)
             val onTime=abs(delta)<=DopRules.band(this)
-            val excellent=onTime && percent>=95
+            val excellent=onTime && percent >= DopRules.stone(stone).precise
             if(correcting) {
                 val recover=if(excellent)1 else 0
                 return copy(misses=misses-recover,flaws=flaws-recover,repaired=true, cloudyFace = if (recover == flaws) -1 else cloudyFace)
             }
-            val ok=onTime && percent>=75
+            val ok=onTime && percent >= DopRules.stone(stone).clean
             return copy(step=step+1,misses=misses+if(ok)0 else 1,
                 flaws=flaws+if(onTime && !ok)1 else 0,
                 cloudyFace = if (onTime && !ok && cloudyFace < 0) target else cloudyFace,
@@ -137,58 +137,36 @@ internal object Lapidary {
         ItemStack.isSameItemSameComponents(stack, ItemStack(stack.item))
     }
 
-    fun jewel(cut: Cut, metal: String, kind: String, style: String, masterSetting: Boolean): ItemStack {
-        require(cut.done)
+    fun jewel(cut: Cut, metal: String, kind: String, style: String, level: Int, maker: String): ItemStack {
+        require(cut.done && metal in metals && style in styles && kind in listOf("ring", "necklace"))
         val result = ItemStack(TemperContent.item("${style}_${metal}_${cut.stone}_$kind"))
-
-        val attribute = when (cut.stone) {
-            "diamond" -> Attributes.ARMOR
-            "emerald" -> Attributes.LUCK
-            "lapis" -> Attributes.BLOCK_BREAK_SPEED
-            "quartz" -> Attributes.ATTACK_SPEED
-            "amethyst" -> Attributes.KNOCKBACK_RESISTANCE
-            "ender_pearl" -> Attributes.SAFE_FALL_DISTANCE
-            "prismarine" -> Attributes.WATER_MOVEMENT_EFFICIENCY
-            "nacre" -> Attributes.OXYGEN_BONUS
-            "coral" -> Attributes.MAX_HEALTH
-            "amber" -> Attributes.MOVEMENT_SPEED
-            else -> error("Unknown stone: ${cut.stone}")
+        val mark = CompoundTag().apply {
+            putString("jeweler", maker.take(64))
+            putInt("jewelry_level", level.coerceIn(1, 10))
+            putInt("cut_grade", cut.grade)
+            putString("gem", cut.stone)
         }
-        val amount = when (cut.stone) {
-            "diamond", "emerald" -> .2
-            "lapis" -> .02
-            "ender_pearl", "coral" -> .2
-            "prismarine" -> .05
-            "nacre" -> .1
-            "amber" -> .005
-            else -> .01
-        } * cut.grade * (if (cut.masterCut) 1.05 else 1.0) * when (style) {
-            "solitaire" -> 1.04
-            "masterwork" -> 1.025
-            else -> 1.0
-        }
-        val operation = if (cut.stone == "quartz" || cut.stone == "lapis" || cut.stone == "amber")
-            AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
-        val bonus = when (metal) {
-            "gold" -> Attributes.LUCK
-            "bronze" -> Attributes.BLOCK_BREAK_SPEED
-            "netherite" -> Attributes.ARMOR_TOUGHNESS
-            "iron" -> Attributes.KNOCKBACK_RESISTANCE
-            else -> Attributes.ARMOR
-        }
-        val base = (if (metal == "bronze" || metal == "iron") .02 else .5) * when (style) {
-            "inlaid" -> 1.04
-            "masterwork" -> 1.025
-            else -> 1.0
-        }
-        val bandOperation = if (metal == "bronze") AttributeModifier.Operation.ADD_MULTIPLIED_BASE
-            else AttributeModifier.Operation.ADD_VALUE
-        applyJewelryStats(result, kind,
-            JewelStat(attribute, AttributeModifier(TemperAndTang.id("$kind/gem"), amount, operation)),
-            JewelStat(bonus, AttributeModifier(TemperAndTang.id("$kind/band"),
-                base * if (masterSetting) 1.05 else 1.0, bandOperation))
-        )
+        result.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply { put("temperandtang", mark) }))
         result.set(DataComponents.ITEM_NAME, Component.translatable("temperandtang.jewel.grade", result.hoverName, cut.grade))
+        if (style != "masterwork" || level < 10 || cut.grade < 4) return result
+        val (attribute, ceiling) = when (cut.stone) {
+            "diamond" -> Attributes.ARMOR to .5
+            "emerald" -> Attributes.LUCK to .5
+            "lapis" -> Attributes.MINING_EFFICIENCY to .5
+            "quartz" -> Attributes.ATTACK_SPEED to .015
+            "amethyst" -> Attributes.KNOCKBACK_RESISTANCE to .025
+            "ender_pearl" -> Attributes.SAFE_FALL_DISTANCE to .5
+            "prismarine" -> Attributes.WATER_MOVEMENT_EFFICIENCY to .05
+            "nacre" -> Attributes.OXYGEN_BONUS to .25
+            "coral" -> Attributes.SUBMERGED_MINING_SPEED to .05
+            "amber" -> Attributes.MOVEMENT_SPEED to .01
+            else -> error("Unknown gem")
+        }
+        val operation = if (cut.stone == "quartz" || cut.stone == "amber")
+            AttributeModifier.Operation.ADD_MULTIPLIED_BASE else AttributeModifier.Operation.ADD_VALUE
+        val amount = ceiling * (if (cut.grade == 5) 1.0 else .75) * (if (cut.masterCut) 1.0 else .95)
+        applyJewelryStats(result, kind, JewelStat(attribute,
+            AttributeModifier(TemperAndTang.id("$kind/gem"), amount, operation)))
         return result
     }
 }

@@ -228,11 +228,12 @@ internal class JewelerView : StationBehavior {
             val score=state.getControl("score").toInt()
             val diff=state.getControl("depth_error").toInt()
             val margin=DopRules.band(cut.copy(step=(cut.step-1).coerceAtLeast(0)))
+            val stone = DopRules.stone(cut.stone)
             val feedback=when {
                 diff < -margin ->"early"
                 diff > margin ->"overground"
-                score<75 ->"cloudy"
-                score<95 ->"clean"
+                score < stone.clean ->"cloudy"
+                score < stone.precise ->"clean"
                 else->"precise"
             }
             val primary = if (contact) "track" else "cut"
@@ -244,9 +245,12 @@ internal class JewelerView : StationBehavior {
                 }
                 .apply {
                     if (cut.correcting) {
-                        append("\n").append(Component.translatable("temperandtang.jewel.correction").withStyle(ChatFormatting.YELLOW))
+                        append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).withStyle(ChatFormatting.YELLOW))
+                    } else if (!contact && cut.step == 0) {
+                        append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)
+                            .withStyle(ChatFormatting.GRAY))
                     } else if (!contact && cut.step > 0 && score >= 0) {
-                        val color = if (score >= 75 && kotlin.math.abs(diff) <= margin) ChatFormatting.GREEN else ChatFormatting.YELLOW
+                        val color = if (score >= stone.clean && kotlin.math.abs(diff) <= margin) ChatFormatting.GREEN else ChatFormatting.YELLOW
                         append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).withStyle(color))
                     }
                 }
@@ -256,8 +260,12 @@ internal class JewelerView : StationBehavior {
                 Component.translatable("temperandtang.jewel.$style"))).withStyle(ChatFormatting.GOLD)
             .append("\n").append(Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.WHITE))
         if (!busy && !ready && cut != null && cut.done && metal != null) {
-            caption.append("\n").append(Component.translatable("temperandtang.jewel.bonus.$style")
-                .withStyle(ChatFormatting.AQUA))
+            val message = when {
+                style != "masterwork" -> Component.translatable("temperandtang.jewel.decorative")
+                cut.grade < 4 -> Component.translatable("temperandtang.jewel.low_cut")
+                else -> Component.translatable("temperandtang.book.gem." + cut.stone)
+            }
+            caption.append("\n").append(message.withStyle(ChatFormatting.AQUA))
         }
         if (!busy && !ready && cut!=null && metal==null && cut.done) {
             val score=cut.grade

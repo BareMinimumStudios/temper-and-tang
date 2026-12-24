@@ -152,20 +152,18 @@ object CraftVerification {
         val signed = finished.copy(masterCut = true)
         val traded = checkNotNull(Lapidary.read(signed.stack()))
         check(traded == signed)
-        fun bonus(piece: Lapidary.Cut, style: String, master: Boolean = false) =
-            jewelryModifiers(Lapidary.jewel(piece, "gold", "ring", style, master)).map { it.amount() }
-        val plain = bonus(finished, "solitaire")
-        val inlaid = bonus(finished, "inlaid")
-        val ornate = bonus(finished, "masterwork")
-        check(plain[0] > ornate[0] && ornate[0] > inlaid[0])
-        check(inlaid[1] > ornate[1] && ornate[1] > plain[1])
-        check(bonus(traded, "solitaire")[0] > plain[0] && bonus(traded, "solitaire")[1] == plain[1])
-        check(bonus(finished, "solitaire", true)[0] == plain[0])
+        fun bonus(piece: Lapidary.Cut, style: String, level: Int) =
+            jewelryModifiers(Lapidary.jewel(piece, "gold", "ring", style, level, "SmithFixture"))
+        check(bonus(traded, "solitaire", 10).isEmpty())
+        check(bonus(traded, "inlaid", 10).isEmpty())
+        check(bonus(traded, "masterwork", 9).isEmpty())
+        check(bonus(traded, "masterwork", 10).single().amount() == .5)
+        check(bonus(finished, "masterwork", 10).single().amount() < .5)
         var cloudy = cut.finishPass(100, 0)
         val face = cloudy.target
         cloudy = cloudy.finishPass(70, 0).finishPass(100, 0).finishPass(100, 0)
         check(cloudy.correcting && Lapidary.read(cloudy.stack())?.target == face)
-        check(cloudy.finishPass(95, 0).cloudyFace == -1)
+        check(cloudy.finishPass(100, 0).cloudyFace == -1)
         val bench = Fixture(source, "lapidary_bench")
         bench.put(JewelerStation.stone, saved)
         bench.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
@@ -179,7 +177,9 @@ object CraftVerification {
         bench.close()
         check(bench.count(saved.item) == 0 && bench.count(Items.GOLD_INGOT) == 0 && bench.count(product.item) == 0)
 
-        val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", false)
+        check(Craftsmanship.root(product).stringOrEmpty("jeweler") == bench.player.scoreboardName)
+        check(jewelryModifiers(product).isEmpty())
+        val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", 1, "SmithFixture")
         verifyJewelrySlots(bench.player, product, necklace)
         TemperAndTang.logger.info("JEWELRY_SLOTS_PASSED: ring and necklace equipped together, wrong slots rejected, offhand free")
         val pending = Fixture(source, "lapidary_bench")
@@ -193,22 +193,25 @@ object CraftVerification {
             for (metal in Lapidary.metals) for (style in Lapidary.styles) for (kind in listOf("ring", "necklace")) {
                 val perfect = finished.copy(stone = stone)
                 fun stats(piece: Lapidary.Cut, master: Boolean) =
-                    Lapidary.jewel(piece.copy(masterCut = master), metal, kind, style, master).let { jewel ->
+                    Lapidary.jewel(piece.copy(masterCut = master), metal, kind, style, 10, "Jeweler").let { jewel ->
                         check(jewel.get(DataComponents.ATTRIBUTE_MODIFIERS)?.modifiers().isNullOrEmpty())
                         val restored = decodeStack(source.registryAccess(), jewel.encodeStack(source.registryAccess()) as CompoundTag)
                         check(jewelryModifiers(restored) == jewelryModifiers(jewel))
+                        check(Craftsmanship.root(restored).stringOrEmpty("jeweler") == "Jeweler")
                         jewelryModifiers(restored)
                     }
                 val ordinary = stats(perfect, false)
                 val skilled = stats(perfect, true)
                 val rough = stats(perfect.copy(misses = 4, perfect = 0), false)
-                check(ordinary.size == 2 && ordinary.all { it.id().path.startsWith("$kind/") })
-                check(ordinary.map { it.id() }.distinct().size == 2)
-                for (i in 0..1) {
-                    val value = ordinary[i].amount()
-                    check(value > 0 && abs(skilled[i].amount() / value - 1.05) < 1e-6)
-                    check(abs(rough[i].amount() / value - (if (i == 0) .2 else 1.0)) < 1e-6)
-                }
+                check(rough.isEmpty())
+                val justEnough = stats(perfect.copy(perfect = 3), true)
+                val below = stats(perfect.copy(perfect = 2, misses = 2), true)
+                check(below.isEmpty())
+                if (style == "masterwork") {
+                    val peak = skilled.single()
+                    check(peak.id().path == "$kind/gem" && peak.amount() in .001.. .5)
+                    check(justEnough.single().amount() < ordinary.single().amount() && ordinary.single().amount() < peak.amount())
+                } else check(ordinary.isEmpty() && skilled.isEmpty() && justEnough.isEmpty())
             }
         }
         TemperAndTang.logger.info("JEWELRY_VERIFY_PASSED: 300 designs, mastery, isolated users, cancellation, save and recovery")
@@ -424,8 +427,8 @@ object CraftVerification {
                     stone = stone.finishPass(100, if (step < errors) 8 else 0)
                 }
                 for (gold in listOf(false, true)) {
-                    val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", false)
-                    check(jewelryModifiers(ring).size == 2)
+                    val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", 1, "SmithFixture")
+                    check(jewelryModifiers(ring).isEmpty())
                 }
                 check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
             }
@@ -444,13 +447,14 @@ object CraftVerification {
         TemperAndTang.logger.info("Lapidary inputs: {}", Lapidary.inputs.keys)
         for (material in Lapidary.names) {
             for (seed in 0..7) {
+                val rules = DopRules.stone(material)
                 val raw = Lapidary.Cut(material, seed, grain = 32767)
                 var cut = raw
                 repeat(4) {
                     val band = DopRules.band(cut)
-                    check(cut.finishPass(95, band).perfect == cut.perfect + 1)
+                    check(cut.finishPass(rules.precise, band).perfect == cut.perfect + 1)
                     check(cut.finishPass(100, -band - 1).misses == cut.misses + 1)
-                    check(cut.finishPass(75, 0).misses == cut.misses)
+                    check(cut.finishPass(rules.clean, 0).misses == cut.misses)
                     for (tick in DopRules.LEAD..DopRules.LEAD + DopRules.depth(cut)) {
                         val target = DopRules.goal(cut, tick.toFloat())
                         check(target in -DopRules.LIMIT..DopRules.LIMIT)
@@ -459,8 +463,8 @@ object CraftVerification {
                     cut = cut.finishPass(if (it == 0) 74 else 100, 0)
                 }
                 check(cut.correcting && Lapidary.read(cut.stack()) == cut)
-                val missed = cut.finishPass(94, 0)
-                val repaired = cut.finishPass(95, 0)
+                val missed = cut.finishPass(rules.precise - 1, 0)
+                val repaired = cut.finishPass(rules.precise, 0)
                 check(missed.done && missed.flaws == 1 && missed.grade < repaired.grade)
                 check(repaired.done && repaired.flaws == 0 && repaired.grade == 4)
                 check(Lapidary.read(repaired.stack()) == repaired)

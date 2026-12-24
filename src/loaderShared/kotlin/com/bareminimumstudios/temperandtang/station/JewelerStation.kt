@@ -88,7 +88,7 @@ object JewelerStation {
             state.setItem(stone,next.stack())
             state.setControl("depth_error",delta.toFloat())
             state.setControl("score",percent.toFloat())
-            if(next.done)state.setControl("cutting",mastery(job.owner,"cutting",next.grade).toFloat())
+            if(next.done)state.setControl("cutting",mastery(job.owner, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
             s.level().playSound(null,s.pos(),SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.5f,if(next.misses==job.cut.misses && !job.cut.correcting || next.misses<job.cut.misses)1.5f else .62f)
         }
         private fun mastery(player: Player, skill: String, gain: Int = 0): Int {
@@ -149,12 +149,12 @@ object JewelerStation {
                         val metal = Lapidary.metal(band) ?: return
                         val kind = if (state.getControl("kind") == 0f) "ring" else "necklace"
                         val result = Lapidary.jewel(cut, metal, kind, Lapidary.styles[style],
-                            level == 10)
+                            level, player.scoreboardName)
                         if (result.isEmpty) return
                         state.setItem(stone, ItemStack.EMPTY)
                         state.setItem(ingot, band.copy().also { it.shrink(1) })
                         state.setItem(finished, result)
-                        state.setControl("setting", mastery(player, "setting", cut.grade).toFloat())
+                        state.setControl("setting", mastery(player, "setting", cut.grade + style).toFloat())
                         updateOutputs(s)
                         sound = SoundEvents.ANVIL_USE
                     }

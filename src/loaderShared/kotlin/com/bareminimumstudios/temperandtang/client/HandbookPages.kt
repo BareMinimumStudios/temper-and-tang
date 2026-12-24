@@ -117,7 +117,7 @@ internal object HandbookPages {
                         "coral", "amber", "nacre" -> phrase("book.prepare.$gem")
                         else -> phrase("book.stone")
                     }
-                    page(gem, item("cut_$gem"), listOf(raw), hint, phrase("book.gem.$gem"))
+                    page(gem, item("cut_$gem"), listOf(raw), hint, phrase("book.gem_perk", phrase("book.gem.$gem")))
                 }
                 val metals = mapOf("bronze" to item("bronze_ingot"), "iron" to Items.IRON_INGOT,
                     "gold" to Items.GOLD_INGOT, "silver" to item("silver_ingot"), "netherite" to Items.NETHERITE_INGOT)

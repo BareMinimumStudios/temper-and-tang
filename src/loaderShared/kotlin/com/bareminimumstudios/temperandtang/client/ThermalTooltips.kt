@@ -40,6 +40,10 @@ object ThermalTooltips {
             lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish", name, description), WorkshopText.MUTED))
         }
         val installed = DiamondCut.recorded(mark)
+        val jeweler = mark.stringOrEmpty("jeweler")
+        if (jeweler.isNotEmpty()) {
+            lines.add(WorkshopText.style(Component.translatable("temperandtang.jewel.maker", jeweler), WorkshopText.MUTED))
+        }
         val cut = installed ?: DiamondCut.fromStone(shown)
         if (cut != null) {
             val tone = when {
