@@ -33,10 +33,12 @@ object ThermalTooltips {
             lines.add(WorkshopText.craftsmanship(grade))
         }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").withStyle(ChatFormatting.DARK_GRAY))
         val mark = Craftsmanship.root(shown)
-        val finish = Finish.entries.firstOrNull { it.key == mark.stringOrEmpty("finish") }
-        if(finish!=null)lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish",
-            WorkshopText.style(Component.translatable("temperandtang.finish_name."+finish.key),WorkshopText.QUANTITY),
-            Component.translatable("temperandtang.finish_benefit."+finish.key)),WorkshopText.MUTED).withStyle {it.withItalic(false)})
+        for (entry in FinishProfile.read(mark)) {
+            val name = WorkshopText.style(Component.translatable("temperandtang.finish_name." + entry.finish.key), WorkshopText.QUANTITY)
+            val description = if (details) Component.translatable("temperandtang.finish_benefit." + entry.finish.key)
+                else Component.translatable("temperandtang.slot." + entry.finish.slot.key)
+            lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish", name, description), WorkshopText.MUTED))
+        }
         val installed = DiamondCut.recorded(mark)
         val cut = installed ?: DiamondCut.fromStone(shown)
         if (cut != null) {

@@ -25,7 +25,7 @@ class TemperConfig : Config(TemperAndTang.id("config")) {
     var experienceLevels = ValidatedInt(2, 30, 0)
     var requiredStrikes = ValidatedInt(6, 40, 1)
     var strikeIntervalTicks = ValidatedInt(8, 40, 1)
-    @Translatable.Desc("Allow replacing a finish. Original durability is retained; finishes never stack.")
+    @Translatable.Desc("Allow changing an occupied finish slot. Other slots are preserved.")
     @ConfigGroup.Pop var allowRefinishing = ValidatedBoolean(false)
     val integration = ConfigGroup("integration", true)
     var simplySwords = ValidatedBoolean(true)

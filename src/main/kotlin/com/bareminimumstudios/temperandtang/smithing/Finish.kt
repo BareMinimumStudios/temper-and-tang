@@ -2,8 +2,15 @@ package com.bareminimumstudios.temperandtang.smithing
 
 import kotlin.math.roundToInt
 
-enum class Finish(val key: String) {
-    TEMPERED("tempered"), KEEN("keen"), WEIGHTED("weighted"), LIGHTENED("lightened");
+enum class FinishSlot(val key: String) {
+    GEOMETRY("geometry"), TREATMENT("treatment"), FITTINGS("fittings")
+}
+
+enum class Finish(val key: String, val slot: FinishSlot) {
+    TEMPERED("tempered", FinishSlot.TREATMENT),
+    KEEN("keen", FinishSlot.GEOMETRY),
+    WEIGHTED("weighted", FinishSlot.FITTINGS),
+    LIGHTENED("lightened", FinishSlot.FITTINGS);
     companion object { fun fromKey(key: String): Finish? = entries.firstOrNull { it.key == key } }
 }
 

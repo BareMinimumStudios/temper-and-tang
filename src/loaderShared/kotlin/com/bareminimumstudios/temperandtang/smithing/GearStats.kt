@@ -7,9 +7,7 @@ import com.bareminimumstudios.temperandtang.platform.keepEntry
 import com.bareminimumstudios.temperandtang.platform.armorSlot
 import com.bareminimumstudios.temperandtang.platform.isMiningTool
 
-import com.bareminimumstudios.temperandtang.platform.doubleOrZero
 import com.bareminimumstudios.temperandtang.platform.intOrZero
-import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import java.util.Locale
@@ -26,16 +24,14 @@ import net.minecraft.world.item.component.ItemAttributeModifiers
 object GearStats {
     fun rebuild(input:ItemStack):ItemStack {
         val result=input.copy();val root=Craftsmanship.root(result);val grade=Craftsmanship.grade(result)
-        val finish=Finish.entries.firstOrNull {it.key==root.stringOrEmpty("finish")}
+        val finishes = FinishProfile.read(root)
         val base=(if(root.contains("origin_durability"))root.intOrZero("origin_durability") else if(root.contains("base_durability"))root.intOrZero("base_durability") else input.getOrDefault(DataComponents.MAX_DAMAGE,input.maxDamage)).coerceAtLeast(1)
         val scale=TemperAndTang.config.qualityPower.get()
         val material=CraftMaterials.recorded(input);val materialPower=CraftMaterials.power(input)
         val trait=CraftTraits.recorded(input);val traitPower=CraftTraits.power(input)
         val craftMax=(base*(1+(grade?.durability?:0.0)*scale+material.durability*materialPower+trait.durability*traitPower)).toLong().coerceIn(1,Int.MAX_VALUE.toLong()).toInt()
-        val precision=if(root.contains("finish_accuracy"))root.doubleOrZero("finish_accuracy").coerceIn(0.0,1.0) else 1.0
-        val strength=0.5+precision*0.5
-        val effect=finish?.let {FinishRules.effect(it,TemperAndTang.config.balance()).let {effect->FinishEffect(effect.damage*strength,effect.speed*strength,effect.durability*strength)}}
-        val finishedMax = if (effect != null) FinishRules.maximumDurability(craftMax, effect) else craftMax
+        val effect = FinishProfile.effect(finishes)
+        val finishedMax = FinishRules.maximumDurability(craftMax, effect)
         val cut = DiamondCut.recorded(root)
         val maximum = cut?.durability(finishedMax) ?: finishedMax
         val performance = cut?.performance ?: 0.0
@@ -70,10 +66,11 @@ object GearStats {
             val slot=if(input.item is ShieldItem)EquipmentSlotGroup.HAND else when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
             builder.add(Attributes.MOVEMENT_SPEED,AttributeModifier(TemperAndTang.id("craft_movement_"+slot.name.lowercase(Locale.ROOT)),movement,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),slot)
         }
-        if(effect!=null && GearSupport.weapon(input) && !GearSupport.ranged(input)) {
+        if(GearSupport.weapon(input) && !GearSupport.ranged(input)) {
             if(effect.damage!=0.0)builder.add(Attributes.ATTACK_DAMAGE,AttributeModifier(TemperAndTang.id("finish_damage"),effect.damage,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
             if(effect.speed!=0.0)builder.add(Attributes.ATTACK_SPEED,AttributeModifier(TemperAndTang.id("finish_speed"),effect.speed,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
-        } else if(finish==Finish.LIGHTENED && input.armorSlot()!=null) {
+        } else if (input.armorSlot() != null && finishes.any { it.finish == Finish.LIGHTENED }) {
+            val strength = finishes.first { it.finish == Finish.LIGHTENED }.strength
             val slot=when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
             builder.add(Attributes.MOVEMENT_SPEED,AttributeModifier(TemperAndTang.id("finish_movement_"+slot.name.lowercase(Locale.ROOT)),TemperAndTang.config.lightenedArmorSpeed.get()*strength,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),slot)
         }

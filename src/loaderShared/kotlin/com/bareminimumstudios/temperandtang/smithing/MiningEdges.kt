@@ -28,6 +28,7 @@ enum class MiningEdge(val key: String, val gem: String, val tools: Int, val grad
         if (!tool.isMiningTool() || !GearSupport.supported(tool) || Craftsmanship.grade(tool) == null ||
             ThermalState.pending(tool)) return "forged_tool"
         if (conflict(tool)) return "conflict"
+        if (FinishProfile.read(Craftsmanship.root(tool)).any { it.finish.slot == FinishSlot.GEOMETRY }) return "occupied"
         val previous = read(tool)
         if (previous != null && (previous == DELICATE || this == DELICATE || previous.yieldLevel + 1 != yieldLevel))
             return "occupied"

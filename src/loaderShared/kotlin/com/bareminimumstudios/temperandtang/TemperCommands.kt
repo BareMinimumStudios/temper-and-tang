@@ -8,6 +8,8 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.CraftRules
 import com.bareminimumstudios.temperandtang.smithing.Finish
+import com.bareminimumstudios.temperandtang.smithing.FinishProfile
+import com.bareminimumstudios.temperandtang.smithing.Craftsmanship
 import com.bareminimumstudios.temperandtang.smithing.FinishRules
 import com.bareminimumstudios.temperandtang.smithing.Specialty
 import com.bareminimumstudios.temperandtang.smithing.SmithingProgress
@@ -99,6 +101,23 @@ object TemperCommands {
         }
         check(original.get(DataComponents.CUSTOM_DATA)?.copyTag()?.contains("temperandtang") == false) { "Preview changed original" }
         check(original.damageValue == 10)
+        val steps = listOf(Finish.KEEN to .6, Finish.TEMPERED to .8, Finish.WEIGHTED to 1.0)
+        fun fitted(order: List<Pair<Finish, Double>>) = order.fold(original) { stack, (finish, score) ->
+            WeaponFinishes.preview(stack, finish, score).also { check(!it.isEmpty) }
+        }
+        val full = fitted(steps)
+        val reversed = fitted(steps.reversed())
+        val profile = FinishProfile.read(Craftsmanship.root(full))
+        check(profile.size == 3 && profile == FinishProfile.read(Craftsmanship.root(reversed)))
+        check(full.maxDamage == reversed.maxDamage && full.get(DataComponents.ATTRIBUTE_MODIFIERS) == reversed.get(DataComponents.ATTRIBUTE_MODIFIERS))
+        check(full.damageValue == 10 && full.enchantments == original.enchantments)
+        check(WeaponFinishes.preview(full, Finish.LIGHTENED).isEmpty == !TemperAndTang.config.allowRefinishing.get())
+        val legacy = Craftsmanship.root(full).copy().also { it.remove("finishes") }
+        check(FinishProfile.read(legacy).single().finish == Finish.WEIGHTED)
+        val context = source.server.registryAccess().createSerializationContext(JsonOps.INSTANCE)
+        val encoded = ItemStack.CODEC.encodeStart(context, full).getOrThrow()
+        check(FinishProfile.read(Craftsmanship.root(ItemStack.CODEC.parse(context, encoded).getOrThrow())) == profile)
+        TemperAndTang.logger.info("FINISH_SLOTS_PASSED: legacy, order, precision, conflicts and persistence")
         for (metal in listOf("tin", "bronze")) {
             check(ItemStack(TemperContent.item(metal + "_ingot")).`is`(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/" + metal)))) { "Missing common material tag" }
         }
