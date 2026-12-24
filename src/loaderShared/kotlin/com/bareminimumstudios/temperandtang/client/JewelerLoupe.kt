@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.pockyl.diegesis.api.client.StationView
-import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import org.joml.Vector4f
 import kotlin.math.exp
@@ -71,8 +70,8 @@ internal class JewelerLoupe {
 
     fun caption(stone: String, cut: Lapidary.Cut?): Component {
         val name = Component.translatable("temperandtang.gem.$stone")
-        val title = Component.translatable("temperandtang.jewel.loupe", name).withStyle(ChatFormatting.GOLD)
-        if (cut?.done == true) title.append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
+        val title = Component.translatable("temperandtang.jewel.loupe", name).tint(WorkshopText.STAGE)
+        if (cut?.done == true) title.append(Component.literal("  ${cut.grade}/5").tint(WorkshopText.QUANTITY))
         // A quarter turn brings the next indexed facet into the light.
         val face = (yaw / 90f).roundToInt().mod(4)
         val detail = when {
@@ -86,9 +85,9 @@ internal class JewelerLoupe {
             face == cut.cloudyFace -> phrase("loupe.cloud")
             else -> phrase("loupe.find", face + 1, cut.target + 1)
         }
-        title.append("\n").append(Component.literal(detail).withStyle(
-            if (cut != null && !cut.done && face == cut.target) ChatFormatting.GREEN else ChatFormatting.AQUA))
-        return title.append("\n").append(Component.translatable("temperandtang.jewel.rotate").withStyle(ChatFormatting.WHITE))
+        title.append("\n").append(Component.literal(detail).tint(
+            if (cut != null && !cut.done && face == cut.target) WorkshopText.BENEFIT else WorkshopText.QUANTITY))
+        return title.append("\n").append(Component.translatable("temperandtang.jewel.rotate").tint(WorkshopText.TEXT))
     }
 
     fun advance(delta: Double) {

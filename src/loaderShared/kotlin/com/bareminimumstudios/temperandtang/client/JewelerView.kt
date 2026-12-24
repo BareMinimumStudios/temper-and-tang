@@ -5,7 +5,6 @@ import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.pockyl.diegesis.api.client.StationBehavior
 import com.pockyl.diegesis.api.client.StationView
-import net.minecraft.ChatFormatting
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.roundToInt
 import net.minecraft.client.Minecraft
@@ -237,47 +236,47 @@ internal class JewelerView : StationBehavior {
                 else->"precise"
             }
             val primary = if (contact) "track" else "cut"
-            Component.translatable("temperandtang.jewel.$stage").withStyle(ChatFormatting.GOLD)
-                .append("  ").append(Component.translatable("temperandtang.jewel.$primary").withStyle(ChatFormatting.WHITE))
-                .append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
+            Component.translatable("temperandtang.jewel.$stage").tint(WorkshopText.STAGE)
+                .append("  ").append(Component.translatable("temperandtang.jewel.$primary").tint(WorkshopText.TEXT))
+                .append(Component.literal("  ${cut.grade}/5").tint(WorkshopText.QUANTITY))
                 .apply {
-                    if (!contact) append(Component.literal("  ${angle().roundToInt()}°").withStyle(ChatFormatting.GRAY))
+                    if (!contact) append(Component.literal("  ${angle().roundToInt()}°").tint(WorkshopText.MUTED))
                 }
                 .apply {
                     if (cut.correcting) {
-                        append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).withStyle(ChatFormatting.YELLOW))
+                        append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).tint(WorkshopText.EMBER))
                     } else if (!contact && cut.step == 0) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)
-                            .withStyle(ChatFormatting.GRAY))
+                            .tint(WorkshopText.MUTED))
                     } else if (!contact && cut.step > 0 && score >= 0) {
-                        val color = if (score >= stone.clean && kotlin.math.abs(diff) <= margin) ChatFormatting.GREEN else ChatFormatting.YELLOW
-                        append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).withStyle(color))
+                        val color = if (score >= stone.clean && kotlin.math.abs(diff) <= margin) WorkshopText.BENEFIT else WorkshopText.EMBER
+                        append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).tint(color))
                     }
                 }
-        } else if (busy) Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.GOLD)
+        } else if (busy) Component.translatable("temperandtang.jewel.$hint").tint(WorkshopText.STAGE)
         else Component.translatable("temperandtang.jewel.level", state.getControl("cutting").toInt(),
             state.getControl("setting").toInt(), Component.translatable("temperandtang.jewel.$kind",
-                Component.translatable("temperandtang.jewel.$style"))).withStyle(ChatFormatting.GOLD)
-            .append("\n").append(Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.WHITE))
+                Component.translatable("temperandtang.jewel.$style"))).tint(WorkshopText.STAGE)
+            .append("\n").append(Component.translatable("temperandtang.jewel.$hint").tint(WorkshopText.TEXT))
         if (!busy && !ready && cut != null && cut.done && metal != null) {
             val message = when {
                 style != "masterwork" -> Component.translatable("temperandtang.jewel.decorative")
                 cut.grade < 4 -> Component.translatable("temperandtang.jewel.low_cut")
                 else -> Component.translatable("temperandtang.book.gem." + cut.stone)
             }
-            caption.append("\n").append(message.withStyle(ChatFormatting.AQUA))
+            caption.append("\n").append(message.tint(WorkshopText.QUANTITY))
         }
         if (!busy && !ready && cut!=null && metal==null && cut.done) {
             val score=cut.grade
-            caption.append("\n").append(Component.translatable("temperandtang.jewel.quality").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal(" $score/5").withStyle(if (score == 5) ChatFormatting.AQUA else ChatFormatting.YELLOW))
+            caption.append("\n").append(Component.translatable("temperandtang.jewel.quality").tint(WorkshopText.MUTED))
+                .append(Component.literal(" $score/5").tint(if (score == 5) WorkshopText.QUANTITY else WorkshopText.EMBER))
             if (cut.step > 0) {
                 val detail = when {
                     cut.repaired && cut.flaws == 0 -> "polished"
                     cut.repaired -> "flaw"
                     else -> "accuracy"
                 }
-                caption.append(Component.translatable("temperandtang.jewel.$detail", cut.perfect).withStyle(ChatFormatting.GRAY))
+                caption.append(Component.translatable("temperandtang.jewel.$detail", cut.perfect).tint(WorkshopText.MUTED))
             }
         }
         if (previous != caption) {

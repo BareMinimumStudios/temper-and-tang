@@ -6,6 +6,10 @@ import com.pockyl.diegesis.api.scene.CaptionOptions
 import com.pockyl.diegesis.impl.client.focus.FocusController
 import com.pockyl.diegesis.impl.client.focus.FocusScreen
 import net.minecraft.client.Minecraft
+import com.bareminimumstudios.temperandtang.client.PatternPicker
+import com.bareminimumstudios.temperandtang.client.WorkshopText
+import com.bareminimumstudios.temperandtang.client.WorkshopGuidance
+import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.WorkshopGraphics
 import com.bareminimumstudios.temperandtang.platform.workshopText
 import org.spongepowered.asm.mixin.Mixin
@@ -19,19 +23,27 @@ abstract class WorkshopCaptionMixin {
         if(station==null || station.type().id().namespace!="temperandtang") {original.call(graphics);return}
         val text=station.caption()?:return
         val look=station.scene()?.definition()?.captions()?:return
-        val mc=Minecraft.getInstance();val font=mc.font
-        // Progress text changes on each strike; restarting the library fade makes it flash.
-        // These persistent instructions remain opaque until their caption expires.
-        val alpha=255
-        if(alpha<8)return
-        val lines=font.split(text,(mc.window.guiScaledWidth-28).coerceAtLeast(80))
-        var y=if(look.edge()==CaptionOptions.Edge.TOP) 8 else mc.window.guiScaledHeight-8-lines.size*(font.lineHeight+2)
-        for(line in lines) {
-            val width=font.width(line);val x=(mc.window.guiScaledWidth-width)/2
-            val background=(look.background() ushr 24)*alpha/255
-            if(background>0)graphics.fill(x-5,y-2,x+width+5,y+font.lineHeight+2,(background shl 24) or (look.background() and 0xFFFFFF))
-            graphics.workshopText(font,line,x,y,(((look.color() ushr 24)*alpha/255) shl 24) or (look.color() and 0xFFFFFF),true)
-            y+=font.lineHeight+2
+        val mc = Minecraft.getInstance()
+        val font = mc.font
+        val width = mc.window.guiScaledWidth
+        val height = mc.window.guiScaledHeight
+        val lines = font.split(text, (width - 26).coerceAtLeast(80))
+        val leading = font.lineHeight + 4
+        var y = if (look.edge() == CaptionOptions.Edge.TOP) 9 else height - 6 - lines.size * leading
+        for (line in lines) {
+            val span = font.width(line)
+            val x = (width - span) / 2
+            graphics.fill(x - 5, y - 2, x + span + 5, y + font.lineHeight + 1, WorkshopText.LEATHER)
+            graphics.workshopText(font, line, x, y, WorkshopText.TEXT or -0x1000000, true)
+            y += leading
+        }
+        if (PatternPicker.active != null || station.type().id().path == "lapidary_bench") return
+        val key = if (WorkshopGuidance.showingHelp()) "short.hide" else "short.help"
+        val controls = Component.translatable("temperandtang.$key")
+        val span = font.width(controls)
+        if (span + 14 < width / 2 - 92) {
+            graphics.fill(4, height - 17, span + 12, height - 4, WorkshopText.LEATHER)
+            graphics.workshopText(font, controls, 8, height - 14, WorkshopText.STAGE)
         }
     }
 }

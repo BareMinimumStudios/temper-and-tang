@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.platform
 
+import org.joml.Matrix3x2f
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
 import net.minecraft.util.FormattedCharSequence
@@ -18,4 +19,19 @@ internal fun WorkshopGraphics.workshopText(font: Font, text: FormattedCharSequen
 }
 internal fun WorkshopGraphics.workshopItem(stack: ItemStack, x: Int, y: Int) {
     item(stack, x, y)
+}
+
+/** Project a hinged page into GUI coordinates. Transform its text, slots and item sprites together. */
+internal inline fun WorkshopGraphics.bookLeaf(x: Int, y: Float, width: Float, rise: Float,
+                                              turning: Boolean, draw: () -> Unit) {
+    val matrix = pose()
+    matrix.pushMatrix()
+    try {
+        matrix.translate(x.toFloat(), y)
+        matrix.mul(Matrix3x2f(width, rise, 0f, 1f, 0f, 0f))
+        matrix.translate(-109f, 0f)
+        draw()
+    } finally {
+        matrix.popMatrix()
+    }
 }

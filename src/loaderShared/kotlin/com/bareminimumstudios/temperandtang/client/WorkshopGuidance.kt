@@ -20,6 +20,7 @@ import java.util.WeakHashMap
 /** Keep normal play to stage, next action and ingredients. Extra help is deliberately opt-in. */
 object WorkshopGuidance {
     private val expanded=WeakHashMap<StationView,Boolean>()
+    fun showingHelp() = expanded.any { it.key.isFocused && it.value }
     fun aim(view: StationView, keyCode: Int): Boolean {
         if (!view.isFocused || view.state().data().intOrZero("hammer_face") == 0) return false
         val action = when (keyCode) {
@@ -79,12 +80,9 @@ object WorkshopGuidance {
         val stage=when(action){"heat"->1;"strike"->2;"quench"->3;else->4}
         val help=expanded[view]==true
         val verb = if (action == "heat") process else action
-        val label = WorkshopText.style(Component.translatable("temperandtang.guide." + verb), WorkshopText.STAGE, true)
-        val title = WorkshopText.style(name, WorkshopText.TEXT, true)
-        val hint = WorkshopText.style(Component.translatable(if (help) "temperandtang.short.hide" else "temperandtang.short.help"), WorkshopText.STAGE)
-        val header = if (batch)
-            Component.translatable("temperandtang.short.batch", label, title, hint)
-        else Component.translatable("temperandtang.short.header", label, WorkshopText.number(stage), title, hint)
+        val label = Component.translatable("temperandtang.guide." + verb)
+        val header = if (batch) Component.translatable("temperandtang.short.batch", label, name)
+            else Component.translatable("temperandtang.short.header", label, stage, name)
         val paid=action=="finish" && !state.getItem(FinishingStation.FINISHED).isEmpty
         val waiting=action=="finish" && !paid && !state.getOutput("result").isEmpty
         val required=if(action=="finish")TemperAndTang.config.requiredStrikes.get() else if(action=="strike")state.getControl("required").toInt() else 0
@@ -121,7 +119,7 @@ object WorkshopGuidance {
             else->Component.translatable("temperandtang.short."+status)
         }
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
-        val text = Component.empty().append(WorkshopText.style(header, WorkshopText.MUTED))
+        val text = Component.empty().append(WorkshopText.style(header, WorkshopText.STAGE))
         val face = data.intOrZero("hammer_face")
         if (!working || face == 0 || state.getControl("progress") > 0f) {
             text.append(Component.literal("\n")).append(WorkshopText.style(message, color))
@@ -130,7 +128,7 @@ object WorkshopGuidance {
         if (working && face != 0) {
             val aimed = face == data.intOrZero("hammer_aim")
             val side = if (face < 0) "left" else "right"
-            val prompt = Component.translatable("temperandtang.face." + side + if (aimed) "_ready" else "")
+            val prompt = Component.translatable("temperandtang.face." + side + if (aimed) "_ready" else "", key("SPACE"))
             text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
                 if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
         }

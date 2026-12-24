@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.world.item.ItemStack
-import net.minecraft.ChatFormatting
 
 object ThermalTooltips {
     fun append(stack:ItemStack,lines:MutableList<Component>,details:Boolean=workshopShiftDown()) {
@@ -25,13 +24,13 @@ object ThermalTooltips {
             val seconds=((ThermalState.data(stack).longOrZero("hot_until")-level.gameTime+19)/20).coerceAtLeast(0)
             lines.add(WorkshopText.style(Component.translatable("temperandtang.short.hot_item",WorkshopText.number(seconds)),WorkshopText.STAGE))
         }
-        if(ThermalState.blank(stack))lines.add(Component.translatable("temperandtang.short.unquenched").withStyle(ChatFormatting.GRAY))
+        if(ThermalState.blank(stack))lines.add(Component.translatable("temperandtang.short.unquenched").tint(WorkshopText.MUTED))
         if(ThermalState.blank(stack) && !details){lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED));return}
         val shown=if(ThermalState.blank(stack))decodeStack(level.registryAccess(),ThermalState.data(stack).compoundOrEmpty("weapon"))else stack
         val grade=Craftsmanship.grade(shown)
         if(grade!=null) {
             lines.add(WorkshopText.craftsmanship(grade))
-        }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").withStyle(ChatFormatting.DARK_GRAY))
+        }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").tint(WorkshopText.MUTED))
         val mark = Craftsmanship.root(shown)
         for (entry in FinishProfile.read(mark)) {
             val name = WorkshopText.style(Component.translatable("temperandtang.finish_name." + entry.finish.key).append(FinishStep(entry.finish, entry.rank).numeral), WorkshopText.QUANTITY)
@@ -81,14 +80,14 @@ object ThermalTooltips {
         if(details && GearSupport.ranged(shown) && (grade!=null || Craftsmanship.root(shown).contains("finish")))lines.add(WorkshopDescriptions.ranged(shown))
         if(details && grade!=null) {
             val craft=Craftsmanship.data(shown)
-            lines.add(Component.translatable("temperandtang.craft.item_accuracy",craft.intOrZero("accuracy")/10).withStyle(ChatFormatting.GRAY))
-            lines.add(Component.translatable("temperandtang.craft.maker",craft.stringOrEmpty("maker"),craft.intOrZero(if (craft.contains("original_mastery")) "original_mastery" else "mastery")).withStyle(ChatFormatting.GRAY))
+            lines.add(Component.translatable("temperandtang.craft.item_accuracy",craft.intOrZero("accuracy")/10).tint(WorkshopText.MUTED))
+            lines.add(Component.translatable("temperandtang.craft.maker",craft.stringOrEmpty("maker"),craft.intOrZero(if (craft.contains("original_mastery")) "original_mastery" else "mastery")).tint(WorkshopText.MUTED))
             val reforger = craft.stringOrEmpty("reforged_by")
-            if (reforger.isNotBlank()) lines.add(Component.translatable("temperandtang.craft.reforged_by", reforger).withStyle(ChatFormatting.GRAY))
+            if (reforger.isNotBlank()) lines.add(Component.translatable("temperandtang.craft.reforged_by", reforger).tint(WorkshopText.MUTED))
         }
         if(Blueprints.filled(stack)) {
-            lines.add(Component.translatable("temperandtang.short.reusable").withStyle(ChatFormatting.GRAY))
-            if(details)lines.add(Component.literal(Blueprints.pattern(stack)).withStyle(ChatFormatting.DARK_GRAY))
+            lines.add(Component.translatable("temperandtang.short.reusable").tint(WorkshopText.MUTED))
+            if(details)lines.add(Component.literal(Blueprints.pattern(stack)).tint(WorkshopText.MUTED))
         }
         if(!details && (grade!=null || material!=ForgeMaterial.NEUTRAL || trait!=ForgeTrait.NONE))lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED))
     }
