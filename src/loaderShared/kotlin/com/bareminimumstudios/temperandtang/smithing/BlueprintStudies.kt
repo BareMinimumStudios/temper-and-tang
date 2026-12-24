@@ -153,6 +153,20 @@ object BlueprintStudies {
     private fun netherite(gear: ItemStack) = !gear.isEmpty &&
         (CraftMaterials.recorded(gear) == ForgeMaterial.NETHERITE || CraftMaterials.identify(gear) == ForgeMaterial.NETHERITE)
 
+    /** Recheck imported finishes when the smithing table changes the base material. */
+    fun missingUpgrade(player: Player, base: ItemStack, output: ItemStack): String? {
+        if (!TemperAndTang.config.enabled.get() || output.isEmpty || base.isEmpty || base.item == output.item ||
+            !output.has(DataComponents.CUSTOM_DATA) || !netherite(output) || netherite(base)) return null
+        val server = player.workshopServer() ?: return null
+        val finishes = FinishProfile.read(Craftsmanship.root(output))
+        if (finishes.isEmpty()) return null
+        val journal = SmithingProgress.get(server).journal
+        return catalog(server).firstOrNull { study ->
+            study.netheriteOnly && !journal.knows(player.uuid, study.id) &&
+                finishes.any { study.covers(FinishStep(it.finish, it.rank), true) }
+        }?.id
+    }
+
     fun missing(player: Player, edge: MiningEdge?, step: FinishStep?, gear: ItemStack): String? {
         if (step == null && edge == null) return null
         val server = player.workshopServer() ?: return null

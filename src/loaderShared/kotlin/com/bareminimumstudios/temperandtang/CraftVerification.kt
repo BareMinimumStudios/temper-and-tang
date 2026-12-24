@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 
+import com.bareminimumstudios.temperandtang.compat.viewer.WorkshopDisplays
 import com.bareminimumstudios.temperandtang.platform.createPailFixtureCow
 import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
 import com.bareminimumstudios.temperandtang.platform.repairableWith
@@ -625,6 +626,11 @@ object CraftVerification {
         TemperContent.populate(CreativeModeTabs.INGREDIENTS) { creative.add(it) }
         val sheets = creative.filter { it.item == TemperContent.item("smithing_blueprint") }
         val ids = sheets.map(BlueprintStudies::id)
+        val pages = WorkshopDisplays.studyPages()
+        check(pages.map { it.id }.toSet().size == pages.size && pages.size == 17)
+        check(ids.all { id -> pages.any { BlueprintStudies.id(it.output) == id } &&
+            pages.any { page -> page.catalysts.any { BlueprintStudies.id(it) == id } } })
+        TemperAndTang.logger.info("STUDY_VIEWERS_PASSED: {} discovery and rank examples", pages.size)
         check(ids.size == 5 && "" !in ids && ids.distinct() == ids)
         check(sheets.all { it.count == 1 })
         TemperAndTang.logger.info("BLUEPRINT_CREATIVE_PASSED: {} distinct techniques", ids.size)

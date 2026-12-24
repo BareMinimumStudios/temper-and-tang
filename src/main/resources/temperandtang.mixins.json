@@ -5,6 +5,9 @@
   "mixins": [
     "RecipeManagerMixin",
     "SmithingUpgradeMixin",
+    "WorkshopSmithAccess",
+    "SmithingStudyMixin",
+    "SmithingPickupMixin",
     "SmithingIngredientsAccess",
     "PlayerListSaveAccess",
     "CrossbowQualityMixin",

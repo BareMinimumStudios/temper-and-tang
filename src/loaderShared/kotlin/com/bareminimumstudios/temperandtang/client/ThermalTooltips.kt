@@ -93,7 +93,11 @@ object ThermalTooltips {
             val hint = Component.translatableWithFallback("$key.tip", "")
             if (hint.string.isNotEmpty()) lines.add(hint.tint(WorkshopText.BENEFIT))
             lines.add(Component.translatable("temperandtang.study.use").tint(WorkshopText.MUTED))
-            if (details) lines.add(Component.literal(study).tint(WorkshopText.MUTED))
+            if (details) {
+                val source = Component.translatableWithFallback("$key.source", "")
+                if (source.string.isNotEmpty()) lines.add(Component.translatable("temperandtang.study.found", source).tint(WorkshopText.MUTED))
+            }
+            if (details && !study.startsWith("temperandtang:")) lines.add(Component.literal(study).tint(WorkshopText.MUTED))
         } else if(Blueprints.filled(stack)) {
             lines.add(Component.translatable("temperandtang.short.reusable").tint(WorkshopText.MUTED))
             if(details)lines.add(Component.literal(Blueprints.pattern(stack)).tint(WorkshopText.MUTED))

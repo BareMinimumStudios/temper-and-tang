@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.compat.viewer
 
+import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.bareminimumstudios.temperandtang.content.Lapidary
 
 import com.bareminimumstudios.temperandtang.platform.workshopBase
@@ -21,6 +22,7 @@ import com.bareminimumstudios.temperandtang.smithing.*
 import java.util.Locale
 import net.minecraft.core.registries.BuiltInRegistries
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import net.minecraft.network.chat.Component
 import net.minecraft.world.item.*
 import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
@@ -34,11 +36,76 @@ data class WorkshopDisplay(val id:ResourceLocation,val category:WorkshopCategory
 }
 /** Shared, read-only projection of the synchronized server recipe graph; viewers never mint outputs or transfer items. */
 object WorkshopDisplays {
+    // Static viewer pages document the defaults. The handbook shows the current server's locks.
+    internal fun studyPages(): List<WorkshopDisplay> = buildList {
+        val hammer = ItemStack(TemperContent.item("smithing_hammer"))
+        fun page(name: String, gear: ItemStack, supply: ItemStack, result: ItemStack,
+                 studies: List<String>, note: String, detail: String) {
+            if (result.isEmpty) return
+            add(WorkshopDisplay(TemperAndTang.id("viewer/technique/$name"), WorkshopCategory.FINISHING,
+                listOf(listOf(gear), listOf(supply)), result, listOf(hammer) + studies.map(BlueprintStudies::sheet),
+                note, detail))
+        }
+        fun sample(item: Item) = Craftsmanship.apply(ItemStack(item),
+            CraftRoll(CraftGrade.SUPERIOR, 1.0, 1.0, .5, 10), "", "viewer")
+        for (id in TemplateLoot.techniques) {
+            val path = id.substringAfter(':')
+            val key = "blueprint.temperandtang.$path"
+            val source = Component.translatable("$key.source")
+            add(WorkshopDisplay(TemperAndTang.id("viewer/discovery/$path"), WorkshopCategory.BLUEPRINTS,
+                emptyList(), BlueprintStudies.sheet(id), listOf(ItemStack(Items.CHEST)),
+                Component.translatable("temperandtang.study.found", source).string,
+                Component.translatable("$key.tip").string + ". Check G for server rules."))
+        }
+        var pick = sample(Items.IRON_PICKAXE)
+        for (edge in MiningEdge.entries) {
+            val base = if (edge == MiningEdge.DELICATE) sample(Items.IRON_PICKAXE) else pick
+            val stone = Lapidary.Cut(edge.gem, 0, step = 4, misses = 5 - edge.grade,
+                perfect = if (edge.grade == 5) 4 else 0).stack()
+            val result = edge.apply(base, stone, edge.tools, 1.0)
+            val study = if (edge == MiningEdge.DELICATE) "delicate_extraction" else "precision_cutting"
+            page(edge.key, base, stone, result, listOf("temperandtang:$study"),
+                "${BlueprintStudies.title("temperandtang:$study").string} / Tools ${edge.tools}",
+                "Cut ${edge.grade}/5 or better. Aim for ${edge.accuracy}%. Study once.")
+            if (edge != MiningEdge.DELICATE) pick = result
+        }
+        for (finish in listOf(Finish.TEMPERED, Finish.PLATED, Finish.KEEN, Finish.OPTIMIZED)) {
+            val normal = when (finish) {
+                Finish.TEMPERED -> "temperandtang:advanced_tempering"
+                Finish.PLATED -> "temperandtang:reinforced_plate"
+                else -> null
+            }
+            for (nether in listOf(false, true)) {
+                if (!nether && normal == null) continue
+                val item = when (finish) {
+                    Finish.PLATED -> if (nether) Items.NETHERITE_CHESTPLATE else Items.IRON_CHESTPLATE
+                    Finish.OPTIMIZED -> Items.NETHERITE_PICKAXE
+                    else -> if (nether) Items.NETHERITE_SWORD else Items.IRON_SWORD
+                }
+                var base = sample(item)
+                for (rank in 1..finish.ranks) {
+                    val result = WeaponFinishes.preview(base, finish, 1.0, rank)
+                    if (rank == finish.ranks || !nether && rank == finish.ranks - 1) {
+                        val step = FinishStep(finish, rank)
+                        val required = listOfNotNull(normal, "temperandtang:nether_forging".takeIf { nether })
+                        val suffix = if (nether) "_netherite" else ""
+                        page("${finish.key}_$rank$suffix", base, WeaponFinishes.supply(finish), result, required,
+                            "${finish.key.replaceFirstChar { it.uppercaseChar() }}${step.numeral} / Lv. ${step.level} / ${step.accuracy}%",
+                            "Study " + required.joinToString(" and ") { BlueprintStudies.title(it).string } + ".")
+                    }
+                    base = result
+                }
+            }
+        }
+    }
+
     fun collect(level:Level):List<WorkshopDisplay> {
-        val recipes = level.viewerRecipes() ?: return emptyList()
+        val studies = studyPages()
+        val recipes = level.viewerRecipes() ?: return studies
         val out=mutableListOf<WorkshopDisplay>();val registry=level.registryAccess()
         fun id(kind:String,source:ResourceLocation)=TemperAndTang.id("viewer/$kind/"+source.namespace+"/"+source.path)
         fun list(item:Item,count:Int=1)=listOf(ItemStack(item,count))
+        out.addAll(studies)
         for(holder in recipes.recipesOfType(RecipeType.SMELTING)) {
             val recipe=holder.value();val inputs=recipe.workshopIngredient().variants().filter(HearthProcesses::refinable)
             if(inputs.isEmpty() || !WorkshopPlans.stock(recipe.workshopResult(registry)))continue
@@ -52,7 +119,9 @@ object WorkshopDisplays {
             val result=plan.recipe.workshopResult(registry).copy()
             val steel=plan.id.path.startsWith("steel_core/")
             val shown=if(steel)WorkshopVariants.steel(result)else result
-            out+=WorkshopDisplay(id("blueprint",plan.id),WorkshopCategory.BLUEPRINTS,listOf(list(TemperContent.item("blank_blueprint"))),Blueprints.make(plan.id.toString(),shown.hoverName),emptyList(),"Choose pattern; press B to scribe.","Smithing mastery "+TemperAndTang.config.blueprintMastery.get()+" required. Reusable.")
+            // Ordinary layouts can be shared on paper but never need a separate discovery recipe.
+            if (plan.requiresBlueprint || plan.id == TemperAndTang.id("bronze_sword"))
+                out+=WorkshopDisplay(id("blueprint",plan.id),WorkshopCategory.BLUEPRINTS,listOf(list(TemperContent.item("blank_blueprint"))),Blueprints.make(plan.id.toString(),shown.hoverName),emptyList(),"Select a pattern and press B.","Smithing mastery "+TemperAndTang.config.blueprintMastery.get()+" required. Reusable.")
             val inputs=(plan.recipe as ShapingRecipe).workshopIngredients().map {it?.variants().orEmpty().flatMap {item->WorkshopVariants.alternatives(item.copy())}}.toMutableList()
             val base=plan.recipe as ShapingRecipe
             val grid=MutableList<List<ItemStack>>(9){emptyList()};val offset=(3-base.width)/2

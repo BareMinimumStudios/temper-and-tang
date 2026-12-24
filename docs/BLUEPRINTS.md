@@ -27,7 +27,7 @@ Each rank still takes a separate pass at the finishing anvil. Miss the accuracy 
 
 Quartz, amethyst and lapis compete for the same slot. Choose one path per tool. Mix a clay ball with coal or charcoal for tempering compound. Mix flint with sand for honing compound. The other fittings use a balance weight (two iron nuggets), a lightweight grip (leather and string) or plain leather for cushioned boots.
 
-On netherite, the last rank of tempering or plating needs **both** the regular technique and Nether Forging. Nether Forging only applies when you work those final ranks directly on netherite. Existing improvements carry through the smithing table. The Nether Alloy Forge and the upgrade templates still work without a study.
+On netherite, the last rank of tempering or plating needs **both** the regular technique and Nether Forging. If the diamond gear already has one of these final ranks, study Nether Forging before upgrading it. The smithing table keeps all three inputs until you qualify. Alloying and ordinary upgrades still work without a study.
 
 ## Worlds without structures
 

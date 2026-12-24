@@ -33,6 +33,7 @@ import kotlin.math.roundToInt
 import com.bareminimumstudios.temperandtang.smithing.*
 import kotlin.math.abs
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.world.inventory.SmithingMenu
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
@@ -76,6 +77,35 @@ object ProgressionVerification {
             }
             val rebuilt = GearStats.rebuild(gear)
             check(rebuilt.maxDamage == gear.maxDamage && rebuilt.workshopModifiers() == gear.workshopModifiers())
+        }
+    }
+
+    private fun verifySmithingStudy(source: CommandSourceStack, sword: ItemStack) {
+        val smith = CraftVerification.Fixture(source, "finishing_anvil").player
+        val menu = SmithingMenu(1, smith.inventory)
+        val output = menu.getSlot(menu.resultSlot)
+        menu.getSlot(0).set(ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))
+        menu.getSlot(1).set(sword.copy())
+        menu.getSlot(2).set(ItemStack(Items.NETHERITE_INGOT))
+        menu.createResult()
+        check(output.item.item == Items.NETHERITE_SWORD) { "Ordinary upgrade blocked" }
+        var ranked = sword.copy()
+        for (rank in 1..Finish.KEEN.ranks) ranked = WeaponFinishes.preview(ranked, Finish.KEEN, 1.0, rank)
+        check(!ranked.isEmpty)
+        menu.getSlot(1).set(ranked)
+        val expected = BlueprintStudies.catalog(source.server).filter { it.netheriteOnly && Finish.KEEN.key in it.finishes }
+        try {
+            for (study in expected) {
+                menu.createResult()
+                check(!output.hasItem() && (0..2).all { menu.getSlot(it).item.count == 1 })
+                check(BlueprintStudies.study(smith, BlueprintStudies.sheet(study.id)))
+            }
+            menu.createResult()
+            check(output.item.item == Items.NETHERITE_SWORD && output.mayPickup(smith))
+            check(FinishProfile.read(Craftsmanship.root(output.item)) == FinishProfile.read(Craftsmanship.root(ranked)))
+            TemperAndTang.logger.info("BLUEPRINT_UPGRADE_PASSED: ordinary upgrade, locked inputs, study and retained ranks")
+        } finally {
+            SmithingProgress.get(source.server).forgetFixture(smith.uuid)
         }
     }
 
@@ -255,6 +285,7 @@ object ProgressionVerification {
             check(Craftsmanship.root(result).intOrZero("origin_durability")==output.item.defaultInstance.maxDamage)
             check(DiamondCut.recorded(Craftsmanship.root(result)) == null)
             if (output.item == Items.NETHERITE_SWORD) {
+                verifySmithingStudy(source, marked)
                 val diamond = checkNotNull(finishedSword)
                 val swordInput = SmithingRecipeInput(netheriteTemplate, diamond, ItemStack(Items.NETHERITE_INGOT))
                 check(recipe.matches(swordInput, level))
