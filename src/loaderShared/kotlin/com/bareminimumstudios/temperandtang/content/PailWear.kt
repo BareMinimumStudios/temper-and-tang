@@ -31,9 +31,10 @@ internal object PailWear {
         return stack
     }
 
+    fun remaining(stack: ItemStack) = USES - wear(stack)
     fun visible(stack: ItemStack): Boolean = wear(stack) > 0
-    fun width(stack: ItemStack): Int = Mth.ceil(13f * (USES - wear(stack)) / USES)
-    fun color(stack: ItemStack): Int = Mth.hsvToRgb((USES - wear(stack)) / (3f * USES), 1f, 1f)
+    fun width(stack: ItemStack): Int = Mth.ceil(13f * remaining(stack) / USES)
+    fun color(stack: ItemStack): Int = Mth.hsvToRgb(remaining(stack) / (3f * USES), 1f, 1f)
 }
 
 open class PailItem(properties: Properties) : Item(properties) {

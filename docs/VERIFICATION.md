@@ -2,7 +2,11 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
-## Unreleased workshop fixes
+## 0.9.2 workshop checks
+
+Clean builds passed resource, model and JAR verification. All 38 project tests passed on each Minecraft version. Each of the four staged JARs matched the file used by its isolated client and dedicated server.
+
+The four clients displayed forged gear, hot and cold workpieces, supplies, cut stones, jewelry and blueprints. The hot workpiece prompted for tongs until the player equipped them in the offhand. Both 1.21.1 clients also showed a vanilla enchantment alongside the forging details. Separate test builds forced the expanded view to check Shift text without sending keyboard input to the desktop.
 
 Fabric and NeoForge on Minecraft 1.21.1 and 26.3 each passed 35 dedicated-server checks. The hot-metal checks include picking up a dropped hot ingot, removing hot stock and shaped output, and trying to quench without tongs. The bellows check rejects a bystander and verifies a single 12-tick boost under repeated input.
 

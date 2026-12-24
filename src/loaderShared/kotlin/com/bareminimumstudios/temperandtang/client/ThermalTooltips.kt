@@ -1,113 +1,248 @@
 package com.bareminimumstudios.temperandtang.client
 
-import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
-import com.bareminimumstudios.temperandtang.platform.workshopShiftDown
-
-import com.bareminimumstudios.temperandtang.platform.decodeStack
-
-import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
-import com.bareminimumstudios.temperandtang.platform.intOrZero
-import com.bareminimumstudios.temperandtang.platform.longOrZero
-import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
-
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.client.WorkshopText.BENEFIT
+import com.bareminimumstudios.temperandtang.client.WorkshopText.COST
+import com.bareminimumstudios.temperandtang.client.WorkshopText.EMBER
+import com.bareminimumstudios.temperandtang.client.WorkshopText.MUTED
+import com.bareminimumstudios.temperandtang.client.WorkshopText.QUANTITY
+import com.bareminimumstudios.temperandtang.client.WorkshopText.STAGE
+import com.bareminimumstudios.temperandtang.content.*
+import com.bareminimumstudios.temperandtang.platform.*
 import com.bareminimumstudios.temperandtang.smithing.*
 import net.minecraft.client.Minecraft
+import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.world.item.ItemStack
 
+/** Both loaders receive the vanilla tooltip here. Keep our lines together below the item name. */
 object ThermalTooltips {
-    fun append(stack:ItemStack,lines:MutableList<Component>,details:Boolean=workshopShiftDown()) {
-        // Replace only our legacy lore display; leave foreign lore and saved components intact.
-        lines.removeAll {(it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.")==true}
-        val level=Minecraft.getInstance().level?:return
-        val hot = ThermalState.hot(stack,level)
-        val blank = ThermalState.blank(stack)
-        if (hot) {
-            val seconds=((ThermalState.data(stack).longOrZero("hot_until")-level.gameTime+19)/20).coerceAtLeast(0)
-            lines.add(WorkshopText.style(Component.translatable("temperandtang.short.hot_item",WorkshopText.number(seconds)),WorkshopText.STAGE))
+    fun append(stack: ItemStack, lines: MutableList<Component>, details: Boolean = workshopShiftDown()) {
+        if (stack.isEmpty || lines.isEmpty()) return
+        val id = BuiltInRegistries.ITEM.getKey(stack.item)
+        val own = id.namespace == TemperAndTang.MOD_ID
+        val marked = stack.has(DataComponents.CUSTOM_DATA)
+        if (!own && !marked && !details) return
+
+        val tip = Tip(details)
+        if (own) tip.item(stack, id.path)
+        if (marked || details) tip.equipment(stack)
+        if (tip.rows.isEmpty()) return
+
+        // Suppress only the translated finish lore we replace. Keep names, attributes and other mods' lore.
+        if (tip.hasFinishes) lines.subList(1, lines.size).removeAll {
+            (it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.") == true
         }
-        if (blank) {
-            val next = if (hot) "unquenched" else "reheat_blank"
-            lines.add(Component.translatable("temperandtang.short.$next").tint(WorkshopText.QUANTITY))
+        lines.addAll(1, tip.rows)
+    }
+
+    private class Tip(val details: Boolean) {
+        val rows = mutableListOf<Component>()
+        var hasFinishes = false
+        private fun text(key: String, color: Int, vararg args: Any) =
+            Component.translatable("temperandtang.$key", *args).tint(color)
+        private fun line(key: String, color: Int = MUTED, vararg args: Any) {
+            rows.add(text(key, color, *args))
         }
-        if (hot) lines.add(Component.translatable("temperandtang.short.equip_tongs").tint(WorkshopText.MUTED))
-        if(blank && !details){lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED));return}
-        val shown=if(blank)decodeStack(level.registryAccess(),ThermalState.data(stack).compoundOrEmpty("weapon"))else stack
-        val grade=Craftsmanship.grade(shown)
-        if(grade!=null) {
-            lines.add(WorkshopText.craftsmanship(grade))
-        }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").tint(WorkshopText.MUTED))
-        val mark = Craftsmanship.root(shown)
-        for (entry in FinishProfile.read(mark)) {
-            val name = WorkshopText.style(Component.translatable("temperandtang.finish_name." + entry.finish.key).append(FinishStep(entry.finish, entry.rank).numeral), WorkshopText.QUANTITY)
-            val description = if (details) Component.translatable("temperandtang.finish_benefit." + entry.finish.key)
-                else Component.translatable("temperandtang.slot." + entry.finish.slot.key)
-            lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish", name, description), WorkshopText.MUTED))
+        private fun expand() {
+            if (!details) line("short.shift", MUTED, Component.literal("Shift").tint(STAGE))
         }
-        val installed = DiamondCut.recorded(mark)
-        val jeweler = mark.stringOrEmpty("jeweler")
-        if (jeweler.isNotEmpty()) {
-            lines.add(WorkshopText.style(Component.translatable("temperandtang.jewel.maker", jeweler), WorkshopText.MUTED))
-        }
-        val cut = installed ?: DiamondCut.fromStone(shown)
-        if (cut != null) {
-            val tone = when {
-                cut.grade > 3 -> WorkshopText.BENEFIT
-                cut.grade < 3 -> WorkshopText.COST
-                else -> WorkshopText.QUANTITY
+
+        fun item(stack: ItemStack, path: String) {
+            when (val item = stack.item) {
+                is SmithingTongsItem -> {
+                    line("tooltip.tongs", STAGE)
+                    if (TemperAndTang.config.thermalEnabled.get() && TemperAndTang.config.hotMetalHandling.get()) {
+                        if (details) line("tooltip.tongs_wear", MUTED,
+                            Component.literal((TemperAndTang.config.tongsWearTicks.get() / 20.0).toString().removeSuffix(".0")).tint(QUANTITY))
+                        expand()
+                    }
+                }
+                is SmithingHammerItem -> {
+                    line("tooltip.hammer", MUTED, Component.literal("Space").tint(STAGE))
+                    if (details) line("tooltip.hammer_tip")
+                    expand()
+                }
+                is FinishingMaterialItem -> compound(item.finish)
+                else -> when {
+                    path.endsWith("_pail") -> {
+                        line("tooltip.pail", MUTED, WorkshopText.number(PailWear.remaining(stack)))
+                        if (path == "water_pail") line("tooltip.water_pail")
+                        if (path == "wooden_pail") line("tooltip.empty_pail")
+                    }
+                    path == "smithing_flux" -> line("tooltip.flux")
+                    Blueprints.blank(stack) -> line("tooltip.blank")
+                    Blueprints.filled(stack) -> blueprint(stack)
+                    path.startsWith("rough_") || path.startsWith("cut_") -> stone(stack)
+                    path.endsWith("_ring") || path.endsWith("_necklace") -> jewelry(stack, path)
+                }
             }
-            // Loose stones already show their grade in the item name.
-            if (installed != null) lines.add(WorkshopText.style(
-                Component.translatable("temperandtang.cut.grade", cut.grade), tone))
-            if (details || installed == null) {
-                val stat = if (installed == null) "performance" else when (CraftTraits.family(shown)) {
+        }
+
+        private fun compound(finish: Finish) {
+            line("short.treatment_" + finish.key, STAGE)
+            val effect = FinishRules.effect(finish, TemperAndTang.config.balance())
+            for ((key, value) in listOf("damage" to effect.damage, "speed" to effect.speed,
+                "durability" to effect.durability)) {
+                if (value != 0.0) rows.add(WorkshopDescriptions.effects(listOf(key to value)))
+            }
+            if (finish == Finish.LIGHTENED) {
+                val move = TemperAndTang.config.lightenedArmorSpeed.get()
+                line("short.armor_bonus", MUTED, WorkshopDescriptions.effects(listOf("movement" to move)))
+            }
+        }
+
+        private fun blueprint(stack: ItemStack) {
+            val study = BlueprintStudies.id(stack)
+            if (study.isEmpty()) {
+                if (Blueprints.pattern(stack).isNotEmpty()) line("short.reusable", STAGE)
+                return
+            }
+            val key = "blueprint." + study.replace(':','.').replace('/','.')
+            rows.add(BlueprintStudies.title(study).tint(STAGE))
+            line("study.use", BENEFIT)
+            line("tooltip.study_cost")
+            val hint = Component.translatableWithFallback("$key.tip", "")
+            val source = Component.translatableWithFallback("$key.source", "")
+            if (hint.string.isEmpty() && source.string.isEmpty()) return
+            if (details) {
+                if (hint.string.isNotEmpty()) rows.add(hint.tint(QUANTITY))
+                if (source.string.isNotEmpty()) line("study.found", MUTED, source)
+            }
+            expand()
+        }
+
+        private fun stone(stack: ItemStack) {
+            val cut = Lapidary.read(stack) ?: return
+            if (!cut.done) {
+                line("tooltip.return_cut", STAGE)
+                return
+            }
+            val use = when (cut.stone) {
+                "diamond", "amethyst", "quartz", "lapis" -> "tooltip.stone_" + cut.stone
+                else -> "tooltip.cut_use"
+            }
+            line(use, MUTED)
+            if (details) {
+                line("tooltip.setting", MUTED, text("book.gem." + cut.stone, QUANTITY))
+                line("tooltip.setting_rule")
+                DiamondCut.fromStone(stack)?.let { cutStats(it, "performance") }
+            }
+            expand()
+        }
+
+        private fun jewelry(stack: ItemStack, path: String) {
+            val kind = path.substringAfterLast('_')
+            val mark = Craftsmanship.root(stack)
+            val active = jewelryModifiers(stack).any { it.id() == TemperAndTang.id("$kind/gem") }
+            if (!active) line("tooltip.no_bonus")
+            val maker = mark.stringOrEmpty("jeweler")
+            if (maker.isNotBlank()) line("jewel.maker", MUTED, Component.literal(maker).tint(QUANTITY))
+            val level = mark.intOrZero("jewelry_level")
+            if (details && level > 0) line("tooltip.jeweler_level", MUTED, WorkshopText.number(level))
+            if (details && !active) line("tooltip.jewel_rule")
+            if (!active || level > 0) expand()
+        }
+
+        fun equipment(stack: ItemStack) {
+            val level = Minecraft.getInstance().level ?: return
+            val blank = ThermalState.blank(stack)
+            val mark = Craftsmanship.root(stack)
+            val thermal = mark.compoundOrEmpty("thermal")
+            val ticks = thermal.longOrZero("hot_until") - level.gameTime
+            if (ticks > 0) {
+                line("short.hot_item", if (ticks <= 200) COST else EMBER, (ticks + 19) / 20)
+                if (blank) line("short.unquenched", QUANTITY)
+                if (TemperAndTang.config.thermalEnabled.get() && Minecraft.getInstance().player?.let { HotMetalHandling.equipped(it) } != true)
+                    line("short.equip_tongs")
+            } else if (blank) line("tooltip.cold", EMBER)
+            val shown = if (blank) decodeStack(level.registryAccess(), thermal.compoundOrEmpty("weapon")) else stack
+            if (shown.isEmpty) return
+            if (blank) line("tooltip.workpiece", MUTED, shown.hoverName.copy().withStyle { it.withColor(QUANTITY) })
+            val data = if (blank) Craftsmanship.root(shown) else mark
+            val craft = data.compoundOrEmpty("craftsmanship")
+            val grade = CraftGrade.parse(craft.stringOrEmpty("grade"))
+            val material = ForgeMaterial.parse(data.stringOrEmpty("material"))
+            val trait = ForgeTrait.parse(data.stringOrEmpty("trait"))
+            val finishes = FinishProfile.read(data)
+            val edge = if (data.contains("mining_edge")) MiningEdge.read(shown) else null
+            val diamond = DiamondCut.recorded(data)
+            hasFinishes = finishes.isNotEmpty()
+            if (grade == null && material == ForgeMaterial.NEUTRAL && trait == ForgeTrait.NONE &&
+                !hasFinishes && edge == null && diamond == null) {
+                if (details && !blank && rows.isEmpty() && GearSupport.supported(stack)) line("craft.unworked")
+                return
+            }
+            if (!details && blank) {
+                expand()
+                return
+            }
+            if (grade != null) rows.add(WorkshopText.craftsmanship(grade))
+            val metal = if (material != ForgeMaterial.NEUTRAL) text("material.name." + material.key, QUANTITY) else null
+            val quality = if (trait != ForgeTrait.NONE) text("trait." + trait.key, STAGE) else null
+            if (!details && metal != null && quality != null) line("tooltip.pair", MUTED, metal, quality)
+            else {
+                if (metal != null) {
+                    line("short.material", MUTED, metal)
+                    if (details && material != ForgeMaterial.IRON)
+                        rows.add(WorkshopDescriptions.materialEffects(shown, material))
+                }
+                if (quality != null) {
+                    line("short.trait", MUTED, quality)
+                    if (details) rows.add(WorkshopDescriptions.traitEffects(shown, trait))
+                }
+            }
+            for (entry in finishes) {
+                val finish = entry.finish
+                val name = text("finish_name." + finish.key, QUANTITY).append(FinishStep(finish, entry.rank).numeral)
+                if (!details) rows.add(name)
+                else {
+                    line("tooltip.finish", MUTED, name, text("slot." + finish.slot.key, MUTED))
+                    val benefit = if (finish == Finish.LIGHTENED && GearSupport.armor(shown))
+                        "tooltip.armor_lightened" else "finish_benefit." + finish.key
+                    line(benefit)
+                }
+            }
+            if (edge != null) {
+                val label = Component.translatable(edge.translation)
+                if (MiningEdge.active(shown) == null) line("edge.inactive", MUTED, label)
+                else {
+                    rows.add(label.tint(QUANTITY))
+                    if (details) line(if (edge == MiningEdge.DELICATE) "edge.intact" else "edge.yield")
+                }
+            }
+            if (diamond != null) {
+                line("cut.grade", QUANTITY, diamond.grade)
+                if (details) cutStats(diamond, when (CraftTraits.family(shown)) {
                     ForgeFamily.ARMOR -> "armor"
                     ForgeFamily.TOOL -> "mining"
                     else -> "damage"
-                }
-                val sign = if (cut.grade > 3) "+" else ""
-                val performance = (cut.performance * 100).toString().removeSuffix(".0")
-                lines.add(WorkshopText.style(Component.translatable("temperandtang.cut.stats",
-                    sign + cut.durabilityPercent, sign + performance, Component.translatable("temperandtang.cut." + stat)), tone))
+                })
             }
-        }
-        MiningEdge.read(shown)?.let { edge ->
-            val enabled = MiningEdge.active(shown) != null
-            val label = Component.translatable(edge.translation)
-            lines.add(WorkshopText.style(if (enabled) label else Component.translatable("temperandtang.edge.inactive", label),
-                if (enabled) WorkshopText.QUANTITY else WorkshopText.MUTED))
-            if (details && enabled) lines.add(WorkshopText.style(Component.translatable(
-                "temperandtang.edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield"), WorkshopText.MUTED))
-        }
-        val material=CraftMaterials.recorded(shown)
-        if(material!=ForgeMaterial.NEUTRAL)lines.add(if(details)WorkshopDescriptions.material(shown)else WorkshopText.style(Component.translatable("temperandtang.short.material",WorkshopText.style(Component.translatable("temperandtang.material.name."+material.key),WorkshopText.QUANTITY)),WorkshopText.MUTED))
-        val trait=CraftTraits.recorded(shown)
-        if(trait!=ForgeTrait.NONE)lines.add(if(details)WorkshopDescriptions.trait(shown)else WorkshopText.style(Component.translatable("temperandtang.short.trait",WorkshopText.style(Component.translatable("temperandtang.trait."+trait.key),WorkshopText.STAGE)),WorkshopText.MUTED))
-        if(details && GearSupport.ranged(shown) && (grade!=null || Craftsmanship.root(shown).contains("finish")))lines.add(WorkshopDescriptions.ranged(shown))
-        if(details && grade!=null) {
-            val craft=Craftsmanship.data(shown)
-            lines.add(Component.translatable("temperandtang.craft.item_accuracy",craft.intOrZero("accuracy")/10).tint(WorkshopText.MUTED))
-            lines.add(Component.translatable("temperandtang.craft.maker",craft.stringOrEmpty("maker"),craft.intOrZero(if (craft.contains("original_mastery")) "original_mastery" else "mastery")).tint(WorkshopText.MUTED))
-            val reforger = craft.stringOrEmpty("reforged_by")
-            if (reforger.isNotBlank()) lines.add(Component.translatable("temperandtang.craft.reforged_by", reforger).tint(WorkshopText.MUTED))
-        }
-        val study = BlueprintStudies.id(stack)
-        if (study.isNotEmpty()) {
-            val key = "blueprint." + study.replace(':','.').replace('/','.')
-            lines.add(BlueprintStudies.title(study).tint(WorkshopText.STAGE))
-            val hint = Component.translatableWithFallback("$key.tip", "")
-            if (hint.string.isNotEmpty()) lines.add(hint.tint(WorkshopText.BENEFIT))
-            lines.add(Component.translatable("temperandtang.study.use").tint(WorkshopText.MUTED))
-            if (details) {
-                val source = Component.translatableWithFallback("$key.source", "")
-                if (source.string.isNotEmpty()) lines.add(Component.translatable("temperandtang.study.found", source).tint(WorkshopText.MUTED))
+            if (details && GearSupport.ranged(shown) && (grade != null || hasFinishes))
+                rows.add(WorkshopDescriptions.ranged(shown))
+            if (details && grade != null) {
+                val maker = craft.stringOrEmpty("maker")
+                val mastery = craft.intOrZero(if (craft.contains("original_mastery")) "original_mastery" else "mastery")
+                if (craft.contains("accuracy")) line("craft.item_accuracy", MUTED, WorkshopText.number(craft.intOrZero("accuracy") / 10.0))
+                if (maker.isNotBlank()) line("craft.maker", MUTED, Component.literal(maker).tint(QUANTITY), mastery)
+                val reforger = craft.stringOrEmpty("reforged_by")
+                if (reforger.isNotBlank()) line("craft.reforged_by", MUTED, Component.literal(reforger).tint(QUANTITY))
             }
-            if (details && !study.startsWith("temperandtang:")) lines.add(Component.literal(study).tint(WorkshopText.MUTED))
-        } else if(Blueprints.filled(stack)) {
-            lines.add(Component.translatable("temperandtang.short.reusable").tint(WorkshopText.MUTED))
-            if(details)lines.add(Component.literal(Blueprints.pattern(stack)).tint(WorkshopText.MUTED))
+            expand()
         }
-        if(!details && (grade!=null || material!=ForgeMaterial.NEUTRAL || trait!=ForgeTrait.NONE))lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED))
+
+        private fun cutStats(cut: DiamondCut, stat: String) {
+            if (cut.grade == 3) {
+                line("tooltip.diamond_neutral")
+                return
+            }
+            val sign = if (cut.grade > 3) "+" else ""
+            val performance = (cut.performance * 100).toString().removeSuffix(".0")
+            line("cut.stats", if (cut.grade > 3) BENEFIT else COST, sign + cut.durabilityPercent,
+                sign + performance, text("cut.$stat", MUTED))
+        }
     }
 }

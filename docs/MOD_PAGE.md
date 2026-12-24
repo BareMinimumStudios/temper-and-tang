@@ -80,7 +80,7 @@ A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket
 
 Tin, bronze and steel each give you a sword, four tools and a full armor set. Armor takes more strikes, then goes through the same trough. Keep your bronze pickaxe for iron ore. Tin is too soft. An iron pickaxe lets you mine silver for jewelry and compatible equipment.
 
-Hold **Shift** over a piece to see its maker, craftsmanship and trait. You can spend **Smithing Flux** and hammer wear to try for a different grade. Reforging keeps the original maker's name. Check your specialties with `/temperandtang mastery`.
+Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. You can spend **Smithing Flux** and hammer wear to try for a different grade. Reforging keeps the original maker's name. Check your specialties with `/temperandtang mastery`.
 
 ## Finishing and repairing gear
 

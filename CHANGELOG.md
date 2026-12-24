@@ -6,9 +6,15 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-24
+
 ### Changed
 
-- Equip tongs in your offhand to pick up hot metal. Cold workpieces now explain where to reheat them.
+- Gear shows craftsmanship, material, trait and finish together. Hold Shift for tradeoffs, strike accuracy and the smith's name.
+- Workpieces identify the item inside. Hot pieces show time remaining and cold ones point you to the hearth.
+- Check a cut gem for its uses or hold Shift to see the Masterwork bonus. Jewelry tells you when it is decorative.
+- Workshop tools, pails, finishing supplies and blueprints explain where to use them.
+- Equip tongs in your offhand to pick up hot metal.
 - Drag a workpiece into the water to start quenching. You can still use Space from the rim.
 - The hearth heats on its own. Each manual squeeze of the bellows adds up to 12 ticks of heating without increasing the total fuel cost.
 - Both anvils show the full hammer swing and rebound when you strike with the mouse.
@@ -439,7 +445,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.0%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.2%2B26.3...main
+[0.9.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.0%2B26.3...v0.9.2%2B26.3
 [0.9.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.6%2B26.3...v0.9.0%2B26.3
 [0.8.6]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.5%2B26.3...v0.8.6%2B26.3
 [0.8.5]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.4%2B26.3...v0.8.5%2B26.3
