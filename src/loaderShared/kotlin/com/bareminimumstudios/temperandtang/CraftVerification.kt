@@ -70,6 +70,11 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.ShapedRecipe
 import net.minecraft.world.item.crafting.SmithingRecipeInput
 import net.minecraft.world.item.crafting.SmithingTransformRecipe
+import com.bareminimumstudios.temperandtang.platform.enchantmentAt
+import net.minecraft.world.inventory.AnvilMenu
+import net.minecraft.world.inventory.EnchantmentMenu
+import net.minecraft.world.inventory.ContainerLevelAccess
+import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.block.Block
@@ -228,6 +233,42 @@ object CraftVerification {
     private fun edgeTool() = Craftsmanship.apply(ItemStack(Items.IRON_PICKAXE),
         CraftRoll(CraftGrade.FINE, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
 
+    private fun verifyEnchantments(source: CommandSourceStack) {
+        val smith = Fixture(source, "finishing_anvil")
+        val table = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+        val silk = table.getOrThrow(Enchantments.SILK_TOUCH)
+        val sharp = table.getOrThrow(Enchantments.SHARPNESS)
+        val fire = table.getOrThrow(Enchantments.FIRE_ASPECT)
+        val sword = ItemStack(Items.IRON_SWORD)
+        val menu = AnvilMenu(12, smith.player.inventory)
+        fun book(gear: ItemStack, effect: Holder<Enchantment>): ItemStack {
+            val book = ItemStack(Items.ENCHANTED_BOOK)
+            EnchantmentHelper.updateEnchantments(book) { it.set(effect, 1) }
+            menu.getSlot(0).set(gear)
+            menu.getSlot(1).set(book)
+            menu.createResult()
+            return menu.getSlot(2).item
+        }
+        val guarded = WorkshopEnchantments.applies(sword)
+        check(book(sword, sharp).isEmpty == guarded)
+        check(book(edgeTool(), silk).isEmpty == guarded)
+        check(!book(ItemStack(Items.STONE_SWORD), sharp).isEmpty)
+        val existing = sword.copy().also { it.enchant(sharp, 1) }
+        val enriched = book(existing, fire)
+        check(enriched.enchantments.getLevel(sharp) == 1 && enriched.enchantments.getLevel(fire) == 1)
+        check(WeaponFinishes.apply(existing, WeaponFinishes.supply(Finish.KEEN), 20, 1.0).isEmpty == guarded)
+        val enchanting = EnchantmentMenu(13, smith.player.inventory, ContainerLevelAccess.create(source.level, smith.context.pos()))
+        enchanting.getSlot(0).set(edgeTool())
+        if (guarded) for (i in enchanting.costs.indices) {
+            if (enchanting.costs[i] > 0) {
+                val offered = source.registryAccess().enchantmentAt(enchanting.enchantClue[i])
+                check(!WorkshopEnchantments.reserved(offered))
+            }
+        }
+        smith.close()
+        TemperAndTang.logger.info("ENCHANT_GUARD_PASSED: table offers, book restrictions, existing magic and starter gear")
+    }
+
     private fun verifyTechniques() {
         for (finish in Finish.entries) {
             val item = when (finish) {
@@ -323,6 +364,7 @@ object CraftVerification {
     fun verify(source:CommandSourceStack) {
         verifyMining(source)
         verifyTechniques()
+        verifyEnchantments(source)
         val worn = WeaponFinishes.preview(edgeTool(), Finish.TEMPERED).also { it.damageValue = it.maxDamage / 2 }
         val stock = ItemStack(Items.IRON_INGOT)
         val flint = ItemStack(Items.FLINT)
@@ -570,7 +612,7 @@ object CraftVerification {
                 f.press("strike");f.press("strike",false)
                 check(!f.state.getItem(F.FINISHED).isEmpty || f.state.getControl("progress")==before+1) {"Finishing spam bypass"}
                 if(!f.state.getOutput("result").isEmpty) {
-                    val cost = TemperAndTang.config.experienceLevels.get()
+                    val cost = TemperAndTang.config.finishCost()
                     if (cost > 0) {
                         check(f.take().isEmpty && f.state.getItem(F.MATERIAL).count==2 && f.state.getItem(F.HAMMER).damageValue==0)
                         f.player.experienceLevel = cost + 3
@@ -609,7 +651,7 @@ object CraftVerification {
                     check(MiningEdge.read(made) == MiningEdge.PRECISION_I && edge.take().isEmpty)
                     check(edge.state.getItem(F.MATERIAL).isEmpty)
                     check(edge.state.getItem(F.HAMMER).damageValue == TemperAndTang.config.requiredStrikes.get())
-                    check(edge.player.experienceLevel == 10 - TemperAndTang.config.experienceLevels.get())
+                    check(edge.player.experienceLevel == 10 - TemperAndTang.config.finishCost())
                     TemperAndTang.logger.info("EDGE_STATION_PASSED: mastery gate, guest rejection, missed run, retry, costs and single collection")
                     phase = 4
                 }

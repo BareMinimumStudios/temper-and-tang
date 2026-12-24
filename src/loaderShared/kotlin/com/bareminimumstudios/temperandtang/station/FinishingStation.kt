@@ -126,8 +126,8 @@ object FinishingStation {
                 return false
             }
             val config=TemperAndTang.config
-            if(!player.isCreative && player.experienceLevel<config.experienceLevels.get()) {
-                player.workshopMessage(Component.translatable("temperandtang.station.experience",config.experienceLevels.get()),true);return false
+            if(!player.isCreative && player.experienceLevel<config.finishCost()) {
+                player.workshopMessage(Component.translatable("temperandtang.station.experience",config.finishCost()),true);return false
             }
             val result = result(s, player, job.accuracy)
             if (result.isEmpty) {
@@ -135,7 +135,7 @@ object FinishingStation {
                 player.workshopMessage(Component.translatable("temperandtang.short.finish_repair"), true)
                 return false
             }
-            if(!player.isCreative)player.giveExperienceLevels(-config.experienceLevels.get())
+            if(!player.isCreative)player.giveExperienceLevels(-config.finishCost())
             state.setItem(WEAPON,ItemStack.EMPTY);state.setItem(MATERIAL,state.getItem(MATERIAL).copy().also {it.shrink(1)})
             val hammer=state.getItem(HAMMER).copy().also {it.damageValue+=config.requiredStrikes.get()}
             state.setItem(HAMMER,if(hammer.damageValue>=hammer.maxDamage)ItemStack.EMPTY else hammer)

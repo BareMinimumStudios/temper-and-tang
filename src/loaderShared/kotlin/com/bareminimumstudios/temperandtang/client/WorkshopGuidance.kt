@@ -100,7 +100,7 @@ object WorkshopGuidance {
             edge != null && status.startsWith("edge_") -> Component.translatable(
                 "temperandtang.short.finish_" + status, edge.grade, edge.tools)
             paid->Component.translatable("temperandtang.short.take")
-            waiting->Component.translatable(if(status=="need_experience")"temperandtang.short.xp_missing" else "temperandtang.short.pay",WorkshopText.number(TemperAndTang.config.experienceLevels.get()))
+            waiting->Component.translatable(if(status=="need_experience")"temperandtang.short.xp_missing" else "temperandtang.short.pay",WorkshopText.number(TemperAndTang.config.finishCost()))
             working -> strikeFeedback(state.getControl("progress").toInt(), required,
                 state.getControl("last_score"), state.getControl("accuracy").toInt())
             (action == "heat" && status == "heating") || (action == "quench" && status == "quenching") ->
@@ -152,15 +152,15 @@ object WorkshopGuidance {
             }
         }
         if(working && action=="strike" && data.booleanOrFalse("precision_refining"))text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.refining_accuracy",WorkshopText.number(data.intOrZero("refining_accuracy"))),WorkshopText.MUTED))
-        if(working && action=="finish" && TemperAndTang.config.experienceLevels.get() > 0)text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get())),WorkshopText.MUTED))
+        if(working && action=="finish" && TemperAndTang.config.finishCost() > 0)text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.cost",WorkshopText.number(TemperAndTang.config.finishCost())),WorkshopText.MUTED))
         val choosingFinish = action == "finish" && status.startsWith("insert_")
         if (!busy && (help || action == "quench" || choosingFinish || data.intOrZero("yield") > 0)) {
             val needs:Component=when(action) {
                 "strike"->if(data.booleanOrFalse("reforging"))Component.translatable("temperandtang.short.reforge_needs")else ingredients((0..8).map {item(data.stringOrEmpty("ghost_$it"))})
                 "heat"->if(process=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && process!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
                 "quench"->Component.translatable("temperandtang.short.water", data.intOrZero("water_charges"))
-                else->if (TemperAndTang.config.experienceLevels.get() == 0) Component.translatable("temperandtang.short.finish_supplies")
-                    else Component.translatable("temperandtang.short.finish_cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get()),state.getItem(FinishingStation.MATERIAL).takeUnless {it.isEmpty}?.hoverName?:Component.translatable("temperandtang.short.treatment"))
+                else->if (TemperAndTang.config.finishCost() == 0) Component.translatable("temperandtang.short.finish_supplies")
+                    else Component.translatable("temperandtang.short.finish_cost",WorkshopText.number(TemperAndTang.config.finishCost()),state.getItem(FinishingStation.MATERIAL).takeUnless {it.isEmpty}?.hoverName?:Component.translatable("temperandtang.short.treatment"))
             }
             text.append(Component.literal("\n")).append(WorkshopText.style(if(action=="quench" || batch)needs else Component.translatable("temperandtang.short.needs",needs),WorkshopText.MUTED))
             if(action=="strike" && !data.booleanOrFalse("reforging"))text.append(WorkshopText.style(Component.translatable("temperandtang.patterns.hint"),WorkshopText.STAGE))

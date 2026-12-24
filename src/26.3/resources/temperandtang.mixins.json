@@ -8,6 +8,8 @@
     "SmithingUpgradeMixin",
     "PlayerListSaveAccess",
     "CrossbowQualityMixin",
+    "WorkshopEnchantingMixin",
+    "WorkshopAnvilMixin",
     "MiningLootMixin",
     "MiningExperienceMixin",
     "ArrowQualityMixin"

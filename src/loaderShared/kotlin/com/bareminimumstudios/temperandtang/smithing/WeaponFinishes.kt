@@ -54,6 +54,7 @@ object WeaponFinishes {
     fun problem(gear: ItemStack, supply: ItemStack, step: FinishStep, level: Int): String? {
         val finish = step.finish
         if (!accepts(gear) || ThermalState.pending(gear) || !fits(gear, finish) || ingredient(supply) != finish) return "invalid_weapon"
+        if (WorkshopEnchantments.conflicts(gear, finish)) return "overlap"
         val current = FinishProfile.read(Craftsmanship.root(gear)).firstOrNull { it.finish.slot == finish.slot }
         if (finish.slot == FinishSlot.GEOMETRY && MiningEdge.read(gear) != null) return "occupied"
         if (current != null && current.finish != finish && !TemperAndTang.config.allowRefinishing.get()) return "occupied"
