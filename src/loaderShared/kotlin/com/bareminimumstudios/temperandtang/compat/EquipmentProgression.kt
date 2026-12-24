@@ -12,10 +12,12 @@ import net.minecraft.world.item.ItemStack
 /** Transform only recipes actually present after datapacks; never restore a removed native pattern. */
 object EquipmentProgression {
     private fun ingredient(id:String)=JsonObject().also {it.addProperty("item",id)}
-    private fun upgrade(base:String,output:JsonObject,steel:Boolean,netherite:Boolean=false)=JsonObject().also {
-        it.addProperty("type",if(steel)"temperandtang:steel_upgrade" else "minecraft:smithing_transform")
-        it.add("template",ingredient(if(netherite)"minecraft:netherite_upgrade_smithing_template"else"temperandtang:diamond_upgrade_smithing_template"))
-        it.add("base",ingredient(base));it.add("addition",ingredient(if(netherite)"minecraft:netherite_ingot"else"minecraft:diamond"));it.add("result",output.deepCopy())
+    private fun upgrade(base: String, output: JsonObject, netherite: Boolean = false) = JsonObject().also {
+        it.addProperty("type", if (netherite) "minecraft:smithing_transform" else "temperandtang:steel_upgrade")
+        it.add("template", ingredient(if (netherite) "minecraft:netherite_upgrade_smithing_template" else "temperandtang:diamond_upgrade_smithing_template"))
+        it.add("base", ingredient(base))
+        it.add("addition", ingredient(if (netherite) "minecraft:netherite_ingot" else "temperandtang:cut_diamond"))
+        it.add("result", output.deepCopy())
     }
     fun apply(recipes:MutableMap<ResourceLocation,JsonElement>) {
         if(!TemperAndTang.config.diamondUpgrades.get())return
@@ -28,16 +30,16 @@ object EquipmentProgression {
             if((output.get("count")?.asInt?:1)!=1)continue
             if(item.path.startsWith("netherite_") && supported(item) && enabled(item.namespace)) {
                 val base=ResourceLocation.fromNamespaceAndPath(item.namespace,"diamond_"+item.path.removePrefix("netherite_"))
-                if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(),output,false,true)
+                if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(), output, netherite = true)
                 continue
             }
             if(item.namespace=="minecraft" && item.path.startsWith("diamond_") &&
                 GearSupport.supported(ItemStack(itemById(item))) &&
                 BuiltInRegistries.ITEM.containsKey(TemperAndTang.id("steel_"+item.path.removePrefix("diamond_")))) {
-                recipes[id]=upgrade("temperandtang:steel_"+item.path.removePrefix("diamond_"),output,false)
+                recipes[id]=upgrade("temperandtang:steel_"+item.path.removePrefix("diamond_"), output)
             } else if(item.path.startsWith("diamond_") && enabled(item.namespace) && supported(item)) {
                 val base=ResourceLocation.fromNamespaceAndPath(item.namespace,(if(nativeSteel(item))"steel_"else"iron_")+item.path.removePrefix("diamond_"))
-                if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(),output,!nativeSteel(item))
+                if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(), output)
             }
             val vanillaSpear = item.toString() == "minecraft:iron_spear"
             if((item.namespace!="minecraft" || vanillaSpear) && item.path.startsWith("iron_") && enabled(item.namespace) && supported(item) && !nativeSteel(item)) {

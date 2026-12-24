@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.Mixin
 abstract class SmithingUpgradeMixin {
     @WrapMethod(method=["assemble(Lnet/minecraft/world/item/crafting/SmithingRecipeInput;)Lnet/minecraft/world/item/ItemStack;"])
     private fun temperUpgrade(input:SmithingRecipeInput,original:Operation<ItemStack>):ItemStack =
-        GearTransfer.rebaseUpgrade(original.call(input),input.getItem(1))
+        GearTransfer.rebaseUpgrade(original.call(input), input)
 }

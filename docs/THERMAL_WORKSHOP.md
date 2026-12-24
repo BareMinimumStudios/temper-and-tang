@@ -137,7 +137,19 @@ Use `/temperandtang mastery` to check your general level and specialties. Every 
 <img src="images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="864">
 </p>
 
-Bronze opens iron mining. Iron and carbon become steel. Upgrade steel gear to diamond at a smithing table with a structure-found Diamond Upgrade Template and a diamond. Use a normal Netherite Upgrade Template and the alloyed netherite ingot for the next step.
+Mine a diamond and finish all four passes at the Jeweler's Bench. Check the grade before spending your template. At the smithing table, put a Diamond Upgrade Smithing Template from a structure chest on the left, steel gear in the middle and the finished Cut Diamond on the right. Ordinary diamonds and partly cut stones cannot be used.
+
+| Diamond cut | Durability | Damage, armor or mining speed |
+| --- | ---: | ---: |
+| 1/5 | -10% | -5% |
+| 2/5 | -5% | -2.5% |
+| 3/5 | Standard | Standard |
+| 4/5 | +5% | +2.5% |
+| 5/5 | +10% | +5% |
+
+Weapons gain damage, armor gains protection and mining tools gain mining speed. Hold Shift over an upgraded piece to see the exact effect. Each armor piece affects only its own protection.
+
+For netherite, use a Netherite Upgrade Smithing Template, the upgraded diamond gear and a netherite ingot. The same cut applies once to the new material. It stays separate from the smith's craftsmanship. The maker, trait, finish, mining edge, name, wear and enchantments also carry over. Older equipment without a recorded cut keeps its usual stats.
 
 Tin offers a softer, pale equipment set once the workshop is built. Silver is an optional side material mined with an iron-tier pickaxe. Common silver tags make its ingots usable by compatible silver equipment patterns.
 

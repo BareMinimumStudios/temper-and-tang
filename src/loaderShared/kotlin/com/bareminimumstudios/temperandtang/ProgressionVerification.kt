@@ -18,11 +18,18 @@ import com.bareminimumstudios.temperandtang.platform.workshopResult
 import com.bareminimumstudios.temperandtang.platform.decodeStack
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 
+import com.bareminimumstudios.temperandtang.platform.doubleOrZero
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.bareminimumstudios.temperandtang.content.TemperContent
+import com.bareminimumstudios.temperandtang.content.Lapidary
+import com.bareminimumstudios.temperandtang.platform.isMiningTool
+import com.bareminimumstudios.temperandtang.platform.workshopModifiers
+import net.minecraft.core.registries.Registries
+import net.minecraft.world.item.enchantment.Enchantments
+import kotlin.math.roundToInt
 import com.bareminimumstudios.temperandtang.smithing.*
 import kotlin.math.abs
 import net.minecraft.commands.CommandSourceStack
@@ -39,6 +46,39 @@ import net.minecraft.world.level.block.Blocks
 
 /** Read-only recipe/quality checks; all stacks are local and no player inventory or world clock is modified. */
 object ProgressionVerification {
+    private fun verifyCutSeries(series: List<ItemStack>, material: ForgeMaterial) {
+        val neutral = series[2]
+        fun performance(stack: ItemStack): Double {
+            val attribute = when {
+                GearSupport.armor(stack) -> Attributes.ARMOR
+                stack.isMiningTool() -> Attributes.BLOCK_BREAK_SPEED
+                else -> Attributes.ATTACK_DAMAGE
+            }
+            val total = stack.workshopModifiers().modifiers().filter { it.attribute() == attribute }
+                .sumOf { it.modifier().amount() }
+            return if (attribute == Attributes.BLOCK_BREAK_SPEED) 1.0 + total else total
+        }
+        for ((index, gear) in series.withIndex()) {
+            val mark = Craftsmanship.root(gear)
+            check(DiamondCut.recorded(mark)?.grade == index + 1)
+            check(CraftMaterials.recorded(gear) == material && Craftsmanship.grade(gear) == CraftGrade.SUPERIOR)
+            check(Craftsmanship.data(gear).stringOrEmpty("maker") == "UpgradeFixture")
+            check(CraftTraits.recorded(gear) == ForgeTrait.STURDY && mark.stringOrEmpty("finish") == "tempered")
+            check(gear.damageValue == 7 && gear.get(DataComponents.CUSTOM_NAME)?.string == "Preserved steel core")
+            check(abs(mark.doubleOrZero("finish_accuracy") - .9) < 1e-6)
+            check(gear.isEnchanted && mark.intOrZero("origin_durability") == gear.item.defaultInstance.maxDamage)
+            val pct = 90 + index * 5
+            check(gear.maxDamage == (neutral.maxDamage * pct / 100.0).roundToInt()) { "Wrong durability: $gear cut ${index + 1}" }
+            if (BuiltInRegistries.ITEM.getKey(gear.item).namespace == "minecraft") {
+                val expected = performance(neutral) * (0.95 + index * .025)
+                check(expected > 0 && abs(performance(gear) - expected) < 1e-6) { "Wrong performance: $gear cut ${index + 1}" }
+                if (gear.isMiningTool()) check(MiningEdge.read(gear) == MiningEdge.PRECISION_I)
+            }
+            val rebuilt = GearStats.rebuild(gear)
+            check(rebuilt.maxDamage == gear.maxDamage && rebuilt.workshopModifiers() == gear.workshopModifiers())
+        }
+    }
+
     fun run(source:CommandSourceStack) {
         val level=source.level;val registry=level.registryAccess();val manager=level.serverRecipes()
         check(CraftGrade.entries.size==5)
@@ -119,27 +159,60 @@ object ProgressionVerification {
             }
             TemperAndTang.logger.info("CATACLYSM_SMITHING_PASSED: {} native upgrades retained quality, finish, wear, name and unbreakability; armor bonuses rebuilt",outputs.size)
         }
+        val diamondSeries = mutableMapOf<Item, List<ItemStack>>()
+        val cuts = (1..5).map { grade ->
+            Lapidary.Cut("diamond", 0, step = 4, misses = 5 - grade, perfect = if (grade == 5) 4 else 0).stack()
+        }
+        val rejected = listOf(ItemStack(Items.DIAMOND), ItemStack(TemperContent.item("cut_diamond")),
+            Lapidary.Cut("diamond", 0, step = 2).stack(), Lapidary.Cut("emerald", 0, step = 4).stack())
+        fun reload(stack: ItemStack) = decodeStack(registry, stack.encodeStack(registry) as CompoundTag)
         var upgrades=0;var native=0
         for(holder in manager.recipesOfType(RecipeType.SMITHING)) {
             val recipe=holder.value();val output=recipe.workshopResult(registry);val id=BuiltInRegistries.ITEM.getKey(output.item)
             if(!id.path.startsWith("diamond_") || !GearSupport.supported(output) || !recipe.acceptsWorkshopTemplate(template))continue
-            val transform=when(recipe) {is SteelUpgradeRecipe->recipe.base;is SmithingTransformRecipe->recipe;else->error("Unknown template recipe: ${holder.recipeId()}")}
-            val ingredient=transform.workshopBase()
-            val base=ingredient.variants().firstOrNull()?.copy()?:error("Empty upgrade base: ${holder.recipeId()}")
-            if(id.namespace!="minecraft")native++
-            if(base.isEmpty)continue
-            val marked=Craftsmanship.apply(CraftMaterials.stamp(base,ForgeMaterial.STEEL),CraftRoll(CraftGrade.SUPERIOR,.9,.85,.5,10),"UpgradeFixture","fixture")
-            marked.damageValue=7;marked.set(DataComponents.CUSTOM_NAME,Component.literal("Preserved steel core"))
-            val input=SmithingRecipeInput(template,marked,ItemStack(Items.DIAMOND))
-            check(recipe.matches(input,level)){"No steel-to-diamond match: ${holder.recipeId()}"}
-            check(!recipe.matches(SmithingRecipeInput(ItemStack(Items.PAPER),marked,ItemStack(Items.DIAMOND)),level))
-            if(recipe is SteelUpgradeRecipe)check(!recipe.matches(SmithingRecipeInput(template,base,ItemStack(Items.DIAMOND)),level)){"Unforged iron bypasses steel"}
-            if(recipe is SteelUpgradeRecipe)check(plans.any {it.recipe.workshopResult(registry).item==base.item && it.ghosts.any {stock->CraftMaterials.identify(stock)==ForgeMaterial.STEEL}}){"No obtainable steel-core pattern for ${holder.recipeId()}"}
-            val upgraded=recipe.assembleWorkshop(input,registry)
-            check(upgraded.item==output.item && upgraded.damageValue==7)
-            check(Craftsmanship.grade(upgraded)==CraftGrade.SUPERIOR && CraftMaterials.recorded(upgraded)==ForgeMaterial.DIAMOND)
-            check(upgraded.get(DataComponents.CUSTOM_NAME)==marked.get(DataComponents.CUSTOM_NAME))
-            check(Craftsmanship.root(upgraded).intOrZero("origin_durability")==output.item.defaultInstance.maxDamage)
+            check(recipe is SteelUpgradeRecipe) { "Missing cut validation: ${holder.recipeId()}" }
+            val base = recipe.base.workshopBase().variants().first()
+            if (id.namespace != "minecraft") native++
+            val stamped = CraftTraits.stamp(CraftMaterials.stamp(base, ForgeMaterial.STEEL), ForgeTrait.STURDY)
+            val forged = Craftsmanship.apply(stamped, CraftRoll(CraftGrade.SUPERIOR,.9,.85,.5,10),"UpgradeFixture","fixture")
+            val tool = if (id.namespace == "minecraft" && forged.isMiningTool())
+                MiningEdge.PRECISION_I.apply(forged, Lapidary.Cut("quartz", 0, 4, perfect = 4).stack(), 2, 1.0)
+            else forged
+            val marked = WeaponFinishes.preview(tool, Finish.TEMPERED, .9)
+            check(!marked.isEmpty)
+            marked.damageValue = 7
+            marked.set(DataComponents.CUSTOM_NAME, Component.literal("Preserved steel core"))
+            marked.enchant(registry.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), 2)
+            for (stone in rejected) {
+                val invalid = SmithingRecipeInput(template, marked, stone)
+                check(!recipe.matches(invalid, level)) { "Invalid stone accepted: $stone" }
+                check(recipe.assembleWorkshop(invalid, registry).isEmpty) { "Invalid upgrade produced gear" }
+            }
+            check(!recipe.matches(SmithingRecipeInput(ItemStack(Items.PAPER), marked, cuts.first()), level))
+            if (GearSupport.steelCore(base)) {
+                check(!recipe.matches(SmithingRecipeInput(template, base, cuts.first()), level)) { "Unforged iron bypasses steel" }
+                check(plans.any { plan -> plan.recipe.workshopResult(registry).item == base.item &&
+                    plan.ghosts.any { CraftMaterials.identify(it) == ForgeMaterial.STEEL } }) { "Missing steel core: $id" }
+            }
+            if (CraftMaterials.identify(base) == ForgeMaterial.STEEL) {
+                // Native steel has an item ID. It does not need a synthetic steel-core mark.
+                val plain = SmithingRecipeInput(template, base, cuts[2])
+                check(recipe.matches(plain, level))
+                val plainResult = recipe.assembleWorkshop(plain, registry)
+                check(plainResult.maxDamage == output.item.defaultInstance.maxDamage)
+                check(DiamondCut.recorded(Craftsmanship.root(plainResult)) == DiamondCut.THREE)
+            }
+            val series = cuts.map { stone ->
+                val input = SmithingRecipeInput(template, marked, stone)
+                check(recipe.matches(input, level)) { "No steel-to-diamond match: ${holder.recipeId()}" }
+                val result = recipe.assembleWorkshop(input, registry)
+                check(result.item == output.item)
+                check(result.get(DataComponents.ENCHANTMENTS) == marked.get(DataComponents.ENCHANTMENTS))
+                reload(result)
+            }
+            check(DiamondCut.recorded(Craftsmanship.root(marked)) == null)
+            verifyCutSeries(series, ForgeMaterial.DIAMOND)
+            diamondSeries[output.item] = series
             upgrades++
         }
         check(upgrades>=9){"Missing vanilla diamond upgrade families"}
@@ -151,6 +224,7 @@ object ProgressionVerification {
         check(manager.recipesOfType(RecipeType.CRAFTING).none {BuiltInRegistries.ITEM.getKey(it.value().workshopResult(registry).item).path.startsWith("netherite_") && GearSupport.supported(it.value().workshopResult(registry))}) {"Netherite crafting shortcut remains"}
         check(plans.none {!it.polishing && BuiltInRegistries.ITEM.getKey(it.recipe.workshopResult(registry).item).path.startsWith("netherite_")}) {"Netherite equipment shaping shortcut remains"}
         var netheriteUpgrades=0
+        var chained = 0
         val netheriteTemplate=ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
         for(holder in manager.recipesOfType(RecipeType.SMITHING)) {
             val recipe=holder.value();val output=recipe.workshopResult(registry)
@@ -166,8 +240,24 @@ object ProgressionVerification {
             check(result.item==output.item && result.damageValue==7 && Craftsmanship.grade(result)==CraftGrade.SUPERIOR && CraftMaterials.recorded(result)==ForgeMaterial.NETHERITE)
             check(result.get(DataComponents.CUSTOM_NAME)==marked.get(DataComponents.CUSTOM_NAME))
             check(Craftsmanship.root(result).intOrZero("origin_durability")==output.item.defaultInstance.maxDamage)
+            check(DiamondCut.recorded(Craftsmanship.root(result)) == null)
+            diamondSeries[base.item]?.let { series ->
+                val netherite = series.map { diamond ->
+                    val upgrade = SmithingRecipeInput(netheriteTemplate, diamond, ItemStack(Items.NETHERITE_INGOT))
+                    check(recipe.matches(upgrade, level))
+                    val finalGear = recipe.assembleWorkshop(upgrade, registry)
+                    check(finalGear.item == output.item)
+                    check(finalGear.get(DataComponents.ENCHANTMENTS) == diamond.get(DataComponents.ENCHANTMENTS))
+                    check(Craftsmanship.data(finalGear) == Craftsmanship.data(diamond))
+                    reload(finalGear)
+                }
+                verifyCutSeries(netherite, ForgeMaterial.NETHERITE)
+                chained++
+            }
             netheriteUpgrades++
         }
+        check(chained >= 9) { "Missing full steel-to-netherite upgrade paths" }
+        TemperAndTang.logger.info("DIAMOND_CUT_PASSED: {} full upgrade paths x five grades, saved stats, finish, edge, trait and maker", chained)
         check(netheriteUpgrades>=9){"Missing diamond-to-netherite upgrade families"}
         TemperAndTang.logger.info("NETHERITE_UPGRADES_PASSED: {} diamond bases, required vanilla templates, preserved quality/name/wear, no crafting or shaping shortcuts",netheriteUpgrades)
         val primary=ItemStack(Items.NETHERITE_SCRAP,4);val gold=ItemStack(Items.GOLD_INGOT,4)

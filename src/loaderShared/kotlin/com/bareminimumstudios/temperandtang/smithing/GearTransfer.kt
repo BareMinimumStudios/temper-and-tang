@@ -8,6 +8,8 @@ import com.bareminimumstudios.temperandtang.platform.keepEntry
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
+import com.bareminimumstudios.temperandtang.content.TemperContent
+import net.minecraft.world.item.crafting.SmithingRecipeInput
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
@@ -57,15 +59,19 @@ object GearTransfer {
         result.damageValue=base.damageValue
         return result
     }
-    fun rebaseUpgrade(result:ItemStack,base:ItemStack):ItemStack {
+    fun rebaseUpgrade(result: ItemStack, input: SmithingRecipeInput): ItemStack {
         if(result.isEmpty)return result
+        val base = input.getItem(1)
+        val diamondUpgrade = input.getItem(0).item == TemperContent.item("diamond_upgrade_smithing_template")
+        val cut = if (diamondUpgrade) DiamondCut.fromStone(input.getItem(2)) ?: return ItemStack.EMPTY else null
         // Cataclysm's native smithing armor can be unbreakable while still carrying armor stats.
         val unbreakableCataclysmArmor = BuiltInRegistries.ITEM.getKey(result.item).namespace=="cataclysm" &&
             GearSupport.armor(result) && result.has(DataComponents.UNBREAKABLE) && result.maxDamage>0 &&
             !result.`is`(GearSupport.EXCLUDED) && !result.`is`(TemperAndTangApi.EXCLUDED_WEAPONS)
         if(!unbreakableCataclysmArmor && !GearSupport.supported(result))return result
         val root=Craftsmanship.root(result)
-        if(!root.contains("craftsmanship") && !root.contains("finish"))return result
+        if (cut != null) root.putInt(DiamondCut.KEY, cut.grade)
+        if (!root.contains("craftsmanship") && !root.contains("finish") && !root.contains(DiamondCut.KEY)) return result
         val previous=base.item.defaultInstance
         val next=result.item.defaultInstance
         val oldDefault=previous.workshopModifiers()
@@ -78,7 +84,11 @@ object GearTransfer {
             (it.attribute() to it.modifier().id()) in oldIds || it.modifier().id().namespace=="temperandtang" && (it.modifier().id().path.startsWith("craft_") || it.modifier().id().path.startsWith("finish_"))
         }.forEach {builder.keepEntry(it)}
         result.set(DataComponents.ATTRIBUTE_MODIFIERS,builder.buildLike(inherited))
-        val oldRaw=if(root.contains("origin_durability"))root.intOrZero("origin_durability") else root.intOrZero("base_durability")
+        val oldRaw = when {
+            root.contains("origin_durability") -> root.intOrZero("origin_durability")
+            root.contains("base_durability") -> root.intOrZero("base_durability")
+            else -> base.maxDamage
+        }
         val foreignAdjustment=oldRaw-previous.getOrDefault(DataComponents.MAX_DAMAGE,previous.maxDamage)
         val newRaw=(next.getOrDefault(DataComponents.MAX_DAMAGE,next.maxDamage).toLong()+foreignAdjustment).coerceIn(1,Int.MAX_VALUE.toLong()).toInt()
         val nextMaterial=CraftMaterials.identify(result)

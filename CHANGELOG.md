@@ -20,6 +20,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Steel upgrades now need a finished Cut Diamond. Its grade affects durability and damage, armor or mining speed. The same cut carries over to netherite. Existing gear without a cut keeps its stats.
 - Retouched the ten cut stones, workshop supplies, blueprints and tin, bronze and steel gear. The creative tab skips unfinished stone placeholders.
 - Anvils show the last strike and running accuracy. Finished grades use the same colors as equipment tooltips.
 - The hearth and forges identify the current process. The trough reports the remaining quenches and the finishing anvil shows the XP cost before work begins.

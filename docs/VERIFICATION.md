@@ -2,6 +2,10 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## Diamond upgrade checks
+
+Run `/temperandtang verify_progression` before and after a recipe reload. Each grade goes through steel, diamond and netherite with saved stacks between upgrades. Check the grade against a 3/5 control, repeat the stat calculation and verify the original maker, trait, finish, mining edge, wear, name and enchantments. Ordinary diamonds, unfinished stones, empty cut items and other gemstones must fail.
+
 ## Mining edge checks
 
 Run `/temperandtang verify` in a separate test world with default loot tables to check mastery and cut gates, saved tools, vanilla enchantment conflicts, diamond drops at each rank, intact ore, stone and glass, and XP suppression. Run `/temperandtang verify_station` to test the finishing anvil with simulated players, including a missed run, retry, hammer wear, XP, material costs and single collection.

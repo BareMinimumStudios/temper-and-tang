@@ -30,11 +30,11 @@ The steel heavy crossbow uses its original blueprint and recipe. Shaping works i
 
 ## Diamond and netherite
 
-Find a **Diamond Upgrade Smithing Template** in structure chests, including desert pyramids and ancient cities. It has no crafting or duplication recipe. At a smithing table, combine the template, matching steel equipment and a diamond. Normal mod-added iron-family gear can retain its native item name when forged with steel; its material tooltip identifies the steel core needed for the diamond upgrade. Existing workmanship, finish, name, enchantments and wear carry over.
+Find a **Diamond Upgrade Smithing Template** in structure chests, including desert pyramids and ancient cities. It has no crafting or duplication recipe. At a smithing table, combine the template, matching steel equipment and a finished **Cut Diamond** from the Jeweler's Bench. A 3/5 cut is neutral. Each grade above or below it changes durability by 5% and damage, armor or mining speed by 2.5%. Normal mod-added iron-family gear can retain its native item name when forged with steel; its material tooltip identifies the steel core needed for the diamond upgrade. Existing workmanship, finish, name, enchantments and wear carry over.
 
 For netherite, alloy four scraps and four gold ingots in the **Nether Alloy Forge**, with separate fuel. It directly produces one netherite ingot; there is no billet-refining minigame in this route. Existing legacy billets can be smelted into their paid-for ingot.
 
-Upgrade matching diamond equipment at a smithing table with the normal **Netherite Upgrade Smithing Template** and the refined ingot. This route does not bypass the diamond base or structure templates. EMI and JEI show the alloys, steel-core and blueprint routes.
+Upgrade matching diamond equipment at a smithing table with the normal **Netherite Upgrade Smithing Template** and the refined ingot. The diamond cut carries over and applies once to the netherite stats. EMI and JEI show the alloys, steel-core and blueprint routes.
 
 ## Quality and finishing
 

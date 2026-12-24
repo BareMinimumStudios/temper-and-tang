@@ -2,6 +2,8 @@
 
 Press **G** at a workstation to browse the Smith's Handbook. Search for a pattern with **F** at the shaping anvil. Pin it before heating your metal, then select it when you are ready to shape.
 
+Cut a diamond at the Jeweler's Bench before upgrading steel. Grade 3 is neutral. Each grade above or below it changes durability by 5% and weapon damage, armor or mining speed by 2.5%. The grade carries over to netherite.
+
 At the finishing anvil, use cut quartz for extra mining drops or cut amethyst to collect blocks intact. Precision Cutting has three ranks. Pick one path per forged tool. If you miss the accuracy target, you keep the stone and can try again.
 
 Each blow shows how well you timed it. Reach 95% accuracy to guarantee Superior or better. A perfect run gives a new smith a 10% chance of Masterwork at the default settings. At full mastery that rises to 60%. Existing gear keeps its grade.

@@ -1,6 +1,6 @@
 package com.bareminimumstudios.temperandtang.compat.viewer
 
-import com.bareminimumstudios.temperandtang.platform.workshopAddition
+import com.bareminimumstudios.temperandtang.content.Lapidary
 
 import com.bareminimumstudios.temperandtang.platform.workshopBase
 
@@ -69,10 +69,17 @@ object WorkshopDisplays {
             val material=TemperContent.item(when(finish){Finish.TEMPERED->"tempering_compound";Finish.KEEN->"honing_compound";Finish.WEIGHTED->"balance_weight";Finish.LIGHTENED->"lightweight_grip"})
             out+=WorkshopDisplay(id("finishing_"+finish.key+(if(WorkshopVariants.key(gear)=="steel_core")"_steel_core"else""),BuiltInRegistries.ITEM.getKey(gear.item)),WorkshopCategory.FINISHING,listOf(listOf(gear),list(material)),preview,listOf(ItemStack(TemperContent.item("smithing_hammer"))),"Strike, then pay "+TemperAndTang.config.experienceLevels.get()+" levels.","One treatment; quality and wear are preserved.")
         }
+        val cuts = (1..5).map { grade ->
+            Lapidary.Cut("diamond", 0, step = 4, misses = 5 - grade, perfect = if (grade == 5) 4 else 0).stack()
+        }
         for(holder in recipes.recipesOfType(RecipeType.SMITHING)) {
             val recipe=holder.value() as? SteelUpgradeRecipe?:continue
             val native=recipe.base
-            out+=WorkshopDisplay(id("upgrading",holder.recipeId()),WorkshopCategory.UPGRADING,listOf(native.workshopTemplate().variants().toList(),native.workshopBase().variants().map {WorkshopVariants.steel(it)},native.workshopAddition().variants().toList()),recipe.workshopResult(registry).copy(),emptyList(),"Requires a steel-forged weapon.","Keeps quality, name, enchantments and wear.")
+            val bases = native.workshopBase().variants().map { if (GearSupport.steelCore(it)) WorkshopVariants.steel(it) else it }
+            out += WorkshopDisplay(id("upgrading", holder.recipeId()), WorkshopCategory.UPGRADING,
+                listOf(native.workshopTemplate().variants().toList(), bases, cuts),
+                recipe.workshopResult(registry).copy(), emptyList(), "Use a finished Cut Diamond.",
+                "Cut grade affects durability and performance.")
         }
         return out
     }

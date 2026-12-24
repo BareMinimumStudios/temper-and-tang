@@ -32,10 +32,34 @@ object ThermalTooltips {
         if(grade!=null) {
             lines.add(WorkshopText.craftsmanship(grade))
         }else if(GearSupport.supported(stack))lines.add(Component.translatable("temperandtang.craft.unworked").withStyle(ChatFormatting.DARK_GRAY))
-        val finish=Finish.entries.firstOrNull {it.key==Craftsmanship.root(shown).stringOrEmpty("finish")}
+        val mark = Craftsmanship.root(shown)
+        val finish = Finish.entries.firstOrNull { it.key == mark.stringOrEmpty("finish") }
         if(finish!=null)lines.add(WorkshopText.style(Component.translatable("temperandtang.tooltip.finish",
             WorkshopText.style(Component.translatable("temperandtang.finish_name."+finish.key),WorkshopText.QUANTITY),
             Component.translatable("temperandtang.finish_benefit."+finish.key)),WorkshopText.MUTED).withStyle {it.withItalic(false)})
+        val installed = DiamondCut.recorded(mark)
+        val cut = installed ?: DiamondCut.fromStone(shown)
+        if (cut != null) {
+            val tone = when {
+                cut.grade > 3 -> WorkshopText.BENEFIT
+                cut.grade < 3 -> WorkshopText.COST
+                else -> WorkshopText.QUANTITY
+            }
+            // Loose stones already show their grade in the item name.
+            if (installed != null) lines.add(WorkshopText.style(
+                Component.translatable("temperandtang.cut.grade", cut.grade), tone))
+            if (details || installed == null) {
+                val stat = if (installed == null) "performance" else when (CraftTraits.family(shown)) {
+                    ForgeFamily.ARMOR -> "armor"
+                    ForgeFamily.TOOL -> "mining"
+                    else -> "damage"
+                }
+                val sign = if (cut.grade > 3) "+" else ""
+                val performance = (cut.performance * 100).toString().removeSuffix(".0")
+                lines.add(WorkshopText.style(Component.translatable("temperandtang.cut.stats",
+                    sign + cut.durabilityPercent, sign + performance, Component.translatable("temperandtang.cut." + stat)), tone))
+            }
+        }
         MiningEdge.read(shown)?.let { edge ->
             val enabled = MiningEdge.active(shown) != null
             val label = Component.translatable(edge.translation)

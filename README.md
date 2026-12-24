@@ -94,7 +94,9 @@ Save an extra netherite scrap to build this forge. It handles bronze and steel t
 <img src="docs/images/smithing-upgrades.webp" alt="A steel sword becomes diamond, then netherite, with two smithing templates" width="864">
 </p>
 
-Look for a **Diamond Upgrade Smithing Template** in structure chests. At a smithing table, combine it with steel gear and a diamond. For the last upgrade, use the Netherite Upgrade Smithing Template and your cast ingot. Supported gear keeps its craftsmanship, finish and maker’s mark.
+First, cut a diamond at the **Jeweler's Bench**. At the smithing table, combine a **Diamond Upgrade Smithing Template** from a structure chest, your steel gear and the **Cut Diamond**. A 3/5 cut gives standard stats. A 5/5 cut adds 10% durability and 5% damage, armor or mining speed. Lower grades can reduce those stats.
+
+Use the Netherite Upgrade Smithing Template and your cast ingot for the final upgrade. The cut, craftsmanship, maker's mark, trait, finish and mining edge carry over.
 
 ---
 

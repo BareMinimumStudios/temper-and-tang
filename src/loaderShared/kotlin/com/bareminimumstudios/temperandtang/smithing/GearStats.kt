@@ -35,25 +35,36 @@ object GearStats {
         val precision=if(root.contains("finish_accuracy"))root.doubleOrZero("finish_accuracy").coerceIn(0.0,1.0) else 1.0
         val strength=0.5+precision*0.5
         val effect=finish?.let {FinishRules.effect(it,TemperAndTang.config.balance()).let {effect->FinishEffect(effect.damage*strength,effect.speed*strength,effect.durability*strength)}}
-        val maximum=if(effect!=null)FinishRules.maximumDurability(craftMax,effect) else craftMax
+        val finishedMax = if (effect != null) FinishRules.maximumDurability(craftMax, effect) else craftMax
+        val cut = DiamondCut.recorded(root)
+        val maximum = cut?.durability(finishedMax) ?: finishedMax
+        val performance = cut?.performance ?: 0.0
+        val miningTool = input.isMiningTool()
         if(input.damageValue>=maximum)return ItemStack.EMPTY
         result.set(DataComponents.MAX_DAMAGE,maximum)
         val old=input.workshopModifiers()
         val original=old.modifiers().filterNot {it.modifier().id().namespace==TemperAndTang.MOD_ID && (it.modifier().id().path.startsWith("craft_") || it.modifier().id().path.startsWith("finish_"))}
         val builder=ItemAttributeModifiers.builder();original.forEach {builder.keepEntry(it)}
-        if(grade!=null || material!=ForgeMaterial.NEUTRAL || trait!=ForgeTrait.NONE) {
+        if(grade!=null || material!=ForgeMaterial.NEUTRAL || trait!=ForgeTrait.NONE || performance != 0.0) {
             val grouped=original.filter {it.modifier().operation()==AttributeModifier.Operation.ADD_VALUE}.groupBy {it.attribute() to it.slot()}
             for((key,entries) in grouped) {
                 val (attribute,slot)=key
                 val boost=when(attribute) {Attributes.ATTACK_DAMAGE->(grade?.damage?:0.0);Attributes.ARMOR->(grade?.armor?:0.0);Attributes.ARMOR_TOUGHNESS->(grade?.toughness?:0.0);else->0.0}*scale + when(attribute) {Attributes.ATTACK_DAMAGE->material.damage;Attributes.ARMOR->material.armor;else->0.0}*materialPower + when(attribute) {Attributes.ATTACK_DAMAGE->trait.damage;Attributes.ARMOR->trait.armor;else->0.0}*traitPower
-                val amount=entries.sumOf {it.modifier().amount()}*boost
+                // Scale only this piece's contribution. Armor must never multiply other worn pieces.
+                val cutBoost = when (attribute) {
+                    Attributes.ARMOR -> performance
+                    Attributes.ATTACK_DAMAGE -> if (!miningTool && !GearSupport.ranged(input)) performance else 0.0
+                    else -> 0.0
+                }
+                val amount = entries.sumOf { it.modifier().amount() } * (boost + (1 + boost) * cutBoost)
                 if(amount!=0.0 && amount.isFinite())builder.add(attribute,AttributeModifier(TemperAndTang.id("craft_"+when(attribute) {Attributes.ATTACK_DAMAGE->"damage";Attributes.ARMOR->"armor";else->"toughness"}+"_"+slot.name.lowercase(Locale.ROOT)),amount,AttributeModifier.Operation.ADD_VALUE),slot)
             }
         }
         val handling=(grade?.speed?:0.0)*scale+material.speed*materialPower+trait.speed*traitPower
         if(GearSupport.weapon(input) && !GearSupport.ranged(input) && handling!=0.0)builder.add(Attributes.ATTACK_SPEED,AttributeModifier(TemperAndTang.id("craft_handling_speed"),handling,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
-        val mining=(grade?.mining?:0.0)*scale+material.speed*materialPower+trait.mining*traitPower
-        if(input.isMiningTool() && mining!=0.0)builder.add(Attributes.BLOCK_BREAK_SPEED,AttributeModifier(TemperAndTang.id("craft_mining_speed"),mining,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
+        val miningBase = (grade?.mining ?: 0.0) * scale + material.speed * materialPower + trait.mining * traitPower
+        val mining = miningBase + (1 + miningBase) * performance
+        if(miningTool && mining!=0.0)builder.add(Attributes.BLOCK_BREAK_SPEED,AttributeModifier(TemperAndTang.id("craft_mining_speed"),mining,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),EquipmentSlotGroup.MAINHAND)
         val movement=material.movement*materialPower+trait.movement*traitPower
         if(movement!=0.0 && (input.armorSlot()!=null || input.item is ShieldItem)) {
             val slot=if(input.item is ShieldItem)EquipmentSlotGroup.HAND else when(input.armorSlot()) {EquipmentSlot.HEAD->EquipmentSlotGroup.HEAD;EquipmentSlot.CHEST->EquipmentSlotGroup.CHEST;EquipmentSlot.LEGS->EquipmentSlotGroup.LEGS;else->EquipmentSlotGroup.FEET}
