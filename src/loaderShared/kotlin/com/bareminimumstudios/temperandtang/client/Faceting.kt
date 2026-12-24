@@ -79,7 +79,8 @@ internal class Faceting {
         val leave=if(done)smooth((t-.68f)/.49f) else 0f
         val hold=smooth((elapsed-.14f)/.57f)*(1f-leave)*(1f-inspection)
         val pressure=if(prior?.step==3 || prior?.correcting==true).65f else 1f
-        val drift=sin(elapsed*4f)*pass*.09f
+        val drift = sin(elapsed * 4f) * pass * .24f
+        val trail = (manual - live).coerceIn(-7f, 7f) * pass
         val x=23f+hold*(-2.42f+drift)
         val z=8f+hold*(-.84f-.22f*pass)
         val y=18.8f+hold*(.53f-1.35f*pass)+1.02f*hold*(1-hold)
@@ -92,7 +93,7 @@ internal class Faceting {
         }
         val close=smooth(elapsed/.24f)*(1-smooth((t-.815f)/.33f)*(if(done)1f else 0f))
         val lift=1f-close+inspection
-        v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f,live*hold,close*.985f*(1f-inspection))
+        v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f + 1.6f * drift,(live - .45f * trail)*hold,close*.985f*(1f-inspection))
         gauge.x=x;gauge.y=y;gauge.z=z;gauge.arc=!done;gauge.show=inspection<.01f && elapsed>.40f && leave<.93f
         gauge.tilt=manual;gauge.ticks=elapsedTicks;gauge.cut=prior
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f
@@ -101,8 +102,8 @@ internal class Faceting {
         repeat(5){i->
             val u=(elapsed*2.9f+i*.2f)%1f
             val size=if(pass>.8f).149f*(1-u) else 0f
-            val a=i*2.38f
-            v.tool("grit"+i,x+cos(a)*(1.18f+1.36f*u),17.73f+3.2f*u*(1-u),z+sin(a)*(1.12f+1.37f*u),0f,u*72f,size)
+            val a = .56f + .21f*i + .14f*sin(elapsed*7f)
+            v.tool("grit"+i,x+cos(a)*(1.02f+1.95f*u),17.73f+3.2f*u*(1-u),z+sin(a)*(1.02f+1.95f*u),0f,u*72f,size)
             v.node("grit"+i).ifPresent {it.setTint(if(aligned)0xFFBEEBFA.toInt() else 0xFFECAD73.toInt())}
         }
     }

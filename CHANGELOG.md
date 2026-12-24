@@ -21,7 +21,9 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Anvils show the last strike and running accuracy. Finished grades use the same colors as equipment tooltips.
 - The hearth and forges identify the current process. The trough reports the remaining quenches and the finishing anvil shows the XP cost before work begins.
 - A 95% run guarantees at least Superior. Masterwork requires at least 92% accuracy. Better timing earns more experience, especially on new pieces.
-- The camera eases toward the pour, quench and final strokes. It stays still during timed strikes.
+- The bellows draw and compress in separate strokes. Ingots turn on the grate, and the crucible tips as molten metal runs into the mould.
+- Tongs steady the blank as the hammer draws it out. Watch the shaped metal cool in the trough before the final polish.
+- The camera follows the pour, dip and final strokes. It stays still during timed strikes.
 - A corrective polish returns to the cloudy facet. A level 10 cutter's bonus travels with a newly cut stone.
 - Solitaire adds 4% to the gem contribution, Inlaid adds 4% to the metal contribution and Masterwork adds 2.5% to both.
 

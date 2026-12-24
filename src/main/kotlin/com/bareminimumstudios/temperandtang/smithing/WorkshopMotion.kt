@@ -66,16 +66,16 @@ object WorkshopMotion {
         u<.30f->Point(12.5f,mix(16.15f,18f,(u-.22f)/.08f),8f)
         u<.42f->Point(mix(12.5f,8f,(u-.30f)/.12f),18f,8f)
         u<.58f->Point(8f,mix(18f,12f,(u-.42f)/.16f),8f)
-        u<.74f->{val t=(u-.58f)/.16f;Point(8f,12f,8f+sin(t*PI.toFloat()*2)*sin(t*PI.toFloat()).pow(2)*.18f)}
+        u<.74f->{val t=(u-.58f)/.16f;Point(8f,12f,8f+sin(t*PI.toFloat()*2)*sin(t*PI.toFloat()).pow(2)*.59f)}
         u<.86f->Point(8f,mix(12f,18f,(u-.74f)/.12f),8f)
-        u<.95f->Point(mix(8f,12.5f,(u-.86f)/.09f),mix(18f,16.15f,(u-.86f)/.09f),8f)
+        u<.95f->Point(mix(8f,12.5f,(u-.86f)/.09f),mix(18f,16.15f,(u-.887f)/.063f),8f)
         else->Point(12.5f,16.15f,8f)
     }
     fun tongGrip(u:Float):Grip {
         val rest=Point(2.15f,16.5f,2.6f)
         if(u<=0f || u>=1f)return Grip(rest,0f)
         val p=quenchPiece(u)
-        val angle=when {u<.42f->0f;u<.58f->mix(0f,60f,(u-.42f)/.16f);u<.86f->60f;else->mix(60f,0f,(u-.86f)/.09f)}
+        val angle=when {u<.30f->0f;u<.56f->mix(0f,59f,(u-.30f)/.26f);u<.74f->59f;else->mix(59f,0f,(u-.74f)/.18f)}
         val a=angle*PI.toFloat()/180
         val held=Point(p.x,p.y-TONG_JAW_Y*cos(a)+TONG_JAW_Z*sin(a),p.z-TONG_JAW_Y*sin(a)-TONG_JAW_Z*cos(a))
         return when {

@@ -42,95 +42,105 @@
       "tooltip": "temperandtang.thermal.slot.stock"
     },
     {
-      "id": "quench",
+      "id": "quench_sweep",
       "pos": [
-        2.15,
-        16.5,
-        2.6
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/tong_pivot",
-        "anchor": [
-          0,
-          0,
-          0
-        ]
-      },
-      "control": {
-        "control": "quench",
-        "type": "button",
-        "axis": [
-          0,
-          -1,
-          0
-        ],
-        "range": [
-          0,
-          0.0001
-        ]
-      },
-      "collider": {
-        "from": [
-          -1.5,
-          -0.8,
-          -9
-        ],
-        "to": [
-          1.5,
-          0.8,
-          7
-        ]
-      },
-      "tooltip": "temperandtang.thermal.action.quench",
-      "scale": 0.9,
-      "rotation": [
         0,
         0,
         0
       ],
       "children": [
         {
-          "id": "tong_left",
-          "visual": {
-            "model": "temperandtang:diegesis/tong_left",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "pickable": false
-        },
-        {
-          "id": "tong_right",
-          "visual": {
-            "model": "temperandtang:diegesis/tong_right",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "pickable": false
-        },
-        {
-          "id": "quench_hand",
-          "visual": {
-            "model": "temperandtang:diegesis/smith_glove",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "scale": 0.65,
+          "id": "quench",
           "pos": [
-            0,
-            0,
-            -3.5
+            2.15,
+            16.5,
+            2.6
           ],
-          "pickable": false,
-          "hidden": true
+          "visual": {
+            "model": "temperandtang:diegesis/tong_pivot",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "control": {
+            "control": "quench",
+            "type": "button",
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "range": [
+              0,
+              0.0001
+            ]
+          },
+          "collider": {
+            "from": [
+              -1.5,
+              -0.8,
+              -9
+            ],
+            "to": [
+              1.5,
+              0.8,
+              7
+            ]
+          },
+          "tooltip": "temperandtang.thermal.action.quench",
+          "scale": 0.9,
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "children": [
+            {
+              "id": "tong_left",
+              "visual": {
+                "model": "temperandtang:diegesis/tong_left",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pickable": false
+            },
+            {
+              "id": "tong_right",
+              "visual": {
+                "model": "temperandtang:diegesis/tong_right",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pickable": false
+            },
+            {
+              "id": "quench_hand",
+              "visual": {
+                "model": "temperandtang:diegesis/smith_glove",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "scale": 0.65,
+              "pos": [
+                0,
+                0,
+                -3.5
+              ],
+              "pickable": false,
+              "hidden": true
+            }
+          ]
         }
       ]
     },
@@ -394,6 +404,30 @@
       },
       "hidden": true,
       "pickable": false
+    },
+    {
+      "id": "quench_blank",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.42,
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "item": "minecraft:iron_sword",
+        "anchor": [
+          8,
+          8,
+          8
+        ]
+      },
+      "pickable": false,
+      "hidden": true
     }
   ],
   "work_plane": 14.4

@@ -37,10 +37,19 @@ class FirePresentation {
         val status=state.data().stringOrEmpty("status")
         val run=status=="heating" || status=="fuel_paused"
         val forge=v.node("furnace_body").isPresent
-        val focus = if (status != "heating") 0f else if (forge)
-            p.ramp(.44f, .61f) * (1f - p.ramp(.82f, .97f))
-        else p.ramp(.58f, .8f) * (1f - p.ramp(.85f, 1f))
-        camera.follow(v, dt, focus, if (forge) 1.55f else 1.15f)
+        val focus = when {
+            status != "heating" -> 0f
+            forge -> p.ramp(.02f, .16f) * (1f - p.ramp(.85f, .995f))
+            else -> p.ramp(.01f, .22f) * (1f - p.ramp(.84f, 1f))
+        }
+        // Stay just above the rim, then follow the stream down into the mould.
+        if (forge) {
+            val pour = p.ramp(.46f, .64f) * (1f - p.ramp(.81f, .95f))
+            camera.follow(v, dt, focus, 11f + 5f * pour, -1.25f - 3.4f * pour, 1.5f - 3.2f * pour)
+        } else {
+            val draw = p.ramp(.17f, .74f)
+            camera.follow(v, dt, focus, 12f + 3.6f * draw, -10f - 2.6f * draw, -1.2f + 1.6f * draw)
+        }
         if(!run && !active) return
         active=run
         if(status=="heating")clock+=dt
@@ -51,17 +60,21 @@ class FirePresentation {
         if(forge) {
             val nether=v.node("nether_fire").isPresent
             val enter=if(run)p.ramp(0f,.055f) else 0f
-            val rise=p.ramp(.496f,.603f)
-            val tip=(.084f*p.ramp(.53f,.595f)+.916f*p.ramp(.59f,.789f))*(1-p.ramp(.801f,.898f))
-            val back=p.ramp(.86f,.95f)
-            val size=enter*(1f-p.ramp(.93f,.979f))
+            val rise = p.ramp(.465f,.56f)
+            val across = p.ramp(.499f,.595f)
+            val tip = (.10f*p.ramp(.531f,.601f)+.90f*p.ramp(.593f,.79f))*(1-p.ramp(.817f,.896f))
+            val back = p.ramp(.846f,.933f)
+            val leave = p.ramp(.936f,.993f)
+            val size = enter * (1f - leave)
             val y=10.28f
             val z=4.83f
-            val x=8.1f-1.83f*rise+1.83f*back
-            val h=y+1.95f+1.05f*rise-1.05f*back+.11f*sin(tip*PI.toFloat())
+            val x = 8.1f - 1.83f * (across - back) + 1.85f * (1f - enter + leave)
+            val h = y + 1.95f + 1.06f * (rise - p.ramp(.884f,.94f)) +
+                .22f * sin(across * PI.toFloat()) + 1.8f * (1f - enter + leave)
             v.tool("cup",x,h,z,0f,tip*86f,size)
-            val mx=6.22f+1.78f*p.ramp(.903f,.997f)
-            v.tool("cast",mx,y,z,0f,0f,enter*p.ramp(.155f,.235f)*(1-p.ramp(.946f,1f)))
+            val slide = p.ramp(.095f,.22f)
+            val mx=6.22f+1.78f*p.ramp(.903f,.997f) - 2.15f*(1f-slide)
+            v.tool("cast",mx,y,z,0f,0f,enter*p.ramp(.095f,.146f)*(1-p.ramp(.946f,1f)))
             val flow=p.ramp(.593f,.634f)*(1-p.ramp(.768f,.801f))
             melt.active=run
             melt.p=p
@@ -73,13 +86,15 @@ class FirePresentation {
             melt.copper=id.contains("copper")
             melt.mold=mx
             for(i in 0..1) {
-                val toss=p.ramp(.018f+.075f*i,.157f+.073f*i)
+                val toss=p.ramp(.048f+.066f*i,.165f+.067f*i)
                 v.node(if(i==0)"stock" else "additive").ifPresent {
                     it.setVisible(if(run)toss<1f else if(i==0)state.getOutput("result").isEmpty else true)
                     if(run) {
                         it.moveTo(if(i==0)3.62f*toss else -.32f*toss,2.04f*toss+1.51f*sin(toss*PI.toFloat()),0f,0f)
-                        it.scaleTo(1f-toss*.71f-.29f*toss.ramp(.87f,1f),0f)
+                        it.rotateTo(-38f * toss, (if (i==0) 42f else -28f) * toss, 0f, 0f)
+                        it.scaleTo(1f-toss*.4f-.6f*toss.ramp(.72f,1f),0f)
                     } else {
+                        it.rotateTo(0f,0f,0f,0f)
                         it.moveTo(0f,0f,0f,0f)
                         it.scaleTo(1f,0f)
                     }
@@ -93,8 +108,10 @@ class FirePresentation {
             }
         } else {
             val ingot=id.endsWith("_ingot")
-            val size=if(run && ingot)p.ramp(0f,.10f)*(1-p.ramp(.945f,1f)) else 0f
-            val pulse=pressure
+            val smelt = if (ingot) 0f else p.ramp(.32f, .60f)
+            val spread = if (ingot) p.ramp(0f, .10f) else smelt
+            val size = if (run) spread * (1f - p.ramp(.96f, 1f)) else 0f
+            val pulse = pressure
             val base=when {
                 id.contains("gold")->0xFFCA54
                 id.contains("copper")->0xEB8756
@@ -105,17 +122,24 @@ class FirePresentation {
             }
             val tone=mix(mix(base,0xFF5318,p.ramp(.08f,.64f)),0xFFDA76,p.ramp(.55f,1f)*.87f+pulse*.13f)
             v.node("stock").ifPresent {
-                it.setVisible(if(run)size<.54f && p<.5f || !ingot else state.getOutput("result").isEmpty)
-                it.scaleTo(1f-size*.7f,0f)
+                it.setVisible(if(run) spread < .78f else state.getOutput("result").isEmpty)
+                it.scaleTo(1f-spread*.88f,0f)
+                it.setTint(Motion.heatTint(if (run) p.ramp(.08f,.47f) else 0f, pulse * smelt))
             }
             repeat(2) {i->
                 val d=if(i==1)1f else -1f
-                v.tool("hot"+i,8f,7f,8f+if(stock.count>1)d*1.37f*size else 0f,0f,0f,if(i<stock.count)size else 0f,d*6f)
+                val turn = p.ramp(.36f + i*.086f, .44f + i*.086f)
+                val rock = sin(turn * PI.toFloat())
+                val split = if (stock.count>1) d*1.37f*size else 0f
+                // Roll the bars over their long edges. Keep the underside on the grate at rest.
+                val roll = if (ingot) turn else 0f
+                v.tool("hot"+i,8f,7f + max(0f,-1.08f*cos(roll*PI.toFloat())) + (if (ingot) rock*1.22f else 0f),
+                    8f+split,180f*roll,0f,if(i<stock.count)size else 0f,d*(6f - 10f*turn))
                 v.paint("hot"+i,mix(tone,0xFFEF90,(.16f+.11f*i)*pulse*p.ramp(.14f,.52f)))
             }
             repeat(6){i->
                 val u=(clock*1.35f+i*.172f)%1f
-                v.tool("coa"+i,8f+cos(i*3.71f)*3f-u,7.18f+u*3f,8f+sin(i*3.71f)*2f,0f,u*180f,if(run).13f*(1-u)*(.2f+pulse*.8f) else 0f)
+                v.tool("coa"+i,10f+cos(i*3.71f)*2f-4.2f*u,7.18f+u*(2.5f+1.9f*pulse),8f+sin(i*3.71f)*2f,0f,u*180f,if(run).175f*(1-u)*(.16f+pulse*.84f) else 0f)
                 v.paint("coa"+i,mix(0xFFE774,0xFF6718,u))
             }
         }
@@ -149,18 +173,19 @@ class WaterResponse {
         }
         v.node("steam").ifPresent {it.moveTo(0f,height,0f,0f)}
         repeat(3){i->
-            val a=(time-when(i){0->.502f;1->.589f;else->.788f})/.29f
+            val a=(time-when(i){0->.502f;1->.589f;else->.906f})/.29f
             val s=if(a>0 && a<1) .22f+1.44f*(1-(1-a)*(1-a)) else 0f
             v.tool("ring"+i,8f,14.47f+height+i*.009f,8f,0f,0f,s)
             v.paint("ring"+i,0xA5E7FF,(148*(1-a)).toInt().coerceIn(0,175))
         }
         repeat(8){i->
             val lift=i>=5
-            val a=(time-(if(lift).811f else .511f)-.014f*(i%4))/.15f
+            val release = .828f + .019f*(i-5)
+            val a = if (lift) (time-release)/.143f else (time-.511f-.009f*i)/.16f
             val s=if(a>0 && a<1f)(if(lift).105f else .166f)*(1f-a*a) else 0f
-            val r=if(lift).87f else 1f+2.4f*a
-            val h=if(lift)2.55f*(1f-a*a) else 8.5f*a*(1-a)
-            v.tool("drop"+i,8f+r*sin(i*4f),14.55f+height+h,8f+r*cos(i*4f),0f,45f*a,s)
+            val r=if(lift).68f else 1f+2.4f*a
+            val h=if(lift)(Motion.quenchPiece(release).y - 14.55f - height)*(1f-a*a) else 8.5f*a*(1-a)
+            v.tool("drop"+i,(if(lift) Motion.quenchPiece(release).x else 8f)+r*sin(i*4f),14.55f+height+h,8f+r*cos(i*4f),0f,45f*a,s)
             v.paint("drop"+i,if(i%2==0)0x8ACCFA else 0xB8EFFF)
         }
         if(time>=1.16f)time=-1f
@@ -184,7 +209,7 @@ class FinalPass {
             heard=false
             age=0f
         }
-        v.node("impact_flash").ifPresent {it.setVisible(false)}
+
         val finishing=terminal && ready && age<1.90f
         if (!finishing && !visibleLastFrame) return
         visibleLastFrame=finishing
@@ -193,18 +218,25 @@ class FinalPass {
             v.playSound(SoundEvents.GRINDSTONE_USE,"impact",.29f,1.14f)
             heard=true
         }
-        val buff=type=="tempered" || type=="lightened"
-        val arrival=age.ramp(.22f,.53f)
-        val travel=age.ramp(.61f,1.335f)
-        val lift=age.ramp(1.39f,1.76f)
-        val weight=if(finishing)age.ramp(.22f,.39f)*(1f-age.ramp(1.58f,1.78f)) else 0f
-        val x=8.23f-2.66f*travel+1.25f*(1f-arrival)
-        val z=8.77f+2.66f*travel+1.41f*(1f-arrival)
-        val y=14.57f+1.97f*(1f-arrival)+1.79f*lift
-        val roll=14f*(1-arrival)+13f*lift-4f
+        val weighted = type == "weighted"
+        val arrival = age.ramp(.24f,.58f)
+        val contact = age.ramp(.49f,.65f) * (1f - age.ramp(1.36f,1.58f))
+        val travel = age.ramp(.57f,1.43f)
+        val lift = age.ramp(1.41f,1.78f)
+        val weight = if (finishing) age.ramp(.24f,.48f)*(1f-age.ramp(1.6f,1.82f)) else 0f
+        // Honing draws along the edge. Burnishing overlaps small circles under pressure.
+        // A weighted treatment seats at the heel with two firm presses.
+        val phase = (age-.55f)*16f
+        val orbit = if (!hone && !weighted) contact * .32f else 0f
+        val path = if (weighted) .37f + .15f*travel else travel
+        val x = 8.64f - 3.17f*path + 1.75f*(1f-arrival) - .95f*lift + orbit*cos(phase)
+        val z = 8.36f + 3.17f*path + 1.45f*(1f-arrival) + .78f*lift + orbit*sin(phase)
+        val tamp = if (weighted) .44f * contact * (1f + cos(phase)) else 0f
+        val y = 14.57f + 1.84f*(1f-arrival) + 1.79f*lift + tamp
+        val roll = 19f*(1-arrival) - 13f*lift - 3f + 11f*orbit*sin(phase-.6f)
         v.tool("stone",x,y,z,-2f,roll,if(hone)weight else 0f,-45f)
-        v.tool("rub",x,y,z,0f,roll,if(buff)weight else 0f,-45f)
-        val gleam=if(finishing)age.ramp(.55f,.68f)*(1-age.ramp(1.34f,1.49f)) else 0f
+        v.tool("rub",x,y,z,0f,roll,if(!hone)weight else 0f,-45f+19f*orbit*cos(phase))
+        val gleam = if (finishing) age.ramp(.65f,.8f)*(1-age.ramp(1.67f,1.85f)) else 0f
         repeat(4) { i ->
             val u=(age-.66f-.149f*i)/.275f
             val visible=if(hone && finishing && u in 0f..1f) .079f*sin(u*PI.toFloat()) else 0f
@@ -212,9 +244,12 @@ class FinalPass {
             v.tool(id,x+.23f+.85f*u,14.61f+.96f*u*(1-u),z-.12f+.83f*u,0f,80f*u,visible)
             if (visible > 0f) v.paint(id,if(i%2==0)0xE8E4DB else 0xB5CCD4)
         }
-        v.tool("shine",x+.26f,14.67f,z-.36f,0f,0f,gleam*(.36f+.24f*travel),-25f)
+        val sweep = age.ramp(.77f,1.75f)
+        val gleamX = 8.73f - 3.1f*sweep
+        val gleamZ = 8.27f + 3.1f*sweep
+        v.tool("shine",gleamX,14.67f,gleamZ,0f,0f,gleam*(.36f+.24f*travel),-25f)
         v.paint("shine",if(hone)0xBBE5FF else 0xFFE9BD)
-        v.tool("sheen",x+.24f,14.71f,z-.30f,0f,45f,gleam*.125f)
+        v.tool("sheen",gleamX,14.71f,gleamZ,0f,45f,gleam*.125f)
         v.paint("sheen",0xFFFFF3)
     }
 }
@@ -308,6 +343,14 @@ private class MoltenCharge {
                 }
             }
         }
+        // Little beads of metal kick away from the stream and fall back inside the mould.
+        if (flow > .01f) repeat(5) { i ->
+            val phase = (time * 2.5f + i * .2f) % 1f
+            val r = .07f * flow * (1f - phase * phase)
+            val side = if (i % 2 == 0) 1f else -1f
+            m.box(mold + side * (.08f + phase * .94f), 10.95f + phase * (1f - phase) * (1.3f + i * .45f),
+                z + sin(i * 2f) * phase * .58f, r, r * 1.65f, r, mix(hot, color, phase))
+        }
         if(p<.47f) {
             repeat(3){i->
                 val arrive=p.ramp(.133f+.036f*i,.175f+.036f*i)
@@ -337,7 +380,10 @@ private class MoltenCharge {
             val length=1.365f*p.ramp(.612f,.715f)
             val breadth=.73f*p.ramp(.612f,.667f)
             m.box(mold,y,z,length,top,breadth,fill)
-            m.box(mold,y+top,z,length*.91f,.13f*volume,breadth*.85f,mix(fill,0xFFFDE2,.21f))
+            // The ends freeze first. Keep a live seam down the centre until the cast releases.
+            val core = mix(hot, cold, p.ramp(.871f, .969f))
+            val coreWidth = length * (.91f - .54f * sin(PI.toFloat() * solid))
+            m.box(mold,y+top,z,coreWidth,.13f*volume,breadth*.85f,mix(core,0xFFFDE2,.21f))
             m.box(mold,y+top+.13f*volume,z-breadth*.65f,length*.84f,.02f*volume,.043f,mix(fill,0xFFFFD9,.55f))
         }
     }

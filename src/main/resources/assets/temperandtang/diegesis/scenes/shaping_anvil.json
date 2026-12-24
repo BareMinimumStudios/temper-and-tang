@@ -666,6 +666,51 @@
       "pickable": false
     },
     {
+      "id": "stock_grip",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "hidden": true,
+      "pickable": false,
+      "scale": 0.45,
+      "visual": {
+        "model": "temperandtang:diegesis/tong_pivot",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "children": [
+        {
+          "id": "grip_tong_left",
+          "visual": {
+            "model": "temperandtang:diegesis/tong_left",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pickable": false
+        },
+        {
+          "id": "grip_tong_right",
+          "visual": {
+            "model": "temperandtang:diegesis/tong_right",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pickable": false
+        }
+      ]
+    },
+    {
       "id": "impact_flash",
       "pos": [
         8,

@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import kotlin.math.exp
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -25,6 +26,7 @@ internal class JewelerView : StationBehavior {
     private var start = 0.0
     private var finish = Double.NEGATIVE_INFINITY
     private var rotation = 0f
+    private var speed = 119f
     private var lastStroke = Double.NEGATIVE_INFINITY
     private var lastFrame = 0.0
     private var wheelFocus=0.0
@@ -281,7 +283,11 @@ internal class JewelerView : StationBehavior {
         val t = now
         val delta = (t - lastFrame).coerceIn(0.0, .1)
         lastFrame = t
-        rotation=(rotation+119f*delta.toFloat())%360f
+        // The stone loads the flywheel. Its crank shares that momentum through each pass.
+        val cutting = view.state().getControl("pass") > 0f
+        val desired = if (cutting) 97f else 119f
+        speed += (desired - speed) * (1f - exp(-delta.toFloat() * if (cutting) 7f else 3.5f))
+        rotation = (rotation + speed*delta.toFloat()) % 360f
         view.node("wheel").ifPresent { it.rotateTo(0f, rotation * 2, 0f, 0f) }
         view.node("spindle").ifPresent { it.rotateTo(-rotation, 0f, 0f, 0f) }
         view.node("result").ifPresent { it.rotateTo(0f, 8.4f, 0f, 0f) }
@@ -304,6 +310,8 @@ internal class JewelerView : StationBehavior {
         val pick = ease((age - 1.28) / 1.24)
         val x = 23f + ((piece?.seatX ?: 23f) - 23f) * pick
         val y = 18.8f - 1.46f * pick + 10.8f * pick * (1 - pick)
+        val carry = 4f * pick * (1f - pick)
+        val cant = -9f * carry
         val z = 8f + ((piece?.seatZ ?: 8f) - 8f) * pick
         view.node("stone").ifPresent {
             it.setEnabled(!atLap && wheelFocus<.1 && !loupe.active)
@@ -312,6 +320,7 @@ internal class JewelerView : StationBehavior {
             it.scaleTo(1f - .42f * pick, 0f)
         }
         faceting.frame(view,t,busy || ready,angle(),delta.toFloat(),loupe.release)
+        if (busy) view.node("stone").ifPresent { it.rotateTo(cant, -12f * carry, 0f, 0f) }
         if (loupe.ready) loupe.draw(view)
         view.node("metal").ifPresent { it.setVisible(!ready && !busy && !loupe.active) }
         view.node("bezel").ifPresent { it.setVisible(busy) }
@@ -319,7 +328,7 @@ internal class JewelerView : StationBehavior {
             val sign = if (i == 0) 1 else -1
             val size = ease((age - 1) / .23) * ease((2.89 - age) / .24)
             view.tool("tweezer$i", x + sign * (1.25f - .45f * pick),
-                y + .04f + 1.6f * ease((age - 2.5) / .65), z, 35f, sign * (13 - 5 * pick), size)
+                y + .04f + 1.6f * ease((age - 2.5) / .65), z, 35f + cant, sign * (13 - 5 * pick), size)
         }
         if (piece == null) {
             for (id in listOf("setter", "cloth", "glint")) view.node(id).ifPresent { it.setVisible(false) }

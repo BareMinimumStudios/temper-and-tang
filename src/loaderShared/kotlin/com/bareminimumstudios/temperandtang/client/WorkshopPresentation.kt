@@ -38,8 +38,14 @@ import org.joml.Vector3f
 /** One accepted server event drives the contact pose, particles and local sound together. */
 class HammerPresentation(private val finishing:Boolean) {
     private val polish = FinalPass()
+    private val gripTongs = WorkshopTongs("grip_")
+    private var bite = 0f
     private val camera = WorkshopCamera()
     private var reveal = 0f
+    private var gripLoad = 0f
+    private var recovery = 1f
+    private var strength = 0f
+    private var swingStart = 0f
     private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float)
     private val pending=ArrayDeque<Strike>()
     private var strike:Strike?=null
@@ -100,21 +106,35 @@ class HammerPresentation(private val finishing:Boolean) {
         val state=view.state();val ready=!state.getOutput("result").isEmpty
         val input=if(finishing)state.getItem(FinishingStation.WEAPON) else state.getItem(ThermalStations.GEAR)
         val working=if(finishing)!input.isEmpty && !state.getItem(FinishingStation.HAMMER).isEmpty && WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))!=null else state.data().stringOrEmpty("status")=="work"
-        if(working && !wasWorking){initialized=false;sync(view)}
+        if(working && !wasWorking){
+            initialized=false
+            bite=0f
+            gripTongs.reset()
+            sync(view)
+        }
         if(!working){marker=0f;initialized=false;beatArmed=false}
         wasWorking=working
         val shaping = !finishing && !state.data().booleanOrFalse("reforging") && !state.data().booleanOrFalse("precision_refining")
         if(strike==null && pending.isNotEmpty()){
             strike=pending.removeFirst();elapsed=0f;impacted=false
+            swingStart = gripLoad
+            strength = strike?.accuracy ?: 0f
             if(shaping) draw.start()
         }
-        val advance = if (shaping) dt.coerceAtMost(.065f) * (if (pending.isNotEmpty()) 1.38f else .94f) else dt*1.35f
+        val advance = dt.coerceIn(0f, .067f) * (if (pending.isNotEmpty()) 1.4f else if (finishing) 1.14f else 1f)
         val landing = strike!=null && !impacted && elapsed<Motion.IMPACT && elapsed+advance>=Motion.IMPACT
         // No camera motion while a strike still needs timing.
-        if (landing && ready && pending.isEmpty()) reveal = if (finishing) 1.38f else .66f
+        if (landing && ready && pending.isEmpty()) reveal = if (finishing) 2.1f else 1.21f
         if (!ready || working && !finishing) reveal = 0f
         reveal = (reveal - dt).coerceAtLeast(0f)
-        camera.follow(view, dt, (reveal * 3f).coerceAtMost(1f), if (finishing) 1.8f else 1.25f)
+        val focus = Motion.ease(reveal / .52f)
+        camera.follow(view, dt, focus, if (finishing) 12.8f else 9.4f, if (finishing) -5f else -4.3f)
+        // Anticipate a beat with the wrist. Only confirmed hits can make contact.
+        recovery = if (landing) 0f else (recovery + dt).coerceAtMost(1f)
+        val raised = if (working && !busy && beatArmed) Motion.ease((8f - marker) / 7f) else 0f
+        gripLoad += (raised - gripLoad) * (1f - exp(-dt * 16f))
+        val load = if (landing) 0f else if (busy) swingStart * (1f - Motion.ease(elapsed / Motion.IMPACT)) else gripLoad
+        val kick = (1f - Motion.ease(recovery / .31f)) * sin(recovery * 22f) * (.3f + .7f * strength)
         if (shaping) {
             draw.frame(dt, working, ready, busy, elapsed)
             if (landing) draw.contact(ready && pending.isEmpty())
@@ -150,14 +170,15 @@ class HammerPresentation(private val finishing:Boolean) {
         val pose=view.node("strike_pose")
         val grip=if(pose.isPresent)Motion.sideHammerGrip(contactY,side)else Motion.hammerGrip(contactY)
         val withdraw = if (finishing && ready && impacted && pending.isEmpty()) Motion.ease((elapsed-Motion.IMPACT)/.23f) else if (shaping && ready && draw.lastStrike) Motion.ease((draw.sinceImpact-.055f)/.32f) else 0f
-        val lift = if (shaping) (1f-draw.travel)*1.3f + withdraw*.5f else 0f
-        pose.ifPresent {it.moveTo(grip.x-8f+sweep-side*withdraw*.7f,grip.y+lift,grip.z+5.2f*withdraw,0f);it.rotateTo(0f,90f*side,0f,0f)}
+        val approach = if (shaping) 1f - draw.travel else 0f
+        val lift = if (landing) 0f else approach*1.3f + withdraw*.5f + .46f*load + .31f*kick
+        pose.ifPresent {it.moveTo(grip.x-8f+sweep-side*(withdraw*.7f + .44f*load),grip.y+lift,grip.z+5.2f*withdraw - .45f*load,0f);it.rotateTo(0f,90f*side,0f,0f)}
         view.node("strike").ifPresent {
             it.setVisible(show && withdraw < .999f)
             it.scaleTo(1f - withdraw*.78f,0f)
             if(pose.isPresent)it.moveTo(0f,0f,0f,0f)else it.moveTo(grip.x-8f,grip.y,grip.z,0f)
             val angle = if (shaping) draw.angle(elapsed, strike!=null) else if(strike!=null) draw.angle(elapsed,true) else -42f
-            it.rotateTo(angle,0f,0f,0f);it.setTint(0xFFFFFFFF.toInt())
+            it.rotateTo(angle - 9f*load - 6f*kick,0f,0f,0f);it.setTint(0xFFFFFFFF.toInt())
         }
         // Keep the physical tool identical to the held item; no disembodied glove geometry.
         view.node("smith_hand").ifPresent {it.setVisible(false)}
@@ -186,6 +207,32 @@ class HammerPresentation(private val finishing:Boolean) {
                     else -> WorkpieceForms.model(targetItem)
                 }
             }
+            if (shaping && show) {
+                val length = when (stage) {
+                    "shaping_billet" -> 1.27f
+                    "drawn_stock" -> 2.08f
+                    "blade_blank", "spear_blank" -> 2.55f
+                    "armor_plate" -> 1.76f
+                    else -> 1.96f
+                }
+                // Follow the newly drawn end, keeping the jaws clear of the hammer face.
+                bite += (length - bite) * (1f - exp(-dt * 20f))
+                val enter = Motion.ease((draw.travel-.22f)/.78f)
+                val leave = if (ready && draw.lastStrike) Motion.ease((draw.sinceImpact-.035f)/.32f) else 0f
+                val reach = enter * (1f-leave)
+                val release = 1f - reach
+                view.node("stock_grip").ifPresent { tool ->
+                    val held = gripTongs.held()
+                    tool.setVisible(held != null && reach > .002f)
+                    if (held != null && reach > .002f) {
+                        gripTongs.show(view, held, 7f*release + 1.45f*kick)
+                        val handle = 2.24f + bite + 2.3f*release
+                        tool.moveTo(8f + side*handle, workpieceY + .24f + .11f*draw.press + 1.8f*release, 9f - 1.9f*release, 0f)
+                        tool.rotateTo(0f, side*(-90f + 20f*release), 0f, 0f)
+                        tool.scaleTo(Motion.ease(reach*2f), 0f)
+                    }
+                }
+            } else if (!finishing) view.node("stock_grip").ifPresent { it.setVisible(false) }
             if (existing && !input.isEmpty && strike != null && !impacted) {
                 workMaterial = CraftMaterials.recorded(input).takeUnless { it == ForgeMaterial.NEUTRAL }
                     ?: CraftMaterials.identify(input)
@@ -211,9 +258,10 @@ class HammerPresentation(private val finishing:Boolean) {
             workpieceVisible = show && (existing || visibleHits>0) && (!ready || pending.isNotEmpty() || !impacted || linger)
             view.node("workpiece_display").ifPresent {
                 it.setVisible(workpieceVisible)
-                it.moveTo(if(shaping) .45f*draw.reveal else 0f,workpieceY,if(shaping) .46f*draw.reveal else 0f,0f)
+                val hop = if (shaping) draw.press else 0f
+                it.moveTo(if(shaping) .45f*draw.reveal else 0f,workpieceY + hop*.10f,if(shaping) .46f*draw.reveal else 0f,0f)
                 if (shaping) {
-                    it.rotateTo(0f,-90f - 45f*draw.reveal,0f,0f)
+                    it.rotateTo(hop * sweep * 2.2f,-90f - 45f*draw.reveal + hop * sweep * 3.2f,0f,0f)
                     val size = when(stage) {
                         "shaping_billet" -> .90f
                         "drawn_stock", "armor_plate" -> .95f
@@ -258,12 +306,7 @@ class HammerPresentation(private val finishing:Boolean) {
         view.node("timing_band").ifPresent {it.setTint((0xFF000000L or (65L shl 16) or (light.toLong() shl 8) or 95L).toInt())}
         view.node("timing_marker").ifPresent {it.scaleTo(1f+proximity*.07f+glow*.06f,0f)}
         view.node("timing_marker").ifPresent {it.setTint(if(glow>0f)if(glowScore>=.75f)0xFFE8FFD5.toInt()else 0xFFFFAF79.toInt()else if(proximity>.65f)0xFFFFF3C2.toInt()else 0xFFFFCF62.toInt())}
-        view.node("impact_flash").ifPresent {
-            it.setVisible(!shaping && glow>0f && show)
-            it.moveTo(sweep,contactY+.08f,0f,0f)
-            it.scaleTo(1f+(1f-glow)*.65f,0f)
-            it.setTint(((glow*180).toLong().coerceIn(0,255) shl 24 or 0xFFD68AL).toInt())
-        }
+        view.node("impact_flash").ifPresent { it.setVisible(false) }
         val count=state.getControl("phrase_size").toInt().coerceIn(1,3)
         val step=state.getControl("phrase_step").toInt().coerceIn(1,3)
         val gap=state.getControl("next_gap")
@@ -280,20 +323,20 @@ class HammerPresentation(private val finishing:Boolean) {
                 view.node("strike").ifPresent {it.rotateTo(0f,0f,0f,0f)}
 
                 impacted=true;glow=1f;glowScore=event.accuracy
-                view.node("impact_flash").ifPresent {it.setVisible(!shaping);it.moveTo(sweep,contactY+.08f,0f,0f);it.scaleTo(1f,0f);it.setTint(0xB4FFD68A.toInt())}
                 view.playSound(SoundEvent.createVariableRangeEvent(TemperAndTang.id("forge_impact")),"impact",.72f,event.pitch * Motion.ring(workMaterial))
                 if(event.sparks) {
                     val random=view.level().random
                     repeat(if(shaping) (9+12*event.accuracy).roundToInt() else if(event.accuracy>=.99f)18 else if(event.accuracy>=.75f)12 else 5) {
                         val a=random.nextFloat()*PI.toFloat()*2
-                        val speed=9f+random.nextFloat()*10f
-                        view.spawnParticles(TemperAndTang.id("forge_spark"),Vector3f(8f+sweep,contactY+.15f,9f),Vector3f(cos(a)*speed,7f+random.nextFloat()*8f,sin(a)*speed),.18f,1,0xFFFFD38A.toInt())
+                        val speed=6f+random.nextFloat()*(8f+9f*event.accuracy)
+                        view.spawnParticles(TemperAndTang.id("forge_spark"),Vector3f(8f+sweep,contactY+.15f,9f),Vector3f(cos(a)*speed + 2.4f*sweep,4f+random.nextFloat()*11f,sin(a)*speed),.18f,1,
+                            if (it % 3 == 0) 0xFFFF8A31.toInt() else 0xFFFFE7A4.toInt())
                     }
                 }
             }
             if(elapsed>=Motion.SWING)strike=null
         }
-        val warmth = if (shaping) draw.bloom else glow
+        val warmth = (if (shaping) draw.bloom else glow) * (.52f + .48f * strength)
         view.node("workpiece_display").ifPresent { it.setTint(Motion.heatTint(heat*(if(shaping) 1f-.85f*draw.reveal else 1f), warmth)) }
         view.node("workpiece_heat").ifPresent {
             val reflectHeat = show && (!ready || linger) && (hot || warmth > 0f) && (workpieceVisible || !finishing)
@@ -313,29 +356,69 @@ class HammerPresentation(private val finishing:Boolean) {
     }
 }
 
+private class WorkshopTongs(private val prefix: String) {
+    private var displayedWooden: Boolean? = null
+    fun reset() { displayedWooden = null }
+
+    fun held(): ItemStack? {
+        val player = Minecraft.getInstance().player ?: return null
+        if (HotMetalHandling.isTongs(player.mainHandItem)) return player.mainHandItem
+        return player.offhandItem.takeIf { HotMetalHandling.isTongs(it) }
+    }
+
+    fun show(view: StationView, held: ItemStack?, gap: Float) {
+        val wooden = held?.item == TemperContent.item("wooden_tongs")
+        val left = view.node(prefix + "tong_left")
+        val right = view.node(prefix + "tong_right")
+        if (displayedWooden != wooden) {
+            val material = if (wooden) "wooden_tong_" else "tong_"
+            fun arm(side: String) = Visual.ofModel(TemperAndTang.id("diegesis/" + material + side)).withAnchor(Vector3f())
+            left.ifPresent { it.setVisual(arm("left")) }
+            right.ifPresent { it.setVisual(arm("right")) }
+            displayedWooden = wooden
+        }
+        left.ifPresent { it.rotateTo(0f, -gap, 0f, 0f) }
+        right.ifPresent { it.rotateTo(0f, gap, 0f, 0f) }
+    }
+}
+
 class QuenchPresentation {
     private val water=WaterResponse()
     private val camera = WorkshopCamera()
-    private var displayedWooden: Boolean? = null
+    private val tongs = WorkshopTongs("")
+    private var blank: Visual? = null
+    private var hot = false
 
-    fun resetTongs() {
-        displayedWooden = null
-    }
-
-    private fun updateTongs(view: StationView) {
-        val player = Minecraft.getInstance().player
-        val held = player?.let {
-            if (HotMetalHandling.isTongs(it.mainHandItem)) it.mainHandItem else it.offhandItem
+    private fun carryBlank(view: StationView, u: Float, down: Float, cool: Float): Boolean {
+        if (u < .17f || u > .95f) {
+            if (blank != null) view.node("quench_blank").ifPresent { it.setVisible(false) }
+            blank = null
+            return false
         }
-        val wooden = held?.item == TemperContent.item("wooden_tongs")
-        if (displayedWooden == wooden) return
-        displayedWooden = wooden
-        val prefix = if (wooden) "wooden_tong_" else "tong_"
-        for (side in listOf("left", "right")) {
-            val visual = Visual.ofModel(TemperAndTang.id("diegesis/" + prefix + side)).withAnchor(Vector3f())
-            view.node("tong_" + side).ifPresent { it.setVisual(visual) }
+        val refresh = blank == null || hot != (cool < .72f)
+        if (blank == null) {
+            val stock = view.state().getItem(ThermalStations.STOCK)
+            if (stock.isEmpty) return false
+            val gear = WorkpieceAppearance.shown(stock)
+            val metal = CraftMaterials.recorded(stock).takeUnless { it == ForgeMaterial.NEUTRAL }
+                ?: CraftMaterials.identify(gear)
+            val form = WorkpieceForms.model(gear.item)
+            blank = Visual.ofModel(TemperAndTang.id("diegesis/materials/"+metal.key+"/"+form))
         }
+        val model = blank ?: return false
+        val node = view.node("quench_blank").orElse(null) ?: return false
+        if (refresh) {
+            hot = cool < .72f
+            node.setVisual((if (hot) model.asEmissive() else model).withAnchor(Vector3f(8f,8f,8f)))
+        }
+        val point = Motion.quenchPiece(u)
+        node.setVisible(true)
+        node.moveTo(point.x,point.y-down,point.z,0f)
+        node.rotateTo(0f,-90f,0f,0f)
+        node.setTint(Motion.heatTint(1f-cool,0f))
+        return true
     }
+    fun resetTongs() = tongs.reset()
 
     private var elapsed=-1f
     private var duration=2f
@@ -348,33 +431,45 @@ class QuenchPresentation {
     fun frame(view:StationView,dt:Float) {
         val status=view.state().data().stringOrEmpty("status")
         if(busy && status !in listOf("quenching","ready"))elapsed=-1f
-        if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration)
+        if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration+.36f)
         val u=if(busy)(elapsed/duration).coerceIn(0f,1f) else 0f
         val down=water.frame(view,dt,busy,u)
-        camera.follow(view, dt, down, 1.6f, -.42f)
-        val grip=Motion.tongGrip(u)
+        val reach = Motion.ease(u / .33f) * (1f - Motion.ease((u-.79f)/.21f))
+        camera.follow(view, dt, reach, 14.2f, -10.6f - down * .68f, 2.3f * (1f-Motion.ease((u-.23f)/.26f)))
+        val rest = if (elapsed < 0f) 0f else (elapsed-duration).coerceAtLeast(0f)
+        val grip = Motion.tongGrip(if (busy) minOf(u,.95f) else if (elapsed >= duration) .95f+.05f*Motion.ease(rest/.36f) else 0f)
         val piece=Motion.quenchPiece(u)
+        // Swing around the jaw contact, independently of the downward pitch.
+        val engage = Motion.ease((u-.05f)/.15f) * (1f-Motion.ease((u-.93f)/.07f))
+        val turn = engage * (36f + 17f * Motion.ease((u-.29f)/.13f) * (1f-Motion.ease((u-.77f)/.14f)))
+        view.node("quench_sweep").ifPresent {
+            it.moveTo(piece.x - 1.24f*engage,piece.y-down,piece.z,0f)
+            it.scaleTo(1f-.28f*engage,0f)
+            it.rotateTo(0f,turn,0f,0f)
+        }
         view.node("quench").ifPresent {
             it.setVisible(view.isFocused)
-            it.moveTo(grip.point.x-2.15f,grip.point.y-16.5f-down,grip.point.z-2.6f,0f)
+            it.moveTo(grip.point.x-2.15f-piece.x,grip.point.y-16.5f-piece.y,grip.point.z-2.6f-piece.z,0f)
             it.rotateTo(grip.angle,0f,0f,0f)
         }
-        if (view.isFocused) updateTongs(view)
-        val closure=when {u<.08f->0f;u<.18f->Motion.ease((u-.08f)/.10f);u<.95f->1f;else->1f-Motion.ease((u-.95f)/.05f)}
+        val closure = Motion.ease((u-.14f)/.07f) * (1f-Motion.ease((u-.95f)/.05f))
         val open=6f*(1f-closure)
-        view.node("tong_left").ifPresent {it.rotateTo(0f,-open,0f,0f)}
-        view.node("tong_right").ifPresent {it.rotateTo(0f,open,0f,0f)}
+        if (view.isFocused) tongs.show(view, tongs.held(), open)
         view.node("quench_hand").ifPresent {it.setVisible(false)}
         val ready=!view.state().getOutput("result").isEmpty
         val cool=Motion.ease((u-.5f)/.245f)
+        val carrying = carryBlank(view, u, down, cool)
         view.node("stock").ifPresent {
-            it.setVisible(!ready || busy)
+            it.setVisible(!carrying && (!ready || busy))
             it.moveTo(piece.x-12.5f,piece.y-16.15f-down,piece.z-8f,0f)
-            val heat=if(busy) (1f-cool)*Motion.ease(u/.20f) else 0f
+            val heat=if(busy) (1f-cool)*Motion.ease(u/.15f) else 0f
             it.setTint(0xFFFF0000.toInt() or ((255-80*heat).toInt() shl 8) or (255-160*heat).toInt())
         }
         view.node("result").ifPresent {it.setVisible(ready && !busy)}
-        view.node("steam").ifPresent {it.setEmitting(busy && u>.52f && u<.763f)}
+        view.node("steam").ifPresent {
+            it.setEmitting(busy && u>.52f && u<.83f)
+            it.setEmitRate(5f + 22f * (1f - Motion.ease((u-.55f)/.25f)))
+        }
         if(busy && !hiss && u>=.52f) {
             hiss=true;view.playSound(SoundEvents.FIRE_EXTINGUISH,"water_surface",.65f,1.25f)
             view.spawnParticles(DiegesisParticles.SPLASH,Vector3f(8f,14.45f-down,8f),Vector3f(0f,6f,0f),1f,7,0xAA88BBE8.toInt())
