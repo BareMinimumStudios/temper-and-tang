@@ -9,13 +9,13 @@ Choose Fabric or NeoForge. Put the build for your Minecraft version and loader i
 | --- | --- |
 | [Trinkets](https://modrinth.com/mod/trinkets) | 3.10.0, Fabric only |
 | [Curios API](https://modrinth.com/mod/curios) | 9.6.1+1.21.1, NeoForge only |
-| Diegesis | 1.0.0-beta.19, matching your loader |
+| Diegesis | 1.0.0-beta.19 on clients and 1.0.0-beta.22 on dedicated servers |
 | Fzzy Config | 0.7.7+1.21 on Fabric; 0.7.7+fix1+1.21+neoforge on NeoForge |
 | Fabric API | 0.116.18 for 1.21.1, Fabric only |
 | Fabric Language Kotlin | 1.14.2+kotlin.2.4.21, Fabric only |
 | Kotlin for Forge | 5.13.0, NeoForge only |
 
-These are separate dependencies, not bundled copies. Recipe viewers and additional equipment integrations are optional. Use the same workshop version and server settings across the group.
+These libraries install separately. The table lists the versions used in the tests. For multiplayer, install matching versions of each library on the server and clients. Recipe viewers and additional equipment integrations are optional. Use the same workshop version and server settings across the group.
 
 Tin and silver ore generate in new Overworld chunks. Existing chunks keep their terrain. The [workshop guide](THERMAL_WORKSHOP.md) walks through the first metal and station recipes.
 

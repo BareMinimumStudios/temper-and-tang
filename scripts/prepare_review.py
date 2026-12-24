@@ -58,7 +58,7 @@ Choose one JAR from `builds`: Fabric or NeoForge for Minecraft {MINECRAFT_TARGET
 - Screenshots in `docs/images`
 - [Release notes](RELEASE_NOTES.md)
 
-Nothing has been published. Before publishing, create the project pages, review their required-dependency entries, and host the screenshots/banner. The page drafts currently use repository image URLs, which will work after those files are pushed to the matching repository branch. Keep the supplied-art notices with the distribution.
+This package is local. Before updating the project pages, push the reviewed commit to main so the banner, buttons and clips are available. Check the dependency list for each loader and keep the artwork credits with the distribution.
 
 The source repository has the build and release workflows. Publishing and pushing are separate steps.
 """, encoding="utf-8")

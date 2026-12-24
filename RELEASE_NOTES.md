@@ -22,4 +22,8 @@ At the jeweler's bench, inspect a facet with **I** and turn the stone with **A**
 
 We've fixed jewelry controls on 26.3. You can also keep a steady camera with **Reduced workstation motion**. If you use Root & Remedy, try pressed oil in place of clay in tempering compound.
 
-This is a development build for Fabric and NeoForge on Minecraft 1.21.1 and 26.3.
+## Updating from 0.8.6
+
+Back up your world and update both the server and clients. Existing gear keeps its grade. Older diamond gear without a recorded cut keeps its stats. Check your jewelry before heading out. The new bonus requirements also apply to pieces you already own.
+
+Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.3. Both versions support Fabric and NeoForge. See the [installation guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/INSTALLATION.md) for matching libraries. On 26.3, use the handbook for multiplayer recipes. Custom JEI pages are available in singleplayer.

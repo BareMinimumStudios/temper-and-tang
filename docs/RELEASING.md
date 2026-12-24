@@ -23,9 +23,10 @@ The **Build and publish** workflow is manual. Run it once per Minecraft version.
 - CurseForge project ID is `1834462`. Set the `CURSEFORGE_TOKEN` Actions secret before uploading there.
 - Set `mod_version` in `gradle.properties` and update `RELEASE_NOTES.md` and add a matching section in `CHANGELOG.md` before dispatching a new version. Both storefronts receive that changelog section and use the version format `<mod version>+<minecraft version>-<loader>`.
 
-From PowerShell with GitHub CLI signed in:
+The commands below start remote workflows. Use them only after pushing the reviewed commit. The first example prepares files without uploading a release. The other two examples publish both loaders as stable releases for each Minecraft version.
 
 ```powershell
-.\scripts\publish.ps1
-.\scripts\publish.ps1 -Target all -Channel beta -Upload
+.\scripts\publish.ps1 -Minecraft 1.21.1 -Target prepare
+.\scripts\publish.ps1 -Minecraft 1.21.1 -Target all -Channel release -Upload
+.\scripts\publish.ps1 -Minecraft 26.3 -Target all -Channel release -Upload
 ```

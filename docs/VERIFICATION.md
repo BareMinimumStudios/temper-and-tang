@@ -2,17 +2,25 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
-## 0.9.0 local checks
+## 0.9.0 release checks (2026-12-24)
 
-Each of the four builds passed 35 server checks with the [example datapack](examples/swordsmith). Run the progression checks before and after `/reload`. The iron sword needs the example study. Add a second requirement and check that learning just the first one leaves the pattern locked. Removing the pack should restore the ordinary recipe.
+Clean builds from `f16826a` ran 38 tests per Minecraft version with the Gradle build cache disabled. Both targets passed all tests, model and resource checks, and JAR verification. The checks below used those same four JARs, verified by SHA-256. The release preparation commit updates documentation and review packaging only.
 
-* Check all five sheets in Creative, then switch to Survival. Study one of two matching sheets. The second stays in your hand when you try it again. Have another player learn it and reconnect both players.
-* Try a normal netherite upgrade, then a diamond item with a final finish. Verify all three inputs remain until the smith qualifies. After study, check the result retains the original ranks.
-* In the recipe viewer, check the five discoveries and twelve finishing passes. For custom requirements, use the handbook with the server's current data.
+| Minecraft | Loader | Dedicated server | Client recipe viewers | Save from 0.8.6 |
+| --- | --- | --- | --- | --- |
+| 1.21.1 | Fabric | 35 passed | JEI and EMI | Passed |
+| 1.21.1 | NeoForge | 35 passed | JEI and EMI | Passed |
+| 26.3 | Fabric | 35 passed | JEI | Passed |
+| 26.3 | NeoForge | 35 passed | JEI | Passed |
 
-The handbook and forge opened in separate clients on both loaders and both Minecraft versions. JEI registered the workshop on all four, and EMI registered it on both 1.21.1 clients. Two Fabric 1.21.1 players also tested station ownership, disconnects, breaking a station and retaining an unlock across a server restart.
+- **Workshop progression.** The server tests covered early bronze and iron, fuels, refining, alloys, shaping, quenching, finishing, mining edges, diamond grades and netherite upgrades. Jewelry checks included 300 designs, slot restrictions, mastery bonuses and recovery.
+- **Blueprints.** Each server loaded the [swordsmith example](examples/swordsmith). The iron sword required one study before reload and two after adding a second requirement. The tests also covered Creative sheets and blocked netherite upgrades.
+- **Clients.** Six separate launches checked recipe viewer registration, opening and turning the handbook, and the Nether Alloy Forge. The 26.3 JEI checks were in singleplayer.
+- **Existing worlds.** Each test started on 0.8.6, saved and reopened on 0.9.0. A chest retained a test steel sword with its maker, Superior grade and accuracy, plus bronze ingots. The finishing anvil and trough remained in place.
+- **Multiplayer.** Two Fabric 1.21.1 clients on a dedicated server passed 18 checks covering independent unlocks, simultaneous use, ownership, disconnect recovery, single drops and persistence of both a stored weapon and a learned study after restart.
+- **Optional equipment.** An additional NeoForge 1.21.1 server with Simply Swords, Epic Knights, Epic Fight and Cataclysm passed 38 checks. These included 28 silver patterns, heavy crossbow behavior and three native Cataclysm upgrades. Epic Fight logged hit particle and weapon data warnings with and without Temper & Tang.
 
-Fabric 26.3 intermittently exited with `0xC0000005` during client startup. A retry completed the visual check. In a separate comparison, six control launches passed and one of two launches with the mod exited early. Three further launches with the mod passed with the test JVM limited to two processors. Earlier controls also recorded this exit without the mod. The cause remains unconfirmed.
+The Fabric 26.3 client started successfully in this pass. Earlier tests saw intermittent native startup exits (`0xC0000005`) with and without the mod. The cause remains unconfirmed. The tests used supplied materials and scripted actions. They do not cover every recipe page, a full survival playthrough or two live players on every loader.
 
 ## Diamond upgrade checks
 

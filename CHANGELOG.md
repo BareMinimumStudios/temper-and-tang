@@ -6,7 +6,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.9.0]
+## [0.9.0] - 2026-12-24
 
 ### Added
 
@@ -426,7 +426,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.6%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.0%2B26.3...main
+[0.9.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.6%2B26.3...v0.9.0%2B26.3
 [0.8.6]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.5%2B26.3...v0.8.6%2B26.3
 [0.8.5]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.4%2B26.3...v0.8.5%2B26.3
 [0.8.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.3%2B26.3...v0.8.4%2B26.3
