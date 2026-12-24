@@ -37,7 +37,7 @@ internal class JewelerView : StationBehavior {
         view.node("metal").ifPresent { it.setGhostItems(listOf(ItemStack(Items.GOLD_INGOT))) }
         view.node("bezel").ifPresent { node ->
             node.setPainter { pose, buffers, light ->
-                animation?.let { it.draw(pose.last(), buffers.jewelryBuffer(it.texture), light) }
+                (placing ?: animation)?.let { it.draw(pose.last(), buffers.jewelryBuffer(it.texture), light) }
             }
         }
         loupe.open(view)
@@ -47,11 +47,16 @@ internal class JewelerView : StationBehavior {
         lastSent = Int.MIN_VALUE
         faceting.update(null, now)
         faceting.open(view)
+        WorkshopHands.open(view,bench=this)
         current=this
         station=view
     }
 
     override fun onClose(view: StationView) {
+        WorkshopHands.close(view)
+        placing = null
+        prepared = null
+        handSet=false
         stopContact()
         loupe.reset()
         if(current===this)current=null
@@ -92,9 +97,51 @@ internal class JewelerView : StationBehavior {
         nextStroke = 0f
     }
 
+    private var placing:JewelrySetting?=null
+    private var prepared:JewelrySetting?=null
+    private var pointerX=23f
+    private var pointerZ=8f
+    private var handSet=false
+    private var liftStart=0.0
+    private var handX=23f
+    private var handZ=8f
+    private var fromX=23f
+    private var fromZ=8f
+
+    fun takeStone():Boolean {
+        val state=station?.state() ?: return false
+        if (loupe.active || busy || held!=null || wheelFocus>.1 || !state.getOutput("result").isEmpty) return false
+        val cut=Lapidary.read(state.getItem(JewelerStation.stone))?.takeIf { it.done } ?: return false
+        val metal=Lapidary.metal(state.getItem(JewelerStation.ingot)) ?: return false
+        placing=prepared?.takeIf { it.cut==cut && it.metal==metal && it.tier==state.getControl("style").toInt() &&
+            it.ring==(state.getControl("kind")==0f) } ?: return false
+        pointerX=23f
+        pointerZ=8f
+        liftStart=now
+        handX=23f
+        handZ=8f
+        return true
+    }
+    fun followStone(x:Float,z:Float) {
+        pointerX=x.coerceIn(3f,29f)
+        pointerZ=z.coerceIn(.8f,15f)
+    }
+    fun dropStone(onPad:Boolean) {
+        val piece=placing ?: return
+        placing=null
+        if (!onPad) return
+        prepared=null
+        handSet=true
+        animation=piece
+        fromX=handX
+        fromZ=handZ
+        start=now-1.28
+        finish=Double.NEGATIVE_INFINITY
+    }
+
     fun press(button:Int):Boolean {
         val v=station?:return false
-        if(button!=0 || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
+        if(button!=0 || PatternPicker.active!=null || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
         if (loupe.active) return true
         val cut=Lapidary.read(v.state().getItem(JewelerStation.stone))?:return false
         if(cut.done)return false
@@ -128,7 +175,7 @@ internal class JewelerView : StationBehavior {
     override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if (!view.isFocused || keyCode == InputConstants.KEY_ESCAPE ||
             Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) return false
-        if (busy) return true
+        if (busy || placing!=null) return true
         if (keyCode == InputConstants.KEY_G && held == null && !loupe.active && view.state().getControl("pass") == 0f) {
             PatternPicker.show(view)
             return true
@@ -150,6 +197,9 @@ internal class JewelerView : StationBehavior {
             val metal = Lapidary.metal(state.getItem(JewelerStation.ingot)) ?: return true
             val style = state.getControl("style").toInt()
             val ring = state.getControl("kind") == 0f
+            handSet=false
+            fromX=23f
+            fromZ=8f
             animation = JewelrySetting.load(cut, metal, style, ring)
             if (animation != null) {
                 start = now
@@ -192,7 +242,14 @@ internal class JewelerView : StationBehavior {
         val ring = state.getControl("kind") == 0f
         val tier = state.getControl("style").toInt()
         val metal = Lapidary.metal(state.getItem(JewelerStation.ingot))
+        // Decode the sprite pair when the recipe changes, never on mouse-down.
+        if (busy || ready || cut==null || !cut.done || metal==null) prepared=null
+        else if (prepared?.let { it.cut==cut && it.metal==metal && it.tier==tier && it.ring==ring }!=true)
+            prepared=JewelrySetting.load(cut,metal,tier,ring)
         val piece = animation
+        placing?.let {
+            if (ready || it.cut!=cut || it.metal!=metal || it.ring!=ring || it.tier!=tier) placing=null
+        }
         if (busy && piece != null) {
             if (ready || piece.cut != cut || piece.metal != metal || piece.tier != tier || piece.ring != ring) {
                 animation = null
@@ -207,6 +264,7 @@ internal class JewelerView : StationBehavior {
         val kind = if (ring) "ring" else "necklace"
         val style = Lapidary.styles[tier]
         val hint = when {
+            placing!=null -> "seat"
             busy && piece != null -> piece.caption((now - start).toFloat())
             ready -> "result"
             stack.isEmpty -> "raw"
@@ -258,7 +316,7 @@ internal class JewelerView : StationBehavior {
             state.getControl("setting").toInt(), Component.translatable("temperandtang.jewel.$kind",
                 Component.translatable("temperandtang.jewel.$style"))).tint(WorkshopText.STAGE)
             .append("\n").append(Component.translatable("temperandtang.jewel.$hint").tint(WorkshopText.TEXT))
-        if (!busy && !ready && cut != null && cut.done && metal != null) {
+        if (placing==null && !busy && !ready && cut != null && cut.done && metal != null) {
             val message = when {
                 style != "masterwork" -> Component.translatable("temperandtang.jewel.decorative")
                 cut.grade < 4 -> Component.translatable("temperandtang.jewel.low_cut")
@@ -290,6 +348,7 @@ internal class JewelerView : StationBehavior {
         val t = now
         val delta = (t - lastFrame).coerceIn(0.0, .1)
         lastFrame = t
+        WorkshopHands.frame(view)
         // The stone loads the flywheel. Its crank shares that momentum through each pass.
         val cutting = view.state().getControl("pass") > 0f
         val desired = if (cutting) 97f else 119f
@@ -301,7 +360,7 @@ internal class JewelerView : StationBehavior {
         val ready = !view.state().getOutput("result").isEmpty
         val piece = animation
         val age = if (busy) (t - start).toFloat() else 0f
-        val bench = if (busy) ease(age / .8) else ease(1.75 - (t - finish) / .93)
+        val bench = if (busy) ease((age - if(handSet) 1.28 else 0.0) / .8) else ease(1.75 - (t - finish) / .93)
         val focus = if (busy) ease((age - 1.48) / 1.12) else bench
         loupe.advance(delta)
         val atLap = faceting.atWheel(t) && !busy && !ready
@@ -315,13 +374,20 @@ internal class JewelerView : StationBehavior {
             -4 * bench - 11 * focus - 12.3f*lap - 10.65f*zoom,
             4 * bench + 11 * focus + 15.65f*lap + 22.73f*zoom)
         val pick = ease((age - 1.28) / 1.24)
-        val x = 23f + ((piece?.seatX ?: 23f) - 23f) * pick
-        val y = 18.8f - 1.46f * pick + 10.8f * pick * (1 - pick)
+        val carrying = placing!=null
+        if(carrying) {
+            // Follow the cursor every rendered frame in one plane, including both jaws.
+            val blend=1f-exp(-delta.toFloat()*40f)
+            handX+=(pointerX-handX)*blend
+            handZ+=(pointerZ-handZ)*blend
+        }
+        val x = if(carrying) handX else if(busy && piece!=null) fromX+(piece.seatX-fromX)*pick else 23f
+        val y = 18.8f - 1.46f * pick + (if(fromX<15f) 2.6f else 10.8f) * pick * (1 - pick)
         val carry = 4f * pick * (1f - pick)
         val cant = -9f * carry
-        val z = 8f + ((piece?.seatZ ?: 8f) - 8f) * pick
+        val z = if(carrying) handZ else if(busy && piece!=null) fromZ+(piece.seatZ-fromZ)*pick else 8f
         view.node("stone").ifPresent {
-            it.setEnabled(!atLap && wheelFocus<.1 && !loupe.active)
+            it.setEnabled(!busy && !carrying && !atLap && wheelFocus<.1 && !loupe.active)
             it.setVisible(!ready && age < 2.48f)
             it.moveTo(x - 23f, y - 18.8f, z - 8f, 0f)
             it.scaleTo(1f - .42f * pick, 0f)
@@ -329,13 +395,14 @@ internal class JewelerView : StationBehavior {
         faceting.frame(view,t,busy || ready,angle(),delta.toFloat(),loupe.release)
         if (busy) view.node("stone").ifPresent { it.rotateTo(cant, -12f * carry, 0f, 0f) }
         if (loupe.ready) loupe.draw(view)
-        view.node("metal").ifPresent { it.setVisible(!ready && !busy && !loupe.active) }
-        view.node("bezel").ifPresent { it.setVisible(busy) }
+        view.node("metal").ifPresent { it.setVisible(!ready && !busy && !carrying && !loupe.active) }
+        placing?.time=1.55f
+        view.node("bezel").ifPresent { it.setVisible(busy || carrying) }
         for (i in 0..1) {
             val sign = if (i == 0) 1 else -1
-            val size = ease((age - 1) / .23) * ease((2.89 - age) / .24)
-            view.tool("tweezer$i", x + sign * (1.25f - .45f * pick),
-                y + .04f + 1.6f * ease((age - 2.5) / .65), z, 35f + cant, sign * (13 - 5 * pick), size)
+            val size = if(carrying) ease((t-liftStart)/.115) else ease((age - 1) / .23) * ease((2.89 - age) / .24)
+            view.tool("tweezer$i", x + sign * (1.25f - .45f * pick + .45f * (1f-size)),
+                y + .04f + 1.6f * ease((age - 2.5) / .65), z, 30f + cant, sign * (14 - 5 * pick), size)
         }
         if (piece == null) {
             for (id in listOf("setter", "cloth", "glint")) view.node(id).ifPresent { it.setVisible(false) }

@@ -73,7 +73,8 @@
               "slot": {
                 "slot": "stock",
                 "size": 4,
-                "idle_highlight": 0.12
+                "idle_highlight": 0,
+                "highlight": false
               },
               "tooltip": "temperandtang.thermal.slot.stock"
             },
@@ -87,8 +88,9 @@
               "slot": {
                 "slot": "fuel",
                 "size": 3.55,
-                "idle_highlight": 0.12,
-                "item_size": 2.65
+                "idle_highlight": 0,
+                "item_size": 2.65,
+                "highlight": false
               },
               "tooltip": "temperandtang.thermal.slot.fuel"
             },
@@ -124,7 +126,6 @@
                   12
                 ]
               },
-              "tooltip": "temperandtang.thermal.action.heat",
               "scale": 0.375,
               "rotation": [
                 0,
@@ -414,8 +415,7 @@
                   1.86,
                   0.31
                 ]
-              },
-              "tooltip": "temperandtang.hatch"
+              }
             }
           ]
         }

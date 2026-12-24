@@ -1,10 +1,8 @@
 package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
-import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.smithing.Maintenance
-import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.station.FinishingStation
 import com.pockyl.diegesis.api.client.DiegesisClient
@@ -14,7 +12,6 @@ import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
-import net.minecraft.world.item.ItemStack
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import com.mojang.blaze3d.platform.InputConstants
 
@@ -30,14 +27,16 @@ object TemperClient {
         private var levels = -1
         private val hammer=HammerPresentation(true)
         override fun onOpen(view: StationView) {
+            WorkshopHands.open(view)
             view.setInventoryFilter { stack -> WeaponFinishes.accepts(stack) || FinishingStation.acceptsMaterial(stack) || FinishingStation.isHammer(stack) }
-            view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
             hammer.sync(view)
             refresh(view)
         }
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {hammer.sync(view);refresh(view)}
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {hammer.effect(effect,data)}
-        override fun frame(view:StationView,deltaSeconds:Float) {hammer.frame(view,deltaSeconds)}
+        override fun frame(view:StationView,deltaSeconds:Float) {
+            WorkshopHands.frame(view)
+            hammer.frame(view,deltaSeconds)}
         override fun tick(view: StationView) {
             if (!view.isFocused) return
             val now = Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty == false
@@ -48,8 +47,9 @@ object TemperClient {
                 refresh(view)
             }
         }
-        override fun onClose(view: StationView) { view.moveCamera(0f, 0f, 0f) }
+        override fun onClose(view: StationView) { WorkshopHands.close(view); view.moveCamera(0f, 0f, 0f) }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+            if (WorkshopHands.active(view)) return true
             if (keyCode == InputConstants.KEY_G && view.isFocused) {
                 PatternPicker.show(view)
                 return true
@@ -70,7 +70,6 @@ object TemperClient {
             val ready=!state.getOutput("result").isEmpty
             view.node("weapon").ifPresent {it.setVisible(!ready)}
             view.node("result").ifPresent {it.setVisible(ready)}
-            view.node("strike").ifPresent {it.setVisible(!ready)}
             val finish = WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))
             val tool = state.getItem(FinishingStation.WEAPON)
             val abrasive = state.getItem(FinishingStation.MATERIAL)
@@ -98,9 +97,6 @@ object TemperClient {
                 !state.getOutput("result").isEmpty -> "take_result"
                 else -> "instructions"
             }
-            for(id in listOf("timing_rail","timing_band","timing_marker"))view.node(id).ifPresent {it.setVisible(key=="instructions" && !ready)}
-            val perfect=(state.getControl("window").toInt()/2+1).toFloat()
-            view.node("timing_band").ifPresent {it.scaleTo(RhythmTrack.bandWidth(view.state().getControl("perfect_window").coerceAtLeast(1f))/2f,0.05f)}
             view.showCaption(WorkshopGuidance.caption(view,"finish",key),0f)
         }
     }

@@ -230,6 +230,13 @@ if (modern) {
                 table.writeText(JsonOutput.toJson(modernLoot(JsonSlurper().parse(table))) + "\n")
             }
             val root = generated.get().dir("assets/temperandtang").asFile
+            // Station models sample the block atlas. Keep the inventory art as the single source.
+            val dish = root.resolve("models/diegesis/temper_dish.json")
+            root.resolve("textures/item/tempering_compound.png").copyTo(
+                root.resolve("textures/block/temper_dish.png"), overwrite = true)
+            dish.writeText(dish.readText().replace("temperandtang:item/tempering_compound",
+                "temperandtang:block/temper_dish"))
+
             val items = root.resolve("items").apply { mkdirs() }
             val equipment = root.resolve("equipment").apply { mkdirs() }
             assets.dir("models/item").asFile.listFiles().orEmpty().filter { it.extension == "json" }.forEach { model ->

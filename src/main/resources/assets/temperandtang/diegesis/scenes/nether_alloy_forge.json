@@ -67,9 +67,10 @@
           "slot": {
             "slot": "stock",
             "size": 1.97,
-            "idle_highlight": 0.19,
+            "idle_highlight": 0,
             "item_size": 1.72,
-            "counts": "hover"
+            "counts": "hover",
+            "highlight": false
           },
           "tooltip": "temperandtang.thermal.slot.stock"
         },
@@ -83,9 +84,10 @@
           "slot": {
             "slot": "fuel",
             "size": 1.97,
-            "idle_highlight": 0.19,
+            "idle_highlight": 0,
             "item_size": 1.72,
-            "counts": "hover"
+            "counts": "hover",
+            "highlight": false
           },
           "tooltip": "temperandtang.thermal.slot.fuel"
         },
@@ -113,9 +115,10 @@
           "slot": {
             "slot": "additive",
             "size": 1.97,
-            "idle_highlight": 0.19,
+            "idle_highlight": 0,
             "item_size": 1.72,
-            "counts": "hover"
+            "counts": "hover",
+            "highlight": false
           },
           "tooltip": "temperandtang.thermal.slot.additive"
         },
@@ -141,8 +144,7 @@
               0.23,
               0.49
             ]
-          },
-          "tooltip": "temperandtang.furnace.stoke"
+          }
         },
         {
           "id": "spark0",
@@ -278,8 +280,7 @@
               1.86,
               0.31
             ]
-          },
-          "tooltip": "temperandtang.hatch"
+          }
         },
         {
           "id": "firelight",

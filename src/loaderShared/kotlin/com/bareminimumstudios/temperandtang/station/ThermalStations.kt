@@ -137,6 +137,8 @@ object ThermalStations {
         private var lastTick = Long.MIN_VALUE
         private var viewOpen = false
         private var loadedAt = Long.MAX_VALUE
+        private var nextPump = 0L
+        private var forcedDraft = 0
         private fun tryLoadedBatch(s: StationContext) {
             loadedAt = Long.MAX_VALUE
             if (viewOpen && !s.isClientSide && active() && !busy && !completed &&
@@ -243,6 +245,16 @@ object ThermalStations {
         }
 
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
+            if (action == "pump") {
+                if (!s.isClientSide && viewOpen && active() && !player.isSpectator && player in s.users() &&
+                    player.inventoryMenu.carried.isEmpty && start >= 0 && burnRemaining > 0 && !fuelPaused &&
+                    s.blockState().block == TemperContent.block("charcoal_hearth") && s.level().gameTime >= nextPump) {
+                    // One squeeze adds at most six ticks. Faster firing costs the same fuel per unit of work.
+                    nextPump = s.level().gameTime + 24L
+                    forcedDraft = 6
+                }
+                return
+            }
             if (action == "heat") onButton(s, player, action)
             if (action != "list_patterns" || s.isClientSide || !active() || player.isSpectator || !viewOpen || player !in s.users()) return
             // Use the same recipe manager as the active station, including on dedicated servers.
@@ -289,6 +301,7 @@ object ThermalStations {
             startBatch(s)
         }
         private fun startBatch(s:StationContext) {
+            forcedDraft = 0
             val stock = s.state().getItem(STOCK)
             if (stock.isEmpty || ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty) { updateOutputs(s); return }
             val candidate = resolve(s,stock) ?: return
@@ -345,9 +358,11 @@ object ThermalStations {
                     fuelPaused = burnRemaining == 0
                     if(wasPaused!=fuelPaused) changed()
                     if (!fuelPaused && s.level().gameTime > start) {
-                        burnRemaining--
-                        heatedTicks++
-                        if (heatedTicks % 20 == 0) changed()
+                        val step=if (forcedDraft>0 && burnRemaining>=2 && heatedTicks+1<duration) 2 else 1
+                        if (step==2) forcedDraft--
+                        burnRemaining-=step
+                        heatedTicks+=step
+                        if (heatedTicks % 20 < step) changed()
                     }
                     if (heatedTicks >= duration) {
                         val hot = ThermalState.heated(candidate.output,s.level())

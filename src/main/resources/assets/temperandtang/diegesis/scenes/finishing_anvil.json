@@ -29,7 +29,8 @@
       "slot": {
         "slot": "weapon",
         "size": 5.4,
-        "idle_highlight": 0.12
+        "idle_highlight": 0,
+        "highlight": false
       },
       "tooltip": "temperandtang.scene.weapon"
     },
@@ -45,7 +46,9 @@
         "size": 3.95,
         "idle_highlight": 0,
         "item_size": 2.38,
-        "counts": "hover"
+        "counts": "hover",
+        "highlight": false,
+        "display": "hidden"
       },
       "tooltip": "temperandtang.scene.material"
     },
@@ -58,12 +61,25 @@
       ],
       "slot": {
         "slot": "hammer",
-        "size": 2.3,
-        "idle_highlight": 0.12,
-        "item_size": 1.8,
-        "counts": "never"
+        "size": 3.35,
+        "idle_highlight": 0,
+        "counts": "never",
+        "highlight": false,
+        "display": "hidden"
       },
-      "tooltip": "temperandtang.scene.hammer"
+      "tooltip": "temperandtang.scene.hammer",
+      "collider": {
+        "from": [
+          -1.85,
+          -0.8,
+          -3.5
+        ],
+        "to": [
+          1.85,
+          1.2,
+          3.5
+        ]
+      }
     },
     {
       "id": "strike_pose",
@@ -87,32 +103,6 @@
             0
           ],
           "scale": 0.4,
-          "control": {
-            "control": "strike",
-            "type": "button",
-            "axis": [
-              0,
-              -1,
-              0
-            ],
-            "range": [
-              0,
-              0.0001
-            ]
-          },
-          "tooltip": "temperandtang.scene.strike",
-          "collider": {
-            "from": [
-              -2.2,
-              -3.2,
-              -2.7
-            ],
-            "to": [
-              2.2,
-              3.2,
-              11.7
-            ]
-          },
           "rotation": [
             0,
             0,
@@ -127,7 +117,8 @@
             ]
           },
           "children": [],
-          "hidden": true
+          "hidden": true,
+          "pickable": false
         }
       ]
     },
@@ -149,53 +140,9 @@
       "id": "timing_rail",
       "pos": [
         8,
-        8.22,
-        1.2
+        9.32,
+        1.12
       ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_rail",
-        "anchor": [
-          0,
-          0,
-          0
-        ]
-      },
-      "pickable": false
-    },
-    {
-      "id": "timing_band",
-      "pos": [
-        8,
-        8.54,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_band",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
-      "id": "timing_marker",
-      "pos": [
-        8,
-        8.9,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
       "pickable": false
     },
     {
@@ -249,60 +196,6 @@
         0,
         9
       ],
-      "pickable": false
-    },
-    {
-      "id": "rhythm_note_1",
-      "pos": [
-        8,
-        8.9,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
-      "id": "rhythm_note_2",
-      "pos": [
-        8,
-        8.9,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
-      "id": "rhythm_note_3",
-      "pos": [
-        8,
-        8.9,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
       "pickable": false
     },
     {
@@ -469,6 +362,25 @@
         ],
         "emissive": true
       },
+      "hidden": true,
+      "pickable": false
+    },
+    {
+      "id": "supply_display",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "visual": {
+        "model": "temperandtang:diegesis/temper_dish",
+        "anchor": [
+          8,
+          0,
+          8
+        ]
+      },
+      "scale": 1,
       "hidden": true,
       "pickable": false
     }

@@ -180,12 +180,25 @@
       ],
       "slot": {
         "slot": "hammer",
-        "size": 2.8,
-        "idle_highlight": 0.12,
-        "display": "upright",
-        "counts": "never"
+        "size": 3.35,
+        "idle_highlight": 0,
+        "display": "hidden",
+        "counts": "never",
+        "highlight": false
       },
-      "tooltip": "temperandtang.thermal.slot.hammer"
+      "tooltip": "temperandtang.thermal.slot.hammer",
+      "collider": {
+        "from": [
+          -1.85,
+          -0.8,
+          -3.5
+        ],
+        "to": [
+          1.85,
+          1.2,
+          3.5
+        ]
+      }
     },
     {
       "id": "previous",
@@ -285,32 +298,6 @@
             0
           ],
           "scale": 0.4,
-          "control": {
-            "control": "strike",
-            "type": "button",
-            "axis": [
-              0,
-              -1,
-              0
-            ],
-            "range": [
-              0,
-              0.0001
-            ]
-          },
-          "tooltip": "temperandtang.scene.strike",
-          "collider": {
-            "from": [
-              -2.2,
-              -3.2,
-              -2.7
-            ],
-            "to": [
-              2.2,
-              3.2,
-              11.7
-            ]
-          },
           "rotation": [
             0,
             0,
@@ -325,7 +312,8 @@
             ]
           },
           "children": [],
-          "hidden": true
+          "hidden": true,
+          "pickable": false
         }
       ]
     },
@@ -348,52 +336,8 @@
       "pos": [
         8,
         9.32,
-        1.2
+        1.12
       ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_rail",
-        "anchor": [
-          0,
-          0,
-          0
-        ]
-      },
-      "pickable": false
-    },
-    {
-      "id": "timing_band",
-      "pos": [
-        8,
-        9.64,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_band",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
-      "id": "timing_marker",
-      "pos": [
-        8,
-        10.0,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
       "pickable": false
     },
     {
@@ -406,7 +350,8 @@
       "slot": {
         "slot": "gear",
         "size": 5.4,
-        "idle_highlight": 0.12
+        "idle_highlight": 0,
+        "highlight": false
       },
       "tooltip": "temperandtang.thermal.slot.gear"
     },
@@ -420,7 +365,8 @@
       "slot": {
         "slot": "flux",
         "size": 2.8,
-        "idle_highlight": 0.12
+        "idle_highlight": 0,
+        "highlight": false
       },
       "tooltip": "temperandtang.thermal.slot.flux"
     },
@@ -434,9 +380,10 @@
       "slot": {
         "slot": "blueprint",
         "size": 2.8,
-        "idle_highlight": 0.12,
+        "idle_highlight": 0,
         "display": "upright",
-        "counts": "never"
+        "counts": "never",
+        "highlight": false
       },
       "tooltip": "temperandtang.thermal.slot.blueprint"
     },
@@ -556,10 +503,18 @@
     },
     {
       "id": "workpiece_heat",
-      "pos": [8, 0, 9],
+      "pos": [
+        8,
+        0,
+        9
+      ],
       "visual": {
         "model": "temperandtang:diegesis/workpiece_heat",
-        "anchor": [0, 0, 0],
+        "anchor": [
+          0,
+          0,
+          0
+        ],
         "emissive": true,
         "translucent": true
       },
@@ -612,60 +567,6 @@
       }
     },
     {
-      "id": "rhythm_note_1",
-      "pos": [
-        8,
-        10.0,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
-      "id": "rhythm_note_2",
-      "pos": [
-        8,
-        10.0,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
-      "id": "rhythm_note_3",
-      "pos": [
-        8,
-        10.0,
-        1.2
-      ],
-      "visual": {
-        "model": "temperandtang:diegesis/timing_marker",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": true
-      },
-      "pickable": false
-    },
-    {
       "id": "stock_grip",
       "pos": [
         0,
@@ -674,39 +575,50 @@
       ],
       "hidden": true,
       "pickable": false,
-      "scale": 0.45,
-      "visual": {
-        "model": "temperandtang:diegesis/tong_pivot",
-        "anchor": [
-          0,
-          0,
-          0
-        ]
-      },
       "children": [
         {
-          "id": "grip_tong_left",
+          "id": "stock_pitch",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "pickable": false,
+          "scale": 0.45,
           "visual": {
-            "model": "temperandtang:diegesis/tong_left",
+            "model": "temperandtang:diegesis/tong_pivot",
             "anchor": [
               0,
               0,
               0
             ]
           },
-          "pickable": false
-        },
-        {
-          "id": "grip_tong_right",
-          "visual": {
-            "model": "temperandtang:diegesis/tong_right",
-            "anchor": [
-              0,
-              0,
-              0
-            ]
-          },
-          "pickable": false
+          "children": [
+            {
+              "id": "grip_tong_left",
+              "visual": {
+                "model": "temperandtang:diegesis/tong_left",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pickable": false
+            },
+            {
+              "id": "grip_tong_right",
+              "visual": {
+                "model": "temperandtang:diegesis/tong_right",
+                "anchor": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "pickable": false
+            }
+          ]
         }
       ]
     },

@@ -7,7 +7,6 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
-import com.bareminimumstudios.temperandtang.smithing.RhythmTrack
 import com.pockyl.diegesis.api.client.*
 import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
@@ -37,6 +36,7 @@ object ThermalClient {
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
         override fun onOpen(view: StationView) {
+            if (action != "quench") WorkshopHands.open(view, if (action=="heat") bellows.fire else null)
             if(action=="heat")bellows.open(view)
             ghostIds.fill(null)
             lastCaption = null
@@ -46,7 +46,6 @@ object ThermalClient {
                     quench.open(view)
                 }
                 "strike" -> {
-                    view.node("hammer").ifPresent { it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_hammer")))) }
                     hammer.sync(view)
                 }
             }
@@ -64,6 +63,8 @@ object ThermalClient {
             if(action=="quench")quench.effect(effect,data)
         }
         override fun frame(view:StationView,deltaSeconds:Float) {
+            WorkshopHands.frame(view)
+
 
             if(action=="heat")bellows.frame(view,deltaSeconds)
             if(action=="strike") {
@@ -77,7 +78,7 @@ object ThermalClient {
                 if (view.isFocused && prior != quench.prompt) refresh(view)
             }
         }
-        override fun onClose(view: StationView) {
+        override fun onClose(view: StationView) { WorkshopHands.close(view);
             view.moveCamera(0f, 0f, 0f)
             patterns?.close()
             patterns = null
@@ -89,6 +90,7 @@ object ThermalClient {
         }
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+            if (WorkshopHands.active(view)) return true
             patterns?.let {if(it.open)return it.key(keyCode)}
             if (view.isFocused && (keyCode == InputConstants.KEY_G || action == "strike" && keyCode == InputConstants.KEY_F)) {
                 if (action == "quench" || action == "strike" && (view.state().data().booleanOrFalse("reforging") ||
@@ -131,8 +133,6 @@ object ThermalClient {
                 for(key in listOf("previous","next","category","scribe","blueprint"))view.node(key).ifPresent {it.setVisible(!reforging && !ready)}
                 val working=visibleState.data().stringOrEmpty("status")=="work"
                 for(key in listOf("previous","next","category","scribe","mode"))view.node(key).ifPresent {it.setVisible(!ready && !working && (key=="mode" || !reforging))}
-                for(key in listOf("timing_rail","timing_band","timing_marker"))view.node(key).ifPresent {it.setVisible(working && !ready)}
-                view.node("timing_band").ifPresent {it.scaleTo(RhythmTrack.bandWidth(view.state().getControl("perfect_window").coerceAtLeast(1f))/2f,0.05f)}
                 view.node("strike").ifPresent {it.setVisible(!ready)}
                 view.node("gear").ifPresent {it.setGhostItems(listOf(ItemStack(Items.IRON_CHESTPLATE)))}
                 view.node("flux").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_flux"))))}

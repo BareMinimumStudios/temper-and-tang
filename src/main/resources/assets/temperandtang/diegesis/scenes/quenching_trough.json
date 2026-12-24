@@ -16,7 +16,8 @@
     "inventory_panel": true,
     "show_counts": true,
     "hide_player": true,
-    "shadows": false
+    "shadows": false,
+    "hover_outline": false
   },
   "inventory_drawer": {
     "side": "bottom",
@@ -37,9 +38,9 @@
       "slot": {
         "slot": "stock",
         "size": 4.8,
-        "idle_highlight": 0.12
-      },
-      "tooltip": "temperandtang.thermal.slot.stock"
+        "idle_highlight": 0,
+        "highlight": false
+      }
     },
     {
       "id": "quench_sweep",
@@ -358,7 +359,8 @@
       "slot": {
         "slot": "water",
         "size": 6.3,
-        "idle_highlight": 0
+        "idle_highlight": 0,
+        "highlight": false
       }
     },
     {

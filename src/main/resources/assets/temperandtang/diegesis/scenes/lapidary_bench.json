@@ -31,7 +31,8 @@
         "slot": "stone",
         "size": 5,
         "display": "flat",
-        "idle_highlight": 0.15
+        "idle_highlight": 0,
+        "highlight": false
       },
       "collider": {
         "from": [
@@ -58,7 +59,8 @@
         "slot": "metal",
         "size": 5,
         "display": "flat",
-        "idle_highlight": 0.15
+        "idle_highlight": 0,
+        "highlight": false
       },
       "collider": {
         "from": [

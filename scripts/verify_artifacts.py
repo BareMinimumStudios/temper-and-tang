@@ -106,7 +106,11 @@ def artifacts():
             assert "assets/temperandtang/models/block/finishing_anvil.json" in files
             assert not any(n.startswith("com/bareminimumstudios/temperandtang/qa/") for n in files)
             assert "HiddenWindowMixin" not in z.read("temperandtang.mixins.json").decode()
+            dish = json.loads(z.read("assets/temperandtang/models/diegesis/temper_dish.json"))
             if MINECRAFT_TARGET == "26.3":
+                assert set(dish["textures"].values()) == {"temperandtang:block/temper_dish"}
+                assert z.read("assets/temperandtang/textures/block/temper_dish.png") == z.read(
+                    "assets/temperandtang/textures/item/tempering_compound.png")
                 for metal in ("tin", "silver"):
                     assert f"data/temperandtang/worldgen/feature/{metal}_ore.json" in files
                 for metal in ("tin", "bronze", "steel"):

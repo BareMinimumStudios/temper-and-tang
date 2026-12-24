@@ -792,6 +792,12 @@ object CraftVerification {
             if (level.getBlockState(barrelPos).`is`(barrelBlock)) level.removeBlock(barrelPos,false)
         }) {
             check(level.gameTime-start<4000) {"Thermal scenario timed out phase $phase"}
+            // A bystander cannot pump. Repeated client packets cannot stack forced draft.
+            val elapsed = level.gameTime-start
+            if (elapsed == 1L) hearth.logic.onCustomAction(hearth.context, shaper.player, "pump", CompoundTag())
+            if (elapsed == 4L) check((hearth.logic as T.Hearth).elapsed == 4)
+            if (elapsed in 4L..14L) hearth.press("pump")
+            if (elapsed == 16L) check((hearth.logic as T.Hearth).elapsed == 22) { "Expected one bellows stroke" }
             when(phase) {
                 0->if(!hearth.state.getOutput("result").isEmpty) {
                     hearth.rejectGuest(shaper, "heat")

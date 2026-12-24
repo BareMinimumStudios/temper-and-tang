@@ -10,10 +10,11 @@ import kotlin.math.*
 
 /** A hinged lid and six flexible leather folds, rather than a scaled solid box. */
 class BellowsPresentation {
-    private val fire=FirePresentation()
+    internal val fire=FirePresentation()
     fun toggle() = fire.toggle()
     fun open(v:StationView)=fire.open(v)
     private var opening=3f
+    private var board=12.2f
     private var gust=0f
     private var blast=0f
     fun frame(view:StationView,dt:Float) {
@@ -28,7 +29,10 @@ class BellowsPresentation {
             return
         }
         val previousOpening=opening
-        val angle=WorkshopSixBellows.angle(view.level().gameTime,workshopPartialTick(),heating)
+        val automatic=WorkshopSixBellows.angle(view.level().gameTime,workshopPartialTick(),heating)
+        val target=if (WorkshopHands.on(view, WorkshopHands.Tool.BELLOWS)) 22.85f-14.5f*WorkshopHands.compression(view) else automatic
+        board+=(target-board)*(1f-exp(-dt*31f))
+        val angle=if(view.isFocused) board else automatic
         opening=2f+(angle-8f)/4.2f
         view.node("heat").ifPresent {it.setVisible(view.isBlockHidden)}
         if (view.isBlockHidden) WorkshopSixBellows.frame(view,angle)

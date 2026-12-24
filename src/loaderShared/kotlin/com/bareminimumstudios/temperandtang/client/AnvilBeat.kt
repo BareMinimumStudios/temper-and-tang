@@ -1,0 +1,63 @@
+package com.bareminimumstudios.temperandtang.client
+
+import com.bareminimumstudios.temperandtang.content.WorkshopDisplay
+import com.pockyl.diegesis.api.client.StationView
+import kotlin.math.abs
+
+/** The goal stays fixed on the near edge. Only its width depends on the recipe. */
+internal class AnvilBeat {
+    private var installed = false
+    private var ticks = 0f
+    private var perfect = 1f
+    private var gap = 0f
+    private var following = 0
+    private var flash = 0f
+    private var score = 0f
+    fun frame(v:StationView, show:Boolean, until:Float, pulse:Float, grade:Float) {
+        val rail = v.node("timing_rail").orElse(null) ?: return
+        rail.setVisible(v.isFocused && show)
+        if (!v.isFocused || !show) return
+        ticks=until
+        perfect=v.state().getControl("perfect_window").coerceAtLeast(1f)
+        gap=v.state().getControl("next_gap")
+        following=(v.state().getControl("phrase_size")-v.state().getControl("phrase_step")).toInt().coerceIn(0,2)
+        flash=pulse
+        score=grade
+        if (installed) return
+        installed=true
+        rail.setPainter { pose,buffers,_ ->
+            val m=MetalSurface(pose.last(),buffers.jewelryBuffer(WorkshopDisplay.white),1f)
+            paint(m)
+        }
+    }
+    private fun paint(m:MetalSurface) {
+        val speed=.43f
+        val goal=3.55f
+        val half=perfect*speed
+        val on=abs(ticks)<=perfect
+        val near=abs(ticks)<perfect+2.4f
+        m.box(0f,0f,0f,7.45f,.15f,1.14f,0x201D22)
+        m.box(0f,.155f,0f,7.29f,.07f,1.02f,0x827465)
+        m.box(0f,.23f,0f,7.15f,.052f,.86f,0x28262B)
+        for (i in -6..6) if (abs(i-goal)>half+.16f) {
+            m.box(i.toFloat(),.29f,0f,.048f,.015f,if (i%2==0) .36f else .19f,0x887965)
+        }
+        val edge=if (on) 0xF1FFF0 else if(near) 0x9AEEC0 else 0x71CE97
+        m.box(goal,.31f,0f,half,.05f,.86f,if(on) 0x6DF29A else 0x24935D)
+        for (sign in -1..1 step 2) {
+            m.box(goal+sign*(half+.078f),.32f,0f,.074f,.11f,1.04f,edge)
+            m.box(goal,.38f,sign*.93f,half,.13f,.102f,edge)
+            m.box(goal,.38f,sign*1.21f,.32f,.12f,.165f,edge)
+        }
+        if(flash>.25f) m.box(0f,.31f,-.95f,7.13f,.03f,.05f,if(score>=.75f) 0xABFFD4 else 0xEC8652)
+        for(i in following downTo 0) {
+            if (i!=0 && gap<=0f) continue
+            val x=goal-(ticks+i*gap)*speed
+            if(abs(x)>6.94f) continue
+            val z=if(i==0) 1.06f else .67f
+            m.box(x,.54f,0f,.234f,.065f,z,0x382521)
+            m.box(x,.61f,0f,.14f,.07f,z-.03f,if(i>0)0xE7AE55 else if(on)0xFFFFFF else 0xFFD05A)
+            if(i==0) m.box(x,.69f,0f,.21f,.035f,.19f,0xFFFCE2)
+        }
+    }
+}

@@ -46,8 +46,17 @@ class FirePresentation {
     private var latched = false
     private var swing = 0f
     private var linger = 0f
+    private var drag:Float?=null
+    val doorAngle get()=swing
+    fun dragDoor(fraction:Float) { drag=fraction }
+    fun endDrag(open:Boolean) {
+        drag=null
+        latched=open
+        linger=0f
+    }
     fun toggle() { latched = !latched; linger = 0f }
     fun open(v:StationView) {
+        drag=null
         latched=false
         swing=0f
         linger=0f
@@ -60,7 +69,10 @@ class FirePresentation {
         if (run != active) { latched=false; linger=0f }
         linger=if (loading) 1.15f else max(0f,linger-dt)
         val open = v.isFocused && (latched || linger>0f || paused)
-        swing=(swing+(if(open) 1f else -1f)*dt*3.15f).coerceIn(0f,1f)
+        val pull=drag
+        if (pull!=null && WorkshopHands.on(v, WorkshopHands.Tool.HATCH))
+            swing+=(pull-swing)*(1f-exp(-dt*24f))
+        else swing=(swing+(if(open) 1f else -1f)*dt*3.15f).coerceIn(0f,1f)
         val turn = swing.ramp(0f,1f)
         v.node("door").ifPresent {
             it.setVisible(v.isBlockHidden)
@@ -383,7 +395,7 @@ internal class MoltenCharge {
     fun render(m:MetalSurface) {
         if (p <= .36f) return
         val hot = if (nether) 0xFF8222 else 0xFFAF2C
-        val metal = if (copper) 0xD89560 else if (nether) 0x786171 else 0xA9B5C2
+        val metal = if (copper) 0xD89560 else if (nether) 0x867184 else 0xA5B8CE
         val stream = if (flowing) p.ramp(.36f,.409f)*(1f-p.ramp(.728f,.768f)) else 0f
         val fill = ((p-.402f)/.371f).coerceIn(0f,1f)
         val cooling = p.ramp(.777f,.96f)
@@ -403,8 +415,8 @@ internal class MoltenCharge {
     }
 }
 
-internal class MetalSurface(private val pose: PoseStack.Pose,private val buffer: VertexConsumer) {
-    private val scale=2f/(16f*pose.pose().getColumn(1,Vector4f()).length())
+internal class MetalSurface(private val pose: PoseStack.Pose,private val buffer: VertexConsumer, units:Float=2f) {
+    private val scale=units/(16f*pose.pose().getColumn(1,Vector4f()).length())
     private fun pt(x:Float,y:Float,z:Float,rgb:Int,shade:Int) {
         buffer.addVertex(pose,x*scale,y*scale,z*scale)
             .setColor(((rgb shr 16) and 255)*shade/255,((rgb shr 8) and 255)*shade/255,(rgb and 255)*shade/255,255)
@@ -437,10 +449,12 @@ internal class MetalSurface(private val pose: PoseStack.Pose,private val buffer:
     fun pool(y:Float, spread:Float, cool:Float, color:Int, center:Int) {
         val x=8f
         val z=4.5f
-        val w=1.657f*spread
-        val d=.787f*spread
+        val w=(1.51f-.055f*cool)*spread
+        val d=(.66f-.035f*cool)*spread
+        // Blackened seating and a narrow rim leave room for the tongs.
+        box(x,2.251f,z,1.65f,.003f,.78f,0x18151A)
         val edge=mix(color,0xE45614,(1f-cool)*.32f)
-        val floor=2.246f
+        val floor=2.255f
         for (iz in -1..0) for (ix in -1..0) {
             fun vertex(i:Int,j:Int) {
                 val tint=when(kotlin.math.abs(i)+kotlin.math.abs(j)){0->center;1->color;else->edge}
@@ -448,7 +462,10 @@ internal class MetalSurface(private val pose: PoseStack.Pose,private val buffer:
             }
             vertex(ix,iz);vertex(ix,iz+1);vertex(ix+1,iz+1);vertex(ix+1,iz)
         }
-        if (spread>=1f) return
+        if (spread>=1f) {
+            val lip=mix(0xFFCA66,0xDBE3E9,cool)
+            box(x,y+.002f,z-d+.049f,w-.09f,.012f,.047f,lip)
+        }
         for (sign in intArrayOf(-1,1)) {
             val side=x+w*sign
             val end=z+d*sign
