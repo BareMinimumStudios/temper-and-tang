@@ -238,6 +238,9 @@ internal class JewelerView : StationBehavior {
                 .append("  ").append(Component.translatable("temperandtang.jewel.$primary").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("  ${cut.grade}/5").withStyle(ChatFormatting.AQUA))
                 .apply {
+                    if (!contact) append(Component.literal("  ${angle().roundToInt()}°").withStyle(ChatFormatting.GRAY))
+                }
+                .apply {
                     if (cut.correcting) {
                         append("\n").append(Component.translatable("temperandtang.jewel.correction").withStyle(ChatFormatting.YELLOW))
                     } else if (!contact && cut.step > 0 && score >= 0) {
@@ -250,6 +253,10 @@ internal class JewelerView : StationBehavior {
             state.getControl("setting").toInt(), Component.translatable("temperandtang.jewel.$kind",
                 Component.translatable("temperandtang.jewel.$style"))).withStyle(ChatFormatting.GOLD)
             .append("\n").append(Component.translatable("temperandtang.jewel.$hint").withStyle(ChatFormatting.WHITE))
+        if (!busy && !ready && cut != null && cut.done && metal != null) {
+            caption.append("\n").append(Component.translatable("temperandtang.jewel.bonus.$style")
+                .withStyle(ChatFormatting.AQUA))
+        }
         if (!busy && !ready && cut!=null && metal==null && cut.done) {
             val score=cut.grade
             caption.append("\n").append(Component.translatable("temperandtang.jewel.quality").withStyle(ChatFormatting.GRAY))

@@ -16,6 +16,7 @@ import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.pockyl.diegesis.api.client.StationView
 import net.minecraft.client.Minecraft
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.Item
@@ -100,6 +101,8 @@ internal object HandbookPages {
                 phrase("book.repair"), title = phrase("book.reforge"))
         }
         val shaping = station == "shaping_anvil"
+        val refining = mutableMapOf<Item, MutableList<Item>>()
+        val ores = mutableMapOf<Item, BookPage>()
         for (value in data.listOrEmpty("patterns")) {
             val row = value as? CompoundTag ?: continue
             val output = decodeStack(view.level().registryAccess(), row.compoundOrEmpty("result"))
@@ -122,7 +125,18 @@ internal object HandbookPages {
                 shaping -> phrase("book.hits", row.intOrZero("hits"))
                 else -> ""
             }
-            add(BookPage(row.stringOrEmpty("id"), output, grid, phrase("book.$hint"), note, shaping))
+            val entry = BookPage(row.stringOrEmpty("id"), output, grid, phrase("book.$hint"), note, shaping)
+            if (station == "charcoal_hearth" && output.count == 1 && grid.size == 1 &&
+                ItemStack.isSameItemSameComponents(output, output.item.defaultInstance)) {
+                ores.putIfAbsent(output.item, entry)
+                refining.getOrPut(output.item) { mutableListOf() }.addAll(grid.first()?.items.orEmpty())
+            } else add(entry)
+        }
+        // Multiple ore variants can smelt into the same ingot. Show a single page with alternatives.
+        for ((metal, entry) in ores) {
+            val variants = refining.getValue(metal).distinct()
+            if (variants.isNotEmpty()) add(BookPage("smelt:" + BuiltInRegistries.ITEM.getKey(metal), entry.result,
+                listOf(BookInput(variants)), entry.hint))
         }
     }
 }

@@ -229,7 +229,8 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
                 if(marks.getProperty(station)==page.id)box(x+15,y,4,6,0xA33726)
             }
         }
-        text("<",15,126);text(">",87,126)
+        if (start > 0) text("<",15,126)
+        if (start + PAGE < filtered.size) text(">",87,126)
         center("${start/PAGE+1} / ${((filtered.size+15)/16).coerceAtLeast(1)}",54,126,MUTED)
         val page=filtered.getOrNull(preview)
         if (page==null) { lines(phrase("patterns.empty"),42,3,RED);return }
@@ -240,7 +241,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         val columns=if(grid)3 else page.inputs.size
         val baseY=end+3
         val used=mutableMapOf<Item, Int>()
-        var detail: String? = null
+        var detail: String? = if (mouseX-left in 120..197 && mouseY-top in 10..end) name else null
         page.inputs.forEachIndexed { i,slot ->
             val x=162-columns*10+i%columns*20
             val y=baseY+i/columns*19
@@ -255,7 +256,8 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             g.workshopItem(item.defaultInstance,left+x+1,top+y+1)
             if (mouseX-left in x until x+19 && mouseY-top in y until y+18) {
                 val choices = slot.items.joinToString(" / ") { it.defaultInstance.hoverName.string }
-                detail = phrase("book.have", choices, stock[item] ?: 0, need)
+                val required = page.inputs.filterNotNull().sumOf { if (it.items == slot.items) it.count else 0 }
+                detail = phrase("book.have", choices, stock[item] ?: 0, required)
             }
             if(slot.count>1)g.workshopText(font,slot.count.toString(),left+x+12,top+y+10,0xFFFFFF)
         }
@@ -268,8 +270,18 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         detail?.let { value ->
             val wrapped = font.split(Component.literal(value), minOf(sw - 16, 205))
             val width = wrapped.maxOfOrNull { font.width(it) } ?: return
-            val xx = (mouseX + 7).coerceAtMost(sw - width - 10)
-            val yy = (mouseY + 11).coerceAtMost(sh - 10 * wrapped.size - 9)
+            // Keep text clear of item sprites, which are composited above the page on 1.21.
+            val h = 10 * wrapped.size + 6
+            val xx = when {
+                left + W + width + 14 < sw -> left + W + 4
+                left > width + 14 -> left - width - 12
+                else -> (mouseX + 7).coerceAtMost(sw - width - 10)
+            }
+            val yy = when {
+                xx >= left + W || xx < left -> mouseY - h / 2
+                top + H + h + 6 < sh -> top + H + 4
+                else -> top - h - 4
+            }.coerceIn(1, (sh - h - 1).coerceAtLeast(1))
             box(xx-left, yy-top, width+8, 10*wrapped.size+6, 0x31201B)
             wrapped.forEachIndexed { i, line ->
                 g.workshopText(font, line, xx+4, yy+4+10*i, 0xFFFFEAC6.toInt(), false)

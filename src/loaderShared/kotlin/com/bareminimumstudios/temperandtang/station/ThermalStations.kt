@@ -226,7 +226,7 @@ object ThermalStations {
 
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
             if (action == "heat") onButton(s, player, action)
-            if (action != "list_patterns" || s.isClientSide || !active() || player.isSpectator || !viewOpen) return
+            if (action != "list_patterns" || s.isClientSide || !active() || player.isSpectator || !viewOpen || player !in s.users()) return
             // Use the same recipe manager as the active station, including on dedicated servers.
             val entries = ListTag()
             val level = s.level()
@@ -457,7 +457,7 @@ object ThermalStations {
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
             if (action == "list_patterns") {
-                if (s.isClientSide || !active() || player.isSpectator || reforgeMode || work != null) return
+                if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || reforgeMode || work != null) return
                 refresh(s)
                 val entries = ListTag()
                 val registries = s.level().registryAccess()
@@ -479,7 +479,9 @@ object ThermalStations {
                 return
             }
             if(action=="select_pattern") {
-                if(s.isClientSide || !active() || player.isSpectator || reforgeMode || work!=null || !s.state().getItem(WORKPIECE).isEmpty)return
+                if (s.isClientSide || !active() || player.isSpectator || reforgeMode || work != null ||
+                    refiningAttempt != null || !s.state().getItem(WORKPIECE).isEmpty ||
+                    !player.inventoryMenu.carried.isEmpty || player !in s.users()) return
                 val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
                 if(chosen<0 || !plans[chosen].current(s.level()))return
                 index=chosen;category=0;reset(s);updateOutputs(s);return

@@ -12,6 +12,19 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Press G at a workstation to open the Smith's Handbook. Browse ingredients, pin a recipe or drag the spine. F opens pattern search directly at the shaping anvil.
 - The hearth and alloy forges show the server's refining and alloy recipes.
+- Turn the stone under the lens to read the next pass. The wheel shows your starting angle.
+- Reduced workstation motion keeps automatic close-ups off. The option is local to each player.
+- Root & Remedy pressed oil can replace clay in tempering compound.
+
+### Changed
+
+- The camera eases toward the pour, quench and final strokes. It stays still during timed strikes.
+- A corrective polish returns to the cloudy facet. A level 10 cutter's bonus travels with a newly cut stone.
+- Solitaire adds 4% to the gem contribution, Inlaid adds 4% to the metal contribution and Masterwork adds 2.5% to both.
+
+### Fixed
+
+- The jeweler's controls use the correct key codes on Minecraft 26.3.
 
 ## [0.8.6] - 2026-12-21
 

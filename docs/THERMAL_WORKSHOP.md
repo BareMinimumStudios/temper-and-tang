@@ -1,5 +1,15 @@
 # Your first day at the forge
 
+## The Smith's Handbook
+
+<p align="center">
+<img src="images/smiths-handbook.webp" alt="Finding a steel axe, checking the ingots and pinning its pattern" width="864">
+</p>
+
+Press **G** at any station to see what you can make there. Hover over an ingredient to check how many you have. **Pin** saves a page for your next visit. Drag the spine to move the book.
+
+At the shaping anvil, **F** goes straight to search. Choose a pattern to lay it out on the board. Recipes that need a blueprint still require the matching one.
+
 ## Set up the workshop
 
 Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
@@ -8,6 +18,7 @@ Use your recipe viewer for the station and material recipes. Faded icons mark em
 
 | Key | What it does |
 | --- | --- |
+| G | Open the handbook for this station. Pin one page per station or drag the spine to move the book. |
 | F | Find a shaping pattern |
 | Space | Work the open station |
 | B | Scribe the selected pattern onto a blank blueprint |
@@ -114,7 +125,7 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 ## Jeweler’s Bench
 
 <p align="center">
-<img src="images/diamond-loupe.webp" alt="A diamond slides under the mounted magnifying glass and turns before the first cut" width="864">
+<img src="images/diamond-loupe.webp" alt="Turn the diamond under the lens to read its grain before the first pass" width="864">
 </p>
 
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
@@ -125,7 +136,7 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 
 Place an amethyst shard, emerald, lapis, quartz or diamond on the wheel. Use **Space** to start a stone, then steer with the mouse while holding the left button. A pass counts when you stay on angle for at least 75% of contact and lift inside the cyan band. Precision takes 95%. You get one corrective polish for a cloudy facet. It takes the same 95% and accurate release. Early and late lifts cannot be repaired.
 
-Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Inspection never counts as a pass.
+Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 
 <p align="center">
 <img src="images/diamond-ring.webp" alt="The gold band takes shape, the diamond settles into its prongs and a cloth polishes the Masterwork ring" width="864">
@@ -147,4 +158,8 @@ Wear a ring in the ring slot and a necklace in the necklace slot. Both bonuses w
 | Quartz | 1% attack speed |
 | Amethyst | 1% knockback resistance |
 
-Bronze adds 2% mining speed, iron adds 2% knockback resistance, silver adds 0.5 armor, gold adds 0.5 luck and netherite adds 0.5 toughness. At level 10, Gem Cutting increases the gem contribution by 5% and Jewelry increases the metal contribution by 5%. The setting changes the design. A Masterwork setting can hold a stone of any quality.
+Bronze adds 2% mining speed, iron adds 2% knockback resistance, silver adds 0.5 armor, gold adds 0.5 luck and netherite adds 0.5 toughness. At level 10, Gem Cutting increases the gem contribution by 5% and Jewelry increases the metal contribution by 5%. A level 10 cutter leaves that bonus on the stone when the final pass is complete. Solitaire favors the gem (+4%), Inlaid favors the metal (+4%, Jewelry 5) and Masterwork improves both (+2.5% each, Jewelry 10). These percentages multiply the contribution from that part of the piece. A Masterwork setting can hold a stone of any quality.
+
+### Pressed oil
+
+With Root & Remedy installed, you can mix pressed oil with coal or charcoal to make tempering compound. Clay works in the same recipe in every pack.

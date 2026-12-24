@@ -18,6 +18,16 @@ Client & Server
 
 ---
 
+## The Smith's Handbook
+
+<p align="center">
+<img src="docs/images/smiths-handbook.webp" alt="Finding a steel axe, checking the ingots and pinning its pattern" width="864">
+</p>
+
+Press **G** at any station to see what you can make there. Hover over an ingredient to check how many you have. **Pin** saves a page for your next visit. Drag the spine to move the book.
+
+At the shaping anvil, **F** goes straight to search. Choose a pattern to lay it out on the board. Recipes that need a blueprint still require the matching one.
+
 ## The Charcoal Hearth
 
 <p align="center">
@@ -89,10 +99,10 @@ Look for a **Diamond Upgrade Smithing Template** in structure chests. At a smith
 ## The Jeweler’s Bench
 
 <p align="center">
-<img src="docs/images/diamond-loupe.webp" alt="A diamond slides under the mounted magnifying glass and turns before the first cut" width="864">
+<img src="docs/images/diamond-loupe.webp" alt="Turn the diamond under the lens to read its grain before the first pass" width="864">
 </p>
 
-Set a gem on the wheel. Press **I** to bring it under the glass, **A** or **D** to turn it and **I** to return. You can inspect the stone between passes without spending a cut. Start with lapis while you learn the wheel. Diamond leaves less room for error.
+Set a gem on the wheel. Press **I** to bring it under the glass, **A** or **D** to turn it and **I** to return. Turn to the indicated facet to see where to start and end your next pass. Inspection costs nothing. If a facet goes cloudy, you get one chance to polish that face again. Start with lapis while you learn the wheel. Diamond leaves less room for error.
 
 ### Cutting and polishing
 
@@ -100,7 +110,7 @@ Set a gem on the wheel. Press **I** to bring it under the glass, **A** or **D** 
 <img src="docs/images/diamond-cutting.webp" alt="The dop stick tracks four passes on the spinning wheel before the finished 5/5 diamond turns under the lens" width="864">
 </p>
 
-Press **Space** to begin. Hold the **left mouse button** and move sideways to angle the dop stick. Keep the upper pointer in green. Lift when the lower pointer reaches cyan. Four precise passes earn **5/5**. A cloudy facet gets one more chance on the wheel.
+Press **Space** to begin. Hold the **left mouse button** and move sideways to angle the dop stick. Keep the upper pointer in green. Lift when the lower pointer reaches cyan. Four precise passes earn **5/5**.
 
 ### Setting a ring
 
@@ -116,7 +126,7 @@ Put bronze, iron, silver, gold or netherite in the tray. Choose **R** for a ring
 <img src="docs/images/diamond-necklace.webp" alt="A gold chain forms on the pad and four presses secure a diamond in an Inlaid bezel" width="864">
 </p>
 
-Choose **N** for a necklace. You start with **Solitaire**, unlock **Inlaid** at Jewelry level 5 and **Masterwork** at level 10. Gem Cutting and Jewelry improve separately. The setting changes the design. The stone’s grade and your choice of metal shape the bonuses.
+Choose **N** for a necklace. You start with **Solitaire**, unlock **Inlaid** at Jewelry level 5 and **Masterwork** at level 10. Gem Cutting and Jewelry improve separately. Solitaire adds 4% to the gem bonus. Inlaid adds 4% to the metal bonus. Masterwork adds 2.5% to each. A master cutter’s touch stays with the stone even if another player sets it.
 
 Wear both pieces together in their ring and necklace slots. Diamond adds armor and emerald adds luck. Lapis helps you mine faster, quartz speeds up attacks and amethyst helps you resist knockback.
 
