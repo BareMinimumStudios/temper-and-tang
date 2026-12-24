@@ -6,6 +6,13 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0]
+
+### Added
+
+- Press G at a workstation to open the Smith's Handbook. Browse ingredients, pin a recipe or drag the spine. F opens pattern search directly at the shaping anvil.
+- The hearth and alloy forges show the server's refining and alloy recipes.
+
 ## [0.8.6] - 2026-12-21
 
 ### Added

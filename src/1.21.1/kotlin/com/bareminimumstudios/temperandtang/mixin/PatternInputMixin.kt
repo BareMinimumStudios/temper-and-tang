@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 abstract class PatternInputMixin {
     @Inject(method=["mouseClicked(DDI)Z","method_25402(DDI)Z"],at=[At("HEAD")],cancellable=true,remap=false)
     private fun dopDown(x:Double,y:Double,button:Int,cir:CallbackInfoReturnable<Boolean>) {
-        if(JewelerView.current?.press(button)==true)cir.returnValue=true
+        if (PatternPicker.active == null && JewelerView.current?.press(button)==true)cir.returnValue=true
     }
 
     @Inject(method=["mouseReleased(DDI)Z","method_25406(DDI)Z"],at=[At("HEAD")],cancellable=true,remap=false)

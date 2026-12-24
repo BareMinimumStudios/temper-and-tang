@@ -1,0 +1,128 @@
+package com.bareminimumstudios.temperandtang.client
+
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.TemperContent
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.decodeStack
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.itemById
+import com.bareminimumstudios.temperandtang.platform.listOrEmpty
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+import com.bareminimumstudios.temperandtang.smithing.PatternSearch
+import com.bareminimumstudios.temperandtang.station.FinishingStation
+import com.bareminimumstudios.temperandtang.station.JewelerStation
+import com.bareminimumstudios.temperandtang.station.ThermalStations
+import com.pockyl.diegesis.api.client.StationView
+import net.minecraft.client.Minecraft
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.Component
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+
+internal fun phrase(key: String, vararg args: Any) =
+    Component.translatable("temperandtang.$key", *args).string
+
+internal data class BookInput(val items: List<Item>, val count: Int = 1) {
+    constructor(item: Item) : this(listOf(item))
+}
+
+internal class BookPage(
+    val id: String, val result: ItemStack, val inputs: List<BookInput?>,
+    val hint: String, val note: String = "", val pattern: Boolean = false,
+    val name: String = result.hoverName.string
+) {
+    val search = PatternSearch(name, id, inputs.filterNotNull().flatMap { it.items }
+        .distinct().joinToString(" ") { it.defaultInstance.hoverName.string } + " " + note)
+}
+
+internal object HandbookPages {
+    fun stock(view: StationView, station: String): Map<Item, Int> {
+        val counts = mutableMapOf<Item, Int>()
+        fun add(stack: ItemStack) {
+            if (!stack.isEmpty) counts[stack.item] = counts.getOrDefault(stack.item, 0) + stack.count
+        }
+        Minecraft.getInstance().player?.inventory?.let { inventory ->
+            for (i in 0 until inventory.containerSize) add(inventory.getItem(i))
+        }
+        val state = view.state()
+        when (station) {
+            "shaping_anvil" -> for (i in 0..8) add(state.getItem(ThermalStations.grid(i)))
+            "finishing_anvil" -> add(state.getItem(FinishingStation.MATERIAL))
+            "lapidary_bench" -> {
+                add(state.getItem(JewelerStation.stone))
+                add(state.getItem(JewelerStation.ingot))
+            }
+            "quenching_trough" -> add(state.getItem(ThermalStations.STOCK))
+            else -> {
+                add(state.getItem(ThermalStations.STOCK))
+                add(state.getItem(ThermalStations.ADDITIVE))
+            }
+        }
+        return counts
+    }
+
+    fun read(view: StationView, data: CompoundTag): List<BookPage> = buildList {
+        val station = view.type().id().path
+        fun item(id: String) = TemperContent.item(id)
+        fun page(id: String, icon: Item, inputs: List<Item>, text: String, note: String = "",
+                 title: String = icon.defaultInstance.hoverName.string) {
+            add(BookPage(id, ItemStack(icon), inputs.map { BookInput(it) }, text, note, name = title))
+        }
+        when (station) {
+            "charcoal_hearth" -> page("heat", Items.IRON_INGOT, listOf(Items.IRON_INGOT),
+                phrase("book.heat"), title = phrase("book.metal"))
+            "quenching_trough" -> {
+                page("pail", item("water_pail"), listOf(item("water_pail")), phrase("book.pail"))
+                page("bucket", Items.WATER_BUCKET, listOf(Items.WATER_BUCKET), phrase("book.bucket"))
+                page("dip", item("unquenched_weapon"), listOf(item("unquenched_weapon")), phrase("book.dip"))
+            }
+            "finishing_anvil" -> for ((finish, supply) in listOf("tempered" to "tempering_compound",
+                "keen" to "honing_compound", "weighted" to "balance_weight", "lightened" to "lightweight_grip")) {
+                page(finish, item(supply), listOf(item(supply)), phrase("finish.$finish"),
+                    phrase("book.finish", TemperAndTang.config.experienceLevels.get()))
+            }
+            "lapidary_bench" -> {
+                val gems = mapOf("amethyst" to Items.AMETHYST_SHARD, "emerald" to Items.EMERALD,
+                    "lapis" to Items.LAPIS_LAZULI, "quartz" to Items.QUARTZ, "diamond" to Items.DIAMOND)
+                for ((gem, raw) in gems) page(gem, item("cut_$gem"), listOf(raw), phrase("book.stone"), phrase("book.gem.$gem"))
+                val metals = mapOf("bronze" to item("bronze_ingot"), "iron" to Items.IRON_INGOT,
+                    "gold" to Items.GOLD_INGOT, "silver" to item("silver_ingot"), "netherite" to Items.NETHERITE_INGOT)
+                for ((style, level) in listOf("solitaire" to 1, "inlaid" to 5, "masterwork" to 10))
+                    for (gem in gems.keys) for ((metal, ingot) in metals) for (kind in listOf("ring", "necklace")) {
+                        val id = "${style}_${metal}_${gem}_$kind"
+                        page(id, item(id), listOf(item("cut_$gem"), ingot), phrase("book.band"), phrase("book.setting", level))
+                    }
+            }
+            "shaping_anvil" -> if (data.isEmpty) page("repair", item("smithing_flux"), listOf(item("smithing_flux")),
+                phrase("book.repair"), title = phrase("book.reforge"))
+        }
+        val shaping = station == "shaping_anvil"
+        for (value in data.listOrEmpty("patterns")) {
+            val row = value as? CompoundTag ?: continue
+            val output = decodeStack(view.level().registryAccess(), row.compoundOrEmpty("result"))
+            if (output.isEmpty) continue
+            val grid = row.stringOrEmpty("ingredients").split(' ').map { token ->
+                if (token == "-") return@map null
+                val count = token.substringBefore('*').toIntOrNull() ?: 1
+                val options = token.substringAfter('*').split('|').mapNotNull(ResourceLocation::tryParse)
+                    .map(::itemById).filterNot { it == Items.AIR }
+                if (options.isEmpty()) null else BookInput(options, count)
+            }
+            val hint = when {
+                row.booleanOrFalse("refining") -> "precision"
+                shaping -> "shape"
+                station == "charcoal_hearth" -> "refine"
+                else -> "alloy"
+            }
+            val note = when {
+                row.booleanOrFalse("blueprint") -> phrase("book.blueprint")
+                shaping -> phrase("book.hits", row.intOrZero("hits"))
+                else -> ""
+            }
+            add(BookPage(row.stringOrEmpty("id"), output, grid, phrase("book.$hint"), note, shaping))
+        }
+    }
+}

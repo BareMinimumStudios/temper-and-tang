@@ -127,6 +127,10 @@ internal class JewelerView : StationBehavior {
         if (!view.isFocused || keyCode == 256 ||
             Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) return false
         if (busy) return true
+        if (keyCode == 'G'.code && held == null && !loupe.active && view.state().getControl("pass") == 0f) {
+            PatternPicker.show(view)
+            return true
+        }
         val state = view.state()
         if (!state.getOutput("result").isEmpty) return false
         val input = state.getItem(JewelerStation.stone)

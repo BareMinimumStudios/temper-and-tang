@@ -36,6 +36,10 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.RecipeType
+import com.bareminimumstudios.temperandtang.platform.recipesOfType
+import com.bareminimumstudios.temperandtang.platform.variants
+import com.bareminimumstudios.temperandtang.platform.workshopIngredient
 import net.minecraft.world.level.block.Blocks
 
 object ThermalStations {
@@ -220,7 +224,43 @@ object ThermalStations {
             s.state().setItem(FUEL, if (remainder.isEmpty) fuel.copy().also { it.shrink(1) } else remainder)
         }
 
-        override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) { if (action == "heat") onButton(s,player,action) }
+        override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
+            if (action == "heat") onButton(s, player, action)
+            if (action != "list_patterns" || s.isClientSide || !active() || player.isSpectator || !viewOpen) return
+            // Use the same recipe manager as the active station, including on dedicated servers.
+            val entries = ListTag()
+            val level = s.level()
+            val recipes = level.serverRecipes()
+            val registries = level.registryAccess()
+            fun add(id: ResourceLocation, output: ItemStack, inputs: List<Pair<List<ItemStack>, Int>>) {
+                if (entries.size >= 512 || output.isEmpty || inputs.any { it.first.isEmpty() }) return
+                entries.add(CompoundTag().also { entry ->
+                    entry.putString("id", id.toString())
+                    entry.put("result", output.encodeStack(registries))
+                    entry.putString("ingredients", inputs.joinToString(" ") { (options, count) ->
+                        count.toString() + "*" + options.take(16).joinToString("|") { BuiltInRegistries.ITEM.getKey(it.item).toString() }
+                    })
+                })
+            }
+            if (s.blockState().block == TemperContent.block("charcoal_hearth")) {
+                for (holder in recipes.recipesOfType(RecipeType.SMELTING)) {
+                    val recipe = holder.value()
+                    val inputs = recipe.workshopIngredient().variants().filter(HearthProcesses::refinable)
+                    if (inputs.isEmpty()) continue
+                    val result = recipe.workshopResult(registries)
+                    if (WorkshopPlans.stock(result)) add(holder.recipeId(), result, listOf(inputs to 1))
+                }
+            } else {
+                val advanced = s.blockState().block == TemperContent.block("nether_alloy_forge")
+                for (holder in recipes.recipesOfType(AlloyRecipes.TYPE)) {
+                    val recipe = holder.value()
+                    if (!advanced && recipe.requiresAdvanced) continue
+                    add(holder.recipeId(), recipe.result, listOf(recipe.primary.variants() to recipe.primaryCount,
+                        recipe.additive.variants() to recipe.additiveCount))
+                }
+            }
+            s.effect(TemperAndTang.id("pattern_list"), "stock", CompoundTag().also { it.put("patterns", entries) })
+        }
         override fun onButton(s: StationContext, player: Player, control: String) {
             if (s.isClientSide || control != "heat" || !active() || player.isSpectator || start >= 0 || completed) return
             val stock = s.state().getItem(STOCK)
@@ -427,10 +467,12 @@ object ThermalStations {
                     entries.add(CompoundTag().also {
                         it.putString("id", plan.id.toString())
                         it.put("result", result.encodeStack(registries))
-                        it.putString("ingredients", plan.ghosts.filterNot(ItemStack::isEmpty).joinToString(" ") { stack ->
-                            BuiltInRegistries.ITEM.getKey(stack.item).toString()
+                        it.putString("ingredients", plan.ghosts.joinToString(" ") { stack ->
+                            if (stack.isEmpty) "-" else BuiltInRegistries.ITEM.getKey(stack.item).toString()
                         })
                         it.putBoolean("blueprint", plan.requiresBlueprint)
+                        it.putBoolean("refining", plan.polishing)
+                        it.putInt("hits", plan.hits)
                     })
                 }
                 s.effect(TemperAndTang.id("pattern_list"), "pattern", CompoundTag().also { it.put("patterns", entries) })

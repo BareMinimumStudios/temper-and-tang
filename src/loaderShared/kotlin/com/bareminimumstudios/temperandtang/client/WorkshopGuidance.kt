@@ -71,7 +71,7 @@ object WorkshopGuidance {
         val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
         if(working && action=="strike" && data.booleanOrFalse("precision_refining"))text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.refining_accuracy",WorkshopText.number(data.intOrZero("refining_accuracy"))),WorkshopText.MUTED))
         if(working && action=="finish")text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.cost",WorkshopText.number(TemperAndTang.config.experienceLevels.get())),WorkshopText.MUTED))
-        if(!busy) {
+        if(!busy && (help || action=="quench" || data.intOrZero("yield")>0)) {
             val needs:Component=when(action) {
                 "strike"->if(data.booleanOrFalse("reforging"))Component.translatable("temperandtang.short.reforge_needs")else ingredients((0..8).map {item(data.stringOrEmpty("ghost_$it"))})
                 "heat"->if(process=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && process!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
@@ -85,7 +85,7 @@ object WorkshopGuidance {
             text.append(Component.literal("\n"))
             val extra=if(working)Component.translatable("temperandtang.short.rhythm_help")else when(action) {
                 "strike"->Component.translatable("temperandtang.guide.pattern_keys",key("← / →"),key("TAB"),key("B"),key("R"))
-                "heat"->Component.translatable(if (view.node("furnace_body").isPresent) "temperandtang.short.alloy_help" else "temperandtang.short.heat_help")
+                "heat"->Component.translatable(if (process=="alloy") "temperandtang.book.alloy" else "temperandtang.short.heat_help")
                 "quench"->Component.translatable("temperandtang.short.quench_help")
                 else->Component.translatable("temperandtang.short.finish_help")
             }

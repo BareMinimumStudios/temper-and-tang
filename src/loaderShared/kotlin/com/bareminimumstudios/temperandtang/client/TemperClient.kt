@@ -47,6 +47,10 @@ object TemperClient {
             }
         }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+            if (keyCode == InputConstants.KEY_G && view.isFocused) {
+                PatternPicker.show(view)
+                return true
+            }
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             if (keyCode != InputConstants.KEY_SPACE || !view.isFocused) return false
             if (Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) {

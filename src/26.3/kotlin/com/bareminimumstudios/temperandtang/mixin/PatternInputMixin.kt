@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 abstract class PatternInputMixin {
     @Inject(method = ["mouseClicked"], at = [At("HEAD")], cancellable = true)
     private fun temperDopPress(event: MouseButtonEvent, doubleClick: Boolean, result: CallbackInfoReturnable<Boolean>) {
-        if (JewelerView.current?.press(event.button()) == true) result.returnValue = true
+        if (PatternPicker.active == null && JewelerView.current?.press(event.button()) == true) result.returnValue = true
     }
 
     @Inject(method = ["mouseReleased"], at = [At("HEAD")], cancellable = true)

@@ -34,6 +34,7 @@ object ThermalClient {
         private val bellows=BellowsPresentation()
         private var patterns:PatternPicker?=null
         private var requestedPatterns = false
+        private var quickSearch = false
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
         override fun onOpen(view: StationView) {
@@ -56,7 +57,7 @@ object ThermalClient {
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {
             if (effect == TemperAndTang.id("pattern_list") && requestedPatterns && view.isFocused) {
                 requestedPatterns = false
-                patterns = PatternPicker(view, data)
+                patterns = PatternPicker(view, data, quickSearch)
                 view.showOverlay(patterns)
             }
             if(action=="strike")hammer.effect(effect,data)
@@ -78,7 +79,13 @@ object ThermalClient {
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             patterns?.let {if(it.open)return it.key(keyCode)}
-            if(action=="strike" && keyCode==InputConstants.KEY_F && view.isFocused && view.state().data().stringOrEmpty("status")!="work" && view.state().getOutput("result").isEmpty && !view.state().data().booleanOrFalse("reforging")) {
+            if (view.isFocused && (keyCode == InputConstants.KEY_G || action == "strike" && keyCode == InputConstants.KEY_F)) {
+                if (action == "quench" || action == "strike" && (view.state().data().booleanOrFalse("reforging") ||
+                    view.state().data().stringOrEmpty("status") == "work" || !view.state().getOutput("result").isEmpty)) {
+                    PatternPicker.show(view)
+                    return true
+                }
+                quickSearch = keyCode == InputConstants.KEY_F
                 requestedPatterns = true
                 view.sendAction("list_patterns", CompoundTag())
                 return true
