@@ -19,6 +19,7 @@
     "shadows": false
   },
   "nodes": [
+    {"id": "workshop_session", "pos": [0, 0, 0], "hidden": true, "children": [
     {
       "id": "weapon",
       "pos": [
@@ -393,6 +394,7 @@
       ],
       "pickable": false
     }
+  ]}
   ],
   "inventory_drawer": {
     "side": "bottom",

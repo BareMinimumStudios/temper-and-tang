@@ -26,6 +26,7 @@ internal object WorkshopHands {
     private var side = 0
     private var raised=false
     private var waitingUntil=0L
+    private var compressed = false
     private var lastZ=0f
     fun contact(v:StationView):Boolean {
         if (view!==v || waitingUntil==0L) return false
@@ -77,6 +78,7 @@ internal object WorkshopHands {
         startY=y.toFloat()/window.guiScaledHeight
         fun at(h:Float) = v.screenOn(origin,startY,h).orElse(null)
         travel = 0f
+        compressed = false
         side = 0
         tool = when {
             hammer && armed -> {
@@ -121,6 +123,11 @@ internal object WorkshopHands {
             }
             Tool.BELLOWS -> {
                 travel = ((y-startY)*10f).coerceIn(0f,1f)
+                if (travel < .2f) compressed = false
+                if (!compressed && travel >= .72f && y < .86f && abs(x-origin) < .15f) {
+                    compressed = true
+                    if (v.state().data().stringOrEmpty("status")=="heating") v.sendAction("pump",CompoundTag())
+                }
                 return null
             }
             Tool.HAMMER -> 13.5f
@@ -182,8 +189,7 @@ internal object WorkshopHands {
         val p=if(heldTool==Tool.HAMMER) null else steer(v,u,t)
         when(heldTool) {
             Tool.HATCH -> stove?.endDrag(if(abs(travel)<.09f) initial<.5f else initial+travel>.5f)
-            Tool.BELLOWS -> if (travel>=.72f && t<.86f && abs(u-origin)<.15f &&
-                v.state().data().stringOrEmpty("status")=="heating") v.sendAction("pump",CompoundTag())
+            Tool.BELLOWS -> Unit
             Tool.HAMMER -> raised=false
             Tool.STONE -> craft?.dropStone(p!=null && p.x in 4.75f..12.25f && p.z in 1.25f..8.75f)
         }

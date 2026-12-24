@@ -6,6 +6,19 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Equip tongs in your offhand to pick up hot metal. Cold workpieces now explain where to reheat them.
+- Drag a workpiece into the water to start quenching. You can still use Space from the rim.
+- The hearth heats on its own. Each manual squeeze of the bellows adds up to 12 ticks of heating without increasing the total fuel cost.
+- Both anvils show the full hammer swing and rebound when you strike with the mouse.
+
+### Fixed
+
+- Closing a workstation could leave its interactive items overlapping the saved items.
+- The trough showed metal tongs even with an empty offhand.
+- The jeweler's bench now explains when a tap was too short or a stack is still on the cursor.
+
 ## [0.9.0] - 2026-12-24
 
 ### Added

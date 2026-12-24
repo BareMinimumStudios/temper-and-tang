@@ -1,6 +1,5 @@
 package com.bareminimumstudios.temperandtang.client
 
-import com.bareminimumstudios.temperandtang.platform.workshopPartialTick
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -14,7 +13,7 @@ class BellowsPresentation {
     fun toggle() = fire.toggle()
     fun open(v:StationView)=fire.open(v)
     private var opening=3f
-    private var board=12.2f
+    private var board=WorkshopSixBellows.REST
     private var gust=0f
     private var blast=0f
     fun frame(view:StationView,dt:Float) {
@@ -29,10 +28,9 @@ class BellowsPresentation {
             return
         }
         val previousOpening=opening
-        val automatic=WorkshopSixBellows.angle(view.level().gameTime,workshopPartialTick(),heating)
-        val target=if (WorkshopHands.on(view, WorkshopHands.Tool.BELLOWS)) 22.85f-14.5f*WorkshopHands.compression(view) else automatic
+        val target = WorkshopSixBellows.REST - 14.5f * WorkshopHands.compression(view)
         board+=(target-board)*(1f-exp(-dt*31f))
-        val angle=if(view.isFocused) board else automatic
+        val angle=if(view.isFocused) board else WorkshopSixBellows.REST
         opening=2f+(angle-8f)/4.2f
         view.node("heat").ifPresent {it.setVisible(view.isBlockHidden)}
         if (view.isBlockHidden) WorkshopSixBellows.frame(view,angle)

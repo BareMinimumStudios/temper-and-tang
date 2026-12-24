@@ -137,6 +137,9 @@ object ThermalStations {
         private var lastTick = Long.MIN_VALUE
         private var viewOpen = false
         private var loadedAt = Long.MAX_VALUE
+        override fun mayTake(s: StationContext, player: Player, slot: SlotRef) =
+            HotMetalHandling.allowPickup(player, s.state().getItem(slot))
+
         private var nextPump = 0L
         private var forcedDraft = 0
         private fun tryLoadedBatch(s: StationContext) {
@@ -249,9 +252,9 @@ object ThermalStations {
                 if (!s.isClientSide && viewOpen && active() && !player.isSpectator && player in s.users() &&
                     player.inventoryMenu.carried.isEmpty && start >= 0 && burnRemaining > 0 && !fuelPaused &&
                     s.blockState().block == TemperContent.block("charcoal_hearth") && s.level().gameTime >= nextPump) {
-                    // One squeeze adds at most six ticks. Faster firing costs the same fuel per unit of work.
+                    // One squeeze adds at most twelve ticks. Faster firing costs the same fuel per unit of work.
                     nextPump = s.level().gameTime + 24L
-                    forcedDraft = 6
+                    forcedDraft = 12
                 }
                 return
             }
@@ -416,6 +419,7 @@ object ThermalStations {
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock = s.state().getItem(STOCK)
             if (s.isClientSide || player.isSpectator || player !in s.users() || output != "result" || !active() || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            if (!HotMetalHandling.allowPickup(player, stock)) return ItemStack.EMPTY
             val result = ThermalState.normalize(stock,s.level()).copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             return result
         }
@@ -484,7 +488,8 @@ object ThermalStations {
             return "work"
         }
         override fun mayPlace(s:StationContext,player:Player,slot:SlotRef,stack:ItemStack)=refiningAttempt==null
-        override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null
+        override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null &&
+            HotMetalHandling.allowPickup(player, s.state().getItem(slot))
         override fun onClose(s:StationContext,player:Player) {if(!s.isClientSide){reset(s);WorkshopRecovery.closed(s,player)}}
         override fun onOpen(s:StationContext,player:Player) {WorkshopRecovery.opened(s,player);refresh(s);reforgeMode=!s.state().getItem(GEAR).isEmpty;onSlotChanged(s,BLUEPRINT);timing.begin(s);updateOutputs(s)}
         override fun onSlotChanged(s:StationContext,slot:SlotRef) {
@@ -659,11 +664,17 @@ object ThermalStations {
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
             if(s.isClientSide || player.isSpectator || player !in s.users() || output!="result" || !active())return ItemStack.EMPTY
             val result=s.state().getItem(WORKPIECE).copy()
+            if (!HotMetalHandling.allowPickup(player, result)) return ItemStack.EMPTY
             if(result.isEmpty)return result
             s.state().setItem(WORKPIECE,ItemStack.EMPTY);reset(s);return result
         }
     }
     private class Trough : StationLogic {
+        override fun mayTake(s: StationContext, player: Player, slot: SlotRef) =
+            slot != STOCK || (start < 0 && HotMetalHandling.allowPickup(player, s.state().getItem(slot)))
+        override fun mayPlace(s: StationContext, player: Player, slot: SlotRef, stack: ItemStack) =
+            slot != STOCK || start < 0 && (!ThermalState.hot(stack, s.level()) || HotMetalHandling.requireTongs(player))
+
         override fun onOpen(s:StationContext,player:Player) {
             if (!s.isClientSide) {
                 val saved = stationSupply(s)?.quenchUntil ?: 0L
@@ -701,6 +712,7 @@ object ThermalStations {
             val stock = s.state().getItem(STOCK)
             if (!ThermalState.hot(stock,s.level()) || BarrelWater.charges(s.level(), s.pos()) == 0) { updateOutputs(s); return }
             if (ThermalState.quenched(stock,s.level()).isEmpty) { note(s,"invalid"); return }
+            if (!HotMetalHandling.requireTongs(player)) return
             if (!BarrelWater.spend(s.level(), s.pos())) return
             input=stock.copy(); start=s.level().gameTime; end=start+TemperAndTang.config.quenchingTicks.get()
             stationSupply(s)?.quenchUntil = end

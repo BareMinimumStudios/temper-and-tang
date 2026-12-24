@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 
+import net.minecraft.world.entity.item.ItemEntity
 import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
 import com.bareminimumstudios.temperandtang.platform.repairableWith
 
@@ -42,7 +43,19 @@ object HotHandlingVerification {
             it.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
         }
         check(HotMetalHandling.isTongs(tongs())) { "Own tongs tag is not bound" }
-        for(hand in listOf(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND)) {
+        val main = player()
+        main.setItemSlot(EquipmentSlot.MAINHAND, tongs())
+        check(!HotMetalHandling.equipped(main) && !HotMetalHandling.canLift(main,hot()))
+        check(HotMetalHandling.canLift(main, ItemStack(Items.IRON_INGOT)))
+        val dropped = ItemEntity(level, 0.0, 0.0, 0.0, hot(1))
+        dropped.setNoPickUpDelay()
+        dropped.playerTouch(main)
+        check(!dropped.isRemoved && dropped.item.count == 1) { "Dropped metal bypassed the offhand requirement" }
+        main.setItemSlot(EquipmentSlot.OFFHAND,tongs())
+        dropped.playerTouch(main)
+        check(dropped.isRemoved) { "Offhand tongs could not lift dropped metal" }
+        run {
+            val hand = EquipmentSlot.OFFHAND
             val p=player();p.inventory.setItem(1,hot());p.inventory.setItem(2,hot())
             p.setItemSlot(hand,tongs());val health=p.health
             HotMetalHandling.process(p)
@@ -93,6 +106,6 @@ object HotHandlingVerification {
         val repaired=tongs();check(repaired.repairableWith(ItemStack(Items.IRON_INGOT)))
         val saved=decodeStack(level.registryAccess(),tongs().also {it.damageValue=17}.encodeStack(level.registryAccess()) as CompoundTag)
         check(saved.damageValue==17 && HotMetalHandling.isTongs(saved))
-        TemperAndTang.logger.info("TEMPER_HANDLING_VERIFY_PASSED: owned main/offhand tongs, stack/cursor protection, bounded wear/burns, immunity, cooling, blank preservation, repair and persistence")
+        TemperAndTang.logger.info("TEMPER_HANDLING_VERIFY_PASSED: offhand pickup gate, stack/cursor protection, bounded wear/burns, immunity, cooling, blank preservation, repair and persistence")
     }
 }

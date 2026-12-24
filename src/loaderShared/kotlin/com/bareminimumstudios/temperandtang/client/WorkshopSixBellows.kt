@@ -10,12 +10,7 @@ object WorkshopSixBellows {
     // Subpixel leather poses are shared between stations and reused across pump cycles.
     private val meshes=arrayOfNulls<MeshShape>(257)
     private val texture=ResourceLocation.fromNamespaceAndPath("temperandtang","block/workshop_six/blacksmith_bellows")
-    fun angle(tick:Long,partial:Float,firing:Boolean):Float {
-        if (!firing) return 12.2f
-        val phase=((tick%500 + partial)*.038f)%1f
-        fun ease(t:Float):Float { val u=t.coerceIn(0f,1f);return u*u*(3f-2f*u) }
-        return 8.35f+14.5f*(ease(phase/.56f)-ease((phase-.55f)/.32f))
-    }
+    const val REST = 22.85f
 
     fun frame(view:StationView,angle:Float) {
         view.node("workshop_six_bellows_top").ifPresent {it.rotateTo(0f,0f,angle,0f)}

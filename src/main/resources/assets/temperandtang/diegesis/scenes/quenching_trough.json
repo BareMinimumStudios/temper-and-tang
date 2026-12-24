@@ -28,6 +28,7 @@
     "carry_size": 3.5
   },
   "nodes": [
+    {"id": "workshop_session", "pos": [0, 0, 0], "hidden": true, "children": [
     {
       "id": "stock",
       "pos": [
@@ -424,6 +425,7 @@
       ],
       "pickable": false
     }
+  ]}
   ],
   "work_plane": 14.4
 }

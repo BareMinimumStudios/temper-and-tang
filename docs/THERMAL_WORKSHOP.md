@@ -33,7 +33,7 @@ Use your recipe viewer for the station and material recipes. Faded icons mark em
 
 Put ingots or raw metal on the grate. Drag fuel into the hatch to start heating. You can leave items on a workstation and come back for them later. Raw metal uses its smelting recipe and comes out as hot ingots. The hearth accepts raw iron, copper, gold, tin and silver when a matching recipe is available.
 
-Hold tongs in either hand when moving hot metal. Working heat fades with time, and cooled metal can stack with matching furnace output. Choose the shaping pattern before moving your stock if you want more time at the anvil.
+Hold tongs in your offhand when moving hot metal. Working heat fades with time, and cooled metal can stack with matching furnace output. Choose the shaping pattern before moving your stock if you want more time at the anvil.
 
 ## Make an alloy
 
@@ -77,7 +77,7 @@ At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterw
 <img src="images/quenching-trough.webp" alt="Pouring water from a bucket and lowering the hot blade into the trough with wooden tongs" width="736" loading="lazy" decoding="async">
 </p>
 
-Take the actual workpiece from the anvil and carry it with tongs. Open the trough and drag a filled container over the center. Set the workpiece on the left rim. Hold the workpiece and drag it over the water. Release when the prompt turns green, or press Space from the rim. If you miss, the tongs put it back without using water.
+Equip tongs in your offhand before lifting the hot workpiece. Open the trough and drag a filled container over the center. Set the workpiece on the left rim, then drag it into the water to start the dip. Let go outside the water to cancel. You can also press **Space** with the workpiece on the rim.
 
 A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
 
@@ -181,7 +181,7 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 <img src="images/diamond-cutting.webp" alt="Four passes on the wheel followed by a closer look at a 4/5 cut under the lens" width="736" loading="lazy" decoding="async">
 </p>
 
-Place an amethyst shard, emerald, lapis, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Follow the moving guide and release in the cyan band. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
+Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Follow the moving guide and release in the cyan band. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 

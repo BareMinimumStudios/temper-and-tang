@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import net.minecraft.client.Minecraft
 import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
@@ -99,6 +100,10 @@ object WorkshopGuidance {
                     .stringOrEmpty(step?.finish?.key ?: edge?.key.orEmpty()) else data.stringOrEmpty("study")
                 Component.translatable("temperandtang.study.need", BlueprintStudies.title(id))
             }
+            action == "quench" && status in setOf("idle", "stock") &&
+                data.intOrZero("water_charges") > 0 &&
+                Minecraft.getInstance().player?.let { !HotMetalHandling.equipped(it) } == true ->
+                Component.translatable("temperandtang.short.equip_tongs")
             release -> Component.translatable("temperandtang.short.release_quench")
             step != null && status == "mastery" -> Component.translatable("temperandtang.short.finish_mastery",
                 Component.translatable("temperandtang.trade." + FinishingStation.levelKey(input)), step.level)

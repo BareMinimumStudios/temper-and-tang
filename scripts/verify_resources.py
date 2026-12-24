@@ -13,6 +13,15 @@ recipe = json.loads((root / "data/temperandtang/recipe/bronze_ingot.json").read_
 assert [x["tag"] for x in recipe["ingredients"]] == ["c:ingots/copper"] * 3 + ["c:ingots/tin"]
 assert recipe["result"] == {"id": "temperandtang:bronze_blend", "count": 4}
 scene = json.loads((root / "assets/temperandtang/diegesis/scenes/finishing_anvil.json").read_text(encoding="utf-8"))
+def session_nodes(scene):
+    session, = scene["nodes"]
+    assert session["id"] == "workshop_session" and session["hidden"] is True
+    assert session["pos"] == [0, 0, 0]
+    return session["children"]
+
+for path in (root / "assets/temperandtang/diegesis/scenes").glob("*.json"):
+    assert session_nodes(json.loads(path.read_text(encoding="utf-8"))), path
+
 def node_ids(nodes):
     return {n["id"] for n in nodes} | set().union(*(node_ids(n.get("children", [])) for n in nodes))
 assert node_ids(scene["nodes"]) >= {"weapon", "material"}
@@ -20,7 +29,7 @@ for station in ("shaping_anvil", "finishing_anvil"):
     anvil = json.loads((root / f"assets/temperandtang/diegesis/scenes/{station}.json").read_text(encoding="utf-8"))
     ids = node_ids(anvil["nodes"])
     assert ids >= {"hammer", "strike_pose", "strike", "result", "timing_rail"}, station
-    pose = next(n for n in anvil["nodes"] if n["id"] == "strike_pose")
+    pose = next(n for n in session_nodes(anvil) if n["id"] == "strike_pose")
     assert "strike" in node_ids(pose["children"]), station
 print("Verified additive common tags, tag-based alloy inputs, conserved material counts and station scene bindings.")
 
@@ -29,7 +38,7 @@ for name in ("charcoal_hearth", "shaping_anvil", "quenching_trough"):
     assert (root / f"data/temperandtang/recipe/{name}.json").exists()
     assert (root / f"assets/temperandtang/models/block/{name}.json").exists()
     if name == "shaping_anvil":
-        assert {n["slot"]["slot"] for n in scene["nodes"] if "slot" in n and n["id"].startswith("grid_")} == {f"grid[{i}]" for i in range(9)}
+        assert {n["slot"]["slot"] for n in session_nodes(scene) if "slot" in n and n["id"].startswith("grid_")} == {f"grid[{i}]" for i in range(9)}
 print("Verified thermal workstation recipes, models and all nine distinct grid bindings.")
 
 assert json.loads((root / "data/c/tags/item/tools/tongs.json").read_text(encoding="utf-8"))["values"] == ["temperandtang:smithing_tongs", "temperandtang:wooden_tongs"]
@@ -108,7 +117,7 @@ for problem in ("forged_tool", "conflict", "occupied", "previous", "grade", "mas
 print("Verified every dynamically composed finishing caption has a readable translation.")
 
 shape=json.loads((assets/'diegesis/scenes/shaping_anvil.json').read_text(encoding="utf-8"))
-for node in shape['nodes']:
+for node in session_nodes(shape):
     if node['id'].startswith('grid_'):
         index=int(node['id'][5:])
         assert node['pos'][0]==12-4*(index%3) and node['pos'][2]==12-4*(index//3),'Front-view recipe grid reversed'
@@ -155,7 +164,7 @@ assert node_ids(bench["nodes"]) >= {
     "stone", "metal", "result", "bezel", "wheel", "spindle",
     "tweezer0", "tweezer1", "setter", "cloth", "glass", "lens", "glint"
 }
-for node in bench["nodes"]:
+for node in session_nodes(bench):
     if "visual" in node:
         model = node["visual"]["model"].removeprefix("temperandtang:")
         assert (assets / f"models/{model}.json").exists(), model

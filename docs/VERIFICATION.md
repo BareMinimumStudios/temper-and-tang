@@ -2,6 +2,14 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## Unreleased workshop fixes
+
+Fabric and NeoForge on Minecraft 1.21.1 and 26.3 each passed 35 dedicated-server checks. The hot-metal checks include picking up a dropped hot ingot, removing hot stock and shaped output, and trying to quench without tongs. The bellows check rejects a bystander and verifies a single 12-tick boost under repeated input.
+
+Separate clients cut ordinary lapis lazuli at Gem Cutting level 1. Following the moving guide and releasing in cyan earned four precise passes and a 5/5 cut on each build. Short taps left the stone intact. The trough was checked empty-handed, then with wooden and metal tongs. Dragging into the water started the dip before button release. Both anvils were checked with mouse input and after closing the station.
+
+These checks used isolated worlds. They do not cover every modpack, shader or network condition.
+
 ## 0.9.0 release checks (2026-12-24)
 
 Clean builds from `f16826a` ran 38 tests per Minecraft version with the Gradle build cache disabled. Both targets passed all tests, model and resource checks, and JAR verification. The checks below used those same four JARs, verified by SHA-256. The release preparation commit updates documentation and review packaging only.

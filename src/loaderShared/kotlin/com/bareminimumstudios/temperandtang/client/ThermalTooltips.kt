@@ -21,13 +21,19 @@ object ThermalTooltips {
         // Replace only our legacy lore display; leave foreign lore and saved components intact.
         lines.removeAll {(it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.")==true}
         val level=Minecraft.getInstance().level?:return
-        if(ThermalState.hot(stack,level)) {
+        val hot = ThermalState.hot(stack,level)
+        val blank = ThermalState.blank(stack)
+        if (hot) {
             val seconds=((ThermalState.data(stack).longOrZero("hot_until")-level.gameTime+19)/20).coerceAtLeast(0)
             lines.add(WorkshopText.style(Component.translatable("temperandtang.short.hot_item",WorkshopText.number(seconds)),WorkshopText.STAGE))
         }
-        if(ThermalState.blank(stack))lines.add(Component.translatable("temperandtang.short.unquenched").tint(WorkshopText.MUTED))
-        if(ThermalState.blank(stack) && !details){lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED));return}
-        val shown=if(ThermalState.blank(stack))decodeStack(level.registryAccess(),ThermalState.data(stack).compoundOrEmpty("weapon"))else stack
+        if (blank) {
+            val next = if (hot) "unquenched" else "reheat_blank"
+            lines.add(Component.translatable("temperandtang.short.$next").tint(WorkshopText.QUANTITY))
+        }
+        if (hot) lines.add(Component.translatable("temperandtang.short.equip_tongs").tint(WorkshopText.MUTED))
+        if(blank && !details){lines.add(WorkshopText.style(Component.translatable("temperandtang.short.shift",WorkshopText.style(Component.literal("SHIFT"),WorkshopText.STAGE)),WorkshopText.MUTED));return}
+        val shown=if(blank)decodeStack(level.registryAccess(),ThermalState.data(stack).compoundOrEmpty("weapon"))else stack
         val grade=Craftsmanship.grade(shown)
         if(grade!=null) {
             lines.add(WorkshopText.craftsmanship(grade))

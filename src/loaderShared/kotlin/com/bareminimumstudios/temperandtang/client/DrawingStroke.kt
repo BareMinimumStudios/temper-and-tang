@@ -63,19 +63,19 @@ internal class DrawingStroke {
     val hold get() = lastStrike && sinceImpact < .58f
     val bloom get() = 1f - Motion.ease(sinceImpact / .46f)
     val press get() = sin(PI.toFloat() * (sinceImpact / .14f).coerceIn(0f,1f))
-    fun angle(seconds: Float, striking: Boolean): Float {
+    fun angle(seconds: Float, striking: Boolean, start: Float = -42f, rest: Float = -42f): Float {
         if (!striking) return -42f - (1f-travel)*24f
         return when {
-            seconds < .046f -> -42f - 12f * Motion.ease(seconds/.046f)
+            seconds < .046f -> start - 12f * Motion.ease(seconds/.046f)
             seconds < Motion.IMPACT -> {
                 val t = (seconds - .046f) / (Motion.IMPACT - .046f)
-                -54f * (1f - t*t*(1.55f-.55f*t))
+                (start - 12f) * (1f - t*t*(1.55f-.55f*t))
             }
             seconds < .165f -> 0f
             else -> {
                 val t = ((seconds - .165f)/(Motion.SWING - .165f)).coerceIn(0f,1f)
                 val pull = 1f - (1f-t).pow(3)
-                -42f*pull - 4.6f*sin(PI.toFloat()*t).pow(2)
+                rest*pull - 8f*sin(PI.toFloat()*t).pow(2)
             }
         }
     }

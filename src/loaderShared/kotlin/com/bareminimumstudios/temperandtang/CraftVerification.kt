@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 
+import net.minecraft.world.entity.EquipmentSlot
 import com.bareminimumstudios.temperandtang.compat.viewer.WorkshopDisplays
 import com.bareminimumstudios.temperandtang.platform.createPailFixtureCow
 import com.bareminimumstudios.temperandtang.platform.WorkshopFixturePlayer
@@ -94,7 +95,11 @@ object CraftVerification {
         val player=object:WorkshopFixturePlayer(source.level,BlockPos.ZERO,GameProfile(UUID.randomUUID(),"SmithFixture")) {
             override fun isSpectator()=false
             override fun isCreative()=false
-        }.also {it.experienceLevel=10}
+        }.also {
+            it.experienceLevel=10
+            if (name in setOf("charcoal_hearth","alloy_forge","nether_alloy_forge","shaping_anvil","quenching_trough"))
+                it.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("wooden_tongs")))
+        }
         var sparks=0
         val context=object:StationContext {
             override fun type()=type
@@ -757,7 +762,10 @@ object CraftVerification {
         fun pourIntoBarrel(stack: ItemStack): ItemStack {
             val water = SlotRef.of("water")
             val inventory = trough.player.inventory
+            // Empty the backpack for the container assertion without unequipping the smith.
+            val offhand = trough.player.offhandItem.copy()
             inventory.clearContent()
+            trough.player.setItemSlot(EquipmentSlot.OFFHAND, offhand)
             trough.put(water, stack)
             trough.tick()
             check(trough.state.getItem(water).isEmpty)
@@ -856,10 +864,16 @@ object CraftVerification {
             if (elapsed == 1L) hearth.logic.onCustomAction(hearth.context, shaper.player, "pump", CompoundTag())
             if (elapsed == 4L) check((hearth.logic as T.Hearth).elapsed == 4)
             if (elapsed in 4L..14L) hearth.press("pump")
-            if (elapsed == 16L) check((hearth.logic as T.Hearth).elapsed == 22) { "Expected one bellows stroke" }
+            if (elapsed == 18L) check((hearth.logic as T.Hearth).elapsed == 30) { "Expected one 12-tick bellows boost" }
             when(phase) {
                 0->if(!hearth.state.getOutput("result").isEmpty) {
                     hearth.rejectGuest(shaper, "heat")
+                    run {
+                        val smith = hearth.player
+                        smith.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY)
+                        check(hearth.take().isEmpty && !hearth.logic.mayTake(hearth.context,smith,T.STOCK))
+                        smith.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("smithing_tongs")))
+                    }
                     val hot=hearth.take();check(hot.count==8 && ThermalState.hot(hot,level) && hearth.take().isEmpty)
                     plan.ghosts.forEachIndexed {i,it->shaper.put(T.grid(i),it)};shaper.put(T.HAMMER,ItemStack(hammer));shaper.press("strike");check(shaper.state.getControl("progress")==0f)
                     prepare(shaper);phase=1
@@ -876,7 +890,10 @@ object CraftVerification {
                     if(!shaper.state.getOutput("result").isEmpty) {
                         val xp=SmithingProgress.get(source.server).xp(shaper.player.uuid)
                         shaper.rejectGuest(hearth, "strike")
-                        shaped=shaper.take();check(ThermalState.blank(shaped) && shaper.take().isEmpty)
+                        shaper.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY)
+                    check(shaper.take().isEmpty) { "Hot workpiece picked up without tongs" }
+                    shaper.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("wooden_tongs")))
+                    shaped=shaper.take();check(ThermalState.blank(shaped) && shaper.take().isEmpty)
                         check(SmithingProgress.get(source.server).xp(shaper.player.uuid)==xp && xp>0)
                         val contents=decodeStack(level.registryAccess(),ThermalState.data(shaped).compoundOrEmpty("weapon"))
                         grade=Craftsmanship.grade(contents);accuracy=Craftsmanship.data(contents).intOrZero("accuracy")
@@ -894,6 +911,10 @@ object CraftVerification {
                         check(BarrelWater.charges(level,barrelPos)==1)
                         check(pourIntoBarrel(ItemStack(Items.WATER_BUCKET)).`is`(Items.WATER_BUCKET))
                         check(BarrelWater.charges(level,barrelPos)==1)
+                        trough.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY)
+                        trough.press("quench")
+                        check(BarrelWater.charges(level,barrelPos)==1 && !trough.state.getItem(T.STOCK).isEmpty)
+                        trough.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("wooden_tongs")))
                         trough.rejectGuest(shaper, "quench")
                         check(BarrelWater.charges(level,barrelPos)==1)
                         trough.press("quench")

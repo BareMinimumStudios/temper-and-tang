@@ -38,7 +38,7 @@ At the shaping anvil, press **F** to search. **Pin** the pattern before you ligh
 
 Combine **three copper ingots and one tin ingot** and smelt the blend for four bronze ingots. Three batches cover your hammer, anvil and first pickaxe. Make **Wooden Tongs** from three sticks and a **Charcoal Hearth** from seven cobblestone and one charcoal.
 
-Lay the ingots on the grate, drag fuel into the hatch and work the bellows. Hold tongs in either hand to move hot metal. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer. The hearth also smelts raw metal, so you can take your first raw iron straight there.
+Lay the ingots on the grate, drag fuel into the hatch and pump the bellows to speed up heating. Hold tongs in your offhand to move hot metal. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer. The hearth also smelts raw metal, so you can take your first raw iron straight there.
 
 Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water source before you start hammering.
 
@@ -68,7 +68,7 @@ Let the first beat pass if you need a moment. Once you land a blow, missed beats
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" loading="lazy" decoding="async" alt="Water pours into the trough and wooden tongs lower a hot blade into it" width="736">
 </p>
 
-That **Unquenched Workpiece** is the piece you just shaped. Pour water into the trough, rest the workpiece on the left rim and drag it over the water with the tongs. Release on green. Miss the dip and you keep the water. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
+That **Unquenched Workpiece** is the piece you just shaped. Fill the trough and equip tongs in your offhand. Rest the workpiece on the left rim, then drag it into the water. The dip starts as you cross the rim. Let go before you reach the water to cancel. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
 
 A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket fills an empty trough for **two**. Spare pails can carry milk or powder snow too.
 

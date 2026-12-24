@@ -71,6 +71,8 @@ class HammerPresentation(private val finishing:Boolean) {
     private val pending=ArrayDeque<Strike>()
     private var strike:Strike?=null
     private var elapsed=0f
+    private var wrist = -42f
+    private var swingPitch = -42f
     private var impacted=false
     private val draw = DrawingStroke()
     private var workMaterial=ForgeMaterial.NEUTRAL
@@ -138,7 +140,8 @@ class HammerPresentation(private val finishing:Boolean) {
         val shaping = !finishing && !state.data().booleanOrFalse("reforging") && !state.data().booleanOrFalse("precision_refining")
         if(strike==null && pending.isNotEmpty()){
             strike=pending.removeFirst()
-            elapsed=if (WorkshopHands.contact(view)) Motion.IMPACT-.012f else 0f
+            swingPitch = if (WorkshopHands.contact(view)) wrist.coerceAtMost(-12f) else -42f
+            elapsed = 0f
             impacted=false
             swingStart = gripLoad
             strength = strike?.accuracy ?: 0f
@@ -158,7 +161,7 @@ class HammerPresentation(private val finishing:Boolean) {
         val gripped=WorkshopHands.on(view,WorkshopHands.Tool.HAMMER)
         val raised = if (gripped) manualLift else if (working && !busy && beatArmed) Motion.ease((8f - marker) / 7f) else 0f
         gripLoad += (raised - gripLoad) * (1f - exp(-dt * 16f))
-        val load = if (gripped && !busy) manualLift else if (landing) 0f else if (busy) swingStart * (1f - Motion.ease(elapsed / Motion.IMPACT)) else gripLoad
+        val load = if (landing) 0f else if (busy) swingStart * (1f - Motion.ease(elapsed / Motion.IMPACT)) else gripLoad
         val kick = (1f - Motion.ease(recovery / .31f)) * sin(recovery * 22f) * (.3f + .7f * strength)
         if (shaping) {
             draw.frame(dt, working, ready, busy, elapsed)
@@ -230,7 +233,14 @@ class HammerPresentation(private val finishing:Boolean) {
                 FinishingStation.isHammer(it)
             } == true
             it.setVisible(!lifting && (hint || !hammer.isEmpty || busy && !impacted))
-            val angle = if (gripped && !busy) -4f-40f*manualLift else if (shaping) draw.angle(elapsed, strike!=null) else if(strike!=null) draw.angle(elapsed,true) else -42f
+            val restPitch = when {
+                gripped -> -8f - 34f * gripLoad
+                shaping -> draw.angle(elapsed, false)
+                else -> -42f
+            }
+            wrist = if (strike != null) draw.angle(elapsed, true, swingPitch, restPitch)
+                else wrist + (restPitch - wrist) * (1f - exp(-dt * 23f))
+            val angle = if (landing) 0f else wrist
             it.rotateTo((angle - 9f*load - 6f*kick)*(1f-rest) - 6f*rest,0f,90f*rest,0f)
             it.setTint(if (hint) 0x60FFFFFF else 0xFFFFFFFF.toInt())
         }
@@ -410,12 +420,11 @@ private class WorkshopTongs(private val prefix: String) {
 
     fun held(): ItemStack? {
         val player = Minecraft.getInstance().player ?: return null
-        if (HotMetalHandling.isTongs(player.mainHandItem)) return player.mainHandItem
         return player.offhandItem.takeIf { HotMetalHandling.isTongs(it) }
     }
 
-    fun show(view: StationView, held: ItemStack?, gap: Float) {
-        val wooden = held?.item == TemperContent.item("wooden_tongs")
+    fun show(view: StationView, held: ItemStack, gap: Float) {
+        val wooden = held.item == TemperContent.item("wooden_tongs")
         val left = view.node(prefix + "tong_left")
         val right = view.node(prefix + "tong_right")
         if (displayedWooden != wooden) {
@@ -505,14 +514,15 @@ class QuenchPresentation {
             it.scaleTo(.66f - .045f*engage,0f)
             it.rotateTo(0f,turn,0f,0f)
         }
+        val offhand = if (view.isFocused) tongs.held() else null
         view.node("quench").ifPresent {
-            it.setVisible(view.isFocused)
+            it.setVisible(offhand != null)
             it.moveTo(grip.point.x-2.15f-piece.x,grip.point.y-16.5f-piece.y,grip.point.z-2.6f-piece.z,0f)
             it.rotateTo(grip.angle,0f,0f,0f)
         }
         val closure = Motion.ease((u-.165f)/.06f) * (1f-Motion.ease((u-.95f)/.05f))
         val open=11f - 10.5f*closure
-        if (view.isFocused) tongs.show(view, tongs.held(), open)
+        if (offhand != null) tongs.show(view, offhand, open)
         val ready=!view.state().getOutput("result").isEmpty
         val cool=Motion.ease((u-.5f)/.245f)
         val carrying = busy || grab.occupied
@@ -541,4 +551,10 @@ class QuenchPresentation {
             view.spawnParticles(DiegesisParticles.STEAM,Vector3f(8f,14.5f-down,8f),Vector3f(0f,6f,0f),.66f,10,0)
         }
     }
+}
+
+// When the player leaves, the block renderer owns the saved inventory. Diegesis
+// can keep the scene around for later sessions, including its default slot items.
+internal fun StationView.showWorkshop(active: Boolean) {
+    node("workshop_session").ifPresent { it.setVisible(active) }
 }

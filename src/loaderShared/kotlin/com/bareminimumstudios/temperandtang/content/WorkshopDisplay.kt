@@ -52,7 +52,7 @@ internal class WorkshopDisplay {
             if (water > 0) tint = BiomeColors.getAverageWaterColor(level, be.blockPos)
         }
         if (!hearth && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
-        if (DiegesisClient.station(be.blockPos).map { it.isBlockHidden || (!hearth && it.isInUse) }.orElse(false)) return
+        if (DiegesisClient.station(be.blockPos).map { it.isBlockHidden || it.isFocused }.orElse(false)) return
         visible = true
         glow = be.glow
         casting = alloy && be.working
@@ -62,7 +62,7 @@ internal class WorkshopDisplay {
             Direction.EAST -> -90f
             else -> 0f
         }
-        if (hearth) fold = WorkshopSixBellows.angle(level.gameTime, partial, glow)
+        if (hearth) fold = WorkshopSixBellows.REST
         split = be.stock.count > 1
         hotBars = hearth && glow && BuiltInRegistries.ITEM.getKey(be.stock.item).path.endsWith("_ingot")
         if (casting || hearth && glow) {
@@ -87,8 +87,9 @@ internal class WorkshopDisplay {
                 show(items["hammer"],2.1f,13.30f,8f,6.65f,46f)
             }
             "forge"->{
-                show(items["workpiece"]?:items["gear"],8f,13.30f,8f,9.7f,84f)
-                for(i in 0..8)show(items["grid"+i],12f-4*(i%3),13.25f,12f-4*(i/3),6.1f)
+                val work = items["workpiece"]?.takeUnless { it.isEmpty } ?: items["gear"]
+                if (work != null && !work.isEmpty) show(work,8f,13.30f,8f,9.7f,84f)
+                else for (i in 0..8) show(items["grid"+i],12f-4*(i%3),13.25f,12f-4*(i/3),4.2f)
                 show(items["hammer"],1.6f,13.29f,9.3f,6.1f,44f)
                 show(items["blueprint"],15f,13.35f,9f,5.3f)
                 show(items["flux"],15f,13.32f,5f,4.8f)
@@ -100,8 +101,8 @@ internal class WorkshopDisplay {
             }
             "trough"-> show(items["stock"],12.5f,16.12f,8f,4.8f,180f)
             "hearth" -> if (!hotBars) {
-                show(be.stock, 10.84f, 9.44f, if (split) 13.95f else 16f, 11.2f, 1f)
-                if (split) show(be.stock, 10.84f, 9.44f, 18.25f, 11.2f, -4f)
+                show(be.stock, 10.84f, 9.44f, if (split) 12.85f else 16f, if (split) 6.5f else 10.5f, 1f)
+                if (split) show(be.stock, 10.84f, 9.44f, 19.15f, 6.5f, -4f)
             }
             else -> if (!casting) {
                 if (be.cast) show(be.stock, 16f, 4.69f, 8.95f, 7.4f)

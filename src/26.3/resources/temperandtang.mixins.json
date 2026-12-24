@@ -3,6 +3,7 @@
   "package": "com.bareminimumstudios.temperandtang.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "HotPickupMixin",
     "RecipeManagerMixin",
     "RecipeRoutingMixin",
     "SmithingUpgradeMixin",

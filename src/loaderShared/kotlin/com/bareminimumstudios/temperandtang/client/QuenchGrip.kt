@@ -1,5 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.smithing.ThermalState
+import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.station.ThermalStations
@@ -25,6 +27,8 @@ internal class QuenchGrip {
         private set
     private fun inWater(p: Vector3f?) = p != null && p.x in 4f..11.8f && p.z in 4f..12f
     private var filling = false
+    private var captured = false
+    private var originX = 0f
     private var awaiting = 0f
     private var phase = 0f
     val occupied get() = held || awaiting > 0f || phase > 0f
@@ -32,6 +36,7 @@ internal class QuenchGrip {
     fun close() {
         if (current === this) current = null
         station = null
+        captured = false
         depth = 0f
         overWater = false
         held = false
@@ -42,9 +47,11 @@ internal class QuenchGrip {
     private fun ready(view: StationView): Boolean {
         if (filling || !view.isFocused || PatternPicker.active != null) return false
         if (Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) return false
+        val player = Minecraft.getInstance().player ?: return false
+        if (!HotMetalHandling.equipped(player)) return false
         val state = view.state()
         return state.data().stringOrEmpty("status") == "idle" && state.data().intOrZero("water_charges") > 0 &&
-            !state.getItem(ThermalStations.STOCK).isEmpty
+            ThermalState.hot(state.getItem(ThermalStations.STOCK), view.level())
     }
 
     private fun at(view: StationView, x: Double, y: Double, height: Float): Vector3f? {
@@ -57,7 +64,11 @@ internal class QuenchGrip {
         if (button != 0 || !ready(view)) return false
         val p = at(view, x, y, 16.15f) ?: return false
         if (abs(p.x - 12.5f) > 2.6f || abs(p.z - 8f) > 3f) return false
-        if (awaiting <= 0f) held = true
+        if (awaiting <= 0f) {
+            held = true
+            captured = true
+            originX = p.x
+        }
         return true
     }
 
@@ -66,15 +77,19 @@ internal class QuenchGrip {
         if (view.state().data().intOrZero("water_charges") == 1) 11.49f else 13.99f
 
     fun release(button: Int, x: Double, y: Double): Boolean {
-        if (button != 0 || !held) return false
-        held = false
+        if (button != 0 || !captured) return false
+        captured = false
         val view = station ?: return true
-        val p = at(view, x, y, surface(view))
-        if (inWater(p) && ready(view)) {
-            awaiting = 1.5f
-            view.sendAction("quench", CompoundTag())
-        }
+        if (held && ready(view) && inWater(at(view, x, y, surface(view))) &&
+            (at(view, x, y, 16.15f)?.x ?: originX) < originX - .45f) dip(view)
+        held = false
         return true
+    }
+
+    private fun dip(view: StationView) {
+        held = false
+        awaiting = 1.5f
+        view.sendAction("quench", CompoundTag())
     }
 
     fun started(): Float {
@@ -101,6 +116,8 @@ internal class QuenchGrip {
                 val y = mc.mouseHandler.ypos() / mc.window.screenHeight.coerceAtLeast(1)
                 val cursor = view.screenOn(x.toFloat(), y.toFloat(), 16.15f).orElse(null)
                 overWater = inWater(view.screenOn(x.toFloat(), y.toFloat(), surface(view)).orElse(null))
+                // Crossing the rim commits the dip. The button-up belongs to this same drag.
+                if (overWater && cursor != null && cursor.x < originX - .45f && phase >= .28f) dip(view)
                 z = ((cursor?.z ?: 8f) - 8f).coerceIn(-2.3f,2.3f)
                 .30f + .12f * ((12.5f - (cursor?.x ?: 12.5f)) / 4.5f).coerceIn(0f, 1f)
             }

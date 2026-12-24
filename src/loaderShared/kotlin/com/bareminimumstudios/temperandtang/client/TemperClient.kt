@@ -29,6 +29,7 @@ object TemperClient {
         private var levels = -1
         private val hammer=HammerPresentation(true)
         override fun onOpen(view: StationView) {
+            view.showWorkshop(true)
             WorkshopHands.open(view)
             view.setInventoryFilter { stack -> WeaponFinishes.accepts(stack) || FinishingStation.acceptsMaterial(stack) || FinishingStation.isHammer(stack) }
             hammer.sync(view)
@@ -49,7 +50,9 @@ object TemperClient {
                 refresh(view)
             }
         }
-        override fun onClose(view: StationView) { WorkshopHands.close(view); view.moveCamera(0f, 0f, 0f) }
+        override fun onClose(view: StationView) {
+            view.showWorkshop(false)
+            WorkshopHands.close(view); view.moveCamera(0f, 0f, 0f) }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             if (WorkshopHands.active(view)) return true
             if (keyCode == InputConstants.KEY_G && view.isFocused) {

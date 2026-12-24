@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 import com.bareminimumstudios.temperandtang.platform.itemById
@@ -29,6 +30,7 @@ object ThermalClient {
     private class Feedback(val action: String) : StationBehavior {
         private val hammer=HammerPresentation(false)
         private val quench=QuenchPresentation()
+        private var equipped = false
         private val bellows=BellowsPresentation()
         private var patterns:PatternPicker?=null
         private var requestedPatterns = false
@@ -36,6 +38,7 @@ object ThermalClient {
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
         override fun onOpen(view: StationView) {
+            view.showWorkshop(true)
             if (action != "quench") WorkshopHands.open(view, if (action=="heat") bellows.fire else null)
             if(action=="heat")bellows.open(view)
             ghostIds.fill(null)
@@ -75,10 +78,14 @@ object ThermalClient {
             if (action == "quench") {
                 val prior = quench.prompt
                 quench.frame(view,deltaSeconds)
-                if (view.isFocused && prior != quench.prompt) refresh(view)
+                val tongs = Minecraft.getInstance().player?.let(HotMetalHandling::equipped) == true
+                if (view.isFocused && (prior != quench.prompt || equipped != tongs)) refresh(view)
+                equipped = tongs
             }
         }
-        override fun onClose(view: StationView) { WorkshopHands.close(view);
+        override fun onClose(view: StationView) {
+            view.showWorkshop(false)
+            WorkshopHands.close(view);
             view.moveCamera(0f, 0f, 0f)
             patterns?.close()
             patterns = null

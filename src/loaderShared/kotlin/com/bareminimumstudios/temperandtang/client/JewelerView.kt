@@ -27,11 +27,13 @@ internal class JewelerView : StationBehavior {
     private var rotation = 0f
     private var speed = 119f
     private var lastStroke = Double.NEGATIVE_INFINITY
+    private var shortPassUntil = Double.NEGATIVE_INFINITY
     private var lastFrame = 0.0
     private var wheelFocus=0.0
     private val now get() = System.nanoTime() / 1e9
 
     override fun onOpen(view: StationView) {
+        view.showWorkshop(true)
         view.setInventoryFilter { Lapidary.raw(it) != null || Lapidary.read(it) != null || Lapidary.metal(it) != null }
         view.node("stone").ifPresent { it.setGhostItems(listOf(ItemStack(Items.EMERALD))) }
         view.node("metal").ifPresent { it.setGhostItems(listOf(ItemStack(Items.GOLD_INGOT))) }
@@ -53,6 +55,7 @@ internal class JewelerView : StationBehavior {
     }
 
     override fun onClose(view: StationView) {
+        view.showWorkshop(false)
         WorkshopHands.close(view)
         placing = null
         prepared = null
@@ -66,6 +69,7 @@ internal class JewelerView : StationBehavior {
         previous=null
         finish = Double.NEGATIVE_INFINITY
         lastStroke = finish
+        shortPassUntil = finish
         view.moveCamera(0f, 0f, 0f)
     }
 
@@ -147,6 +151,7 @@ internal class JewelerView : StationBehavior {
         if(cut.done)return false
         if(held==null && v.state().getControl("pass")==0f && now-lastStroke>.4) {
             held=cut
+            shortPassUntil = Double.NEGATIVE_INFINITY
             lastStroke=now
             v.sendAction((cut.target+1).toString(),tilt(cut))
         }
@@ -157,6 +162,7 @@ internal class JewelerView : StationBehavior {
         val cut=held?:return false
         held=null
         stopContact()
+        if (now - lastStroke < (DopRules.LEAD + 2) / 20.0) shortPassUntil = now + 1.6
         station?.sendAction("lift",tilt(cut))
         return true
     }
@@ -280,7 +286,10 @@ internal class JewelerView : StationBehavior {
             }
             return
         }
-        val caption = if(cut!=null && !cut.done && !ready) {
+        val caption = if (gem != null && cut?.done != true && !ready &&
+            Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty == false) {
+            Component.translatable("temperandtang.station.empty_cursor").tint(WorkshopText.QUANTITY)
+        } else if(cut!=null && !cut.done && !ready) {
             val stage = when (cut.step) { 0 -> "chip"; 3 -> "polish_pass"; 4 -> "correct"; else -> "facet" }
             val score=state.getControl("score").toInt()
             val diff=state.getControl("depth_error").toInt()
@@ -301,7 +310,9 @@ internal class JewelerView : StationBehavior {
                     if (!contact) append(Component.literal("  ${angle().roundToInt()}°").tint(WorkshopText.MUTED))
                 }
                 .apply {
-                    if (cut.correcting) {
+                    if (!contact && now < shortPassUntil) {
+                        append("\n").append(Component.translatable("temperandtang.jewel.short_pass").tint(WorkshopText.EMBER))
+                    } else if (cut.correcting) {
                         append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).tint(WorkshopText.EMBER))
                     } else if (!contact && cut.step == 0) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)

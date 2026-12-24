@@ -90,7 +90,7 @@ Thermal schema version 1 lives under `minecraft:custom_data` → `temperandtang.
 
 
 
-`TemperAndTangApi.TONGS` exposes the additive `temperandtang:tongs` item tag. The common `c:tools/tongs` tag is included by default. Damageable members use normal durability/unbreaking handling; explicitly tagged non-damageable protective tools remain valid. Held tools can protect in either hand. The thermal timestamp belongs to Temper & Tang and does not require any optional mod component.
+`TemperAndTangApi.TONGS` exposes the additive `temperandtang:tongs` item tag. The common `c:tools/tongs` tag is included by default. Damageable members use normal durability/unbreaking handling; explicitly tagged non-damageable protective tools remain valid. Held tools can protect in your offhand. The thermal timestamp belongs to Temper & Tang and does not require any optional mod component.
 
 
 
