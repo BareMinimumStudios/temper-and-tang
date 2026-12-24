@@ -82,23 +82,37 @@ for path in (assets/'diegesis/scenes').glob('*.json'):
         assert not set(node.get('output',{}))-{'output','display','size','count_facing'},(path,node['id'],'Unsupported output field')
 print('Validated output bindings against the Diegesis output schema.')
 
-# Focused bodies and world meshes must differ only by their uniform workshop transform.
-import copy
-for station,scale in [('alloy_forge',2.0),('nether_alloy_forge',2.0)]:
-    source=models['diegesis/'+station+'_unscaled']
-    expected=copy.deepcopy(source)
-    for element in expected['elements']:
-        for key in ('from','to'):
-            element[key]=[round(x*scale+(16-8*scale if i!=1 else 0),6) for i,x in enumerate(element[key])]
-        if 'rotation' in element:
-            element['rotation']['origin']=[round(x*scale+(16-8*scale if i!=1 else 0),6) for i,x in enumerate(element['rotation']['origin'])]
-    assert models['block/'+station]==expected,(station,'World and focused body diverged')
-    scene=json.loads((assets/('diegesis/scenes/'+station+'.json')).read_text())
-    nodes={n['id']:n for n in scene_nodes(scene['nodes'])}
-    assert 'visual' not in nodes['heat'],(station,'Do not use an unrelated item icon as the stoke control')
-    assert nodes['fuel']['pos'][0]==8 and nodes['fuel']['pos'][1]<4,(station,'Fuel must be inside the firebox')
-    assert nodes['result']['output']['display']=='flat',station
-print('Verified identical world/focus furnace bodies, firebox fuel placement and grounded outputs.')
+# The inventory model has no open hatch. Compare the scene body with the
+# world block outside the moving door, recessed firebox and pour aperture.
+from collections import Counter
+
+def boxes(model, scale=(1, 1, 1), origin=(0, 0, 0)):
+    return Counter(tuple(round(coord * scale[i] + origin[i], 6)
+                         for side in ('from', 'to')
+                         for i, coord in enumerate(element[side]))
+                   for element in model['elements'])
+
+for station in ('alloy_forge', 'nether_alloy_forge'):
+    scene = json.loads((assets / ('diegesis/scenes/' + station + '.json')).read_text())
+    nodes = {n['id']: n for n in scene_nodes(scene['nodes'])}
+    transform = nodes['workshop_scale']
+    assert nodes['furnace_body']['visual']['model'] == 'temperandtang:diegesis/' + station + '_body'
+    assert models['item/' + station]['parent'] == 'temperandtang:diegesis/' + station + '_unscaled'
+    world = boxes(models['block/' + station])
+    focused = boxes(models['diegesis/' + station + '_body'], transform['scale'], transform['pos'])
+    for box in list(world - focused) + list(focused - world):
+        x, y, z, right, top, back = box
+        hatch = 0 <= x < right <= 16 and 9 <= y < top <= 20.025 and 7.6 <= z < back <= 27.25
+        spout = 7 <= x < right <= 9 and 6.9 <= y < top <= 7.7 and 9.3 <= z < back <= 9.5
+        assert hatch or spout, (station, 'World and focused shell diverged', box)
+    assert 'visual' not in nodes['heat']
+    assert {'door', 'hatch', 'firelight'} <= nodes.keys()
+    for slot in ('stock', 'additive', 'fuel'):
+        x, y, z = nodes[slot]['pos']
+        assert nodes[slot]['slot']['slot'] == slot and 4 < x < 12 and 5 < y < 9 and 4 < z < 7.25, (station, slot)
+    assert len({nodes[key]['pos'][0] for key in ('stock', 'additive', 'fuel')}) == 3
+    assert nodes['result']['output']['display'] == 'flat' and nodes['result']['pos'][1] < 4
+print('Verified forge shells, firebox inputs and grounded outputs.')
 
 for name,model in models.items():
     if name.startswith('diegesis/materials/'):

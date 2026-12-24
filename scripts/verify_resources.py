@@ -15,7 +15,13 @@ assert recipe["result"] == {"id": "temperandtang:bronze_blend", "count": 4}
 scene = json.loads((root / "assets/temperandtang/diegesis/scenes/finishing_anvil.json").read_text(encoding="utf-8"))
 def node_ids(nodes):
     return {n["id"] for n in nodes} | set().union(*(node_ids(n.get("children", [])) for n in nodes))
-assert node_ids(scene["nodes"]) >= {"weapon", "material", "hammer", "strike", "result", "timing_marker"}
+assert node_ids(scene["nodes"]) >= {"weapon", "material"}
+for station in ("shaping_anvil", "finishing_anvil"):
+    anvil = json.loads((root / f"assets/temperandtang/diegesis/scenes/{station}.json").read_text(encoding="utf-8"))
+    ids = node_ids(anvil["nodes"])
+    assert ids >= {"hammer", "strike_pose", "strike", "result", "timing_rail"}, station
+    pose = next(n for n in anvil["nodes"] if n["id"] == "strike_pose")
+    assert "strike" in node_ids(pose["children"]), station
 print("Verified additive common tags, tag-based alloy inputs, conserved material counts and station scene bindings.")
 
 for name in ("charcoal_hearth", "shaping_anvil", "quenching_trough"):
@@ -90,8 +96,11 @@ for name in ("band chain seat polish burnish prongs result raw begin metal set l
 print(f"Verified {len(translations)} English strings, workshop captions and UTF-8 Kotlin sources.")
 
 client=(root.parents[2] / "src/loaderShared/kotlin/com/bareminimumstudios/temperandtang/client/TemperClient.kt").read_text(encoding="utf-8")
-branch=client[client.index("val key = when"):client.index('for(id in listOf("timing_rail"')]
-for status in set(re.findall(r'-> "([a-z_]+)"',branch)) - {"instructions"}:
+branch = client.split("val key = when {", 1)[1].split("view.showCaption(", 1)[0]
+statuses = set(re.findall(r'-> "([a-z_]+)"', branch))
+assert {"study", "instructions", "take_result", "insert_hammer"} <= statuses
+assert "temperandtang.study.need" in translations
+for status in statuses - {"instructions", "study"}:
     key="temperandtang.short.finish_"+status
     assert key in translations, f"Missing finishing caption: {key}"
 for problem in ("forged_tool", "conflict", "occupied", "previous", "grade", "mastery"):
