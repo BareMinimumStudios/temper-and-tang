@@ -120,6 +120,8 @@ object ThermalTooltips {
                 line("tooltip.return_cut", STAGE)
                 return
             }
+            line("tooltip.clarity", if (cut.flaws == 0) BENEFIT else COST, cut.flaws)
+            if (cut.masterCut) line("tooltip.master_cut", QUANTITY)
             val use = when (cut.stone) {
                 "diamond", "amethyst", "quartz", "lapis" -> "tooltip.stone_" + cut.stone
                 else -> "tooltip.cut_use"

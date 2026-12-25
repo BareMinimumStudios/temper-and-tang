@@ -62,7 +62,7 @@ You can cast bronze here too. The hearth and both forges keep working while the 
 
 Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. You can also tap **Space** on the beat. Use **A** or **D** when a side appears.
 
-Let the first beat pass if you need a moment. Once you land a blow, missed beats count. Harder metals give you less time. **80%** accuracy guarantees at least Fine and **95%** guarantees at least Superior. The five grades run from Rough through Serviceable, Fine and Superior to Masterwork. Practice improves your chances at the top grade.
+Let the first beat pass if you need a moment. After a burst, use the slower single beat to line up your next strike. Once you land a blow, missed beats count. Harder metals give you less time. **80%** accuracy guarantees at least Fine and **95%** guarantees at least Superior. The five grades run from Rough through Serviceable, Fine and Superior to Masterwork. Practice improves your chances at the top grade.
 
 ## Quenching your first piece
 
@@ -133,7 +133,9 @@ Try **lapis lazuli** for your first cut. It gives you the most time to lift the 
 <img src="docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering the dop stick against the wheel and checking the finished 4/5 diamond" width="736">
 </p>
 
-Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Steer sideways to keep the upper pointer in green. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release.
+Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Expect a quick change of pace, then a steady target as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release.
+
+Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
 
 The diamond above came out **4/5** with two precise passes. Land all four precisely for **5/5**. If a facet goes cloudy, inspect it and try one corrective polish on that face. An early or late release sticks, so take your time lining up the next pass.
 

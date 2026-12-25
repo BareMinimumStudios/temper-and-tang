@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer
 import com.pockyl.diegesis.api.client.StationView
 import org.joml.Vector4f
 import kotlin.math.*
+import com.bareminimumstudios.temperandtang.smithing.DopMotion
 
 internal class DopGauge {
     var cut:Lapidary.Cut?=null
@@ -69,7 +70,7 @@ internal class DopGauge {
         }
 
         fun marker(degrees:Float,aligned:Boolean) {
-            val r=4.465f
+            val r=DopMotion.RADIUS
             val a=degrees*.017453293f
             val u=sin(a)*r
             val v=cos(a)*r
@@ -147,8 +148,8 @@ internal class DopGauge {
             val start=237f-(stop+DopRules.band(c)+.5f)*span
             val end=237f-(stop-DopRules.band(c)-.5f)*span
             val cursor=237f-span*progress.coerceAtMost(limit.toFloat())
-            val targetAngle = goal * 1.6f
-            val angleBand = tol * 1.6f
+            val targetAngle = goal * DopMotion.SCALE
+            val angleBand = tol * DopMotion.SCALE
             for(row in rows) {
                 var left=0
                 var prev=0
@@ -178,7 +179,7 @@ internal class DopGauge {
                 }
                 m.run(left,prev,row.y,last)
             }
-            m.marker(tilt*1.6f,aligned)
+            m.marker(tilt*DopMotion.SCALE,aligned)
             m.marker(cursor,true)
         }
         for(i in 0..4) {

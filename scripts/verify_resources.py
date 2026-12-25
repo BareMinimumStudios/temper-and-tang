@@ -109,7 +109,7 @@ for path in root.parents[1].rglob("*.kt"):
 
 for name in ("band chain seat polish burnish prongs result raw begin metal set loupe rotate level "
              "solitaire inlaid masterwork ring necklace chip facet polish_pass correct cut track "
-             "early overground cloudy clean precise correction quality polished flaw accuracy").split():
+             "early overground cloudy clean precise correction quality clarity").split():
     assert "temperandtang.jewel." + name in translations, f"Missing jewelry caption: {name}"
 print(f"Verified {len(translations)} English strings, workshop captions and UTF-8 Kotlin sources.")
 

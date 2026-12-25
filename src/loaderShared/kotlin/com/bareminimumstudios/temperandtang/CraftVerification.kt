@@ -170,10 +170,10 @@ object CraftVerification {
 
         val finished = (1..4).fold(cut) { piece, _ -> piece.finishPass(100, 0) }
         val saved = decodeStack(source.registryAccess(), finished.stack().encodeStack(source.registryAccess()) as CompoundTag)
-        check(Lapidary.read(saved) == finished)
+        check(Lapidary.read(saved) == Lapidary.finished(finished.stone, finished.grade))
         val signed = finished.copy(masterCut = true)
         val traded = checkNotNull(Lapidary.read(signed.stack()))
-        check(traded == signed)
+        check(traded == Lapidary.finished(signed.stone, signed.grade, master = true))
         fun bonus(piece: Lapidary.Cut, style: String, level: Int) =
             jewelryModifiers(Lapidary.jewel(piece, "gold", "ring", style, level, "SmithFixture"))
         check(bonus(traded, "solitaire", 10).isEmpty())
@@ -518,7 +518,7 @@ object CraftVerification {
                     val ring = Lapidary.jewel(stone, if (gold) "gold" else "silver", "ring", "solitaire", 1, "SmithFixture")
                     check(jewelryModifiers(ring).isEmpty())
                 }
-                check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == stone)
+                check(stone.done && stone.grade == 5 - errors && Lapidary.read(stone.stack()) == Lapidary.finished(stone.stone, stone.grade, stone.flaws))
             }
         }
         check(Lapidary.names.size == 10)
@@ -555,7 +555,7 @@ object CraftVerification {
                 val repaired = cut.finishPass(rules.precise, 0)
                 check(missed.done && missed.flaws == 1 && missed.grade < repaired.grade)
                 check(repaired.done && repaired.flaws == 0 && repaired.grade == 4)
-                check(Lapidary.read(repaired.stack()) == repaired)
+                check(Lapidary.read(repaired.stack()) == Lapidary.finished(repaired.stone, repaired.grade, repaired.flaws))
                 check(runCatching { repaired.finishPass(100, 0) }.isFailure)
             }
         }
@@ -633,13 +633,36 @@ object CraftVerification {
         val sheets = creative.filter { it.item == TemperContent.item("smithing_blueprint") }
         val ids = sheets.map(BlueprintStudies::id)
         val workshop = mutableListOf<ItemStack>()
-        WorkshopTab.populate { workshop.add(it) }
+        WorkshopTab.populate(source.registryAccess()) { workshop.add(it) }
         check(workshop.none { it.isEmpty || it.count != 1 })
         val catalog = workshop.filterNot { it.item == TemperContent.item("smithing_blueprint") }
-        check(catalog.map { it.item }.distinct().size == catalog.size)
+        val singles = catalog.filterNot { Lapidary.read(it)?.done == true }
+        check(singles.map { it.item }.distinct().size == singles.size)
         check(TemperContent.creativeIds.all { id -> catalog.any { it.item == TemperContent.item(id) } })
         check(workshop.filter { it.item == TemperContent.item("smithing_blueprint") }.map(BlueprintStudies::id) == ids)
-        check(catalog.mapNotNull(Lapidary::read).filter { it.done }.map { it.stone } == Lapidary.names.toList())
+        val gems = catalog.mapNotNull(Lapidary::read)
+        check(gems.filterNot { it.done }.map { it.stone } == Lapidary.names.toList())
+        check(gems.filter { it.done }.map { it.stone to it.grade } ==
+            Lapidary.names.flatMap { stone -> (1..5).map { stone to it } })
+        val first = Lapidary.Cut("diamond", 2, step = 4, misses = 4, grain = 120)
+        val sample = first.stack()
+        check(sample.maxStackSize == 64)
+        fun stacks(other: ItemStack) = ItemStack.isSameItemSameComponents(sample, other)
+        check(stacks(first.copy(seed = 5, grain = 39).stack()))
+        check(stacks(Lapidary.finished("diamond", 1).stack()))
+        check(!stacks(Lapidary.finished("diamond", 2).stack()))
+        check(!stacks(Lapidary.finished("diamond", 1, flaws = 1).stack()))
+        check(!stacks(first.copy(masterCut = true).stack()))
+        val legacy = sample.copy()
+        legacy.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+            putString("stone", "diamond")
+            putInt("step", 4)
+            putInt("path", 2)
+            putInt("misses", 4)
+            putInt("grain", 120)
+        }))
+        check(stacks(Lapidary.refreshLegacy(legacy)))
+        check(Lapidary.refreshLegacy(sample) === sample)
         TemperAndTang.logger.info("WORKSHOP_TAB_PASSED: {} ordered entries", workshop.size)
         val pages = WorkshopDisplays.studyPages()
         check(pages.map { it.id }.toSet().size == pages.size && pages.size == 17)

@@ -33,7 +33,7 @@ abstract class PatternInputMixin {
         if (PatternPicker.active != null) return
         if (WorkshopHands.press(button, event.x(), event.y()) ||
             QuenchGrip.current?.press(button, event.x(), event.y()) == true ||
-            JewelerView.current?.press(button) == true
+            JewelerView.current?.press(button, event.x()) == true
         ) result.returnValue = true
     }
 
@@ -42,7 +42,7 @@ abstract class PatternInputMixin {
         val button = temperContainerButton(event) ?: return
         if (WorkshopHands.release(button, event.x(), event.y()) ||
             QuenchGrip.current?.release(button, event.x(), event.y()) == true ||
-            JewelerView.current?.release(button) == true ||
+            JewelerView.current?.release(button, event.x()) == true ||
             PatternPicker.consumeRelease(button)
         ) result.returnValue = true
     }

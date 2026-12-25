@@ -10,18 +10,22 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Find all ten rough stones and every cut grade from 1/5 to 5/5 in Creative. Finished stones show cloudy facets and master cuts in their tooltips.
 - Follow 15 advancements from your first workstation to a flawless cut or a Masterwork setting.
 - Discover station, supply and furnace recipes in Minecraft’s recipe book as you collect materials.
 - Open the hammer tab in Creative to browse the stations in order, find all five technique blueprints and compare the three jewelry tiers.
 
 ### Changed
 
+- Matching finished gems stack to 64. Random cutting paths no longer split stacks.
+- Mouse steering follows the wheel through short bursts and settles for the lift. Hammer bursts leave a slower recovery beat.
 - Each metal has its own heating time on the Charcoal Hearth. Reheating an unquenched piece uses the metal it was forged from.
 - The floating recipe book keeps page details aligned and gives ranks and ingredient counts their own space.
 - Cleaned up overlapping surfaces on the jeweler's bench, hearth and alloy forges.
 
 ### Fixed
 
+- Restored missing vanilla smithing slot icons for the diamond upgrade template and smoothed out recipe book page turns.
 - Fixed the Alloy Forge and Nether Alloy Forge disappearing when you step away during a pour. The Charcoal Hearth and Jeweler's Bench also keep their models visible while Minecraft redraws the area.
 - Restored the smaller Smithing Hammer and aligned its handle with either hand, including in the inventory preview.
 - Loaded fuel and ingredients stay visible through both forge hatches when you close them.

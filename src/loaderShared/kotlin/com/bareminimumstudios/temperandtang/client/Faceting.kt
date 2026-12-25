@@ -9,7 +9,6 @@ internal class Faceting {
     private val gauge=DopGauge()
     fun atWheel(t:Double)=attached && (!done || t-clock<.45)
     fun open(v:StationView)=gauge.open(v)
-    private var live=0f
     private var elapsedTicks=0f
     private var prior: Lapidary.Cut?=null
     private var clock=0.0
@@ -34,13 +33,18 @@ internal class Faceting {
             hit=-1
             return
         }
-        if(before==null || stone.step<=before.step && !stone.repaired || before.seed!=stone.seed || before.stone!=stone.stone) {
+        if (before == null || before.done || before.stone != stone.stone ||
+            !stone.done && (stone.step <= before.step || before.seed != stone.seed)) {
             entry=now
             angle=0f;bank=0f
             hit=-1;success=false
         } else {
             hit=stone.step-1
-            success=stone.misses<before.misses || !before.correcting && stone.misses==before.misses
+            success = when {
+                before.correcting -> stone.flaws < before.flaws
+                stone.done -> stone.grade >= minOf(4, 5 - before.misses)
+                else -> stone.misses == before.misses
+            }
         }
         clock=now
         done=stone.done
@@ -72,7 +76,6 @@ internal class Faceting {
         val depth=v.state().getControl("pass")
         elapsedTicks=if(depth<=0f)0f else (elapsedTicks+dt*20f).coerceIn(depth,depth+1)
         val pass=if(depth>0f)smooth(elapsedTicks/4f) else if(hit>=0)1f-smooth(t/.26f) else 0f
-        live+=(manual-live)*(1f-exp(-dt*24f))
         val turning=if(hit<0)smooth((t-.15f)/.46f) else smooth((t-.47f)/.37f)
         angle=startTurn+(endTurn-startTurn)*turning
         bank=startBank+(endBank-startBank)*turning
@@ -80,12 +83,11 @@ internal class Faceting {
         val hold=smooth((elapsed-.14f)/.57f)*(1f-leave)*(1f-inspection)
         val pressure=if(prior?.step==3 || prior?.correcting==true).65f else 1f
         val drift = sin(elapsed * 4f) * pass * .24f
-        val trail = (manual - live).coerceIn(-7f, 7f) * pass
         val x=23f+hold*(-2.42f+drift)
         val z=8f+hold*(-.84f-.22f*pass)
         val y=18.8f+hold*(.53f-1.35f*pass)+1.02f*hold*(1-hold)
         val tilt=(if(hit==3)12f else 19f)*hold+7f*pass*pressure
-        val roll=live*hold*.64f
+        val roll=manual*hold*.64f
         v.node("stone").ifPresent {
             it.moveTo(x-23f,y-18.8f,z-8f,0f)
             it.scaleTo(1f-.26f*hold,0f)
@@ -93,7 +95,7 @@ internal class Faceting {
         }
         val close=smooth(elapsed/.24f)*(1-smooth((t-.815f)/.33f)*(if(done)1f else 0f))
         val lift=1f-close+inspection
-        v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f + 1.6f * drift,(live - .45f * trail)*hold,close*.985f*(1f-inspection))
+        v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f + 1.6f * drift,manual*hold,close*.985f*(1f-inspection))
         gauge.x=x;gauge.y=y;gauge.z=z;gauge.arc=!done;gauge.show=inspection<.01f && elapsed>.40f && leave<.93f
         gauge.tilt=manual;gauge.ticks=elapsedTicks;gauge.cut=prior
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f

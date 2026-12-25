@@ -9,6 +9,7 @@ import com.bareminimumstudios.temperandtang.platform.longOrZero
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
+import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -60,11 +61,13 @@ object ThermalState {
         }
         return result
     }
-    fun unquenched(weapon: ItemStack, level: Level): ItemStack {
+    fun unquenched(weapon: ItemStack, level: Level) = heated(workpiece(weapon, level.registryAccess()), level)
+
+    fun workpiece(weapon: ItemStack, registries: HolderLookup.Provider): ItemStack {
         val result = ItemStack(TemperContent.item("unquenched_weapon"), 1)
-        update(result) { it.put("weapon", weapon.encodeStack(level.registryAccess())); it.putString("stage", "unquenched") }
+        update(result) { it.put("weapon", weapon.encodeStack(registries)); it.putString("stage", "unquenched") }
         result.set(DataComponents.ITEM_NAME, Component.translatable("item.temperandtang.unquenched_name", weapon.hoverName))
-        return heated(result, level)
+        return result
     }
     fun quenched(stack: ItemStack, level: Level): ItemStack {
         if (blank(stack)) {

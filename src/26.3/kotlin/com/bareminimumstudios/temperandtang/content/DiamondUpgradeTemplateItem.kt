@@ -10,7 +10,7 @@ class DiamondUpgradeTemplateItem(properties: Item.Properties):SmithingTemplateIt
     Component.translatable("temperandtang.template.addition").withStyle(ChatFormatting.BLUE),
     Component.translatable("temperandtang.template.base_slot"),
     Component.translatable("temperandtang.template.addition_slot"),
-    listOf("empty_slot_sword","empty_slot_pickaxe","empty_slot_chestplate").map {ResourceLocation.withDefaultNamespace("item/"+it)},
-    listOf(ResourceLocation.withDefaultNamespace("item/empty_slot_diamond")),
+    listOf("sword", "pickaxe", "chestplate").map { ResourceLocation.withDefaultNamespace("container/slot/$it") },
+    listOf(ResourceLocation.withDefaultNamespace("container/slot/diamond")),
     properties
 )

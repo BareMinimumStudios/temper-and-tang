@@ -82,17 +82,25 @@ internal class WorkshopDisplay {
             emit(item, x, y + scale * (if (cube) .25f else .021f) + .03f, z, scale, twist, glow || ThermalState.hot(item, level))
         }
         val items=be.bench
+        // The bench hammer is a solid model. Use its actual head radius, not sprite thickness.
+        fun hammer(x: Float, yaw: Float) {
+            val tool = items["hammer"] ?: return
+            if (tool.isEmpty) return
+            if (tool.item is SmithingHammerItem) {
+                emit(tool, x, 13.25f + .8f + .025f, 8f, 6.4f, yaw, false)
+            } else show(tool, x, 13.30f, 8f, 6.4f, 45f + yaw)
+        }
         when(b.kind){
             "finishing"->{
                 show(items["weapon"]?:items["finished"],8.3f,13.30f,7.65f,9.7f,84f)
                 show(items["material"],13f,13.32f,10.5f,4.0f)
-                show(items["hammer"],2.1f,13.30f,8f,6.65f,46f)
+                hammer(2.65f, 13f)
             }
             "forge"->{
                 val work = items["workpiece"]?.takeUnless { it.isEmpty } ?: items["gear"]
                 if (work != null && !work.isEmpty) show(work,8f,13.30f,8f,9.7f,84f)
                 else for (i in 0..8) show(items["grid"+i],12f-4*(i%3),13.25f,12f-4*(i/3),4.2f)
-                show(items["hammer"],1.6f,13.29f,9.3f,6.1f,44f)
+                hammer(1.85f, 0f)
                 show(items["blueprint"],15f,13.35f,9f,5.3f)
                 show(items["flux"],15f,13.32f,5f,4.8f)
             }
@@ -132,11 +140,18 @@ internal class WorkshopDisplay {
         }
     }
 
-    fun itemPose(ps: PoseStack, x: Float, y: Float, z: Float, size: Float, twist: Float) {
+    fun itemPose(ps: PoseStack, x: Float, y: Float, z: Float, size: Float, twist: Float, hammer: Boolean) {
         ps.translate(x, y, z)
         ps.rotateWorkshop(Axis.YP.rotationDegrees(twist))
-        ps.rotateWorkshop(Axis.XP.rotationDegrees(-90f))
-        ps.scale(size, size, size)
+        if (hammer) {
+            // Local Y=5 is the centre of the head, and the shaft already runs along Z.
+            ps.rotateWorkshop(Axis.ZP.rotationDegrees(90f))
+            ps.scale(size, size, size)
+            ps.translate(0f, 3f / 16f, 0f)
+        } else {
+            ps.rotateWorkshop(Axis.XP.rotationDegrees(-90f))
+            ps.scale(size, size, size)
+        }
     }
 
     fun metal(pose: PoseStack.Pose, buf: VertexConsumer) {

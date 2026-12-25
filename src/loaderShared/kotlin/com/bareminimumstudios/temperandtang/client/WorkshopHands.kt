@@ -186,7 +186,9 @@ internal object WorkshopHands {
         val w=Minecraft.getInstance().window
         val u=x.toFloat()/w.guiScaledWidth
         val t=y.toFloat()/w.guiScaledHeight
-        val p=if(heldTool==Tool.HAMMER) null else steer(v,u,t)
+        // A quick downstroke can cross the face between the last frame and mouse-up.
+        // Sample the final position; releasing above the work still does nothing.
+        val p=steer(v,u,t)
         when(heldTool) {
             Tool.HATCH -> stove?.endDrag(if(abs(travel)<.09f) initial<.5f else initial+travel>.5f)
             Tool.BELLOWS -> Unit

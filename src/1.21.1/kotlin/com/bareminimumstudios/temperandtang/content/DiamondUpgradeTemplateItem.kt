@@ -11,6 +11,6 @@ class DiamondUpgradeTemplateItem(@Suppress("UNUSED_PARAMETER") properties: Item.
     Component.translatable("temperandtang.template.title").withStyle(ChatFormatting.GRAY),
     Component.translatable("temperandtang.template.base_slot"),
     Component.translatable("temperandtang.template.addition_slot"),
-    listOf("empty_slot_sword","empty_slot_pickaxe","empty_slot_chestplate").map {ResourceLocation.withDefaultNamespace("item/"+it)},
+    listOf("empty_slot_sword","empty_slot_pickaxe","empty_armor_slot_chestplate").map {ResourceLocation.withDefaultNamespace("item/"+it)},
     listOf(ResourceLocation.withDefaultNamespace("item/empty_slot_diamond"))
 )

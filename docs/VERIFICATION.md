@@ -6,9 +6,13 @@ The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Chec
 
 We checked the smaller hammer in hand and the loaded hearth on all four clients. The server tests check the first tick that each of nine materials becomes hot without pumping the bellows. They also cover two steel ingots together and reheating an unquenched steel workpiece with its gear intact.
 
-All 39 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 384-entry Creative catalog. The advancement layout was tightened after checking the full tree in a separate preview world.
+All 42 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 438-entry Creative catalog. The catalog checks cover ten rough stones and five grades per cut. They compare stacks from separate cuts and check that grade, cloudy facets and master-cut status stay distinct. They also check conversion of older saved stones. The advancement layout was tightened after checking the full tree in a separate preview world.
 
 On both loaders and game versions, the smithing hammer opened the Temper & Tang tab. We checked the book at GUI scales 2 and 3, including turning pages in both directions and reading the three quartz ranks on the finishing page. We also cut lapis with the mouse, reopened the bench and checked the model from the front and side.
+
+In isolated Survival worlds on all four builds, we supplied inputs and placed stations with commands. We cut lapis, heated bronze, shaped a sword, quenched it with a wooden pail and tongs, and tempered it. We checked for the four earned milestones and a collected bronze sword. This covers the workstation sequence with prepared supplies. It does not time a fresh start from gathering resources.
+
+We checked the hammer position after leaving each anvil, the closed firebox and pouring spout on both forges, and the rotating vanilla smithing slot icons after inserting a diamond upgrade template.
 
 The tab contents are shared. The loaders put their Creative navigation arrows in different places. Minecraft 26.3 also has vanilla copper equipment, so the shaping book has an extra page in the test profiles.
 

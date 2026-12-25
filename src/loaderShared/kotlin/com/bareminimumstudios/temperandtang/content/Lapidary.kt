@@ -43,12 +43,12 @@ internal object Lapidary {
 
     data class Cut(val stone: String, val seed: Int, val step: Int = 0, val misses: Int = 0,
         val grain:Int=0, val flaws:Int=0, val perfect:Int=0, val repaired:Boolean=false,
-        val cloudyFace: Int = -1, val masterCut: Boolean = false) {
+        val cloudyFace: Int = -1, val masterCut: Boolean = false, private val finalGrade: Int? = null) {
         val correcting get() = step==stages.size && flaws>0 && !repaired
         val done get() = step==stages.size && !correcting
         val target get() = if (correcting && cloudyFace >= 0) cloudyFace else (seed + step * (if (seed < 4) 1 else 3)) % 4
         // A cloudy facet costs one grade until polished. Only four precise passes earn five.
-        val grade get() = when {
+        val grade get() = finalGrade ?: when {
             perfect == 4 -> 5
             flaws > 0 && step == stages.size -> (step - misses).coerceAtLeast(1)
             else -> (1 + step - misses).coerceAtMost(4)
@@ -75,10 +75,22 @@ internal object Lapidary {
             else Component.translatable("temperandtang.gem.${stages[step]}", name)
         }
 
+        // Only these attributes matter once the wheel stops. Keep the route on unfinished cuts.
+        fun writeResult(data: CompoundTag) {
+            check(done)
+            data.putInt("grade", grade)
+            data.putInt("flaws", flaws)
+            if (masterCut) data.putInt("masterCut", 1)
+        }
+
         fun stack(): ItemStack {
             val result = ItemStack(TemperContent.item(if (done) "cut_$stone" else "rough_$stone"))
             result.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
                 putString("stone", stone)
+                if (done) {
+                    writeResult(this)
+                    return@apply
+                }
                 putInt("path", seed)
                 putInt("step", step)
                 putInt("misses", misses)
@@ -87,15 +99,29 @@ internal object Lapidary {
                 putInt("perfect",perfect)
                 putInt("repaired",if(repaired)1 else 0)
                 if (cloudyFace >= 0) putInt("cloudyFace", cloudyFace + 1)
-                if (done && masterCut) putInt("masterCut", 1)
             }))
             result.set(DataComponents.ITEM_NAME, description())
             return result
         }
     }
 
+    fun finished(stone: String, grade: Int, flaws: Int = 0, master: Boolean = false): Cut {
+        require(stone in names && grade in 1..5 && flaws in 0..4)
+        return Cut(stone, 0, step = stages.size, flaws = flaws, repaired = flaws > 0,
+            masterCut = master, finalGrade = grade)
+    }
+
     fun read(stack: ItemStack): Cut? {
         val data = stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: return null
+        if (data.contains("grade") && !data.contains("path")) {
+            val stone = data.stringOrEmpty("stone")
+            val grade = data.intOrZero("grade")
+            val flaws = data.intOrZero("flaws")
+            if (stone !in names || grade !in 1..5 || flaws !in 0..4 ||
+                (flaws > 0 && grade > maxOf(1, stages.size - flaws))) return null
+            if (stack.item != TemperContent.item("cut_$stone") && stack.item != TemperContent.item("cut_gem")) return null
+            return finished(stone, grade, flaws, data.intOrZero("masterCut") == 1)
+        }
         val cut = Cut(data.stringOrEmpty("stone"), data.intOrZero("path"),
             data.intOrZero("step"), data.intOrZero("misses"),data.intOrZero("grain"),
             data.intOrZero("flaws"),// Older stones had no precision counter. Preserve their successful passes.
@@ -158,6 +184,14 @@ internal object Lapidary {
     /** Old saves stored the grade in the translated name. Only replace our original pair of bonuses. */
     fun refreshLegacy(stack: ItemStack): ItemStack {
         val name = stack.get(DataComponents.ITEM_NAME)?.contents as? TranslatableContents ?: return stack
+        if (name.key == "temperandtang.gem.finished") {
+            val data = stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: return stack
+            if (!data.contains("path")) return stack
+            val cut = read(stack)?.takeIf { it.done } ?: return stack
+            for (key in listOf("path", "step", "grain", "misses", "cloudyFace", "perfect", "repaired")) data.remove(key)
+            cut.writeResult(data)
+            return stack.copy().apply { set(DataComponents.CUSTOM_DATA, CustomData.of(data)) }
+        }
         if (name.key != "temperandtang.jewel.grade") return stack
         val id = BuiltInRegistries.ITEM.getKey(stack.item)
         if (id.namespace != TemperAndTang.MOD_ID) return stack

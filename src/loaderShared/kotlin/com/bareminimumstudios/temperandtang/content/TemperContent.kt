@@ -64,7 +64,7 @@ object TemperContent {
         "balance_weight" to { FinishingMaterialItem(Finish.WEIGHTED, itemProperties("balance_weight")) },
         "lightweight_grip" to { FinishingMaterialItem(Finish.LIGHTENED, itemProperties("lightweight_grip")) },
     ) + WorkshopCatalog.items + Lapidary.ids.associateWith { id ->
-        { Item(itemProperties(id).stacksTo(1)) }
+        { Item(itemProperties(id).stacksTo(if (id.startsWith("cut_")) 64 else 1)) }
     }
     // Keep saved stacks loadable without offering empty data holders as creative items.
     private val hidden = setOf("unrefined_netherite_alloy", "silver_ring", "gold_ring", "rough_gem",

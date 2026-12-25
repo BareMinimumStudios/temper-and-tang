@@ -217,7 +217,7 @@ class HammerPresentation(private val finishing:Boolean) {
         val heldY = grip.y+lift
         val heldZ = grip.z-.45f*load
         val homeYaw = if (finishing) 13f else 0f
-        val homeY = surface(view) + .27f
+        val homeY = surface(view) + .675f
         val rotation = homeYaw * (PI.toFloat()/180f)
         val homeGripX = homeX - sin(rotation)*1.8f
         val homeGripZ = homeZ - cos(rotation)*1.8f
@@ -241,7 +241,7 @@ class HammerPresentation(private val finishing:Boolean) {
             wrist = if (strike != null) draw.angle(elapsed, true, swingPitch, restPitch)
                 else wrist + (restPitch - wrist) * (1f - exp(-dt * 23f))
             val angle = if (landing) 0f else wrist
-            it.rotateTo((angle - 9f*load - 6f*kick)*(1f-rest) - 6f*rest,0f,90f*rest,0f)
+            it.rotateTo((angle - 9f*load - 6f*kick)*(1f-rest),0f,90f*rest,0f)
             it.setTint(if (hint) 0x60FFFFFF else 0xFFFFFFFF.toInt())
         }
         view.node("smith_hand").ifPresent {it.setVisible(false)}

@@ -132,10 +132,12 @@ object JewelerStation {
             val time = s.level().gameTime
             val job=contact
             if(job!=null) {
-                if (job.released || !data.contains("step")) return
-                if(action=="lift" && job.owner===player && job.cut==cut && data.intOrZero("step")==job.cut.step)job.released=true
-                if(action=="angle" && job.owner===player && job.cut==cut && data.contains("tilt") && data.intOrZero("step")==job.cut.step)
-                    job.angle=(data.intOrZero("tilt")*.1f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
+                if (job.released || job.owner !== player || job.cut != cut ||
+                    !data.contains("step") || data.intOrZero("step") != job.cut.step) return
+                if ((action == "angle" || action == "lift") && data.contains("tilt")) {
+                    job.angle = (data.intOrZero("tilt") * .1f).coerceIn(-DopRules.LIMIT, DopRules.LIMIT)
+                }
+                if (action == "lift") job.released = true
                 return
             }
             if (time == last) return

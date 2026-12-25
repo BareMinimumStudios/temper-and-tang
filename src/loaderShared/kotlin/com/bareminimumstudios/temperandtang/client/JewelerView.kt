@@ -7,6 +7,7 @@ import com.pockyl.diegesis.api.client.StationBehavior
 import com.pockyl.diegesis.api.client.StationView
 import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.roundToInt
+import com.bareminimumstudios.temperandtang.smithing.DopMotion
 import net.minecraft.client.Minecraft
 import net.minecraft.util.RandomSource
 import net.minecraft.nbt.CompoundTag
@@ -151,7 +152,7 @@ internal class JewelerView : StationBehavior {
         finish=Double.NEGATIVE_INFINITY
     }
 
-    fun press(button:Int):Boolean {
+    fun press(button:Int, mouseX:Double):Boolean {
         val v=station?:return false
         if(button!=0 || PatternPicker.active!=null || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
         if (loupe.active) return true
@@ -161,27 +162,40 @@ internal class JewelerView : StationBehavior {
             held=cut
             shortPassUntil = Double.NEGATIVE_INFINITY
             lastStroke=now
-            v.sendAction((cut.target+1).toString(),tilt(cut))
+            v.sendAction((cut.target+1).toString(),tilt(cut, eventTilt(mouseX)))
         }
         return true
     }
-    fun release(button:Int):Boolean {
+    fun release(button:Int, mouseX:Double):Boolean {
         if(button!=0)return false
         val cut=held?:return false
         held=null
         stopContact()
         if (now - lastStroke < (DopRules.LEAD + 2) / 20.0) shortPassUntil = now + 1.6
-        station?.sendAction("lift",tilt(cut))
+        station?.sendAction("lift",tilt(cut, eventTilt(mouseX)))
         return true
     }
-    private fun angle():Float {
-        val mc=Minecraft.getInstance()
-        val x=mc.mouseHandler.xpos()/mc.window.screenWidth.coerceAtLeast(1)
-        return ((x.toFloat()-.5f)*120f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
+    private fun eventTilt(mouseX: Double) =
+        steering((mouseX / Minecraft.getInstance().window.guiScaledWidth.coerceAtLeast(1)).toFloat())
+
+    private fun angle(): Float {
+        val mc = Minecraft.getInstance()
+        return steering((mc.mouseHandler.xpos() / mc.window.screenWidth.coerceAtLeast(1)).toFloat()) * .1f
     }
-    private fun tilt(c:Lapidary.Cut)=CompoundTag().also {
+
+    private fun steering(x: Float): Int {
+        val view = station ?: return 0
+        val a = view.screenOn(x, .30f, 17.515f).orElse(null) ?: return 0
+        val b = view.screenOn(x, .60f, 17.515f).orElse(null) ?: return 0
+        val dz = b.z - a.z
+        if (kotlin.math.abs(dz) < .0001f) return 0
+        val degrees = DopMotion.steering(23f - a.x, a.z - 8f, (a.x - b.x) / dz)
+        return (degrees * 10).roundToInt()
+    }
+
+    private fun tilt(c:Lapidary.Cut, value:Int)=CompoundTag().also {
         it.putInt("step",c.step)
-        it.putInt("tilt",(angle()*10).roundToInt())
+        it.putInt("tilt",value)
     }
     private var lastSent=Int.MIN_VALUE
     private val busy get() = animation != null && !finish.isFinite()
@@ -250,7 +264,7 @@ internal class JewelerView : StationBehavior {
         }
         if(contact && cut!=null && held == cut && !cut.done){
             val value=(angle()*10).roundToInt()
-            if(lastSent!=value)view.sendAction("angle",tilt(cut))
+            if(lastSent!=value)view.sendAction("angle",tilt(cut, value))
             lastSent=value
         }else lastSent=Int.MIN_VALUE
         val ring = state.getControl("kind") == 0f
@@ -347,14 +361,7 @@ internal class JewelerView : StationBehavior {
             val score=cut.grade
             caption.append("\n").append(Component.translatable("temperandtang.jewel.quality").tint(WorkshopText.MUTED))
                 .append(Component.literal(" $score/5").tint(if (score == 5) WorkshopText.QUANTITY else WorkshopText.EMBER))
-            if (cut.step > 0) {
-                val detail = when {
-                    cut.repaired && cut.flaws == 0 -> "polished"
-                    cut.repaired -> "flaw"
-                    else -> "accuracy"
-                }
-                caption.append(Component.translatable("temperandtang.jewel.$detail", cut.perfect).tint(WorkshopText.MUTED))
-            }
+            caption.append(Component.translatable("temperandtang.jewel.clarity", cut.flaws).tint(WorkshopText.MUTED))
         }
         if (previous != caption) {
             view.showCaption(caption, 0f)
@@ -412,7 +419,7 @@ internal class JewelerView : StationBehavior {
             it.moveTo(x - 23f, y - 18.8f, z - 8f, 0f)
             it.scaleTo(1f - .42f * pick, 0f)
         }
-        faceting.frame(view,t,busy || ready,angle(),delta.toFloat(),loupe.release)
+        faceting.frame(view,t,busy || ready,if (atLap) angle() else 0f,delta.toFloat(),loupe.release)
         if (busy) view.node("stone").ifPresent { it.rotateTo(cant, -12f * carry, 0f, 0f) }
         if (loupe.ready) loupe.draw(view)
         view.node("metal").ifPresent { it.setVisible(!ready && !busy && !carrying && !loupe.active) }

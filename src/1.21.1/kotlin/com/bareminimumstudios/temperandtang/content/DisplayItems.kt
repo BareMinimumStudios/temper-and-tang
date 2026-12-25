@@ -23,8 +23,9 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
             frame.sample(be, partial) { item, x, y, z, scale, twist, hot ->
                 if (!aligned) { frame.align(ps); aligned = true }
                 ps.pushPose()
-                frame.itemPose(ps, x, y, z, scale, twist)
-                mc.itemRenderer.renderStatic(item, ItemDisplayContext.FIXED, if (hot) LightTexture.FULL_BRIGHT else light, overlay, ps, buf, be.level, 0)
+                val hammer = item.item is SmithingHammerItem
+                frame.itemPose(ps, x, y, z, scale, twist, hammer)
+                mc.itemRenderer.renderStatic(item, if (hammer) ItemDisplayContext.NONE else ItemDisplayContext.FIXED, if (hot) LightTexture.FULL_BRIGHT else light, overlay, ps, buf, be.level, 0)
                 ps.popPose()
             }
             if (!aligned && frame.visible) frame.align(ps)

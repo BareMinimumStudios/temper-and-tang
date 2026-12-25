@@ -11,6 +11,8 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import java.util.Properties
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.PI
@@ -60,6 +62,9 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     private val opened = System.nanoTime()
     private var flipped = 0L
     private var prior = 0
+    private var queuedTurns = 0
+    private fun turnProgress(now: Long) =
+        if (WorkshopCamera.steady || flipped == 0L) 1f else ease((now - flipped) / 415_000_000f)
     private var lift = 0f
     private var motionTime = 0.0
     private var lastFrame = opened
@@ -76,6 +81,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
 
     private fun filter() {
         flipped = 0L
+        queuedTurns = 0
         val terms = PatternSearch.tokens(query)
         filtered = if (terms.isEmpty()) plans else plans.mapNotNull { plan ->
             plan.search.rank(terms)?.let { it to plan }
@@ -84,6 +90,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     }
 
     private fun move(delta: Int) {
+        if (turnProgress(System.nanoTime()) < 1f) return
         val target = (selected + delta).coerceIn(0, filtered.lastIndex.coerceAtLeast(0))
         if (target / PAGE != selected / PAGE) {
             prior = selected
@@ -151,6 +158,10 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     }
 
     private fun turn(direction: Int) {
+        if (turnProgress(System.nanoTime()) < 1f) {
+            queuedTurns = (queuedTurns + direction).coerceIn(-2, 2)
+            return
+        }
         val start = (selected / PAGE + direction) * PAGE
         if (start in filtered.indices) move(start - selected)
     }
@@ -189,7 +200,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         val u = localX(x)
         val v = leafY(u, y)
         val now = System.nanoTime()
-        if (opening(now) < .93f || !WorkshopCamera.steady && flipped != 0L && now - flipped < 315_000_000L && v < 121) return true
+        if (opening(now) < .93f || turnProgress(now) < 1f && (v !in 120..141 || u >= 109)) return true
         val hit = cell(u, v)
         if (button != 0) return true
         searching = false
@@ -257,7 +268,12 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             stock = HandbookPages.stock(view, station)
         }
         val open = opening(now)
-        val turn = if (steady || flipped == 0L) 1f else ease((now - flipped) / 370_000_000f)
+        if (queuedTurns != 0 && turnProgress(now) == 1f) {
+            val direction = queuedTurns.coerceIn(-1, 1)
+            queuedTurns -= direction
+            turn(direction)
+        }
+        val turn = turnProgress(now)
         val pageY = top + lift
         val u = localX(mouseX.toDouble())
         val v = leafY(u, mouseY.toDouble())
@@ -288,7 +304,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         val mc = Minecraft.getInstance()
         val now = System.nanoTime()
         val angle = OPEN_ANGLE * opening(now)
-        val turn = if (WorkshopCamera.steady || flipped==0L) 1f else ease((now-flipped)/370_000_000f)
+        val turn = turnProgress(now)
         val forward = selected > prior
         focal = focalLength(mc.window.guiScaledHeight)
         if (focal<=0f) return
@@ -307,10 +323,12 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         val page = HandbookLeaf(canvas,mc.font,stock,marks.getProperty(station))
         val tilt = PI.toFloat()/2 - angle
         tip = null
-        fun sheet(left: Boolean, rotation: Float, index: Int, turning: Boolean) {
+        fun sheet(left: Boolean, rotation: Float, index: Int, turning: Boolean, width: Float = 1f) {
             pose.pushPose()
-            pose.translate(0f,0f,hinge + if (turning) 3.4f else 0f)
+            pose.translate(0f,0f,hinge + if (turning) .48f else 0f)
             pose.rotateWorkshop(Axis.YP.rotation(rotation))
+            // Keep the ink just above its own paper, including at the spine.
+            pose.scale(width, 1f, .14f)
             pose.translate(if(left) -90f else 0f,60f,0f)
             pose.scale(1f,-1f,1f)
             canvas.paper(left)
@@ -328,9 +346,15 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             sheet(true,tilt,if (turn<1f && forward) prior else selected,false)
             sheet(false,-tilt,if (turn<1f && !forward) prior else selected,false)
             if(turn<1f) {
-                val rotation = -tilt - 2f*angle*(if(forward) turn else 1f-turn)
-                val back = rotation < -PI.toFloat()/2
-                sheet(back,if(back) rotation + PI.toFloat() else rotation,if(back==forward) selected else prior,true)
+                // The binding sits off-centre. Flip faces when the edge crosses the
+                // camera ray through the spine, rather than at a fixed 90 degrees.
+                val phase = PI.toFloat() * (if (forward) turn else 1f - turn)
+                val run = cos(tilt) * cos(phase)
+                val rise = sin(tilt) + .215f * sin(phase)
+                val rotation = -atan2(rise, run)
+                val back = run + (spineX - midX) * rise / focal < 0f
+                sheet(back, if (back) rotation + PI.toFloat() else rotation,
+                    if (back == forward) selected else prior, true, hypot(run, rise))
             }
         }
         pose.popPose()

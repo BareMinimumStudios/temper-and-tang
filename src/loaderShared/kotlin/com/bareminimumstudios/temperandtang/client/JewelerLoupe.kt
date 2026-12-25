@@ -76,7 +76,7 @@ internal class JewelerLoupe {
         val face = (yaw / 90f).roundToInt().mod(4)
         val detail = when {
             cut == null -> phrase("loupe.raw")
-            cut.done -> phrase(if (cut.masterCut) "loupe.master" else "loupe.grade", cut.perfect, cut.flaws)
+            cut.done -> phrase(if (cut.masterCut) "loupe.master" else "loupe.grade", cut.grade, cut.flaws)
             face == cut.target -> {
                 val start = DopRules.goal(cut, DopRules.LEAD.toFloat()).roundToInt()
                 val end = DopRules.goal(cut, (DopRules.LEAD + DopRules.depth(cut)).toFloat()).roundToInt()

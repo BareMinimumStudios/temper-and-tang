@@ -22,7 +22,7 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
         internal val pieces = mutableListOf<Piece>()
     }
 
-    internal class Piece(val x: Float, val y: Float, val z: Float, val scale: Float, val twist: Float, val hot: Boolean) {
+    internal class Piece(val x: Float, val y: Float, val z: Float, val scale: Float, val twist: Float, val hot: Boolean, val hammer: Boolean) {
         val model = ItemStackRenderState()
     }
 
@@ -33,8 +33,8 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
         super.extractRenderState(be, view, partial, camera, damage)
         view.pieces.clear()
         view.frame.sample(be, partial) { stack, x, y, z, size, twist, hot ->
-            val piece = Piece(x, y, z, size, twist, hot)
-            Minecraft.getInstance().itemModelResolver.updateForTopItem(piece.model, stack, ItemDisplayContext.FIXED, be.level, null, 0)
+            val piece = Piece(x, y, z, size, twist, hot, stack.item is SmithingHammerItem)
+            Minecraft.getInstance().itemModelResolver.updateForTopItem(piece.model, stack, if (piece.hammer) ItemDisplayContext.NONE else ItemDisplayContext.FIXED, be.level, null, 0)
             view.pieces.add(piece)
         }
     }
@@ -55,7 +55,7 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
         frame.align(ps)
         for (piece in view.pieces) {
             ps.pushPose()
-            frame.itemPose(ps, piece.x, piece.y, piece.z, piece.scale, piece.twist)
+            frame.itemPose(ps, piece.x, piece.y, piece.z, piece.scale, piece.twist, piece.hammer)
             piece.model.submit(ps, nodes, if (piece.hot) 15728880 else light, overlay, 0)
             ps.popPose()
         }

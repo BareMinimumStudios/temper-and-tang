@@ -1,6 +1,10 @@
 # Temper & Tang 0.9.3
 
-Look for the smithing hammer in Creative. Start with the stations and workshop tools, then browse metals, equipment, finishing supplies and technique blueprints. The last section has cut gems and matching rings and necklaces, from Solitaire to Masterwork. The usual vanilla tabs still work.
+Look for the smithing hammer in Creative. Start with the stations and workshop tools, then browse metals, equipment, finishing supplies and technique blueprints. The last section has ten rough stones, all five cut grades of each gem and matching rings and necklaces, from Solitaire to Masterwork. The usual vanilla tabs still work.
+
+Matching cut stones stack to 64. Check the tooltip for cloudy facets and master cuts. The dop stick follows the mouse through quick bursts and steadies before you lift. Hammer bursts now leave a slower beat to recover.
+
+The vanilla Smithing Table shows the slot icons for diamond upgrades again.
 
 The Charcoal Hearth now heats each metal at its own pace. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5 before you pump the bellows. Reheat a cooled workpiece at the same rate as its metal. The Smithing Hammer also fits either hand at its original size.
 

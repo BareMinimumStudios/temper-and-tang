@@ -1,12 +1,12 @@
 package com.bareminimumstudios.temperandtang.content
 
 import kotlin.math.abs
-import kotlin.math.sin
+import com.bareminimumstudios.temperandtang.smithing.DopMotion
 
 internal object DopRules {
     const val LEAD=4
     const val TOTAL=52
-    const val LIMIT=38f
+    const val LIMIT=DopMotion.LIMIT
     // Resistance moves the guide. Fragility determines how steady the contact must be.
     data class Stone(val resistance: Int, val clean: Int, val precise: Int, val release: Int)
     private val stones = mapOf(
@@ -27,17 +27,8 @@ internal object DopRules {
     fun band(c: Lapidary.Cut) = (stone(c.stone).release - if (c.step >= 2) 1 else 0).coerceAtLeast(1)
     fun percent(good:Int,count:Int)=good*100/count.coerceAtLeast(1)
     fun goal(c:Lapidary.Cut,tick:Float):Float {
-        val section=c.target
-        val amount=when(section){0->26f;1->9f;2->11f;else->25f}
-        val sign=if(section<2)-1f else 1f
-        val t=((tick-LEAD)/depth(c)).coerceIn(0f,1f)
-        val sweep=t*t*(3f-2f*t)
-        val offset=if(section==0 || section==3)-1 else 1
-        val profile=(c.grain shr (c.step*3)) and 7
-        val phase=(profile%4)*1.5707963f
-        val pull=(3.25f+.96f*hardness(c)+.46f*c.step)
-        val drift=sin(t*3.1415927f)*sin(t*(if(profile<4)8.5f else 10.7f)+phase)
-        return (sign*(amount+offset*(13f+1.4f*c.step)*sweep)+drift*pull).coerceIn(-35f,35f)
+        val progress = (tick - LEAD) / depth(c)
+        return DopMotion.goal(c.target, c.step, c.grain, hardness(c), progress)
     }
     fun tolerance(c:Lapidary.Cut,level:Int)=6.0f-.68f*hardness(c)-.29f*c.step+(level.coerceIn(1,10)-1)*.075f
     fun aligned(c:Lapidary.Cut,tick:Float,value:Float,level:Int)=abs(value-goal(c,tick))<=tolerance(c,level)

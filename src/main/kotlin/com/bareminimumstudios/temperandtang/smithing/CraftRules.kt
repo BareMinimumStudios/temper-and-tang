@@ -103,11 +103,16 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
         // A burst works one face throughout. Change the requested side only between phrases.
         if (directional) face = if (face == 0) (if (random(2) == 0) -1 else 1) else -face
         val remaining=(requiredBlows-hits).coerceAtLeast(1)
-        val size=if(remaining>=2 && phraseChance>0 && random(100)<phraseChance) {if(remaining>=3 && tripleChance>0 && random(100)<tripleChance)3 else 2}else 1
+        val recover = notes.size > 1
+        val size=if(!recover && remaining>=2 && phraseChance>0 && random(100)<phraseChance) {if(remaining>=3 && tripleChance>0 && random(100)<tripleChance)3 else 2}else 1
         val span=jitter.coerceIn(0,12)
         window=(baseWindow+random(3)-1).coerceIn(perfectWindow.coerceAtMost(8),8)
         spacing=maxOf(burstGap,minimumGap+perfectWindow*2)
-        val lead=(period.coerceIn(12,80)+random(span*2+1)-span).coerceAtLeast(maxOf(12,minimumGap+perfectWindow*2))
+        // Give the player a full beat to lift and move to the next face after a burst.
+        val variation = random(span * 2 + 1) - span
+        val interval = period.coerceIn(12, 80)
+        val lead = if (recover) maxOf(interval + 3, spacing + 5) + variation.coerceAtLeast(0)
+            else (interval + variation).coerceAtLeast(maxOf(12, minimumGap + perfectWindow * 2))
         notes=LongArray(size){now+lead+it*spacing};noteIndex=0;target=notes[0]
     }
     private fun advance(now:Long) {

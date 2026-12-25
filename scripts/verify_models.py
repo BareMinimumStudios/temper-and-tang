@@ -82,8 +82,7 @@ for path in (assets/'diegesis/scenes').glob('*.json'):
         assert not set(node.get('output',{}))-{'output','display','size','count_facing'},(path,node['id'],'Unsupported output field')
 print('Validated output bindings against the Diegesis output schema.')
 
-# The inventory model has no open hatch. Compare the scene body with the
-# world block outside the moving door, recessed firebox and pour aperture.
+# Only the moving door may differ between the focused forge and the world block.
 from collections import Counter
 
 def boxes(model, scale=(1, 1, 1), origin=(0, 0, 0)):
@@ -100,11 +99,11 @@ for station in ('alloy_forge', 'nether_alloy_forge'):
     assert models['item/' + station]['parent'] == 'temperandtang:diegesis/' + station + '_unscaled'
     world = boxes(models['block/' + station])
     focused = boxes(models['diegesis/' + station + '_body'], transform['scale'], transform['pos'])
-    for box in list(world - focused) + list(focused - world):
-        x, y, z, right, top, back = box
-        hatch = 0 <= x < right <= 16 and 9 <= y < top <= 20.025 and 7.6 <= z < back <= 27.25
-        spout = 7 <= x < right <= 9 and 6.9 <= y < top <= 7.7 and 9.3 <= z < back <= 9.5
-        assert hatch or spout, (station, 'World and focused shell diverged', box)
+    assert not (focused - world), (station, 'Missing forge body detail', focused - world)
+    door = world - focused
+    assert sum(door.values()) == len(models['diegesis/' + station + '_gate']['elements'])
+    for x, y, z, right, top, back in door:
+        assert 0 <= x < right <= 16 and 10 <= y < top <= 19 and 7.6 <= z < back <= 9, station
     assert 'visual' not in nodes['heat']
     assert {'door', 'hatch', 'firelight'} <= nodes.keys()
     for slot in ('stock', 'additive', 'fuel'):
