@@ -32,11 +32,11 @@ internal object BarrelWater {
         val incoming = amount(stack)
         if (incoming == 0 || stack.count != 1 || level.isClientSide || player.isSpectator || !level.mayInteract(player, pos)) return stack
         val current = charges(level, pos)
-        if (current + incoming > CAPACITY) {
+        if (current >= CAPACITY) {
             player.workshopMessage(Component.translatable("temperandtang.barrel.no_room"), true)
             return stack
         }
-        if (!set(level, pos, current + incoming)) return stack
+        if (!set(level, pos, (current + incoming).coerceAtMost(CAPACITY))) return stack
         level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f)
         return if (player.isCreative) stack else QuenchWater.remainder(stack)
     }

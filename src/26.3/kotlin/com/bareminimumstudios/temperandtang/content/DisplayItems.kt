@@ -61,7 +61,7 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
         }
         if (frame.drawsMetal)
             nodes.submitCustomGeometry(ps, RenderTypes.entityCutout(WorkshopDisplay.white), frame::metal)
-        if (frame.hearth) {
+        if (frame.drawsBellows) {
             frame.bellowsPose(ps)
             nodes.submitCustomGeometry(ps, RenderTypes.entityCutout(WorkshopDisplay.skin)) { pose, buf ->
                 frame.bellows(pose, buf, light, overlay, false)

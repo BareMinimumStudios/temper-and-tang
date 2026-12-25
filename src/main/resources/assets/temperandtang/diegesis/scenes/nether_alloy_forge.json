@@ -20,7 +20,7 @@
     "shadows": false
   },
   "inventory_drawer": {
-    "side": "bottom",
+    "side": "right",
     "style": "minimal",
     "always_open": true,
     "compact": true,

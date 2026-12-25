@@ -74,7 +74,7 @@ Let the first beat pass if you need a moment. After a burst, use the slower sing
 
 That **Unquenched Workpiece** is the piece you just shaped. Fill the trough and equip tongs in your offhand. Rest the workpiece on the left rim, then drag it into the water. The dip starts as you cross the rim. Let go before you reach the water to cancel. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
 
-A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket fills an empty trough for **two**. Spare pails can carry milk or powder snow too.
+A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket fills the trough to **two quenches**, even if it is half full. Any extra water spills out. Spare pails can carry milk or powder snow too.
 
 ## What to make next
 
@@ -104,6 +104,10 @@ Your gear is ready to use after quenching. Bring it back to the **Finishing Anvi
 | Safer landings | Leather for cushioned soles on boots. |
 
 Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
+
+**Finding the rhythm.** Watch a beat or two before your first strike. When a side appears, use **A** or **D** once and stay on that side for the whole burst. Tap **Space** on each green beat. For single strikes, turn off `rhythmPhrases` in the [workshop settings](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md).
+
+**Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
 ### Keeping a favorite tool
 

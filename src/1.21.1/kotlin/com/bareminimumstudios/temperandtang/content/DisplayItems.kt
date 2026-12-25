@@ -32,7 +32,7 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
             if (!aligned && frame.visible) frame.align(ps)
             if (frame.visible && frame.drawsMetal)
                 frame.metal(ps.last(), buf.getBuffer(RenderType.entityCutout(WorkshopDisplay.white)))
-            if (frame.visible && frame.hearth) {
+            if (frame.visible && frame.drawsBellows) {
                 frame.bellowsPose(ps)
                 frame.bellows(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(WorkshopDisplay.skin)), light, overlay, false)
                 ps.mulPose(Axis.ZP.rotationDegrees(frame.fold))

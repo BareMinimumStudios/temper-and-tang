@@ -122,7 +122,7 @@ At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterw
 
 Equip tongs in your offhand before lifting the hot workpiece. Open the trough and drag a filled container over the center. Set the workpiece on the left rim, then drag it into the water to start the dip. Let go outside the water to cancel. You can also press **Space** with the workpiece on the rim.
 
-A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket needs room for two charges and returns an empty bucket immediately. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
+A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket fills an empty or half-full trough to two charges. You get the empty bucket back and any excess water spills out. A full trough leaves your bucket or pail untouched. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
 
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 
@@ -133,6 +133,10 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 </p>
 
 Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.
+
+**Finding the rhythm.** Watch a beat or two before your first strike. When a side appears, use **A** or **D** once and stay on that side for the whole burst. Tap **Space** on each green beat. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
+
+**Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
 Each item can hold one technique in each slot. For example, a sword can keep its honed edge when you temper it and fit a grip. Ranking up keeps the other two slots intact. Miss the required accuracy and you keep the material for another try. You pay no experience levels by default.
 

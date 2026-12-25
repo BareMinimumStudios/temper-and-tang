@@ -66,6 +66,18 @@ class FirePresentation {
         melt.active = false
         melt.flame = false
         melt.open(v)
+        // Diegesis reuses model nodes, even for a batch that finished while away.
+        if (v.node("hearth_body").isPresent) {
+            clearHearth(v)
+            v.node("stock").ifPresent {
+                it.scaleTo(1f, 0f)
+                it.setTint(Motion.heatTint(0f, 0f))
+            }
+        }
+    }
+
+    private fun clearHearth(v: StationView) {
+        for (id in hearthEffects) v.node(id).ifPresent { it.setVisible(false) }
     }
     private fun door(v: StationView, dt:Float, forge:Boolean, run:Boolean, paused:Boolean) {
         val hand = Minecraft.getInstance().player?.containerMenu?.carried
@@ -111,7 +123,7 @@ class FirePresentation {
     }
     // Diegesis retains the last session after close. Keep only the replacement shell
     // and shut door until the world mesh returns, never the last frame of the pour.
-    fun leaveForge(v: StationView) {
+    fun leave(v: StationView) {
         active = false
         melt.active = false
         melt.flame = false
@@ -120,11 +132,13 @@ class FirePresentation {
             it.setVisible(v.isBlockHidden)
             it.rotateTo(0f, 0f, 0f, 0f)
         }
-        for (id in forgeContents) v.node(id).ifPresent { it.setVisible(false) }
+        for (id in contents) v.node(id).ifPresent { it.setVisible(false) }
+        if (v.node("hearth_body").isPresent) clearHearth(v)
     }
 
     private companion object {
-        val forgeContents = listOf("stock", "fuel", "additive", "result", "spark0", "spark1", "spark2", "spark3", "spark4")
+        val hearthEffects = listOf("hot0", "hot1", "coa0", "coa1", "coa2", "coa3", "coa4", "coa5")
+        val contents = listOf("stock", "fuel", "additive", "result", "spark0", "spark1", "spark2", "spark3", "spark4")
     }
 
     fun frame(v:StationView,dt:Float,pressure:Float=0f) {
@@ -132,14 +146,15 @@ class FirePresentation {
         val status=state.data().stringOrEmpty("status")
         val run=status=="heating" || status=="fuel_paused"
         val forge=v.node("furnace_body").isPresent
-        if (forge && !v.isFocused) {
-            if (v.isBlockHidden || active || melt.flame) leaveForge(v)
+        if (!v.isFocused) {
+            if (v.isBlockHidden || active || melt.flame) leave(v)
             return
         }
         door(v,dt,forge,run,status=="fuel_paused")
-        melt.flame = v.isBlockHidden && status=="heating"
+        val ember = forge && !run && WorkshopDisplay.lit(v.level().getBlockState(v.pos()))
+        melt.flame = v.isBlockHidden && (status=="heating" || ember)
         melt.hearth = !forge
-        melt.vent = 1f - swing.ramp(.1f,.6f)
+        melt.vent = (1f - swing.ramp(.1f,.6f)) * if (ember) WorkshopDisplay.AFTERGLOW else 1f
         melt.fireTime = (v.level().gameTime%2400 + workshopPartialTick())*.05f
         val focus = when {
             status != "heating" -> 0f

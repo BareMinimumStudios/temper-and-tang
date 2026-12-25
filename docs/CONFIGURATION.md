@@ -16,6 +16,7 @@ Use recipe and item/block tags in datapacks for material costs and accepted ingr
 
 ## Workshop progression
 
+- `rhythmPhrases` defaults to `true`. Set it to `false` to play single beats on both anvils. You still need to time each strike. This keeps the accuracy targets and material requirements intact.
 - `directionalStrikes` defaults to `true`. Hard metals and advanced techniques ask players to aim with A or D before timing each burst. Turn this off for timing alone.
 - `chargeVanillaLevels` defaults to `false`. Enable it to charge the configured `experienceLevels` for finishing.
 - `reserveTechniques` defaults to `true`. On supported equipment, the enchanting table and vanilla anvil reserve Fortune, Silk Touch, Efficiency, Sharpness, Knockback, Protection, Feather Falling, Unbreaking, Mending, Looting, Sweeping Edge, Breach, Fire Protection, Blast Protection, Projectile Protection, Thorns, Respiration, Aqua Affinity, Depth Strider and Swift Sneak for workshop alternatives. Existing enchantments remain. Other mods that apply enchantments directly may bypass these menus.

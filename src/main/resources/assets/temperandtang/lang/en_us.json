@@ -158,7 +158,7 @@
   "temperandtang.thermal.invalid": "This workpiece cannot be quenched.",
   "temperandtang.thermal.slot.stock": "Refined stock / workpiece (up to 8)",
   "temperandtang.thermal.slot.fuel": "Furnace fuel",
-  "temperandtang.barrel.no_room": "There is not enough room for that water.",
+  "temperandtang.barrel.no_room": "The trough is already full.",
   "temperandtang.thermal.slot.grid": "Heated metal pattern",
   "temperandtang.thermal.slot.hammer": "Smithing hammer",
   "temperandtang.thermal.action.heat": "Work the hearth (Space)",

@@ -87,7 +87,7 @@ object ThermalClient {
         }
         override fun onClose(view: StationView) {
             view.showWorkshop(action == "heat" && view.isBlockHidden)
-            if (action == "heat" && view.node("furnace_body").isPresent) bellows.fire.leaveForge(view)
+            if (action == "heat") bellows.fire.leave(view)
             WorkshopHands.close(view)
             view.moveCamera(0f, 0f, 0f)
             patterns?.close()
@@ -133,7 +133,7 @@ object ThermalClient {
         private fun refresh(view: StationView) {
             val visibleState=view.state()
             val ready=!visibleState.getOutput("result").isEmpty
-            val showItems = view.isFocused || (action != "quench" && (action != "heat" || !view.node("furnace_body").isPresent))
+            val showItems = view.isFocused || (action != "quench" && action != "heat")
             view.node("result").ifPresent { it.setVisible(ready && showItems) }
             if(action=="strike") {
                 val reforging=visibleState.data().booleanOrFalse("reforging")
@@ -152,8 +152,8 @@ object ThermalClient {
                 val status=visibleState.data().stringOrEmpty("status")
                 if(action=="heat") {
                     view.node("additive").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("tin_ingot")),ItemStack(Items.CHARCOAL)))}
-                    view.node("embers").ifPresent {it.setVisible(status in listOf("heating","ready"))}
-                    view.node("fire").ifPresent {it.setEmitting(status=="heating")}
+                    view.node("embers").ifPresent {it.setVisible(showItems && status == "heating")}
+                    view.node("fire").ifPresent {it.setEmitting(showItems && status=="heating")}
                 }
             }
             val state=view.state()

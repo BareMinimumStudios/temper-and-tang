@@ -17,6 +17,8 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 
 /** Frame data only. No reference to the world or to the station escapes extraction. */
 internal class WorkshopDisplay {
@@ -32,7 +34,9 @@ internal class WorkshopDisplay {
     var glow = false
     var casting = false
     private var finishedBar = false
-    val drawsMetal get() = casting || finishedBar || hearth && glow
+    var drawsBellows = false
+    private var ember = false
+    val drawsMetal get() = casting || finishedBar || glow || ember
     val charge = MoltenCharge()
 
     fun sample(be: WorkshopSupply, partial: Float, emit: (ItemStack, Float, Float, Float, Float, Float, Boolean) -> Unit) {
@@ -53,11 +57,15 @@ internal class WorkshopDisplay {
             } / 16f
             if (water > 0) tint = BiomeColors.getAverageWaterColor(level, be.blockPos)
         }
-        if (!hearth && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
-        // The forge shell can linger during a mesh rebuild. Its cached inventory stops
-        // updating on exit, so the live block owns the pour and items as soon as focus ends.
+        // The chimney continues smoking briefly after a pour. Keep a dim bed of
+        // coals until LIT clears, without extending the batch or consuming fuel.
+        ember = alloy && !be.working && !be.glow && lit(be.blockState)
+        if (!hearth && !ember && !be.glow && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
+        // While the shell is still hidden the scene supplies the physical bellows.
+        // As soon as focus ends only the live block may draw the metal and fire.
         val scene = DiegesisClient.station(be.blockPos).orElse(null)
-        if (scene != null && (scene.isFocused || (hearth && scene.isBlockHidden))) return
+        if (scene?.isFocused == true) return
+        drawsBellows = hearth && scene?.isBlockHidden != true
         visible = true
         glow = be.glow
         casting = alloy && be.working
@@ -71,6 +79,7 @@ internal class WorkshopDisplay {
         if (hearth) fold = WorkshopSixBellows.REST
         split = be.stock.count > 1
         hotBars = hearth && glow && BuiltInRegistries.ITEM.getKey(be.stock.item).path.endsWith("_ingot")
+        charge.time = (level.gameTime % 2400 + partial) * .05f
         if (finishedBar) {
             charge.p = 1f
             charge.copper = be.stock.item == TemperContent.item("bronze_ingot")
@@ -79,7 +88,6 @@ internal class WorkshopDisplay {
         } else if (casting || hearth && glow) {
             val elapsed = if (glow) (level.gameTime - be.synced + partial).coerceIn(0f, 21f) else 0f
             charge.p = ((be.workTicks + elapsed) / be.workDuration.coerceAtLeast(1)).coerceIn(0f, 1f)
-            charge.time = (level.gameTime % 2400 + partial) * .05f
             charge.copper = be.stock.item == Items.COPPER_INGOT
             charge.nether = be.stock.item == Items.NETHERITE_SCRAP
             charge.flowing = glow
@@ -164,7 +172,7 @@ internal class WorkshopDisplay {
 
     fun metal(pose: PoseStack.Pose, buf: VertexConsumer) {
         val metal = MetalSurface(pose, buf)
-        if (glow) metal.fire(hearth, charge.time)
+        if (glow || ember) metal.fire(hearth, charge.time, if (ember) AFTERGLOW else 1f)
         if (casting || finishedBar) charge.render(metal, finishedBar)
         if (hotBars) {
             val fraction = charge.p
@@ -254,6 +262,9 @@ internal class WorkshopDisplay {
     }
 
     companion object {
+        const val AFTERGLOW = .46f
+        fun lit(state: BlockState) = state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)
+
         val skin = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/workshop_six/blacksmith_bellows.png")
         val board = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/wrought1.png")
         val white = ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png")

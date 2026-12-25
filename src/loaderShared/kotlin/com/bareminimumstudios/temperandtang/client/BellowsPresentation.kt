@@ -19,7 +19,7 @@ class BellowsPresentation {
     fun frame(view:StationView,dt:Float) {
         view.node("hearth_body").ifPresent {it.setVisible(view.isBlockHidden)}
 
-        val heating=view.state().data().stringOrEmpty("status")=="heating"
+        val heating=view.isFocused && view.state().data().stringOrEmpty("status")=="heating"
         // These furnished fireboxes have their own animated fire, logs and interior atlas.
         // Do not add loose flames or metal sparks in front of their doors.
         if(view.node("furnace_body").isPresent) {
