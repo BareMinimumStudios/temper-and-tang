@@ -185,6 +185,11 @@ if (modern) {
                 from(sharedResources)
                 into(generated)
             }
+            // 26.3 resolves advancement backgrounds as GUI sprites.
+            val rootAdvancement = generated.get().file("data/temperandtang/advancement/workshop/root.json").asFile
+            rootAdvancement.writeText(rootAdvancement.readText().replace(
+                "minecraft:textures/gui/advancements/backgrounds/stone.png", "minecraft:gui/advancements/backgrounds/stone"
+            ))
             val featureOutput = generated.get().dir("data/temperandtang/worldgen/feature").asFile
             featureOutput.mkdirs()
             legacyFeatures.asFile.listFiles().orEmpty().filter { it.extension == "json" }.forEach { feature ->

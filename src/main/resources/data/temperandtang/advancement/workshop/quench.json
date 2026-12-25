@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:water_pail"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.quench.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.quench.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/shape",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

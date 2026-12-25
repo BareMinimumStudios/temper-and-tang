@@ -26,6 +26,8 @@ In **Temper & Tang**, you make your own tools, weapons, armor and jewelry. The w
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="The floating Smith's Handbook opens to the steel sword pattern" width="736">
 </p>
 
+Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls reveal the alloy forge, and sticks reveal wooden tongs. Once you have a workstation, look for the hammer in **Advancements** to follow your progress.
+
 Press **G** at a station to open the Smith's Handbook. Hover over an ingredient to check your supply. Drag the spine if the book covers your work.
 
 At the shaping anvil, press **F** to search. **Pin** the pattern before you light the hearth. It saves a search while your ingots cool. At mastery level 1, put a blank blueprint in the anvil and press **B** to make a reusable copy for a friend.

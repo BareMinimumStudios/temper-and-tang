@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:smithing_blueprint"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.study.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.study.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/finish",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

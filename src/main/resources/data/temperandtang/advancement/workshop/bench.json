@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:lapidary_bench"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.bench.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.bench.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/root",
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "temperandtang:lapidary_bench"
+          }
+        ]
+      }
+    }
+  }
+}

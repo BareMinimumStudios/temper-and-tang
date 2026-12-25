@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:nether_alloy_forge"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.nether_forge.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.nether_forge.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "parent": "temperandtang:workshop/steel",
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "temperandtang:nether_alloy_forge"
+          }
+        ]
+      }
+    }
+  }
+}

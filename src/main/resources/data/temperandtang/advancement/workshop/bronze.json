@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.bronze.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.bronze.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/root",
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "temperandtang:bronze_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -10,6 +10,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Follow 15 advancements from your first workstation to a flawless cut or a Masterwork setting.
+- Discover station, supply and furnace recipes in Minecraft’s recipe book as you collect materials.
 - Open the hammer tab in Creative to browse the stations in order, find all five technique blueprints and compare the three jewelry tiers.
 
 ### Changed

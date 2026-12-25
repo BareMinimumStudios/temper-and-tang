@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:charcoal_hearth"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.hearth.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.hearth.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/root",
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "temperandtang:charcoal_hearth"
+          }
+        ]
+      }
+    }
+  }
+}

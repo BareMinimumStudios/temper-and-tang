@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:cut_diamond"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.perfect.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.perfect.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "parent": "temperandtang:workshop/cut",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

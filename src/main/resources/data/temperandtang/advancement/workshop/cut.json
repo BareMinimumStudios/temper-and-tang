@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:cut_amethyst"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.cut.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.cut.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/bench",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

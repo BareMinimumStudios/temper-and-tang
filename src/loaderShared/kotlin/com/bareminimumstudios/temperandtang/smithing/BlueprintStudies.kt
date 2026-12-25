@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.smithing
 
+import com.bareminimumstudios.temperandtang.WorkshopMilestone
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -136,6 +137,7 @@ object BlueprintStudies {
         val data = SmithingProgress.get(server)
         val learned = data.journal.learn(player.uuid, id)
         if (learned) {
+            WorkshopMilestone.STUDY.award(player)
             data.setDirty()
             if (!player.isCreative) stack.shrink(1)
         }

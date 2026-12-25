@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:honing_compound"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.finish.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.finish.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/quench",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

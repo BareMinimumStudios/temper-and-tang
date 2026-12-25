@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "temperandtang:deepslate_tin_ore"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "temperandtang:tin_ingot_from_deepslate_tin_ore_blasting",
+      "temperandtang:tin_ingot_from_deepslate_tin_ore_smelting"
+    ]
+  }
+}

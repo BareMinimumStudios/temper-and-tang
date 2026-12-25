@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:masterwork_gold_diamond_necklace"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.masterwork.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.masterwork.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "parent": "temperandtang:workshop/set",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

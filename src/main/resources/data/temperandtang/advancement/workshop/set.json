@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:solitaire_gold_emerald_ring"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.set.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.set.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/cut",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

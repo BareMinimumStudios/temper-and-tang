@@ -8,6 +8,35 @@ if MINECRAFT_TARGET not in {"1.21.1", "26.3"}:
 TARGET_JAVA = 25 if MINECRAFT_TARGET == "26.3" else 21
 EXPECTED_VERSION = os.environ.get("TEMPER_BUILD_VERSION") or re.search(r"^mod_version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1].strip()
 
+def verify_advancements(z, files):
+    data = "data/temperandtang/"
+    tree = "temperandtang:workshop/"
+    language = json.loads(z.read("assets/temperandtang/lang/en_us.json"))
+    milestones = {}
+    rewards = []
+    for path in files:
+        if path.startswith(data + "advancement/workshop/") and path.endswith(".json"):
+            entry = json.loads(z.read(path))
+            milestones[tree + Path(path).stem] = entry
+            for field in ("title", "description"):
+                assert language[entry["display"][field]["translate"]].strip(), path
+        if path.startswith(data + "advancement/recipes/") and path.endswith(".json"):
+            rewards.extend(json.loads(z.read(path))["rewards"]["recipes"])
+    assert len(milestones) == 15 and len(rewards) == len(set(rewards)) == 54
+    for key in milestones:
+        seen = set()
+        while key != tree + "root":
+            assert key not in seen, key
+            seen.add(key)
+            key = milestones[key]["parent"]
+    background = milestones[tree + "root"]["display"]["background"]
+    assert background == ("minecraft:gui/advancements/backgrounds/stone" if MINECRAFT_TARGET == "26.3"
+                          else "minecraft:textures/gui/advancements/backgrounds/stone.png")
+    for recipe in rewards:
+        path = data + "recipe/" + recipe.removeprefix("temperandtang:") + ".json"
+        assert path in files and json.loads(z.read(path))["type"].startswith("minecraft:"), recipe
+
+
 def artifacts():
     found = {}
     for p in sorted((ROOT / "build/libs").glob(f"TemperAndTang-{EXPECTED_VERSION}-*-{MINECRAFT_TARGET}.jar")):
@@ -138,6 +167,7 @@ def artifacts():
                            for term in conditions)
             for n in files:
                 if n.endswith(".json"): json.loads(z.read(n))
+            verify_advancements(z, files)
             found[loader] = p
     assert set(found) == {"fabric", "neoforge"}, f"Expected both loader distributions, found {found}"
     return found

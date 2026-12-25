@@ -14,7 +14,26 @@ At the shaping anvil, press **F** to search and select a pattern. If a recipe is
 
 Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
 
-Use your recipe viewer for the station and material recipes. Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for the hearth or jeweler’s bench. Each alloy forge is one block wide, two deep and two high. Both alloy forges have the same shape, with darker colors on the Nether version.
+Open the crafting table’s recipe book and turn off **Show Craftable** to see recipes you know but can’t make yet. Each row below runs left to right. A dash means an empty slot.
+
+| Recipe | Pick up | Top | Middle | Bottom |
+| --- | --- | --- | --- | --- |
+| Wooden Tongs | Stick | Stick / – / Stick | – / Stick / – | – / – / – |
+| Wooden Pail | Planks | Slab / – / Slab | – / Planks / – | – / – / – |
+| Charcoal Hearth | Charcoal | Cobblestone / – / Cobblestone | Cobblestone / Charcoal / Cobblestone | 3 Cobblestone |
+| Alloy Forge | Clay ball | 3 Clay balls | Clay ball / Fuel / Clay ball | 3 Clay balls |
+| Shaping Anvil | Bronze ingot | 3 Bronze ingots | – / Smooth stone / – | 3 Planks |
+| Smithing Hammer | Bronze ingot | – / Bronze / Bronze | – / Stick / Bronze | Stick / – / – |
+| Quenching Trough | Planks | Planks / – / Planks | 3 Planks | Stick / – / Stick |
+| Finishing Anvil | Copper ingot | Copper / – / Copper | – / Anvil / – | 3 Planks |
+| Jeweler’s Bench | Crafting table | 3 Smooth stone slabs | Planks / Crafting table / Planks | Planks / – / Planks |
+| Nether Alloy Forge | Netherite scrap | Clay ball / Netherite scrap / Clay ball | Clay ball / Fuel / Clay ball | 3 Clay balls |
+
+Both forges accept coal or charcoal in the center. The hearth needs charcoal. Use wooden slabs for the pail and ingots for the metal slots.
+
+Open **Advancements** and choose the hammer tab to track your work. To earn **Flawless!**, land four precise passes on one gem. For **Crown Jewels!**, reach Jewelry level 10 and set a grade 4 or 5 gem in a Masterwork ring or necklace.
+
+Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for the hearth or jeweler’s bench. Each alloy forge is one block wide, two deep and two high. Both alloy forges have the same shape, with darker colors on the Nether version.
 
 | Key | What it does |
 | --- | --- |

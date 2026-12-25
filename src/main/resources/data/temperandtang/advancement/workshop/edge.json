@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:cut_quartz"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.edge.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.edge.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "parent": "temperandtang:workshop/study",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

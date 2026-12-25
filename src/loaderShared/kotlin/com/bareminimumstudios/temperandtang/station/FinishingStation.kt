@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.WorkshopMilestone
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.workshopMessage
 import com.bareminimumstudios.temperandtang.platform.workshopServer
@@ -172,6 +173,8 @@ object FinishingStation {
             val hammer=state.getItem(HAMMER).copy().also {it.damageValue+=config.requiredStrikes.get()}
             state.setItem(HAMMER,if(hammer.damageValue>=hammer.maxDamage)ItemStack.EMPTY else hammer)
             state.setItem(FINISHED,result)
+            if (edge != null) WorkshopMilestone.EDGE.award(player)
+            else if (step != null) WorkshopMilestone.FINISH.award(player)
             // Changing a fitting back and forth must not be a source of mastery.
             val fresh = edge != null || step != null && FinishProfile.read(Craftsmanship.root(gear)).none { it.finish.slot == step.finish.slot }
             if (!player.isCreative && (fresh || (step?.rank ?: 0) > 1)) {

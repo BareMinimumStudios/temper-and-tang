@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.WorkshopMilestone
 import com.bareminimumstudios.temperandtang.content.SupplyWorkshopBlock
 import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.platform.encodeStack
@@ -605,6 +606,7 @@ object ThermalStations {
                 s.state().setItem(HAMMER,if(worn.damageValue>=worn.maxDamage)ItemStack.EMPTY else worn)
                 committedTarget=if(plan()?.polishing==true)result.copy()else resultTarget;committedCost=hammerCost
                 s.state().setItem(WORKPIECE,result)
+                if (!reforging && ThermalState.blank(result)) WorkshopMilestone.SHAPE.award(player)
                 player.workshopServer()?.let {
                     val trade = when {
                         reforging -> Specialty.forGear(gear)
@@ -769,6 +771,7 @@ object ThermalStations {
             if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
             stationSupply(s)?.quenchUntil = 0L
             val result=stock.copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
+            if (WorkshopPlans.basicWeapon(result)) WorkshopMilestone.QUENCH.award(player)
             return result
         }
     }

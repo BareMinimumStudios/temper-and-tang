@@ -4,11 +4,13 @@ The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Chec
 
 ## 0.9.3 workshop checks
 
-All 38 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 384-entry Creative catalog. The client and server copies used the same JARs as the staged builds.
+All 38 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 384-entry Creative catalog. The advancement layout was tightened after checking the full tree in a separate preview world.
 
 On both loaders and game versions, the smithing hammer opened the Temper & Tang tab. We checked the book at GUI scales 2 and 3, including turning pages in both directions and reading the three quartz ranks on the finishing page. We also cut lapis with the mouse, reopened the bench and checked the model from the front and side.
 
 The tab contents are shared. The loaders put their Creative navigation arrows in different places. Minecraft 26.3 also has vanilla copper equipment, so the shaping book has an extra page in the test profiles.
+
+Each of the four Survival test saves recorded all 54 vanilla recipe unlocks after receiving ingredients. Coal alone did not unlock the charcoal hearth. Giving the player a finished gem and a Masterwork necklace did not award cutting or setting credit. All four players earned the cutting advancement by finishing lapis with the mouse. Fabric 1.21.1 and NeoForge 26.3 also earned Flawless! for 5/5 cuts. A separate preview world used commands to display the full tree.
 
 ## 0.9.2 workshop checks
 

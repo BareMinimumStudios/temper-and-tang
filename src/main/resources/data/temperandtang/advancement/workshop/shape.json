@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:shaping_anvil"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.shape.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.shape.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "parent": "temperandtang:workshop/hearth",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

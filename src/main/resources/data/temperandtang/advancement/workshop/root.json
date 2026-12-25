@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "temperandtang:smithing_hammer"
+    },
+    "title": {
+      "translate": "advancements.temperandtang.root.title"
+    },
+    "description": {
+      "translate": "advancements.temperandtang.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "show_toast": false
+  },
+  "criteria": {
+    "acquired": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "temperandtang:charcoal_hearth",
+              "temperandtang:alloy_forge",
+              "temperandtang:shaping_anvil",
+              "temperandtang:quenching_trough",
+              "temperandtang:finishing_anvil",
+              "temperandtang:nether_alloy_forge",
+              "temperandtang:lapidary_bench",
+              "temperandtang:smithing_hammer",
+              "temperandtang:wooden_tongs",
+              "temperandtang:smithing_tongs"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

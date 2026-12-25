@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.WorkshopMilestone
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
 import com.bareminimumstudios.temperandtang.content.bindWorkshopItems
@@ -89,7 +90,11 @@ object JewelerStation {
             state.setItem(stone,next.stack())
             state.setControl("depth_error",delta.toFloat())
             state.setControl("score",percent.toFloat())
-            if(next.done)state.setControl("cutting",mastery(job.owner, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
+            if (next.done) {
+                WorkshopMilestone.CUT.award(job.owner)
+                if (next.grade == 5) WorkshopMilestone.PERFECT.award(job.owner)
+                state.setControl("cutting",mastery(job.owner, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
+            }
             s.level().playSound(null,s.pos(),SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.5f,if(next.misses==job.cut.misses && !job.cut.correcting || next.misses<job.cut.misses)1.5f else .62f)
         }
         private fun mastery(player: Player, skill: String, gain: Int = 0): Int {
@@ -155,6 +160,8 @@ object JewelerStation {
                         state.setItem(stone, ItemStack.EMPTY)
                         state.setItem(ingot, band.copy().also { it.shrink(1) })
                         state.setItem(finished, result)
+                        WorkshopMilestone.SET.award(player)
+                        if (style == 2 && cut.grade >= 4) WorkshopMilestone.MASTERWORK.award(player)
                         state.setControl("setting", mastery(player, "setting", cut.grade + style).toFloat())
                         updateOutputs(s)
                         sound = SoundEvents.ANVIL_USE

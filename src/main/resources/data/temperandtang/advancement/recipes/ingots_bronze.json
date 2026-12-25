@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/bronze"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "temperandtang:bronze_block",
+      "temperandtang:bronze_nuggets",
+      "temperandtang:shaping_anvil",
+      "temperandtang:smithing_hammer",
+      "temperandtang:smithing_tongs_from_bronze"
+    ]
+  }
+}
