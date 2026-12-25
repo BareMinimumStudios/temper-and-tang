@@ -282,7 +282,7 @@ object ThermalStations {
             if (s.blockState().block == TemperContent.block("charcoal_hearth")) {
                 for (holder in recipes.recipesOfType(RecipeType.SMELTING)) {
                     val recipe = holder.value()
-                    val inputs = recipe.workshopIngredient().variants().filter(HearthProcesses::refinable)
+                    val inputs = recipe.workshopIngredient().variants().filter(HearthProcesses::listedRefiningInput)
                     if (inputs.isEmpty()) continue
                     val result = recipe.workshopResult(registries)
                     if (WorkshopPlans.stock(result)) add(holder.recipeId(), result, listOf(inputs to 1))

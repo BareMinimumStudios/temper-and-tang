@@ -34,7 +34,7 @@ Raw materials follow their furnace recipes. The alloy forges have separate timer
 
 ## Set up the workshop
 
-Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
+Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Make Wooden Tongs from three sticks. Surround coal or charcoal with eight clay balls to craft the Alloy Forge. Load three copper ingots, one tin ingot and separate fuel to cast four bronze ingots. Use the bronze for the hammer and shaping anvil.
 
 Open the crafting table’s recipe book and turn off **Show Craftable** to see recipes you know but can’t make yet. Each row below runs left to right. A dash means an empty slot.
 

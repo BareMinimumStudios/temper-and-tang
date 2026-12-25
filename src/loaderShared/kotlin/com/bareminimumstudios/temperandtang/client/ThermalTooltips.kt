@@ -72,6 +72,7 @@ object ThermalTooltips {
                         if (path == "water_pail") line("tooltip.water_pail")
                         if (path == "wooden_pail") line("tooltip.empty_pail")
                     }
+                    path == "bronze_blend" -> line("tooltip.bronze_blend")
                     path == "smithing_flux" -> line("tooltip.flux")
                     Blueprints.blank(stack) -> line("tooltip.blank")
                     Blueprints.filled(stack) -> blueprint(stack)

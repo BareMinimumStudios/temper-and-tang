@@ -7,6 +7,7 @@ import com.bareminimumstudios.temperandtang.platform.recipesOfType
 import com.bareminimumstudios.temperandtang.platform.serverRecipes
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.TemperContent
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.ItemStack
@@ -23,6 +24,9 @@ object HearthProcesses {
 
     val REFINABLE=TagKey.create(Registries.ITEM,TemperAndTang.id("refinable_stock"))
     fun refinable(stack:ItemStack)=!stack.isEmpty && stack.`is`(REFINABLE)
+    // Existing worlds can finish smelting Bronze Blend without advertising it to new players.
+    fun listedRefiningInput(stack: ItemStack) = refinable(stack) && stack.item != TemperContent.item("bronze_blend")
+
     fun duration(plan:WorkshopPlans.Heating,count:Int)=if(plan.totalTicks>0)plan.totalTicks else ThermalRules.heatingTicks(plan.perItem,count)
     fun refine(stack:ItemStack,level:Level):WorkshopPlans.Heating? {
         if(!refinable(stack))return null

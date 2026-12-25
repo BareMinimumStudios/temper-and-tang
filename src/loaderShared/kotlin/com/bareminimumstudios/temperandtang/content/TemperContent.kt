@@ -66,8 +66,8 @@ object TemperContent {
     ) + WorkshopCatalog.items + Lapidary.ids.associateWith { id ->
         { Item(itemProperties(id).stacksTo(if (id.startsWith("cut_")) 64 else 1)) }
     }
-    // Keep saved stacks loadable without offering empty data holders as creative items.
-    private val hidden = setOf("unrefined_netherite_alloy", "silver_ring", "gold_ring", "rough_gem",
+    // Keep legacy stacks and data holders loadable without offering them in Creative.
+    private val hidden = setOf("bronze_blend", "unrefined_netherite_alloy", "silver_ring", "gold_ring", "rough_gem",
         "cut_gem", "unquenched_weapon", "fluid_pail", "smithing_blueprint")
     val creativeIds by lazy {
         val resin = "amber" in Lapidary.inputs

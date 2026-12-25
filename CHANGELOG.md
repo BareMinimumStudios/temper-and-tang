@@ -8,6 +8,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.9.4] - 2026-12-25
 
+### Changed
+
+- Cast bronze at the Alloy Forge with three copper ingots, one tin ingot and fuel. Bronze Blend is gone from crafting and Creative. You can still smelt any you have left.
+
 ### Fixed
 
 - Browse shaping recipes while working or before collecting an item without changing the active pattern. The book uses the configured strike count.

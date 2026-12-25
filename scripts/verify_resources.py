@@ -9,9 +9,15 @@ for path in root.rglob("*.json"):
 for registry in ("item", "block"):
     for tag in ("ores/tin", "storage_blocks/tin", "storage_blocks/bronze", "storage_blocks/raw_tin"):
         assert (root / f"data/c/tags/{registry}/{tag}.json").exists(), (registry, tag)
-recipe = json.loads((root / "data/temperandtang/recipe/bronze_ingot.json").read_text(encoding="utf-8"))
-assert [x["tag"] for x in recipe["ingredients"]] == ["c:ingots/copper"] * 3 + ["c:ingots/tin"]
-assert recipe["result"] == {"id": "temperandtang:bronze_blend", "count": 4}
+recipes = root / "data/temperandtang/recipe"
+alloy = json.loads((recipes / "bronze_alloy.json").read_text(encoding="utf-8"))
+assert alloy["type"] == "temperandtang:alloying"
+assert alloy["primary"] == {"tag": "c:ingots/copper"} and alloy["primary_count"] == 3
+assert alloy["additive"] == {"tag": "c:ingots/tin"} and alloy["additive_count"] == 1
+assert alloy["result"] == {"id": "temperandtang:bronze_ingot", "count": 4}
+for path in recipes.rglob("*.json"):
+    output = json.loads(path.read_text(encoding="utf-8")).get("result", {})
+    assert (output.get("id") if isinstance(output, dict) else output) != "temperandtang:bronze_blend", path
 scene = json.loads((root / "assets/temperandtang/diegesis/scenes/finishing_anvil.json").read_text(encoding="utf-8"))
 def session_nodes(scene):
     session = scene["nodes"][0]

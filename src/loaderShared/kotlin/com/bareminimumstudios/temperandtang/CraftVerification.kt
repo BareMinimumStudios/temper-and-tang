@@ -652,6 +652,9 @@ object CraftVerification {
         val workshop = mutableListOf<ItemStack>()
         WorkshopTab.populate(source.registryAccess()) { workshop.add(it) }
         check(workshop.none { it.isEmpty || it.count != 1 })
+        val oldBlend = TemperContent.item("bronze_blend")
+        check(!HearthProcesses.listedRefiningInput(ItemStack(oldBlend)))
+        check(creative.none { it.item == oldBlend } && workshop.none { it.item == oldBlend })
         val catalog = workshop.filterNot { it.item == TemperContent.item("smithing_blueprint") }
         val singles = catalog.filterNot { Lapidary.read(it)?.done == true }
         check(singles.map { it.item }.distinct().size == singles.size)
@@ -1151,6 +1154,7 @@ object CraftVerification {
             f.press("heat");repeat(5){f.press("heat")};check(f.state.getItem(T.FUEL).count==7)
             outcomes.add(Triple(f,result,count));return f
         }
+        run(ItemStack(Items.COPPER_INGOT,3),ItemStack(tin),bronze,4)
         val alloy=run(ItemStack(Items.COPPER_INGOT,6),ItemStack(tin,3),bronze,8)
         val steelBatch=run(ItemStack(Items.IRON_INGOT,8),ItemStack(Items.COAL,8),steel,8)
         check(steelBatch.state.getControl("fuel_cost")==2f)

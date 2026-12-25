@@ -38,9 +38,11 @@ At the shaping anvil, press **F** to search. **Pin** the pattern before you ligh
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/charcoal-hearth.webp" loading="lazy" decoding="async" alt="The fuel hatch opens and the bellows feed the fire under a bronze ingot" width="736">
 </p>
 
-Combine **three copper ingots and one tin ingot** and smelt the blend for four bronze ingots. Three batches cover your hammer, anvil and first pickaxe. Make **Wooden Tongs** from three sticks and a **Charcoal Hearth** from seven cobblestone and one charcoal.
+Surround coal or charcoal with **eight clay balls** to make an **Alloy Forge**. Make **Wooden Tongs** from three sticks before you start.
 
-A furnace gives you cold ingots. Lay them on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Pump the bellows to speed things up. Hold tongs in your offhand to move hot metal. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
+Smelt copper and tin in a furnace. Put **three copper ingots** in the forge's main slot and **one tin ingot** in the additive slot. Add fuel separately to cast **four bronze ingots**. Three batches cover your hammer, anvil and first pickaxe.
+
+Make a **Charcoal Hearth** from seven cobblestone and one charcoal. Lay cold ingots on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Pump the bellows to speed things up. Hold tongs in your offhand to move hot metal. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
 
 Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water source before you start hammering.
 
@@ -52,7 +54,7 @@ Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water sour
 
 Your bronze pickaxe can mine iron. Put **one iron ingot** and **one coal or charcoal** into the Alloy Forge for each steel ingot. You'll need two for the sword below. Feed the fire separately. Planks work if you want to save your coal for the steel.
 
-You can cast bronze here too. The hearth and both forges keep working while the area stays loaded and ticking. If the fire dies, add fuel to pick up where you left off.
+The hearth and both forges keep working while the area stays loaded and ticking. If the fire dies, add fuel to pick up where you left off.
 
 ## Getting the swing right
 

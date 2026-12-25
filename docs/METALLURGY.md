@@ -4,9 +4,11 @@ The default survival order is **copper + tin → bronze → iron → steel → d
 
 ## Getting started
 
-Use a stone pickaxe to mine copper and naturally generated tin in new Overworld chunks. Smelt their raw forms in a normal furnace. You can combine three copper ingots and one tin ingot into four Bronze Blend, then smelt the blend into four bronze ingots. This cold-metal route lets you make your first tongs, hammer and shaping anvil without needing iron or handling hot stock unprotected.
+Use a stone pickaxe to mine copper and naturally generated tin in new Overworld chunks. Smelt their raw forms in a normal furnace. Surround coal or charcoal with eight clay balls to craft an Alloy Forge. Make Wooden Tongs from three sticks and equip them in your offhand.
 
-The workshop route puts three copper ingots in an Alloy Forge's stock slot and one tin ingot in its additive slot, with separate fuel, to produce four bronze ingots. The Charcoal Hearth needs seven cobblestone and one charcoal; it refines smeltable ore and raw metal, and reheats ingots and equipment. Alloys belong in the alloy forges. Start with Wooden Tongs or craft Metal Tongs with bronze. Prepare the hammer, shaping anvil and pattern before heating your stock.
+Put three copper ingots in the forge's stock slot and one tin ingot in its additive slot. Add fuel separately to cast four bronze ingots. If you have Bronze Blend from an older world, you can still smelt it.
+
+The Charcoal Hearth needs seven cobblestone and one charcoal; it refines smeltable ore and raw metal, and reheats ingots and equipment. Alloys belong in the alloy forges. Start with Wooden Tongs or craft Metal Tongs with bronze. Prepare the hammer, shaping anvil and pattern before heating your stock.
 
 A bronze pickaxe can mine iron. Stone cannot mine iron under the default progression; bronze cannot mine diamond. Shape ordinary iron equipment from heated iron. To produce steel, alloy iron with coal or charcoal; the additive and the fuel are separate costs.
 

@@ -22,7 +22,7 @@ def verify_advancements(z, files):
                 assert language[entry["display"][field]["translate"]].strip(), path
         if path.startswith(data + "advancement/recipes/") and path.endswith(".json"):
             rewards.extend(json.loads(z.read(path))["rewards"]["recipes"])
-    assert len(milestones) == 15 and len(rewards) == len(set(rewards)) == 54
+    assert len(milestones) == 15 and len(rewards) == len(set(rewards)) == 53
     for key in milestones:
         seen = set()
         while key != tree + "root":
@@ -92,6 +92,7 @@ def artifacts():
             for name in ("AlloyRecipe", "AlloyRecipes", "HearthProcesses"):
                 assert f"com/bareminimumstudios/temperandtang/smithing/{name}.class" in files
             assert "com/bareminimumstudios/temperandtang/content/WorkshopCatalog.class" in files
+            assert "data/temperandtang/recipe/bronze_ingot.json" not in files
             for name in ("bronze_alloy", "steel_alloy", "smithing_tongs_from_bronze", "wooden_tongs"):
                 assert f"data/temperandtang/recipe/{name}.json" in files
             for metal in ("tin", "bronze", "steel"):

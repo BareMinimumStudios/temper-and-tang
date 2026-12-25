@@ -25,7 +25,6 @@ internal object WorkshopTab {
             if (metal == "tin" || metal == "silver") {
                 add("${metal}_ore", "deepslate_${metal}_ore", "raw_$metal", "raw_${metal}_block")
             }
-            if (metal == "bronze") add("bronze_blend")
             add("${metal}_ingot", "${metal}_nugget", "${metal}_block")
             WorkshopCatalog.items.keys.filter { it.startsWith("${metal}_") }.forEach { add(it) }
         }

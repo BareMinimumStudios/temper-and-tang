@@ -107,7 +107,7 @@ object WorkshopDisplays {
         fun list(item:Item,count:Int=1)=listOf(ItemStack(item,count))
         out.addAll(studies)
         for(holder in recipes.recipesOfType(RecipeType.SMELTING)) {
-            val recipe=holder.value();val inputs=recipe.workshopIngredient().variants().filter(HearthProcesses::refinable)
+            val recipe=holder.value();val inputs=recipe.workshopIngredient().variants().filter(HearthProcesses::listedRefiningInput)
             if(inputs.isEmpty() || !WorkshopPlans.stock(recipe.workshopResult(registry)))continue
             out+=WorkshopDisplay(id("refining",holder.recipeId()),WorkshopCategory.REFINING,listOf(inputs,list(Items.CHARCOAL,ThermalRules.coalCost(recipe.workshopCookTime()))),recipe.workshopResult(registry).copy(),emptyList(),"Smelt ore normally, then heat the ingots at a hearth.")
         }

@@ -1,5 +1,7 @@
 # Temper & Tang 0.9.4
 
+Make your first Alloy Forge with eight clay balls around coal or charcoal. Load three copper ingots, one tin ingot and fuel to cast four bronze ingots. This replaces the Bronze Blend crafting recipe. You can still smelt leftover blend from older worlds.
+
 You can leave the Charcoal Hearth or either Alloy Forge as soon as you load the last ingredient and fuel. Both forges show how much time is left and play a short metal sound when the metal is ready. Your ingots stay in the mold until you collect them.
 
 Quenching now finishes while you're away. If you reopen the trough mid-dip, you'll see how far along it is. On Fabric 1.21.1, the water is clear again and workshop items draw only once.
