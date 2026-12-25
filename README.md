@@ -103,21 +103,63 @@ Your gear is ready to use after quenching. Bring it back to the **Finishing Anvi
 | Tougher armor | A steel nugget for plating instead of tempering. |
 | Safer landings | Leather for cushioned soles on boots. |
 
-Press **G** to check the next rank. If you miss the accuracy target, you keep the material. For repairs, bring matching metal. A little flint will do for light wear on a tool or blade. Both repairs preserve the finish.
+Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
+
+### Keeping a favorite tool
+
+Place the damaged item, a smithing hammer and one matching repair material on the **Finishing Anvil**. For example, bring an iron ingot for an iron sword or a regular diamond for a diamond pickaxe. Complete the hammer strikes to restore **20–40%** of maximum durability. Even a low score works. Repeat until the item is fully repaired.
+
+A blade or mining tool missing at most **one-sixth** of its durability can take flint instead. Each pass restores **5–12.5%**. Both methods use one supply and wear the hammer. They keep the maker, grade, traits and finishes. No Maintenance perk, blueprint or minimum score is required.
+
+<p align="center">
+<img src="docs/images/maintenance.webp" loading="lazy" decoding="async" alt="Repairing a lightly worn iron sword with flint on the Finishing Anvil" width="736">
+</p>
 
 ## Learning a technique
 
-A pattern shows you where the ingots go. A **Smithing Blueprint** teaches you a new technique. Hold one and use it while looking away from a block. In Survival the first copy is spent, and you know the technique for good in that world. Save duplicates for friends.
+<p align="center">
+<img src="docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Reading the level, accuracy and structure hints for four techniques in the floating book" width="736">
+</p>
 
-| Look here | What you'll learn |
-| --- | --- |
-| Village toolsmiths and weaponsmiths | Advanced Tempering for the last two tempering ranks |
-| Abandoned mineshafts | Precision Cutting for extra drops |
-| Ancient cities | Delicate Extraction for intact blocks |
-| Strongholds | Reinforced Plate for the last two plating ranks |
-| Bastions | Nether Forging for top ranks on netherite |
+A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
-Playing without structures? All five sheets are in Creative under **Ingredients**. The [blueprint guide](docs/BLUEPRINTS.md) lists each rank, its costs and how to add discoveries to a pack.
+Press **G** at the Finishing Anvil to find a missing sheet. You can read the recipe before you learn it. Each rank still needs its own material, a suitable piece of gear and a successful round of hammering.
+
+| Blueprint | What it teaches | Look in |
+| --- | --- | --- |
+| Advanced Tempering | Reinforced Temper I–III with tempering compound | Village smithies |
+| Precision Cutting | Extra drops with cut quartz I–III | Mineshafts |
+| Delicate Extraction | Intact blocks with cut amethyst | Ancient cities |
+| Reinforced Plate | Reinforced Plating I–IV with steel nuggets | Strongholds |
+| Nether Forging | Final ranks on netherite | Bastions |
+| Honing | Honed Edge I–V with honing compound | Village weaponsmiths |
+| Balancing | Weighted Head I–II with balance weights | Pillager outposts |
+| Optimization | Optimized Geometry I–V with cut lapis | Abandoned mineshafts |
+| Cushioning | Cushioned Soles I–IV with leather | Village tanneries |
+
+### Which finish fits my gear?
+
+| Technique | Gear | Bring each time | What changes | Look in |
+| --- | --- | --- | --- | --- |
+| Precision Dressing I–III | Melee weapon | Cut emerald | More drops from slain mobs | Woodland mansions |
+| Beveled Edge I–III | Sword | Prismarine shard | Stronger sweeping attacks | Village weaponsmiths |
+| Hardened Point I–IV | Melee weapon | Netherite scrap | Bypass part of enemy armor | Trial chamber vaults |
+| Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage | Nether fortresses |
+| Shock Padding I–IV | Armor | White wool | Reduces explosion damage | Desert pyramids |
+| Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage | Pillager outposts |
+| Spiked Plating I–III | Armor | Iron nugget | Can injure attackers at a cost to armor | Woodland mansions |
+| Diving Apparatus I–III | Helmet | Cut nacre | Holds air longer underwater | Shipwreck supply chests |
+| Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
+| Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
+| Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
+
+**Planning a dive?** Cut a nautilus shell into nacre for a helmet that helps you hold your breath. Take cut prismarine for your boots. If you want to mine underwater, fit a second helmet with a coral visor. The two helmet fittings share a slot.
+
+A piece can have one **geometry**, one **treatment** and one **fitting**. The three weapon techniques above change geometry. The four armor protections use the treatment slot. The last four are fittings. Choose carefully because replacing a different finish in the same slot is off by default.
+
+Three-rank techniques in this table need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
+
+**Playing without structures?** All 20 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Looking through the loupe
 
@@ -186,7 +228,7 @@ Watch the full [inspection](docs/images/diamond-loupe.webp), [cut](docs/images/d
 
 ## Saving a cut stone for your pickaxe
 
-You can use one of three edges at the finishing anvil. All three share the same slot. Learn the matching technique first for quartz or amethyst.
+You can use one of three edges at the finishing anvil. All three share the same slot. Learn Optimization for lapis, Precision Cutting for quartz or Delicate Extraction for amethyst.
 
 - **Lapis** makes a tool mine faster at a cost to durability. Match the cut grade to the rank you want.
 - **Quartz** gives extra drops on blocks affected by Fortune. Work through Precision Cutting I, II and III with cuts of **3/5, 4/5 and 5/5**. You'll need Tools levels **2, 5 and 10** and **65%, 80% and 95%** accuracy respectively.
@@ -234,7 +276,7 @@ Use the [installation guide](docs/INSTALLATION.md) to find matching dependency v
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.9.4.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.9.5.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

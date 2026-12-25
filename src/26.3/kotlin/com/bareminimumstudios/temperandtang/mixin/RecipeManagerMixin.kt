@@ -3,6 +3,7 @@ package com.bareminimumstudios.temperandtang.mixin
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.compat.modernizeRecipe
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.google.gson.JsonParser
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation
@@ -33,6 +34,10 @@ abstract class RecipeManagerMixin {
         val output = resources.toMutableMap()
         for ((file, source) in resources) {
             if (file.namespace != TemperAndTang.MOD_ID) continue
+            if (!TemplateLoot.recipeEnabled(converter.fileToId(file))) {
+                output.remove(file)
+                continue
+            }
             val originalJson = runCatching { source.openAsReader().use(JsonParser::parseReader) }.getOrNull() ?: continue
             val converted = modernizeRecipe(originalJson)
             if (converted == originalJson) continue

@@ -6,41 +6,88 @@ Press **G** at the anvil to see the next step. Finding the recipe in the book or
 
 ## Finding each technique
 
-| Blueprint | Where to find it | What you can make |
+| Blueprint | What it teaches | Look in |
 | --- | --- | --- |
-| Advanced Tempering | Village weaponsmiths and toolsmiths | Tempered II and III with tempering compound |
-| Precision Cutting | Abandoned mineshafts | More drops with three successive quartz cuts |
-| Delicate Extraction | Ancient cities | Intact blocks with a cut amethyst |
-| Reinforced Plate | Stronghold libraries, corridors and crossings | Plated III and IV with steel nuggets |
-| Nether Forging | Bastions, especially treasure chests | The last rank of Tempered, Plated, Keen or Optimized on netherite |
+| Advanced Tempering | Reinforced Temper I–III with tempering compound | Village smithies |
+| Precision Cutting | Extra drops with cut quartz I–III | Mineshafts |
+| Delicate Extraction | Intact blocks with cut amethyst | Ancient cities |
+| Reinforced Plate | Reinforced Plating I–IV with steel nuggets | Strongholds |
+| Nether Forging | Final ranks on netherite | Bastions |
+| Honing | Honed Edge I–V with honing compound | Village weaponsmiths |
+| Balancing | Weighted Head I–II with balance weights | Pillager outposts |
+| Optimization | Optimized Geometry I–V with cut lapis | Abandoned mineshafts |
+| Cushioning | Cushioned Soles I–IV with leather | Village tanneries |
 
-Each rank still takes a separate pass at the finishing anvil. Miss the accuracy target and you can retry with the same materials. Check the relevant trade with `/temperandtang mastery`.
-
-| Pass | Material for this pass | Trade level | Accuracy | Minimum equipment grade |
+| Technique | Gear | Bring each time | What changes | Look in |
 | --- | --- | --- | --- | --- |
-| Precision Cutting I / II / III | Quartz cut to 3 / 4 / 5 out of 5 | 2 / 5 / 10 | 65 / 80 / 95% | Any forged tool |
-| Delicate Extraction | Amethyst cut to at least 4/5 | 5 | 80% | Any forged tool |
-| Tempered II / III | One tempering compound | 5 / 10 | 75 / 95% | Fine / Superior |
-| Plated III / IV | One steel nugget | 5 / 10 | 75 / 95% | Fine / Superior |
-| Keen V | One honing compound | 10 | 95% | Superior |
-| Optimized V | One lapis cut to 5/5 | 10 | 95% | Superior |
+| Precision Dressing I–III | Melee weapon | Cut emerald | More drops from slain mobs | Woodland mansions |
+| Beveled Edge I–III | Sword | Prismarine shard | Stronger sweeping attacks | Village weaponsmiths |
+| Hardened Point I–IV | Melee weapon | Netherite scrap | Bypass part of enemy armor | Trial chamber vaults |
+| Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage | Nether fortresses |
+| Shock Padding I–IV | Armor | White wool | Reduces explosion damage | Desert pyramids |
+| Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage | Pillager outposts |
+| Spiked Plating I–III | Armor | Iron nugget | Can injure attackers at a cost to armor | Woodland mansions |
+| Diving Apparatus I–III | Helmet | Cut nacre | Holds air longer underwater | Shipwreck supply chests |
+| Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
+| Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
+| Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
 
-Quartz, amethyst and lapis compete for the same slot. Choose one path per tool. Mix a clay ball with coal or charcoal for tempering compound. Mix flint with sand for honing compound. The other fittings use a balance weight (two iron nuggets), a lightweight grip (leather and string) or plain leather for cushioned boots.
+## Planning each pass
 
-On netherite, the last rank of tempering or plating needs **both** the regular technique and Nether Forging. If the diamond gear already has one of these final ranks, study Nether Forging before upgrading it. The smithing table keeps all three inputs until you qualify. Alloying and ordinary upgrades still work without a study.
+The matching sheet covers every rank. Start with rank I and spend one material per successful pass. Each number below follows rank order. An asterisk means the item can be ungraded. Open the book with **G** and check your trade with `/temperandtang mastery`.
+
+| Technique | Trade level | Accuracy | Minimum gear grade |
+| --- | --- | --- | --- |
+| Precision Cutting | 2 / 5 / 10 | 65 / 80 / 95% | Any forged mining tool |
+| Delicate Extraction | 5 | 80% | Any forged mining tool |
+| Reinforced Temper | 0 / 5 / 10 | 0 / 75 / 95% | * / Fine / Superior |
+| Honed Edge | 0 / 2 / 5 / 8 / 10 | 0 / 65 / 75 / 85 / 95% | * / Serviceable / Fine / Superior / Superior |
+| Weighted Head | 0 / 8 | 0 / 85% | * / Superior |
+| Optimized Geometry | 1 / 2 / 5 / 8 / 10 | 55 / 65 / 75 / 85 / 95% | Rough / Serviceable / Fine / Superior / Superior |
+| Reinforced Plating and Cushioned Soles | 1 / 2 / 5 / 10 | 55 / 65 / 75 / 95% | Rough / Serviceable / Fine / Superior |
+| Diver's Visor | 5 | 80% | Fine |
+| Other three-rank specializations | 2 / 5 / 10 | 65 / 80 / 95% | Serviceable / Fine / Superior |
+| Four-rank specializations | 2 / 5 / 8 / 10 | 65 / 80 / 85 / 95% | Serviceable / Fine / Superior / Superior |
+
+For Precision Cutting, Precision Dressing, Diving Apparatus and Hydrodynamic Fins, the cuts need at least 3/5, 4/5 and 5/5 respectively as you advance. Bring 4/5 or better for Delicate Extraction or Diver's Visor. For Optimized Geometry, match the lapis grade to the rank. A miss keeps your material.
+
+A tool has room for just one of quartz, amethyst and lapis. Mix clay and coal or charcoal for tempering compound. Honing compound takes flint and sand. Two iron nuggets make a balance weight. Lightweight grips take leather and string. Repairs and grips are free of study requirements.
+
+On netherite, the final rank of Reinforced Temper, Reinforced Plating, Honed Edge or Optimized Geometry also needs **Nether Forging**. Study it before upgrading diamond gear that already holds one of those ranks. Ordinary upgrades still work without a study.
+
+## Optional crafting and loot chances
+
+Structure loot is the default. See [source settings](CONFIGURATION.md#blueprint-sources) to enable crafting for every technique or just a few. Three paper and black dye make two blank blueprints. When crafting is enabled, put **one blank blueprint, one ink sac and both ingredients below** in any order. These ingredients make the sheet. The Finishing Anvil uses the supplies listed above.
+
+| Sheet ID | Structure loot table and chance | Two extra ingredients |
+| --- | --- | --- |
+| `advanced_tempering` | `village/village_weaponsmith` 35%, `village/village_toolsmith` 35% | clay ball + charcoal |
+| `precision_cutting` | `abandoned_mineshaft` 18% | quartz + iron pickaxe |
+| `delicate_extraction` | `ancient_city` 22% | amethyst shard + echo shard |
+| `reinforced_plate` | `stronghold_corridor` 35%, `stronghold_crossing` 35%, `stronghold_library` 65% | steel ingot + iron nugget |
+| `nether_forging` | `bastion_treasure` 80%, `bastion_other` 25% | blackstone + netherite scrap |
+| `honing` | `village/village_weaponsmith` 40% | flint + sand |
+| `balancing` | `pillager_outpost` 35% | iron nugget + iron nugget |
+| `optimization` | `abandoned_mineshaft` 22% | lapis lazuli + redstone |
+| `cushioning` | `village/village_tannery` 45% | leather + feather |
+| `precision_dressing` | `woodland_mansion` 40% | emerald + rabbit hide |
+| `beveled_edge` | `village/village_weaponsmith` 32% | honing compound + steel nugget |
+| `hardened_point` | `trial_chambers/reward` 20%, `trial_chambers/reward_ominous` 45% | obsidian + netherite scrap |
+| `refractory_lining` | `nether_bridge` 32% | magma cream + bricks |
+| `shock_padding` | `desert_pyramid` 26% | white wool + steel nugget |
+| `angled_plating` | `pillager_outpost` 42% | iron bars + steel nugget |
+| `spiked_plating` | `woodland_mansion` 35% | iron nugget + cactus |
+| `diving_apparatus` | `shipwreck_supply` 35% | nautilus shell + glass |
+| `divers_visor` | `underwater_ruin_big` 40%, `underwater_ruin_small` 20% | dead fire coral + glass |
+| `hydrodynamic_fins` | `buried_treasure` 40% | prismarine shard + kelp |
+| `silent_stitching` | `ancient_city` 24% | rabbit hide + sculk |
 
 ## Worlds without structures
 
-In Creative, search for **Smithing Blueprint** or open **Ingredients**. Hover over the five sheets to see what each one teaches. You can hand them to Survival players.
-
-Operators can also give a sheet directly. Replace `@s` with a player name or use `@a` for everyone online.
+Open the **Temper & Tang** Creative tab to give out any of the 20 sheets. Operators can substitute any ID above in this command.
 
 ```mcfunction
-/loot give @s loot temperandtang:blueprints/advanced_tempering
-/loot give @s loot temperandtang:blueprints/precision_cutting
-/loot give @s loot temperandtang:blueprints/delicate_extraction
-/loot give @s loot temperandtang:blueprints/reinforced_plate
-/loot give @s loot temperandtang:blueprints/nether_forging
+/loot give @s loot temperandtang:blueprints/hydrodynamic_fins
 ```
 
 ## Add a technique with a datapack
@@ -62,12 +109,12 @@ Distribute the sheet with a quest, a loot table or this command.
 /give @s temperandtang:smithing_blueprint[minecraft:custom_data={temperandtang_study:"example:swordsmith"}]
 ```
 
-The five built-ins appear in Creative. Server-only additions use the same item and artwork. Supply a unique ID for each study. Reusing an ID preserves knowledge across reloads and updates, even if a pack is temporarily removed.
+All 20 built-ins appear in Creative. Server-only additions use the same item and artwork. Supply a unique ID for each study. Reusing an ID preserves knowledge across reloads and updates, even if a pack is temporarily removed.
 
 | Field | Meaning |
 | --- | --- |
 | `patterns` | Exact shaping recipe IDs, including their namespace. Use the recipe ID even if the output has another name. |
-| `finishes` | Map a finish to its first locked rank. Valid maxima are `tempered` 3, `keen` 5, `weighted` 2, `lightened` 1, `optimized` 5, `plated` 4 and `cushioned` 4. |
+| `finishes` | Map a finish to its first locked rank. Valid maxima are `tempered` 3, `keen` 5, `weighted` 2, `lightened` 1, `optimized` 5, `plated` 4 and `cushioned` 4. Specialized finishes use the sheet IDs in the table above and the maximum rank shown next to each name. Diver’s Visor has one rank. |
 | `edges` | Exact steps among `precision_1`, `precision_2`, `precision_3` and `delicate`. |
 | `netherite_only` | Set to true for a finishes-only study that applies to netherite. |
 | `enabled` | Override a study with `{"enabled":false}` to remove its requirements. |

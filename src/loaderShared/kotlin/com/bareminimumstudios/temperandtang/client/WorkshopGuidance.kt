@@ -110,7 +110,7 @@ object WorkshopGuidance {
                 Component.translatable("temperandtang.trade." + FinishingStation.levelKey(input)), step.level)
             step != null && status == "quality" -> Component.translatable("temperandtang.short.finish_quality",
                 Component.translatable("temperandtang.quality." + step.quality?.key))
-            step != null && status == "lapis" -> Component.translatable("temperandtang.short.finish_lapis", step.rank)
+            step != null && status == "lapis" -> Component.translatable("temperandtang.short.finish_lapis", step.gemGrade)
             edge != null && status.startsWith("edge_") -> Component.translatable(
                 "temperandtang.short.finish_" + status, edge.grade, edge.tools)
             paid->Component.translatable("temperandtang.short.take")

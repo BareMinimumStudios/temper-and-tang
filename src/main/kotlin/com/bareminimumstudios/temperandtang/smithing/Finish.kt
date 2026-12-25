@@ -13,8 +13,20 @@ enum class Finish(val key: String, val slot: FinishSlot, val supply: String, val
     LIGHTENED("lightened", FinishSlot.FITTINGS, "lightweight_grip", 1),
     OPTIMIZED("optimized", FinishSlot.GEOMETRY, "cut_lapis", 5),
     PLATED("plated", FinishSlot.TREATMENT, "steel_nugget", 4),
-    CUSHIONED("cushioned", FinishSlot.FITTINGS, "leather", 4);
+    CUSHIONED("cushioned", FinishSlot.FITTINGS, "leather", 4),
+    PRECISION_DRESSING("precision_dressing", FinishSlot.GEOMETRY, "cut_emerald", 3),
+    BEVELED_EDGE("beveled_edge", FinishSlot.GEOMETRY, "prismarine_shard", 3),
+    HARDENED_POINT("hardened_point", FinishSlot.GEOMETRY, "netherite_scrap", 4),
+    REFRACTORY_LINING("refractory_lining", FinishSlot.TREATMENT, "magma_cream", 4),
+    SHOCK_PADDING("shock_padding", FinishSlot.TREATMENT, "white_wool", 4),
+    ANGLED_PLATING("angled_plating", FinishSlot.TREATMENT, "iron_bars", 4),
+    SPIKED_PLATING("spiked_plating", FinishSlot.TREATMENT, "iron_nugget", 3),
+    DIVING_APPARATUS("diving_apparatus", FinishSlot.FITTINGS, "cut_nacre", 3),
+    DIVERS_VISOR("divers_visor", FinishSlot.FITTINGS, "cut_coral", 1),
+    HYDRODYNAMIC_FINS("hydrodynamic_fins", FinishSlot.FITTINGS, "cut_prismarine", 3),
+    SILENT_STITCHING("silent_stitching", FinishSlot.FITTINGS, "rabbit_hide", 3);
 
+    val specialized get() = this !in basicFinishes && this != OPTIMIZED && this != PLATED && this != CUSHIONED
     val basic get() = this in basicFinishes
     companion object {
         val basicFinishes = listOf(TEMPERED, KEEN, WEIGHTED, LIGHTENED)
@@ -26,14 +38,24 @@ data class FinishStep(val finish: Finish, val rank: Int) {
     init { require(rank in 1..finish.ranks) }
     val numeral get() = if (finish.ranks == 1) "" else listOf("", " I", " II", " III", " IV", " V")[rank]
     // Shorter tracks reach their final technique at a comparable skill level.
-    private val difficulty get() = when (finish.ranks) {
+    val gemGrade get() = when {
+        finish == Finish.OPTIMIZED -> rank
+        finish == Finish.DIVERS_VISOR -> 4
+        finish.supply.startsWith("cut_") -> rank + 2
+        else -> 0
+    }
+    private val difficulty get() = if (finish.specialized) when (finish.ranks) {
+        1 -> 2
+        3 -> when (rank) { 1 -> 1; 2 -> 2; else -> 4 }
+        else -> rank
+    } else when (finish.ranks) {
         2 -> if (rank == 2) 3 else 0
         3 -> (rank - 1) * 2
         4 -> if (rank == 4) 4 else rank - 1
         else -> rank - 1
     }
     val level get() = when (difficulty) { 0 -> if (finish.basic) 0 else 1; 1 -> 2; 2 -> 5; 3 -> 8; else -> 10 }
-    val accuracy get() = when (difficulty) { 0 -> if (finish.basic) 0 else 55; 1 -> 65; 2 -> 75; 3 -> 85; else -> 95 }
+    val accuracy get() = when (difficulty) { 0 -> if (finish.basic) 0 else 55; 1 -> 65; 2 -> if (finish.specialized) 80 else 75; 3 -> 85; else -> 95 }
     val quality get() = when (difficulty) {
         0 -> if (finish.basic) null else CraftGrade.ROUGH
         1 -> CraftGrade.SERVICEABLE
@@ -60,12 +82,11 @@ object FinishRules {
         fun safe(value: Double) = if (value.isFinite()) value.coerceIn(0.0, 1.0) else 0.0
         return when (finish) {
             Finish.OPTIMIZED -> FinishEffect(durability = -.04)
-            Finish.PLATED -> FinishEffect()
-            Finish.CUSHIONED -> FinishEffect()
             Finish.TEMPERED -> FinishEffect(durability = safe(balance.temperedDurability))
             Finish.KEEN -> FinishEffect(damage = safe(balance.keenDamage), durability = -safe(balance.keenDurabilityCost))
             Finish.WEIGHTED -> FinishEffect(damage = safe(balance.weightedDamage), speed = -safe(balance.weightedSpeedCost))
             Finish.LIGHTENED -> FinishEffect(speed = safe(balance.lightenedSpeed), durability = -safe(balance.lightenedDurabilityCost))
+            else -> FinishEffect()
         }
     }
     fun maximumDurability(base: Int, effect: FinishEffect): Int =

@@ -78,6 +78,16 @@ object GearStats {
             val rank = entry.rank * entry.strength
             val id = TemperAndTang.id("finish_" + entry.finish.key)
             when (entry.finish) {
+                Finish.BEVELED_EDGE -> builder.add(Attributes.SWEEPING_DAMAGE_RATIO,
+                    AttributeModifier(id, entry.rank / (entry.rank + 1.0), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                Finish.DIVING_APPARATUS -> builder.add(Attributes.OXYGEN_BONUS,
+                    AttributeModifier(id, entry.rank.toDouble(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.HEAD)
+                Finish.DIVERS_VISOR -> builder.add(Attributes.SUBMERGED_MINING_SPEED,
+                    AttributeModifier(id, 4.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.HEAD)
+                Finish.HYDRODYNAMIC_FINS -> builder.add(Attributes.WATER_MOVEMENT_EFFICIENCY,
+                    AttributeModifier(id, entry.rank / 3.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET)
+                Finish.SILENT_STITCHING -> builder.add(Attributes.SNEAKING_SPEED,
+                    AttributeModifier(id, .15 * entry.rank, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.LEGS)
                 Finish.OPTIMIZED -> if (miningTool) builder.add(Attributes.MINING_EFFICIENCY,
                     AttributeModifier(id, (entry.rank * entry.rank + 1) * entry.strength, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 Finish.WEIGHTED -> if (!GearSupport.ranged(input)) builder.add(Attributes.ATTACK_KNOCKBACK,

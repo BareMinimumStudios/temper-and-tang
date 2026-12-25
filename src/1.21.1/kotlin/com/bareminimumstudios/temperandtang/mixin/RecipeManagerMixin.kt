@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.mixin
 import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
+import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.google.gson.JsonElement
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation
@@ -14,5 +15,5 @@ abstract class RecipeManagerMixin {
     @WrapOperation(method = ["apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V"],
         at = [At(value = "INVOKE", target = "Ljava/util/Map;entrySet()Ljava/util/Set;")])
     private fun temperRecipes(recipes: Map<ResourceLocation, JsonElement>, original: Operation<Set<Map.Entry<ResourceLocation,JsonElement>>>):Set<Map.Entry<ResourceLocation,JsonElement>> =
-        original.call(WorkshopRecipes.apply(recipes))
+        original.call(WorkshopRecipes.apply(recipes.filterKeys(TemplateLoot::recipeEnabled)))
 }

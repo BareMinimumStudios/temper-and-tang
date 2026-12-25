@@ -13,6 +13,7 @@
     "PlayerListSaveAccess",
     "CrossbowQualityMixin",
     "WorkshopEnchantingMixin",
+    "TechniqueEffectsMixin",
     "WorkshopAnvilMixin",
     "MiningLootMixin",
     "MiningExperienceMixin",

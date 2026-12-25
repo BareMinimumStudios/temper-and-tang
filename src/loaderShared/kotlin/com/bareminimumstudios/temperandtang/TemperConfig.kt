@@ -7,9 +7,15 @@ import me.fzzyhmstrs.fzzy_config.config.Config
 import me.fzzyhmstrs.fzzy_config.config.ConfigGroup
 import me.fzzyhmstrs.fzzy_config.util.Translatable
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedBoolean
+import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedEnum
+import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedString
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedDouble
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt
 import com.bareminimumstudios.temperandtang.smithing.FinishBalance
+
+enum class BlueprintSource(val loot: Boolean, val craft: Boolean) {
+    FOUND(true, false), CRAFTED(false, true), BOTH(true, true), DISABLED(false, false)
+}
 
 @RootConfig
 @Version(2)
@@ -34,6 +40,16 @@ class TemperConfig : Config(TemperAndTang.id("config")) {
     var strikeIntervalTicks = ValidatedInt(8, 40, 1)
     @Translatable.Desc("Allow changing an occupied finish slot. Other slots are preserved.")
     @ConfigGroup.Pop var allowRefinishing = ValidatedBoolean(false)
+    val discoveries = ConfigGroup("discoveries", true)
+    @Translatable.Name("Blueprint acquisition")
+    @Translatable.Desc("Found in structures by default. Disabled removes study requirements. Restart after changing.")
+    var blueprintSource = ValidatedEnum(BlueprintSource.FOUND)
+    @Translatable.Name("Individual blueprint sources")
+    @Translatable.Desc("Comma-separated overrides, e.g. precision_cutting=BOTH,diving_apparatus=CRAFTED.")
+    var blueprintOverrides = ValidatedString("")
+    @Translatable.Name("Blueprint chest overrides")
+    @Translatable.Desc("Replace a sheet's chests with comma-separated study=chest@chance entries. See the blueprint guide.")
+    @ConfigGroup.Pop var blueprintChests = ValidatedString("")
     val integration = ConfigGroup("integration", true)
     var simplySwords = ValidatedBoolean(true)
     var simplyMore = ValidatedBoolean(true)

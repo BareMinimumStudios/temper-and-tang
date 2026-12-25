@@ -106,7 +106,7 @@ object ThermalTooltips {
             line("study.use", BENEFIT)
             line("tooltip.study_cost")
             val hint = Component.translatableWithFallback("$key.tip", "")
-            val source = Component.translatableWithFallback("$key.source", "")
+            val source = com.bareminimumstudios.temperandtang.compat.TemplateLoot.description(study)
             if (hint.string.isEmpty() && source.string.isEmpty()) return
             if (details) {
                 if (hint.string.isNotEmpty()) rows.add(hint.tint(QUANTITY))
@@ -124,7 +124,7 @@ object ThermalTooltips {
             line("tooltip.clarity", if (cut.flaws == 0) BENEFIT else COST, cut.flaws)
             if (cut.masterCut) line("tooltip.master_cut", QUANTITY)
             val use = when (cut.stone) {
-                "diamond", "amethyst", "quartz", "lapis" -> "tooltip.stone_" + cut.stone
+                "diamond", "amethyst", "quartz", "lapis", "emerald", "nacre", "coral", "prismarine" -> "tooltip.stone_" + cut.stone
                 else -> "tooltip.cut_use"
             }
             line(use, MUTED)

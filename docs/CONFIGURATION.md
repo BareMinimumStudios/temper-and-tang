@@ -18,7 +18,30 @@ Use recipe and item/block tags in datapacks for material costs and accepted ingr
 
 - `directionalStrikes` defaults to `true`. Hard metals and advanced techniques ask players to aim with A or D before timing each burst. Turn this off for timing alone.
 - `chargeVanillaLevels` defaults to `false`. Enable it to charge the configured `experienceLevels` for finishing.
-- `reserveTechniques` defaults to `true`. On supported equipment, the enchanting table and vanilla anvil reserve Fortune, Silk Touch, Efficiency, Sharpness, Knockback, Protection, Feather Falling, Unbreaking and Mending for workshop alternatives. Existing enchantments remain. Other mods that apply enchantments directly may bypass these menus.
+- `reserveTechniques` defaults to `true`. On supported equipment, the enchanting table and vanilla anvil reserve Fortune, Silk Touch, Efficiency, Sharpness, Knockback, Protection, Feather Falling, Unbreaking, Mending, Looting, Sweeping Edge, Breach, Fire Protection, Blast Protection, Projectile Protection, Thorns, Respiration, Aqua Affinity, Depth Strider and Swift Sneak for workshop alternatives. Existing enchantments remain. Other mods that apply enchantments directly may bypass these menus.
+
+## Blueprint sources
+
+Edit `config/temperandtang/config.json5` on the server or in your singleplayer instance and restart. Structure loot affects newly rolled containers. Already learned techniques stay learned.
+
+| `blueprintSource` | Where sheets come from | Study needed |
+| --- | --- | --- |
+| `FOUND` (default) | Structures only | Yes |
+| `CRAFTED` | Crafting table only | Yes |
+| `BOTH` | Structures and crafting | Yes |
+| `DISABLED` | Neither | No. Trade, gear and accuracy requirements still apply. |
+
+To change individual sheets, use the IDs in the [blueprint guide](BLUEPRINTS.md). This example keeps the default for most sheets, lets players craft Diving Apparatus, and makes Hydrodynamic Fins available by crafting and in dungeons.
+
+```json
+{
+  "blueprintSource": "FOUND",
+  "blueprintOverrides": "diving_apparatus=CRAFTED,hydrodynamic_fins=BOTH",
+  "blueprintChests": "hydrodynamic_fins=simple_dungeon@0.25"
+}
+```
+
+Merge these fields into the existing file. A chest entry replaces that sheet's default locations. Repeat its ID to add more locations, separated by commas. Use paths relative to `minecraft:chests/` and a probability from 0 to 1. Leave both override strings empty to use the defaults. Operators and Creative players can distribute sheets directly.
 
 ## Craftsmanship
 

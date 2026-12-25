@@ -328,17 +328,37 @@ object CraftVerification {
         TemperAndTang.logger.info("ENCHANT_GUARD_PASSED: table offers, book restrictions, existing magic and starter gear")
     }
 
-    private fun verifyTechniques() {
+    private fun verifyTechniques(source: CommandSourceStack) {
+        val player = Fixture(source, "finishing_anvil").player
+        val looting = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING)
+
         for (finish in Finish.entries) {
             val item = when (finish) {
                 Finish.OPTIMIZED -> Items.IRON_PICKAXE
                 Finish.PLATED -> Items.IRON_CHESTPLATE
+                Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> Items.IRON_CHESTPLATE
+                Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> Items.IRON_HELMET
+                Finish.HYDRODYNAMIC_FINS -> Items.IRON_BOOTS
+                Finish.SILENT_STITCHING -> Items.IRON_LEGGINGS
                 Finish.CUSHIONED -> Items.IRON_BOOTS
                 else -> Items.IRON_SWORD
             }
             val supply = WeaponFinishes.supply(finish)
             check(WeaponFinishes.ingredient(supply) == finish) { "Wrong material for $finish" }
             var gear = Craftsmanship.apply(ItemStack(item), CraftRoll(CraftGrade.SUPERIOR, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
+            if (finish.specialized) {
+                val id = "temperandtang:" + finish.key
+                val enabled = com.bareminimumstudios.temperandtang.compat.TemplateLoot.studyEnabled(id)
+                val first = FinishStep(finish, 1)
+                if (enabled) {
+                    check(BlueprintStudies.missing(player, null, first, gear) == id)
+                    val sheet = BlueprintStudies.sheet(id)
+                    check(BlueprintStudies.study(player, sheet))
+                    check(sheet.isEmpty || player.isCreative)
+                }
+                check(BlueprintStudies.missing(player, null, first, gear) == null)
+                check(BlueprintStudies.missing(player, null, FinishStep(finish, finish.ranks), gear) == null)
+            }
             gear.damageValue = 3
             for (rank in 1..finish.ranks) {
                 val step = FinishStep(finish, rank)
@@ -346,10 +366,32 @@ object CraftVerification {
                     check(WeaponFinishes.apply(gear, supply, step.level - 1, 1.0).isEmpty)
                     check(WeaponFinishes.apply(gear, supply, 20, step.accuracy / 100.0 - .01).isEmpty)
                 }
+                if (step.gemGrade > 1) {
+                    val inferior = Lapidary.finished(finish.supply.removePrefix("cut_"), step.gemGrade - 1).stack()
+                    check(WeaponFinishes.apply(gear, inferior, step.level, 1.0).isEmpty)
+                }
                 val result = WeaponFinishes.apply(gear, supply, step.level, 1.0)
                 check(!result.isEmpty && result.damageValue == 3 && result.enchantments.isEmpty) { "Failed $step" }
                 check(FinishProfile.read(Craftsmanship.root(result)).single().rank == rank)
                 check(ItemStack.matches(result, GearStats.rebuild(result)))
+                when (finish) {
+                    Finish.PRECISION_DRESSING -> {
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, result)
+                        check(EnchantmentHelper.getEnchantmentLevel(looting, player) == rank)
+                    }
+                    Finish.HARDENED_POINT -> {
+                        val remaining = EnchantmentHelper.modifyArmorEffectiveness(source.level, result, player,
+                            player.damageSources().playerAttack(player), 1f)
+                        check(kotlin.math.abs(remaining - (1f - .15f * rank)) < .001f)
+                    }
+                    Finish.REFRACTORY_LINING -> {
+                        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, result)
+                        check(EnchantmentHelper.getDamageProtection(source.level, player, player.damageSources().inFire()) == 2f * rank)
+                        check(EnchantmentHelper.getDamageProtection(source.level, player, player.damageSources().cactus()) == 0f)
+                        check(result.enchantments.isEmpty)
+                    }
+                    else -> Unit
+                }
                 gear = result
             }
             check(WeaponFinishes.apply(gear, supply, 20, 1.0).isEmpty)
@@ -422,7 +464,7 @@ object CraftVerification {
 
     fun verify(source:CommandSourceStack) {
         verifyMining(source)
-        verifyTechniques()
+        verifyTechniques(source)
         verifyEnchantments(source)
         val worn = WeaponFinishes.preview(edgeTool(), Finish.TEMPERED).also { it.damageValue = it.maxDamage / 2 }
         val stock = ItemStack(Items.IRON_INGOT)
@@ -655,6 +697,9 @@ object CraftVerification {
         val key=source.server to "finishing";check(key !in jobs)
         val f=Fixture(source,"finishing_anvil");val p=Fixture(source,"finishing_anvil")
         val hammer=TemperContent.item("smithing_hammer");val material=TemperContent.item("tempering_compound")
+        for (fixture in listOf(f, p)) {
+            BlueprintStudies.study(fixture.player, BlueprintStudies.sheet("temperandtang:advanced_tempering"))
+        }
         f.put(F.WEAPON,ItemStack(Items.IRON_CHESTPLATE));f.put(F.MATERIAL,ItemStack(material,2));f.put(F.HAMMER,ItemStack(hammer));f.player.experienceLevel=0
         var phase=0;val start=source.level.gameTime
         val edge = Fixture(source, "finishing_anvil")
@@ -669,6 +714,12 @@ object CraftVerification {
         TemperContent.populate(CreativeModeTabs.INGREDIENTS) { creative.add(it) }
         val sheets = creative.filter { it.item == TemperContent.item("smithing_blueprint") }
         val ids = sheets.map(BlueprintStudies::id)
+        val studies = BlueprintStudies.catalog(source.server).map { it.id }
+        for (id in ids) {
+            check((id in studies) == com.bareminimumstudios.temperandtang.compat.TemplateLoot.studyEnabled(id)) {
+                "Unexpected study requirement for $id"
+            }
+        }
         val workshop = mutableListOf<ItemStack>()
         WorkshopTab.populate(source.registryAccess()) { workshop.add(it) }
         check(workshop.none { it.isEmpty || it.count != 1 })
@@ -705,12 +756,21 @@ object CraftVerification {
         check(Lapidary.refreshLegacy(sample) === sample)
         TemperAndTang.logger.info("WORKSHOP_TAB_PASSED: {} ordered entries", workshop.size)
         val pages = WorkshopDisplays.studyPages()
-        check(pages.map { it.id }.toSet().size == pages.size && pages.size == 17)
-        check(ids.all { id -> pages.any { BlueprintStudies.id(it.output) == id } &&
+        check(pages.map { it.id }.toSet().size == pages.size && pages.size >= ids.size * 2)
+        val discovered = ids.filter { it in studies }
+        check(discovered.all { id -> pages.any { BlueprintStudies.id(it.output) == id } &&
             pages.any { page -> page.catalysts.any { BlueprintStudies.id(it) == id } } })
         TemperAndTang.logger.info("STUDY_VIEWERS_PASSED: {} discovery and rank examples", pages.size)
-        check(ids.size == 5 && "" !in ids && ids.distinct() == ids)
+        check(pages.none { page -> (page.catalysts + page.output).any { BlueprintStudies.id(it) in ids - discovered } })
+        check(ids.size == 20 && "" !in ids && ids.distinct() == ids)
         check(sheets.all { it.count == 1 })
+        for (id in ids) {
+            val key = TemperAndTang.id("blueprints/" + id.substringAfter(':'))
+            val recipe = source.level.serverRecipes().recipeById(key).orElse(null)
+            val enabled = com.bareminimumstudios.temperandtang.compat.TemplateLoot.recipeEnabled(key)
+            check((recipe != null) == enabled) { "Blueprint recipe $key, expected enabled=$enabled" }
+            if (recipe != null) check(BlueprintStudies.id(recipe.value().workshopResult(source.registryAccess())) == id)
+        }
         TemperAndTang.logger.info("BLUEPRINT_CREATIVE_PASSED: {} distinct techniques", ids.size)
         val gatedPlan = WorkshopPlans.forming(source.level).firstOrNull {
             BlueprintStudies.missingPattern(smith, it.id.toString()) != null

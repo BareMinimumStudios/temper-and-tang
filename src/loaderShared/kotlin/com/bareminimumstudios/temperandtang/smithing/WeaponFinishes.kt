@@ -8,6 +8,9 @@ import com.bareminimumstudios.temperandtang.platform.armorSlot
 import com.bareminimumstudios.temperandtang.platform.isMiningTool
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.Items
+import com.bareminimumstudios.temperandtang.platform.itemById
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import net.minecraft.tags.ItemTags
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.api.TemperAndTangApi
 import net.minecraft.core.component.DataComponents
@@ -20,18 +23,32 @@ import net.minecraft.world.item.component.ItemLore
 object WeaponFinishes {
     private const val ROOT = "temperandtang"
     fun accepts(stack:ItemStack)=GearSupport.supported(stack)
-    fun supply(finish: Finish) = when (finish) {
-        Finish.CUSHIONED -> ItemStack(Items.LEATHER)
-        Finish.OPTIMIZED -> Lapidary.Cut("lapis", 0, 4, perfect = 4).stack()
+    private val metalwork by lazy {
+        mapOf(
+            Items.PRISMARINE_SHARD to Finish.BEVELED_EDGE,
+            Items.NETHERITE_SCRAP to Finish.HARDENED_POINT,
+            Items.MAGMA_CREAM to Finish.REFRACTORY_LINING,
+            itemById(ResourceLocation.fromNamespaceAndPath("minecraft", "white_wool")) to Finish.SHOCK_PADDING,
+            Items.IRON_BARS to Finish.ANGLED_PLATING,
+            Items.IRON_NUGGET to Finish.SPIKED_PLATING,
+            Items.RABBIT_HIDE to Finish.SILENT_STITCHING
+        )
+    }
+    private val gemWork = Finish.entries.filter { it.supply.startsWith("cut_") }.associateBy { it.supply.removePrefix("cut_") }
+    fun supply(finish: Finish) = when {
+        finish.supply.startsWith("cut_") -> Lapidary.finished(finish.supply.removePrefix("cut_"), 5).stack()
+        finish.specialized -> ItemStack(metalwork.entries.first { it.value == finish }.key)
+        finish == Finish.CUSHIONED -> ItemStack(Items.LEATHER)
         else -> ItemStack(TemperContent.item(finish.supply))
     }
 
     fun ingredient(stack: ItemStack): Finish? {
         if (stack.isEmpty) return null
+        metalwork[stack.item]?.let { return it }
+        Lapidary.read(stack)?.takeIf { it.done }?.let { return gemWork[it.stone] }
         return when {
             stack.item == Items.LEATHER -> Finish.CUSHIONED
             stack.item == TemperContent.item("steel_nugget") -> Finish.PLATED
-            stack.item == TemperContent.item("cut_lapis") -> Finish.OPTIMIZED.takeIf { Lapidary.read(stack)?.done == true }
             else -> Finish.basicFinishes.firstOrNull { stack.`is`(TemperAndTangApi.finishingMaterialTag(it.key)) }
         }
     }
@@ -48,6 +65,12 @@ object WeaponFinishes {
         Finish.OPTIMIZED -> gear.isMiningTool()
         Finish.PLATED -> GearSupport.armor(gear)
         Finish.CUSHIONED -> gear.armorSlot() == EquipmentSlot.FEET
+        Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> GearSupport.armor(gear)
+        Finish.PRECISION_DRESSING, Finish.HARDENED_POINT -> GearSupport.weapon(gear) && !GearSupport.ranged(gear) && !gear.isMiningTool()
+        Finish.BEVELED_EDGE -> gear.`is`(ItemTags.SWORDS)
+        Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> gear.armorSlot() == EquipmentSlot.HEAD
+        Finish.HYDRODYNAMIC_FINS -> gear.armorSlot() == EquipmentSlot.FEET
+        Finish.SILENT_STITCHING -> gear.armorSlot() == EquipmentSlot.LEGS
         Finish.TEMPERED -> true
     }
 
@@ -62,7 +85,7 @@ object WeaponFinishes {
         val grade = step.quality
         if (grade != null && (Craftsmanship.grade(gear)?.ordinal ?: -1) < grade.ordinal) return "quality"
         if (level < step.level) return "mastery"
-        if (finish == Finish.OPTIMIZED && (Lapidary.read(supply)?.grade ?: 0) < step.rank) return "lapis"
+        if (step.gemGrade > 0 && (Lapidary.read(supply)?.grade ?: 0) < step.gemGrade) return "lapis"
         return null
     }
 

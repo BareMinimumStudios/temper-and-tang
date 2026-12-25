@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "temperandtang:blank_blueprint"
+    },
+    {
+      "item": "minecraft:ink_sac"
+    },
+    {
+      "item": "minecraft:quartz"
+    },
+    {
+      "item": "minecraft:iron_pickaxe"
+    }
+  ],
+  "result": {
+    "id": "temperandtang:smithing_blueprint",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "temperandtang_study": "temperandtang:precision_cutting"
+      }
+    }
+  }
+}

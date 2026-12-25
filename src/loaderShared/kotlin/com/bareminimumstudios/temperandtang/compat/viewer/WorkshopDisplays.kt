@@ -49,11 +49,16 @@ object WorkshopDisplays {
         fun sample(item: Item) = Craftsmanship.apply(ItemStack(item),
             CraftRoll(CraftGrade.SUPERIOR, 1.0, 1.0, .5, 10), "", "viewer")
         for (id in TemplateLoot.techniques) {
+            if (!TemplateLoot.studyEnabled(id)) continue
             val path = id.substringAfter(':')
             val key = "blueprint.temperandtang.$path"
-            val source = Component.translatable("$key.source")
+            val source = TemplateLoot.description(id)
             add(WorkshopDisplay(TemperAndTang.id("viewer/discovery/$path"), WorkshopCategory.BLUEPRINTS,
-                emptyList(), BlueprintStudies.sheet(id), listOf(ItemStack(Items.CHEST)),
+                emptyList(), BlueprintStudies.sheet(id), buildList {
+                    val mode = TemplateLoot.source(path)
+                    if (mode.loot) add(ItemStack(Items.CHEST))
+                    if (mode.craft) add(ItemStack(Items.CRAFTING_TABLE))
+                },
                 Component.translatable("temperandtang.study.found", source).string,
                 Component.translatable("$key.tip").string + ". Check G for server rules."))
         }
@@ -64,34 +69,47 @@ object WorkshopDisplays {
                 perfect = if (edge.grade == 5) 4 else 0).stack()
             val result = edge.apply(base, stone, edge.tools, 1.0)
             val study = if (edge == MiningEdge.DELICATE) "delicate_extraction" else "precision_cutting"
-            page(edge.key, base, stone, result, listOf("temperandtang:$study"),
+            val required = listOf("temperandtang:$study").filter(TemplateLoot::studyEnabled)
+            page(edge.key, base, stone, result, required,
                 "${BlueprintStudies.title("temperandtang:$study").string} / Tools ${edge.tools}",
-                "Cut ${edge.grade}/5 or better. Aim for ${edge.accuracy}%. Study once.")
+                "Cut ${edge.grade}/5 or better. Aim for ${edge.accuracy}%." + if (required.isEmpty()) "" else " Study once.")
             if (edge != MiningEdge.DELICATE) pick = result
         }
-        for (finish in listOf(Finish.TEMPERED, Finish.PLATED, Finish.KEEN, Finish.OPTIMIZED)) {
+        for (finish in Finish.entries.filter { it != Finish.LIGHTENED }) {
             val normal = when (finish) {
                 Finish.TEMPERED -> "temperandtang:advanced_tempering"
                 Finish.PLATED -> "temperandtang:reinforced_plate"
-                else -> null
+                Finish.KEEN -> "temperandtang:honing"
+                Finish.OPTIMIZED -> "temperandtang:optimization"
+                Finish.WEIGHTED -> "temperandtang:balancing"
+                Finish.CUSHIONED -> "temperandtang:cushioning"
+                else -> "temperandtang:" + finish.key
             }
             for (nether in listOf(false, true)) {
-                if (!nether && normal == null) continue
+                if (nether && finish !in setOf(Finish.TEMPERED, Finish.PLATED, Finish.KEEN, Finish.OPTIMIZED)) continue
                 val item = when (finish) {
                     Finish.PLATED -> if (nether) Items.NETHERITE_CHESTPLATE else Items.IRON_CHESTPLATE
-                    Finish.OPTIMIZED -> Items.NETHERITE_PICKAXE
+                    Finish.OPTIMIZED -> if (nether) Items.NETHERITE_PICKAXE else Items.IRON_PICKAXE
+                    Finish.CUSHIONED -> Items.IRON_BOOTS
+                    Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> Items.IRON_CHESTPLATE
+                    Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> Items.IRON_HELMET
+                    Finish.HYDRODYNAMIC_FINS -> Items.IRON_BOOTS
+                    Finish.SILENT_STITCHING -> Items.IRON_LEGGINGS
                     else -> if (nether) Items.NETHERITE_SWORD else Items.IRON_SWORD
                 }
                 var base = sample(item)
                 for (rank in 1..finish.ranks) {
                     val result = WeaponFinishes.preview(base, finish, 1.0, rank)
-                    if (rank == finish.ranks || !nether && rank == finish.ranks - 1) {
+                    if (rank == finish.ranks || !nether) {
                         val step = FinishStep(finish, rank)
-                        val required = listOfNotNull(normal, "temperandtang:nether_forging".takeIf { nether })
+                        val required = listOfNotNull(normal, "temperandtang:nether_forging".takeIf { nether }).filter(TemplateLoot::studyEnabled)
                         val suffix = if (nether) "_netherite" else ""
-                        page("${finish.key}_$rank$suffix", base, WeaponFinishes.supply(finish), result, required,
-                            "${finish.key.replaceFirstChar { it.uppercaseChar() }}${step.numeral} / Lv. ${step.level} / ${step.accuracy}%",
-                            "Study " + required.joinToString(" and ") { BlueprintStudies.title(it).string } + ".")
+                        val supply = if (step.gemGrade > 0) Lapidary.finished(finish.supply.removePrefix("cut_"), step.gemGrade).stack()
+                            else WeaponFinishes.supply(finish)
+                        page("${finish.key}_$rank$suffix", base, supply, result, required,
+                            "${Component.translatable("temperandtang.finish_name." + finish.key).string}${step.numeral} / Lv. ${step.level} / ${step.accuracy}%",
+                            if (required.isEmpty()) Component.translatable("temperandtang.study.unlocked").string
+                            else "Study " + required.joinToString(" and ") { BlueprintStudies.title(it).string } + ".")
                     }
                     base = result
                 }
@@ -138,7 +156,7 @@ object WorkshopDisplays {
             val supply = WeaponFinishes.supply(finish)
             val step = FinishStep(finish, 1)
             val note = if (step.level == 0) "Strike in time with the hammer."
-                else "Forged gear, level 1, aim for 55%."
+                else "Forged gear, level ${step.level}, aim for ${step.accuracy}%."
             val name = "finishing_" + finish.key + if (WorkshopVariants.key(gear) == "steel_core") "_steel_core" else ""
             out += WorkshopDisplay(id(name, BuiltInRegistries.ITEM.getKey(gear.item)), WorkshopCategory.FINISHING,
                 listOf(listOf(gear), listOf(supply)), preview, listOf(ItemStack(TemperContent.item("smithing_hammer"))),

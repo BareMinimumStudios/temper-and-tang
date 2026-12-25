@@ -147,7 +147,23 @@ Each item can hold one technique in each slot. For example, a sword can keep its
 | Fittings | Lightweight Grip | Lightweight Grip | Faster attacks or movement with armor, at a cost to durability |
 | Fittings | Leather | Cushioned Soles I–IV | Fall farther safely in boots |
 
-For repairs, use the matching material to recover 20–40% of maximum durability, depending on accuracy. Flint restores 5–12.5% on a melee weapon or mining tool that has lost at most one sixth of its durability. Repairs preserve the smith’s signature, craftsmanship and finishes.
+| Technique | Gear | Bring each time | What changes | Look in |
+| --- | --- | --- | --- | --- |
+| Precision Dressing I–III | Melee weapon | Cut emerald | More drops from slain mobs | Woodland mansions |
+| Beveled Edge I–III | Sword | Prismarine shard | Stronger sweeping attacks | Village weaponsmiths |
+| Hardened Point I–IV | Melee weapon | Netherite scrap | Bypass part of enemy armor | Trial chamber vaults |
+| Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage | Nether fortresses |
+| Shock Padding I–IV | Armor | White wool | Reduces explosion damage | Desert pyramids |
+| Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage | Pillager outposts |
+| Spiked Plating I–III | Armor | Iron nugget | Can injure attackers at a cost to armor | Woodland mansions |
+| Diving Apparatus I–III | Helmet | Cut nacre | Holds air longer underwater | Shipwreck supply chests |
+| Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
+| Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
+| Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
+
+The three weapon techniques use geometry. Armor linings, padding and plating use treatment. The visor, breathing apparatus, fins and stitching use fittings. See [every blueprint and rank](BLUEPRINTS.md) before spending a rare material. A lightweight grip needs no study.
+
+For repairs, use the matching material to recover 20–40% of maximum durability, depending on accuracy. Flint restores 5–12.5% on a melee weapon or mining tool that has lost at most one sixth of its durability. Repeat with fresh material until fully repaired. No blueprint or minimum score is required. Repairs preserve the smith’s signature, craftsmanship and finishes.
 
 ## Learning techniques
 

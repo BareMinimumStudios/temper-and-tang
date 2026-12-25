@@ -11,6 +11,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.platform.workshopMessage
 import com.bareminimumstudios.temperandtang.platform.workshopServer
 import com.google.gson.JsonObject
+import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.google.gson.JsonParser
 import java.util.UUID
 import java.util.WeakHashMap
@@ -103,6 +104,7 @@ object BlueprintStudies {
         return catalogs.getOrPut(manager) {
             manager.listResources(ROOT) { it.path.endsWith(".json") }.mapNotNull { (path, resource) ->
                 val id = path.namespace + ":" + path.path.removePrefix("$ROOT/").removeSuffix(".json")
+                if (!TemplateLoot.studyEnabled(id)) return@mapNotNull null
                 try {
                     require(id.length <= 200)
                     resource.openAsReader().use { BlueprintStudy.parse(id, JsonParser.parseReader(it).asJsonObject) }

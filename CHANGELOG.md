@@ -6,6 +6,18 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.5]
+
+### Added
+
+- Eleven Finishing Anvil techniques for weapons and armor. Cut emerald, nacre, coral and prismarine now have uses in the smithy.
+- Twenty permanent blueprint unlocks. Search structures by default. Packs can enable crafting, mix sources or waive an unlock by technique.
+
+### Changed
+
+- Learn the matching blueprint before starting a ranked technique. One sheet teaches every rank. Existing finishes stay on your gear.
+- Repairs and lightweight grips remain available without a blueprint. The workshop book and recipe displays show the required supplies and grades.
+
 ## [0.9.4] - 2026-12-25
 
 ### Changed
@@ -500,7 +512,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.4%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.5%2B26.3...main
+[0.9.5]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.4%2B26.3...v0.9.5%2B26.3
 [0.9.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.3%2B26.3...v0.9.4%2B26.3
 [0.9.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.2%2B26.3...v0.9.3%2B26.3
 [0.9.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.0%2B26.3...v0.9.2%2B26.3

@@ -128,7 +128,13 @@ def artifacts():
             assert z.read("assets/temperandtang/icon.png") == (ROOT / "docs/branding/icon.png").read_bytes(), "Packaged icon differs from project icon"
             assert not any(n.startswith(("com/pockyl/", "net/minecraft/", "net/sweenus/")) and n.endswith(".class") for n in files)
             assert "com/bareminimumstudios/temperandtang/client/TemperClient.class" in files
-            for study in ("advanced_tempering", "precision_cutting", "delicate_extraction", "reinforced_plate", "nether_forging"):
+            studies = {path.stem for path in (ROOT / "src/main/resources/data/temperandtang/smithing_blueprint").glob("*.json")}
+            assert len(studies) == 20
+            for study in studies:
+                recipe = json.loads(z.read(f"data/temperandtang/recipe/blueprints/{study}.json"))
+                result = recipe["result"]
+                assert result["id"] == "temperandtang:smithing_blueprint"
+                assert result["components"]["minecraft:custom_data"]["temperandtang_study"] == f"temperandtang:{study}"
                 assert f"data/temperandtang/smithing_blueprint/{study}.json" in files
                 table = json.loads(z.read(f"data/temperandtang/loot_table/blueprints/{study}.json"))
                 entry = table["pools"][0]["entries"][0]
