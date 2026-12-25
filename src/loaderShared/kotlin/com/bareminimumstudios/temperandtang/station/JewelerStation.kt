@@ -3,6 +3,7 @@ package com.bareminimumstudios.temperandtang.station
 import com.bareminimumstudios.temperandtang.WorkshopMilestone
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.content.bindWorkshopItems
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.content.TemperContent
@@ -109,15 +110,27 @@ object JewelerStation {
             }
             return 1 + next / 10
         }
+        private fun maxStyle(level: Int) = when {
+            level >= 10 -> 2
+            level >= 5 -> 1
+            else -> 0
+        }
+
+        private fun bench(s: StationContext): WorkshopSupply? =
+            if (s.state().isBound("stone")) s.level().getBlockEntity(s.pos()) as? WorkshopSupply else null
+
         override fun onOpen(s: StationContext, player: Player) {
             WorkshopRecovery.opened(s, player)
             if (s.isClientSide) return
             release(s)
             s.state().setControl("score", -1f)
-            for (skill in listOf("cutting", "setting"))
-                s.state().setControl(skill, mastery(player, skill).toFloat())
-            s.state().setControl("style", 0f)
-            s.state().setControl("kind", 0f)
+            val level = mastery(player, "setting")
+            val saved = if (Lapidary.read(s.state().getItem(stone))?.done == true) bench(s) else null
+            val style = saved?.settingStyle?.takeIf { it in 0..maxStyle(level) } ?: 0
+            s.state().setControl("cutting", mastery(player, "cutting").toFloat())
+            s.state().setControl("setting", level.toFloat())
+            s.state().setControl("style", style.toFloat())
+            s.state().setControl("kind", if (saved?.necklace == true) 1f else 0f)
         }
         override fun onClose(s: StationContext, player: Player) {
             if (!s.isClientSide && contact?.owner === player) release(s)
@@ -147,11 +160,18 @@ object JewelerStation {
             val pitch = 1.2f
             if (cut?.done == true) {
                 val level = mastery(player, "setting")
-                val max = if (level >= 10) 2 else if (level >= 5) 1 else 0
+                val max = maxStyle(level)
                 val style = state.getControl("style").toInt().coerceIn(0,max)
                 when (action) {
-                    "ring", "necklace" -> state.setControl("kind", if (action == "ring") 0f else 1f)
-                    "style" -> state.setControl("style", ((style + 1) % (max + 1)).toFloat())
+                    "ring", "necklace", "style" -> {
+                        if (action == "style") state.setControl("style", ((style + 1) % (max + 1)).toFloat())
+                        else state.setControl("kind", if (action == "ring") 0f else 1f)
+                        bench(s)?.let {
+                            it.necklace = state.getControl("kind") == 1f
+                            it.settingStyle = state.getControl("style").toInt()
+                            it.setChanged()
+                        }
+                    }
                     "work" -> {
                         val band = state.getItem(ingot)
                         if (band.isEmpty) return

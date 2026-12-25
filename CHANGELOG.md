@@ -9,6 +9,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Browse shaping recipes while working or before collecting an item without changing the active pattern. The book uses the configured strike count.
+- The Jeweler's Bench remembers the selected design while a cut gem is on the wheel. Reopening a completed piece shows its actual name.
+- The Charcoal Hearth and both Alloy Forges now start a valid batch even when you leave immediately after loading it.
 - The recipe book counts only cut stones that meet the grade for Precision Cutting, Delicate Extraction and mining speed treatments.
 - The Shaping Anvil returns containers to their original slots when a recipe uses only part of the grid.
 - Hot equipment on the Finishing Anvil requires offhand tongs to lift. Let it cool in place to start finishing.

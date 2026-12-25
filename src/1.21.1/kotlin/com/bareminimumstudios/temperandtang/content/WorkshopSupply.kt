@@ -93,6 +93,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             field = value
             setChanged()
         }
+    internal var necklace = false
+    internal var settingStyle = 0
     internal val bench = linkedMapOf<String, ItemStack>()
     internal var waterY=0f
     internal var waterFrame=-10L
@@ -140,6 +142,10 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
                 private fun key(i:Int)=if(n==1)name else name+i
                 override fun get(slot:Int)=bench[key(slot)]?:ItemStack.EMPTY
                 override fun set(slot:Int,stack:ItemStack) {
+                    if (name == "stone") {
+                        necklace = false
+                        settingStyle = 0
+                    }
                     if(stack.isEmpty)bench.remove(key(slot)) else bench[key(slot)]=stack.copy()
                     publish()
                 }
@@ -244,6 +250,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             val item=ItemStack.parseOptional(registries,stored.getCompound(key))
             if(!item.isEmpty)bench[key]=item
         }
+        necklace = tag.getBoolean("necklace")
+        settingStyle = tag.getInt("settingStyle")
         glow=tag.getBoolean("fired")
         cast=tag.getBoolean("cast")
         working=tag.getBoolean("working")
@@ -255,6 +263,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
         if (quenchUntil != 0L) tag.putLong("quenchUntil", quenchUntil)
+        if (necklace) tag.putBoolean("necklace", true)
+        if (settingStyle != 0) tag.putInt("settingStyle", settingStyle)
         if (!supply.isEmpty) tag.put("supply", supply.save(registries))
         if (!stock.isEmpty) tag.put("stock", stock.save(registries))
         if (!additive.isEmpty) tag.put("additive", additive.save(registries))

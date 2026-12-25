@@ -93,6 +93,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             field = value
             setChanged()
         }
+    internal var necklace = false
+    internal var settingStyle = 0
     internal val bench = linkedMapOf<String, ItemStack>()
     internal var waterY=0f
     internal var waterFrame=-10L
@@ -140,6 +142,10 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
                 private fun key(i:Int)=if(n==1)name else name+i
                 override fun get(slot:Int)=bench[key(slot)]?:ItemStack.EMPTY
                 override fun set(slot:Int,stack:ItemStack) {
+                    if (name == "stone") {
+                        necklace = false
+                        settingStyle = 0
+                    }
                     if(stack.isEmpty)bench.remove(key(slot)) else bench[key(slot)]=stack.copy()
                     publish()
                 }
@@ -240,6 +246,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         heating.loadBatch(input.read("batch", CompoundTag.CODEC).orElseGet(::CompoundTag))
         bench.clear()
         input.read("bench", itemsCodec).ifPresent { bench.putAll(it) }
+        necklace = input.getBooleanOr("necklace", false)
+        settingStyle = input.getIntOr("settingStyle", 0)
         glow = input.getBooleanOr("fired", false)
         cast = input.getBooleanOr("cast", false)
         working = input.getBooleanOr("working", false)
@@ -251,6 +259,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
         if (quenchUntil != 0L) output.putLong("quenchUntil", quenchUntil)
+        if (necklace) output.putBoolean("necklace", true)
+        if (settingStyle != 0) output.putInt("settingStyle", settingStyle)
         if (!supply.isEmpty) output.store("supply", ItemStack.CODEC, supply)
         if (!stock.isEmpty) output.store("stock", ItemStack.CODEC, stock)
         if (!additive.isEmpty) output.store("additive", ItemStack.CODEC, additive)

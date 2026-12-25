@@ -103,6 +103,7 @@ object CraftVerification {
             if (name in setOf("charcoal_hearth","alloy_forge","nether_alloy_forge","shaping_anvil","quenching_trough"))
                 it.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("wooden_tongs")))
         }
+        private val operators = mutableListOf(player)
         var sparks=0
         var patternList: CompoundTag? = null
         val context=object:StationContext {
@@ -112,7 +113,7 @@ object CraftVerification {
             override fun pos()=stationPos ?: BlockPos.containing(source.position)
             override fun blockState()=stationPos?.let(source.level::getBlockState) ?: TemperContent.block(name).defaultBlockState()
             override fun facing()=Direction.NORTH
-            override fun users()=listOf(player)
+            override fun users() = operators
             override fun effect(effect:ResourceLocation,node:String?,data:CompoundTag) {
                 if (effect == TemperAndTang.id("hammer_strike")) sparks++
                 if (effect == TemperAndTang.id("pattern_list")) patternList = data
@@ -132,7 +133,12 @@ object CraftVerification {
             check(progress == state.getControl("progress") && sparksBefore == sparks) { "A guest advanced the station" }
             check(logic.takeOutput(context, guest.player, "result").isEmpty) { "A guest collected the output" }
         }
-        fun close() {logic.onClose(context,player);ActionHandler.returnItems(context,logic,player,true)}
+        fun close() {
+            // Match ActiveStation.removeUser, including when the last user leaves.
+            operators.clear()
+            logic.onClose(context, player)
+            ActionHandler.returnItems(context, logic, player, true)
+        }
         fun count(item:Item)=player.inventory.storageItems().filter {it.item==item}.sumOf {it.count}
         fun aim(): Boolean {
             val face = state.data().intOrZero("hammer_face")

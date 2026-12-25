@@ -107,6 +107,10 @@ object WorkshopVerification {
                     val first = CraftVerification.Fixture(source, name, pos)
                     val supply = ItemStack(item)
                     first.put(slot, supply)
+                    if (name == "lapidary_bench") {
+                        first.put(SlotRef.of("stone"), Lapidary.finished("diamond", 5).stack())
+                        first.press("necklace")
+                    }
                     first.close()
                     check(first.count(item) == 0) { "Unused supply was returned instead of retained: $name" }
                     val state = level.getBlockState(pos)
@@ -116,6 +120,11 @@ object WorkshopVerification {
                     val reopened = CraftVerification.Fixture(source, name, pos)
                     try {
                         check(ItemStack.matches(reopened.state.getItem(slot), supply)) { "Unused supply disappeared on reopen: $name" }
+                        if (name == "lapidary_bench") {
+                            check(reopened.state.getControl("kind") == 1f)
+                            reopened.put(SlotRef.of("stone"), ItemStack.EMPTY)
+                            check(!(restored as WorkshopSupply).necklace)
+                        }
                         reopened.put(slot, ItemStack.EMPTY)
                     } finally {
                         reopened.close()
@@ -141,8 +150,11 @@ object WorkshopVerification {
             detached.put(T.STOCK, ItemStack(Items.COPPER_INGOT, 3))
             detached.put(T.ADDITIVE, ItemStack(tin))
             detached.put(T.FUEL, ItemStack(Items.STICK))
-            detached.press("heat")
+            // Close before the normal four-tick auto-start delay, without pressing Heat.
             detached.close()
+            check((detached.logic as T.Hearth).burning && detached.state.getItem(T.FUEL).isEmpty) {
+                "Leaving immediately after loading fuel did not start the forge"
+            }
             jobs[source.server]=Job(source,source.level.gameTime,cases,unattended)
             TemperAndTang.logger.info("WORKSHOP_VERIFY_STARTED: counted alloys, normal fuels, lava container, cancellation and occupied station geometry")
         }catch(e:Exception){release(source.server);cases.forEach {it.fixture.close()};TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e);source.sendFailure(Component.literal(e.message?:"Workshop verification failed"))}

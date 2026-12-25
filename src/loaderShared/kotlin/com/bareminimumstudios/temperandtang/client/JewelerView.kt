@@ -339,7 +339,9 @@ internal class JewelerView : StationBehavior {
                         append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).tint(color))
                     }
                 }
-        } else if (busy) Component.translatable("temperandtang.jewel.$hint").tint(WorkshopText.STAGE)
+        } else if (ready) state.getOutput("result").hoverName.copy().tint(WorkshopText.STAGE)
+            .append("\n").append(Component.translatable("temperandtang.jewel.result").tint(WorkshopText.TEXT))
+        else if (busy) Component.translatable("temperandtang.jewel.$hint").tint(WorkshopText.STAGE)
         else Component.translatable("temperandtang.jewel.level", state.getControl("cutting").toInt(),
             state.getControl("setting").toInt(), Component.translatable("temperandtang.jewel.$kind",
                 Component.translatable("temperandtang.jewel.$style"))).tint(WorkshopText.STAGE)

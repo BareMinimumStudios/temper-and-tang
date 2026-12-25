@@ -143,10 +143,10 @@ object ThermalStations {
 
         private var nextPump = 0L
         private var forcedDraft = 0
-        private fun tryLoadedBatch(s: StationContext) {
+        private fun tryLoadedBatch(s: StationContext, operator: Player?) {
             loadedAt = Long.MAX_VALUE
-            if (viewOpen && !s.isClientSide && active() && !busy && !completed &&
-                !s.state().getItem(FUEL).isEmpty && s.users().any { !it.isSpectator }) startBatch(s)
+            if (viewOpen && !s.isClientSide && operator != null && !operator.isSpectator &&
+                active() && !busy && !completed && !s.state().getItem(FUEL).isEmpty) startBatch(s)
         }
 
         val elapsed get()=heatedTicks
@@ -205,7 +205,8 @@ object ThermalStations {
             updateOutputs(s)
         }
         override fun onClose(s: StationContext, player: Player) {
-            if (loadedAt != Long.MAX_VALUE) tryLoadedBatch(s)
+            // Diegesis has already removed the operator from users() on close.
+            if (loadedAt != Long.MAX_VALUE) tryLoadedBatch(s, player)
             viewOpen = false
             WorkshopRecovery.closed(s, player)
         }
@@ -341,7 +342,7 @@ object ThermalStations {
                 note(s, "disabled")
                 return
             }
-            if (tick >= loadedAt) tryLoadedBatch(s)
+            if (tick >= loadedAt) tryLoadedBatch(s, s.users().singleOrNull())
             if (completed) {
                 val cooled = ThermalState.normalize(stock, s.level())
                 if (cooled !== stock) {
