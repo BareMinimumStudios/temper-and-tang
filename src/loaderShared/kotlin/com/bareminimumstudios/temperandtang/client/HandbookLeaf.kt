@@ -53,13 +53,14 @@ internal class HandbookLeaf(
             })
             box(x, y+19, 20, 1, if(focus) 0x9E582A else 0xCDB485)
             if (focus) box(x, y, 20, 2, 0x875122)
-            g.icon(entry.result, x + 10, y + 10)
+            val inset = if (entry.rank > 0) 2 else 0
+            g.icon(entry.result, x + 10 - inset, y + 10 - inset, 16f - inset)
             if (entry.rank > 0) {
                 val edge = x + 17 - entry.rank * 2
-                box(edge, y + 12, entry.rank * 2 + 2, 7, INK)
-                repeat(entry.rank) { n -> box(edge + 1 + n * 2, y + 13, 1, 5, 0xFFF2CE) }
+                g.rect(edge, y + 12, entry.rank * 2 + 2, 7, INK, 1.9f)
+                repeat(entry.rank) { n -> g.rect(edge + 1 + n * 2, y + 13, 1, 5, 0xFFF2CE, 2.2f) }
             }
-            if (pinned == entry.id) box(x + 15, y, 4, 6, RED)
+            if (pinned == entry.id) g.rect(x + 15, y, 4, 6, RED, 2.1f)
         }
         if (start > 0) arrow(21, -1)
         if (start + PAGE < plans.size) arrow(87, 1)
@@ -71,8 +72,8 @@ internal class HandbookLeaf(
     }
 
     fun recipe(page: BookPage?, u: Int, v: Int): Component? {
-        box(195, 8, 11, 19, 0x6E2B22)
-        box(196, 8, 9, 18, 0xA33E30)
+        g.rect(195, 8, 11, 19, 0x6E2B22, .2f)
+        g.rect(196, 8, 9, 18, 0xA33E30, .35f)
         box(198, 8, 1, 17, 0xC56044)
         text("x", 198, 13, 0xFFEDC4)
         if (page == null) {
@@ -94,8 +95,10 @@ internal class HandbookLeaf(
         page.inputs.forEachIndexed { i, slot ->
             val x = 163 - columns * 10 + i % columns * 20
             val y = baseY + i / columns * 19
-            box(x, y, 19, 18, 0xE8D4A9)
-            if (slot == null) return@forEachIndexed
+            if (slot == null) {
+                box(x, y, 19, 18, 0xE8D4A9)
+                return@forEachIndexed
+            }
             val item = slot.items.maxBy { (stock[it] ?: 0) - (used[it] ?: 0) }
             val need = (used[item] ?: 0) + slot.count
             used[item] = need

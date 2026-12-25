@@ -26,7 +26,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     companion object {
         private const val W = 218
         private const val H = 156
-        private const val OPEN_ANGLE = 1.4625f
+        private const val OPEN_ANGLE = 1.495f
         internal const val PAGE = 16
         private val file by lazy { Minecraft.getInstance().gameDirectory.resolve("config/temperandtang-handbook.properties") }
         private val marks by lazy { Properties().apply {
@@ -51,8 +51,9 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     private var searching = quick
     private var openingKey = if (quick) 'f' else 'g'
     private var query = ""
-    private var left = 26
-    private var top = -1
+    private var left = 0
+    private var positioned = false
+    private var top = 0
     private var drag = false
     private var dx = 0
     private var dy = 0
@@ -165,7 +166,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     private var pointerX = -1
     private var pointerY = -1
     private val spineX get() = left + W*.5f
-    private val spineY get() = top + lift + 74f
+    private val spineY get() = top + lift + H * .5f
     private val slope get() = cos(OPEN_ANGLE)
     private fun localX(x: Double): Int {
         val offset = (x - spineX).toFloat()
@@ -226,7 +227,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         val font = mc.font
         val sw = mc.window.guiScaledWidth
         val sh = mc.window.guiScaledHeight
-        if (top < 0) top = (sh - H) / 2
+        if (focal <= 0f) focal = focalLength(sh)
         val now = System.nanoTime()
         val steady = WorkshopCamera.steady
         if (!steady && !drag) motionTime += ((now-lastFrame)/1e9).coerceIn(0.0, .075)
@@ -234,12 +235,23 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         lift = if (steady) 0f else 2.95f * sin(motionTime * PI * .8).toFloat()
         midX = sw*.5f
         midY = sh*.5f
-        zoom = minOf(.96f, (sh-36)/190f, (sw-12)/256f).coerceAtLeast(.25f)
-        if (drag) { left = mouseX - dx; top = mouseY - dy - lift.roundToInt() }
-        // Leave space for the outer corner as the page arcs towards the camera.
-        val margin = (139f * zoom - W*.5f).roundToInt().coerceAtLeast(5)
-        left = left.coerceIn(margin, (sw - W - margin).coerceAtLeast(margin))
-        top = top.coerceIn(23, (sh - H - 18).coerceAtLeast(23))
+        // Keep a clear gutter beside the station. Clamp the book by its projected
+        // cover, not the unscaled 218 x 156 input grid, including at high GUI scales.
+        zoom = minOf(1f, (sh - 54) / 190f, (sw - 20) / 260f, (sw / 560f).coerceAtLeast(.82f))
+            .coerceAtLeast(.25f)
+        val halfWidth = (123f * zoom + 6f).roundToInt()
+        val halfHeight = (92f * zoom + 8f).roundToInt()
+        if (!positioned) {
+            left = maxOf(halfWidth, (sw * .21f).roundToInt()) - W / 2
+            top = (sh - H) / 2
+        }
+        if (drag) {
+            positioned = true
+            left = mouseX - dx
+            top = mouseY - dy - lift.roundToInt()
+        }
+        left = (left + W / 2).coerceIn(halfWidth, maxOf(halfWidth, sw - halfWidth)) - W / 2
+        top = (top + H / 2).coerceIn(halfHeight, maxOf(halfHeight, sh - halfHeight)) - H / 2
         if (view.level().gameTime != lastTick) {
             lastTick = view.level().gameTime
             stock = HandbookPages.stock(view, station)
@@ -272,7 +284,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     }
 
     private fun paint(pose: PoseStack, buffers: BookBuffers, light: Int) {
-        if (top<0 || !open) return
+        if (!open || midX <= 0f) return
         val mc = Minecraft.getInstance()
         val now = System.nanoTime()
         val angle = OPEN_ANGLE * opening(now)
@@ -297,7 +309,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         tip = null
         fun sheet(left: Boolean, rotation: Float, index: Int, turning: Boolean) {
             pose.pushPose()
-            pose.translate(0f,0f,hinge + if (turning) 4.4f else 0f)
+            pose.translate(0f,0f,hinge + if (turning) 3.4f else 0f)
             pose.rotateWorkshop(Axis.YP.rotation(rotation))
             pose.translate(if(left) -90f else 0f,60f,0f)
             pose.scale(1f,-1f,1f)

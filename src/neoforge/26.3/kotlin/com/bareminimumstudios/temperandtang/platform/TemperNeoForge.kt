@@ -17,7 +17,9 @@ import com.bareminimumstudios.temperandtang.smithing.ThermalRecipes
 import com.bareminimumstudios.temperandtang.station.WorkshopRecovery
 import java.util.function.Supplier
 import net.minecraft.client.Minecraft
+import com.bareminimumstudios.temperandtang.content.WorkshopTab
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
@@ -87,6 +89,9 @@ class TemperNeoForge(bus: IEventBus) {
         }
         bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { localServerRecipes = { Minecraft.getInstance().singleplayerServer?.recipeManager }; TemperClient.initialize(); NeoForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
         blocks.register(bus)
+        val tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TemperAndTang.MOD_ID)
+        tabs.register("main", Supplier { WorkshopTab.build(CreativeModeTab.builder()) })
+        tabs.register(bus)
         items.register(bus)
         bus.addListener { event: FMLCommonSetupEvent -> event.enqueueWork { TemperAndTang.initialize { ModList.get().isLoaded(it) } } }
         bus.addListener { event: BuildCreativeModeTabContentsEvent ->

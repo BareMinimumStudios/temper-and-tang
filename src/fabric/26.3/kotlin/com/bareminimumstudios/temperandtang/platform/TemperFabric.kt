@@ -14,6 +14,7 @@ import com.bareminimumstudios.temperandtang.smithing.SteelUpgrades
 import com.bareminimumstudios.temperandtang.smithing.ThermalRecipes
 import com.bareminimumstudios.temperandtang.station.WorkshopRecovery
 import net.fabricmc.api.ModInitializer
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
@@ -23,6 +24,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.core.Registry
+import com.bareminimumstudios.temperandtang.content.WorkshopTab
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
@@ -48,6 +50,8 @@ object TemperFabric : ModInitializer {
         }
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, TemperAndTang.id("workshop_supply"), WorkshopSupply.createType())
         TemperContent.items.forEach { (name, factory) -> Registry.register(BuiltInRegistries.ITEM, TemperAndTang.id(name), factory()) }
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TemperAndTang.id("main"),
+            WorkshopTab.build(FabricCreativeModeTab.builder()))
         for(tab in listOf(CreativeModeTabs.INGREDIENTS,CreativeModeTabs.TOOLS_AND_UTILITIES,CreativeModeTabs.COMBAT,CreativeModeTabs.FUNCTIONAL_BLOCKS,CreativeModeTabs.BUILDING_BLOCKS))
             CreativeModeTabEvents.modifyOutputEvent(tab).register {entries ->
                 TemperContent.populate(tab) { entries.accept(it) }

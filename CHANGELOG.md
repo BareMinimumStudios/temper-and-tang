@@ -6,6 +6,17 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-25
+
+### Added
+
+- Open the hammer tab in Creative to browse the stations in order, find all five technique blueprints and compare the three jewelry tiers.
+
+### Changed
+
+- The floating recipe book keeps page details aligned and gives ranks and ingredient counts their own space.
+- Cleaned up overlapping surfaces on the jeweler's bench, hearth and alloy forges.
+
 ### Fixed
 
 - Left click works again at the Jeweler's Bench and other hands-on workstations on Minecraft 26.3 for Fabric and NeoForge. You can hold to grind a gem and release to finish the pass.
@@ -449,7 +460,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.2%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.3%2B26.3...main
+[0.9.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.2%2B26.3...v0.9.3%2B26.3
 [0.9.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.0%2B26.3...v0.9.2%2B26.3
 [0.9.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.6%2B26.3...v0.9.0%2B26.3
 [0.8.6]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.5%2B26.3...v0.8.6%2B26.3

@@ -36,6 +36,7 @@ import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
 import com.bareminimumstudios.temperandtang.content.BarrelWater
 import com.bareminimumstudios.temperandtang.content.PailWear
 import com.bareminimumstudios.temperandtang.content.QuenchWater
+import com.bareminimumstudios.temperandtang.content.WorkshopTab
 import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.content.WorkshopCatalog
 import com.bareminimumstudios.temperandtang.smithing.*
@@ -631,6 +632,15 @@ object CraftVerification {
         TemperContent.populate(CreativeModeTabs.INGREDIENTS) { creative.add(it) }
         val sheets = creative.filter { it.item == TemperContent.item("smithing_blueprint") }
         val ids = sheets.map(BlueprintStudies::id)
+        val workshop = mutableListOf<ItemStack>()
+        WorkshopTab.populate { workshop.add(it) }
+        check(workshop.none { it.isEmpty || it.count != 1 })
+        val catalog = workshop.filterNot { it.item == TemperContent.item("smithing_blueprint") }
+        check(catalog.map { it.item }.distinct().size == catalog.size)
+        check(TemperContent.creativeIds.all { id -> catalog.any { it.item == TemperContent.item(id) } })
+        check(workshop.filter { it.item == TemperContent.item("smithing_blueprint") }.map(BlueprintStudies::id) == ids)
+        check(catalog.mapNotNull(Lapidary::read).filter { it.done }.map { it.stone } == Lapidary.names.toList())
+        TemperAndTang.logger.info("WORKSHOP_TAB_PASSED: {} ordered entries", workshop.size)
         val pages = WorkshopDisplays.studyPages()
         check(pages.map { it.id }.toSet().size == pages.size && pages.size == 17)
         check(ids.all { id -> pages.any { BlueprintStudies.id(it.output) == id } &&

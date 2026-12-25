@@ -52,7 +52,7 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Mult
 
     fun ink(line: FormattedCharSequence, x: Int, y: Int, color: Int, raised: Boolean = false) {
         pose.pushPose()
-        pose.translate(0f,0f,if (raised) 4f else 1f)
+        pose.translate(0f,0f,if (raised) 2.4f else .85f)
         font.drawInBatch(line, x.toFloat(), y.toFloat(), color or -0x1000000, false, pose.last().pose(), buffers,
             Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT)
         pose.popPose()
@@ -61,8 +61,8 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Mult
     fun icon(item: ItemStack, x: Int, y: Int, size: Float = 16f) {
         if (item.isEmpty) return
         pose.pushPose()
-        pose.translate(x.toFloat(), y.toFloat(), 2f)
-        pose.scale(size, -size, 1.5f)
+        pose.translate(x.toFloat(), y.toFloat(), 1.25f)
+        pose.scale(size, -size, .8f)
         game.itemRenderer.renderStatic(item, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
             OverlayTexture.NO_OVERLAY, pose, buffers, game.level, 0)
         pose.popPose()

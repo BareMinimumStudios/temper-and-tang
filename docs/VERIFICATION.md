@@ -2,6 +2,14 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## 0.9.3 workshop checks
+
+All 38 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 384-entry Creative catalog. The client and server copies used the same JARs as the staged builds.
+
+On both loaders and game versions, the smithing hammer opened the Temper & Tang tab. We checked the book at GUI scales 2 and 3, including turning pages in both directions and reading the three quartz ranks on the finishing page. We also cut lapis with the mouse, reopened the bench and checked the model from the front and side.
+
+The tab contents are shared. The loaders put their Creative navigation arrows in different places. Minecraft 26.3 also has vanilla copper equipment, so the shaping book has an extra page in the test profiles.
+
 ## 0.9.2 workshop checks
 
 Clean builds passed resource, model and JAR verification. All 38 project tests passed on each Minecraft version. Each of the four staged JARs matched the file used by its isolated client and dedicated server.
