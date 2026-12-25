@@ -6,6 +6,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-25
+
 ### Fixed
 
 - Browse shaping recipes while working or before collecting an item without changing the active pattern. The book uses the configured strike count.
@@ -489,7 +491,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.3%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.4%2B26.3...main
+[0.9.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.3%2B26.3...v0.9.4%2B26.3
 [0.9.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.2%2B26.3...v0.9.3%2B26.3
 [0.9.2]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.0%2B26.3...v0.9.2%2B26.3
 [0.9.0]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.8.6%2B26.3...v0.9.0%2B26.3
