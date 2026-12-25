@@ -10,6 +10,12 @@ Press **G** at any station to see what you can make there. Hover over an ingredi
 
 At the shaping anvil, press **F** to search and select a pattern. If a recipe is locked, the book shows which blueprint you need and where to look for it.
 
+## Heating times
+
+At the default settings, one iron, copper, tin, bronze, silver or gold ingot takes 5 seconds to heat. Steel takes 7.5 seconds, diamond equipment takes 10 and netherite takes 12.5. An unquenched workpiece takes 5 seconds to reheat, even if the original item is steel. Each squeeze of the bellows can save up to 0.6 seconds on the hearth. It uses the same amount of fuel for the whole job.
+
+Raw materials follow their furnace recipes. The alloy forges have separate timers. A batch of bronze takes 10 seconds, steel takes 12 and netherite takes 60.
+
 ## Set up the workshop
 
 Start with copper, tin, cobblestone, wood, clay and charcoal. Smelt copper and tin in an ordinary furnace. Three copper ingots and one tin ingot make four bronze blend; smelt the blend for bronze. Make Wooden Tongs from three sticks so you can handle your first hot batch. Use the bronze for the hammer and shaping anvil.
@@ -28,6 +34,8 @@ Open the crafting table’s recipe book and turn off **Show Craftable** to see r
 | Finishing Anvil | Copper ingot | Copper / – / Copper | – / Anvil / – | 3 Planks |
 | Jeweler’s Bench | Crafting table | 3 Smooth stone slabs | Planks / Crafting table / Planks | Planks / – / Planks |
 | Nether Alloy Forge | Netherite scrap | Clay ball / Netherite scrap / Clay ball | Clay ball / Fuel / Clay ball | 3 Clay balls |
+
+At either forge, pull the hatch open to change the contents. You can check the slots through the bars with the hatch closed. The solid ingredients disappear when the pour begins.
 
 Both forges accept coal or charcoal in the center. The hearth needs charcoal. Use wooden slabs for the pail and ingots for the metal slots.
 

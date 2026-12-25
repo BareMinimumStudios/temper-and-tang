@@ -14,13 +14,15 @@ assert [x["tag"] for x in recipe["ingredients"]] == ["c:ingots/copper"] * 3 + ["
 assert recipe["result"] == {"id": "temperandtang:bronze_blend", "count": 4}
 scene = json.loads((root / "assets/temperandtang/diegesis/scenes/finishing_anvil.json").read_text(encoding="utf-8"))
 def session_nodes(scene):
-    session, = scene["nodes"]
+    session = scene["nodes"][0]
     assert session["id"] == "workshop_session" and session["hidden"] is True
     assert session["pos"] == [0, 0, 0]
     return session["children"]
 
 for path in (root / "assets/temperandtang/diegesis/scenes").glob("*.json"):
-    assert session_nodes(json.loads(path.read_text(encoding="utf-8"))), path
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert session_nodes(data), path
+    assert len(data["nodes"]) == (2 if path.stem == "lapidary_bench" else 1), path
 
 def node_ids(nodes):
     return {n["id"] for n in nodes} | set().union(*(node_ids(n.get("children", [])) for n in nodes))
@@ -164,7 +166,11 @@ assert node_ids(bench["nodes"]) >= {
     "stone", "metal", "result", "bezel", "wheel", "spindle",
     "tweezer0", "tweezer1", "setter", "cloth", "glass", "lens", "glint"
 }
-for node in session_nodes(bench):
+shell = bench["nodes"][1]
+assert shell["id"] == "bench_shell" and shell["hidden"] and shell["pos"] == [0, 0, 0]
+assert {n["id"] for n in shell["children"]} == {"bench_body", "cutting_wheel", "glass", "wheel", "spindle"}
+assert all(n["pickable"] is False and "visual" in n for n in shell["children"])
+for node in session_nodes(bench) + shell["children"]:
     if "visual" in node:
         model = node["visual"]["model"].removeprefix("temperandtang:")
         assert (assets / f"models/{model}.json").exists(), model

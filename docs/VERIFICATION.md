@@ -12,6 +12,10 @@ The tab contents are shared. The loaders put their Creative navigation arrows in
 
 Each of the four Survival test saves recorded all 54 vanilla recipe unlocks after receiving ingredients. Coal alone did not unlock the charcoal hearth. Giving the player a finished gem and a Masterwork necklace did not award cutting or setting credit. All four players earned the cutting advancement by finishing lapis with the mouse. Fabric 1.21.1 and NeoForge 26.3 also earned Flawless! for 5/5 cuts. A separate preview world used commands to display the full tree.
 
+In a separate Fabric 26.3 world, we reproduced the invisible forge during a steel batch. The outline and chimney smoke remained. We checked both forges on all four builds with the hatch open and closed, after stepping away and after returning. The checks included an incomplete batch, steel casting and repeated exits during a netherite batch. Clicking the closed hatch reopened it with the items still in place.
+
+We also checked the hearth, both anvils, the trough and the jeweler's bench from the front and at an angle after leaving. For the hearth on 1.21.1, we loaded the fuel and iron on the first visit in a separate run because the original test aimed above the grate after the camera pulled back. We checked the bench again after leaving mid-cut. We did not reproduce a missing block on the anvils or trough.
+
 ## 0.9.2 workshop checks
 
 Clean builds passed resource, model and JAR verification. All 38 project tests passed on each Minecraft version. Each of the four staged JARs matched the file used by its isolated client and dedicated server.

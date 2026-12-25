@@ -6,4 +6,4 @@ Find station and supply recipes in the vanilla recipe book as you gather materia
 
 On Minecraft 26.3, hold left click to grind a stone and release in the cyan band. Mouse swings, hatches and dipping work again on both Fabric and NeoForge.
 
-The floating recipe book has cleaner page turns and clearer tier marks. The jeweler's bench, hearth and alloy forges have fewer overlapping surfaces.
+Both alloy forges stay visible when you leave a batch running. The hearth and jeweler's bench also stay in view as you step away. You can see fuel and ingredients through the bars with the hatch closed. The floating recipe book has cleaner page turns and clearer tier marks. The jeweler's bench, hearth and alloy forges have fewer overlapping surfaces.

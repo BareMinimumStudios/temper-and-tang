@@ -52,7 +52,9 @@ internal class WorkshopDisplay {
             if (water > 0) tint = BiomeColors.getAverageWaterColor(level, be.blockPos)
         }
         if (!hearth && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
-        if (DiegesisClient.station(be.blockPos).map { it.isBlockHidden || it.isFocused }.orElse(false)) return
+        // Only the heating scenes draw their own stored items during handoff.
+        val scene = DiegesisClient.station(be.blockPos).orElse(null)
+        if (scene != null && (scene.isFocused || ((hearth || alloy) && scene.isBlockHidden))) return
         visible = true
         glow = be.glow
         casting = alloy && be.working
@@ -104,12 +106,13 @@ internal class WorkshopDisplay {
                 show(be.stock, 10.84f, 9.44f, if (split) 12.85f else 16f, if (split) 6.5f else 10.5f, 1f)
                 if (split) show(be.stock, 10.84f, 9.44f, 19.15f, 6.5f, -4f)
             }
-            else -> if (!casting) {
-                if (be.cast) show(be.stock, 16f, 4.69f, 8.95f, 7.4f)
-                else {
-                    show(be.supply, 19.9f, 12.1f, 9.53f, 3.4f)
-                    show(be.stock, 12.3f, 11.84f, 9.42f, 3.75f)
-                    show(be.additive, 16f, 11.84f, 9.42f, 3.65f)
+            else -> {
+                show(be.supply, 20.1f, 13.38f, 9.32f, 3.44f)
+                if (!casting && be.cast) {
+                    show(be.stock, 16f, 4.69f, 8.95f, 7.4f)
+                } else if (!casting || charge.p < MoltenCharge.POUR_START) {
+                    show(be.stock, 11.9f, 13.38f, 9.32f, 3.44f)
+                    show(be.additive, 16f, 13.38f, 9.32f, 3.44f)
                 }
             }
         }

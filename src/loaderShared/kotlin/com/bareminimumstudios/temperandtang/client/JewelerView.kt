@@ -32,7 +32,14 @@ internal class JewelerView : StationBehavior {
     private var wheelFocus=0.0
     private val now get() = System.nanoTime() / 1e9
 
+    // The animated shell and the player's controls have different lifetimes.
+    // Diegesis can keep the block hidden while the world mesh is being rebuilt.
+    private fun syncShell(view: StationView) {
+        view.node("bench_shell").ifPresent { it.setVisible(view.isBlockHidden) }
+    }
+
     override fun onOpen(view: StationView) {
+        syncShell(view)
         view.showWorkshop(true)
         view.setInventoryFilter { Lapidary.raw(it) != null || Lapidary.read(it) != null || Lapidary.metal(it) != null }
         view.node("stone").ifPresent { it.setGhostItems(listOf(ItemStack(Items.EMERALD))) }
@@ -56,6 +63,7 @@ internal class JewelerView : StationBehavior {
 
     override fun onClose(view: StationView) {
         view.showWorkshop(false)
+        syncShell(view)
         WorkshopHands.close(view)
         placing = null
         prepared = null
@@ -355,6 +363,7 @@ internal class JewelerView : StationBehavior {
     }
 
     override fun frame(view: StationView, partialTick: Float) {
+        syncShell(view)
         if (!view.isFocused) return
         val t = now
         val delta = (t - lastFrame).coerceIn(0.0, .1)

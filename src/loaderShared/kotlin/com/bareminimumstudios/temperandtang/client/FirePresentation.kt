@@ -82,13 +82,26 @@ class FirePresentation {
             it.moveTo(if(swing>.45f) -5.6f else 0f,0f,if(swing>.45f) -2.05f else 0f,0f)
             it.scaleTo(if(swing>.45f) .74f else 1f,0f)
         }
-        v.node("fuel").ifPresent {it.setVisible(swing>.49f)}
-        if (forge) {
-            val ready = !v.state().getOutput("result").isEmpty
-            v.node("stock").ifPresent {it.setVisible(!run && !ready && swing>.49f)}
-            v.node("additive").ifPresent {it.setVisible(!run && !ready && swing>.49f)}
-            v.node("firelight").ifPresent {it.setVisible(false)}
+        val accessible = swing > .49f && v.isFocused
+        if (!forge) {
+            v.node("fuel").ifPresent { it.setVisible(accessible) }
+            return
         }
+
+        // The hatch controls access. Loaded slots stay visible through the bars.
+        val state = v.state()
+        val ready = !state.getOutput("result").isEmpty
+        val solid = !ready && (!run || state.getControl("progress") * .01f < MoltenCharge.POUR_START)
+        fun slot(id: String, loaded: Boolean, enabled: Boolean) {
+            v.node(id).ifPresent {
+                it.setEnabled(enabled)
+                it.setVisible(loaded || enabled)
+            }
+        }
+        slot("fuel", !state.getItem(ThermalStations.FUEL).isEmpty, accessible)
+        slot("stock", solid && !state.getItem(ThermalStations.STOCK).isEmpty, accessible && !ready && !run)
+        slot("additive", solid && !state.getItem(ThermalStations.ADDITIVE).isEmpty, accessible && !ready && !run)
+        v.node("firelight").ifPresent { it.setVisible(false) }
     }
     fun frame(v:StationView,dt:Float,pressure:Float=0f) {
         val state=v.state()
@@ -370,6 +383,10 @@ class FinalPass {
 }
 
 internal class MoltenCharge {
+    companion object {
+        const val POUR_START = .36f
+    }
+
     var active=false
     var p=0f
     var time=0f
@@ -393,10 +410,10 @@ internal class MoltenCharge {
         }
     }
     fun render(m:MetalSurface) {
-        if (p <= .36f) return
+        if (p <= POUR_START) return
         val hot = if (nether) 0xFF8222 else 0xFFAF2C
         val metal = if (copper) 0xD89560 else if (nether) 0x867184 else 0xA5B8CE
-        val stream = if (flowing) p.ramp(.36f,.409f)*(1f-p.ramp(.728f,.768f)) else 0f
+        val stream = if (flowing) p.ramp(POUR_START,.409f)*(1f-p.ramp(.728f,.768f)) else 0f
         val fill = ((p-.402f)/.371f).coerceIn(0f,1f)
         val cooling = p.ramp(.777f,.96f)
         val surface = 2.257f+.427f*fill

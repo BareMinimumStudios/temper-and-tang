@@ -67,9 +67,12 @@ object ThermalClient {
         }
         override fun frame(view:StationView,deltaSeconds:Float) {
             WorkshopHands.frame(view)
-
-
-            if(action=="heat")bellows.frame(view,deltaSeconds)
+            if (action == "heat") {
+                // Focus can end before Diegesis restores the chunk mesh. Keep the
+                // replacement body, hatch and pour together until that handoff.
+                view.showWorkshop(view.isFocused || view.isBlockHidden)
+                bellows.frame(view, deltaSeconds)
+            }
             if(action=="strike") {
                 hammer.frame(view,deltaSeconds)
                 if(!view.isFocused) for(id in listOf("previous","next","category","scribe","mode"))
@@ -84,7 +87,7 @@ object ThermalClient {
             }
         }
         override fun onClose(view: StationView) {
-            view.showWorkshop(false)
+            view.showWorkshop(action == "heat" && view.isBlockHidden)
             WorkshopHands.close(view);
             view.moveCamera(0f, 0f, 0f)
             patterns?.close()

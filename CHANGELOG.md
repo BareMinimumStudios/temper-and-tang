@@ -21,6 +21,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Fixed the Alloy Forge and Nether Alloy Forge disappearing when you step away during a pour. The Charcoal Hearth and Jeweler's Bench also keep their models visible while Minecraft redraws the area.
+- Loaded fuel and ingredients stay visible through both forge hatches when you close them.
 - Left click works again at the Jeweler's Bench and other hands-on workstations on Minecraft 26.3 for Fabric and NeoForge. You can hold to grind a gem and release to finish the pass.
 
 ## [0.9.2] - 2026-12-24

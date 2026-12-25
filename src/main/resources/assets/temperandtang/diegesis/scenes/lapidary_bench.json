@@ -104,40 +104,6 @@
       "hidden": true
     },
     {
-      "id": "cutting_wheel",
-      "pos": [
-        16,
-        0,
-        0
-      ],
-      "pickable": false,
-      "visual": {
-        "model": "temperandtang:diegesis/lapidary_wheel",
-        "anchor": [
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    {
-      "id": "bench_body",
-      "pos": [
-        0,
-        0,
-        0
-      ],
-      "pickable": false,
-      "visual": {
-        "model": "temperandtang:diegesis/lapidary_body",
-        "anchor": [
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    {
       "id": "lens",
       "pos": [
         10.5,
@@ -145,60 +111,6 @@
         13
       ],
       "pickable": false
-    },
-    {
-      "id": "glass",
-      "pos": [
-        10.5,
-        21.375,
-        13
-      ],
-      "pickable": false,
-      "visual": {
-        "model": "temperandtang:diegesis/lapidary_glass",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": false
-      }
-    },
-    {
-      "id": "wheel",
-      "pos": [
-        23,
-        17,
-        8
-      ],
-      "pickable": false,
-      "visual": {
-        "model": "temperandtang:diegesis/lapidary_disc",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": false
-      }
-    },
-    {
-      "id": "spindle",
-      "pos": [
-        33,
-        13.25,
-        7.5
-      ],
-      "pickable": false,
-      "visual": {
-        "model": "temperandtang:diegesis/lapidary_spindle",
-        "anchor": [
-          0,
-          0,
-          0
-        ],
-        "emissive": false
-      }
     },
     {
       "id": "tweezer0",
@@ -448,6 +360,96 @@
         0
       ],
       "pickable": false
+    }
+  ]},
+    {"id": "bench_shell", "pos": [0, 0, 0], "hidden": true, "children": [
+    {
+      "id": "cutting_wheel",
+      "pos": [
+        16,
+        0,
+        0
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_wheel",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bench_body",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_body",
+        "anchor": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "glass",
+      "pos": [
+        10.5,
+        21.375,
+        13
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_glass",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": false
+      }
+    },
+    {
+      "id": "wheel",
+      "pos": [
+        23,
+        17,
+        8
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_disc",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": false
+      }
+    },
+    {
+      "id": "spindle",
+      "pos": [
+        33,
+        13.25,
+        7.5
+      ],
+      "pickable": false,
+      "visual": {
+        "model": "temperandtang:diegesis/lapidary_spindle",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "emissive": false
+      }
     }
   ]}
   ],
