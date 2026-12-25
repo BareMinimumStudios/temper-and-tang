@@ -8,6 +8,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Hot equipment on the Finishing Anvil requires offhand tongs to lift. Let it cool in place to start finishing.
+- The Shaping Anvil shows the actual workpiece after reopening and tells you when it needs reheating. Reforging ignores any previously selected refining pattern.
 - The trough water on Fabric 1.21.1 is transparent again. Workshop items no longer render twice on that loader.
 - Quenching finishes even if you leave the trough closed. Breaking it after the dip finishes returns the quenched item.
 - Wooden and metal tongs sit in the grip with their jaws facing forward in either hand. Flux, compounds, the balance weight and the lightweight grip use the same hand poses as other supplies.

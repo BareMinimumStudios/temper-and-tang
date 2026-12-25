@@ -432,6 +432,7 @@ object ThermalStations {
     }
     private class Shaper : StationLogic {
         private val timing=WorkshopRhythm.Measurement()
+        private fun refining() = if (reforgeMode) null else plan()?.recipe as? PrecisionRefiningRecipe
         private data class RefiningAttempt(val plan:WorkshopPlans.Forming,val inputs:List<ItemStack>)
         private var refiningAttempt:RefiningAttempt?=null
         private var plans=emptyList<WorkshopPlans.Forming>()
@@ -587,7 +588,7 @@ object ThermalStations {
             if(status(s)!="work")return
             val job=work?:return
             val score=job.strike(WorkshopRhythm.evaluationTick(s.level().gameTime,player),TemperAndTang.config.strikeIntervalTicks.get(),s.level().gameTime)?:return
-            if(plan()?.polishing==true && refiningAttempt==null)refiningAttempt=RefiningAttempt(plan()!!,stocks(s).map(ItemStack::copy))
+            if(refining() != null && refiningAttempt==null)refiningAttempt=RefiningAttempt(plan()!!,stocks(s).map(ItemStack::copy))
             SmithingFeedback.strike(s,"grid_4",score)
             if(job.ready) {
                 val gear=s.state().getItem(GEAR)
@@ -598,7 +599,7 @@ object ThermalStations {
                     val forged=Craftsmanship.forge(ThermalState.airCooled(gear,s.level()),job.accuracy,player,"reforge:"+BuiltInRegistries.ITEM.getKey(gear.item))
                     if(forged.isEmpty)forged else ThermalState.unquenched(forged,s.level())
                 } else plan()?.output(stocks(s),s.level(),player,job.perfect,job.accuracy)?:ItemStack.EMPTY
-                if(result.isEmpty || result.count !in 1..(if(plan()?.polishing==true)8 else 1))return
+                if(result.isEmpty || result.count !in 1..(if(refining() != null)8 else 1))return
                 refiningAttempt=null
                 if(reforging) {
                     s.state().setItem(GEAR,ItemStack.EMPTY)
@@ -609,13 +610,13 @@ object ThermalStations {
                 }
                 val worn=s.state().getItem(HAMMER).copy().also {it.damageValue+=hammerCost}
                 s.state().setItem(HAMMER,if(worn.damageValue>=worn.maxDamage)ItemStack.EMPTY else worn)
-                committedTarget=if(plan()?.polishing==true)result.copy()else resultTarget;committedCost=hammerCost
+                committedTarget=if(refining() != null)result.copy()else resultTarget;committedCost=hammerCost
                 s.state().setItem(WORKPIECE,result)
                 if (!reforging && ThermalState.blank(result)) WorkshopMilestone.SHAPE.award(player)
                 player.workshopServer()?.let {
                     val trade = when {
                         reforging -> Specialty.forGear(gear)
-                        plan()?.polishing == true -> Specialty.METALLURGY
+                        refining() != null -> Specialty.METALLURGY
                         else -> Specialty.forGear(resultTarget)
                     }
                     SmithingProgress.get(it).award(player.uuid, CraftRules.earnedXp(job.accuracy, reforging), trade)
@@ -639,7 +640,10 @@ object ThermalStations {
                     reset(s)
                 }
             }
-            if(status(s)!="work" && s.state().getItem(WORKPIECE).isEmpty && work!=null)reset(s)
+            val result = s.state().getItem(WORKPIECE)
+            val cooled = ThermalState.normalize(result, s.level())
+            if (cooled !== result) s.state().setItem(WORKPIECE, cooled)
+            if (result.isEmpty && work != null && status(s) != "work") reset(s)
             work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,player(s)))
             updateOutputs(s)
         }
@@ -648,7 +652,7 @@ object ThermalStations {
             state.setOutput("result",if(active())actual.copy() else ItemStack.EMPTY)
             val status=status(s)
             if(status=="work" && work==null && !s.isClientSide) {
-                work=WorkshopRhythm.create(required(s),WorkshopRhythm.profile(target,stocks(s)),s.level().gameTime,plan()?.polishing == true)
+                work=WorkshopRhythm.create(required(s),WorkshopRhythm.profile(target,stocks(s)),s.level().gameTime,refining() != null)
             }
             val job=work
             WorkshopRhythm.sync(state,job,WorkshopRhythm.profile(target,stocks(s)))
@@ -665,7 +669,7 @@ object ThermalStations {
                 player(s)?.let { data.putString("study", BlueprintStudies.missingPattern(it, plan()?.id.toString()).orEmpty()) }
             } else data.remove("study")
             data.putInt("category",category);data.putString("pattern_id",plan()?.id.toString());data.putBoolean("reforging",reforgeMode)
-            val refining=plan()?.recipe as? PrecisionRefiningRecipe
+            val refining = refining()
             data.putBoolean("precision_refining",refining!=null)
             data.putInt("refining_accuracy",((refining?.minimumAccuracy?:0.0)*100).toInt())
             data.putBoolean("refining_failed",refining!=null && !actual.isEmpty && actual.item!=refining.workshopResult(s.level().registryAccess()).item)

@@ -75,6 +75,7 @@ object WorkshopGuidance {
             "heat"->if(batch && !state.getItem(ThermalStations.STOCK).isEmpty)item(data.stringOrEmpty("target"))else state.getItem(ThermalStations.STOCK)
             "quench"->state.getItem(ThermalStations.STOCK)
             "finish"->state.getItem(FinishingStation.WEAPON)
+            "strike"->state.getOutput("result").takeUnless { it.isEmpty } ?: item(data.stringOrEmpty("target"))
             else->item(data.stringOrEmpty("target"))
         }
         val stock=if(input.isEmpty)state.getOutput("result")else input
@@ -128,7 +129,8 @@ object WorkshopGuidance {
                 if (status == "ready") result.append("\n").append(Component.translatable("temperandtang.short.ready_heat"))
                 result
             }
-            status == "ready" && action == "strike" && data.booleanOrFalse("precision_refining") -> Component.translatable("temperandtang.short.refined")
+            status == "ready" && action == "strike" && !ThermalState.blank(stock) -> Component.translatable("temperandtang.short.refined")
+            status == "ready" && action == "strike" && !ThermalState.hot(stock, view.level()) -> Component.translatable("temperandtang.short.reheat_strike")
             status=="ready_cold"->Component.translatable("temperandtang.short.take_cooled")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
             action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")

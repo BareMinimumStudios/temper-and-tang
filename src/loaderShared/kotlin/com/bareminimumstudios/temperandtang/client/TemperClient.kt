@@ -4,6 +4,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
+import com.bareminimumstudios.temperandtang.smithing.ThermalState
 import com.bareminimumstudios.temperandtang.smithing.Maintenance
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.station.FinishingStation
@@ -92,7 +93,8 @@ object TemperClient {
                 !state.getOutput("result").isEmpty && state.getItem(FinishingStation.WEAPON).isEmpty -> "take_result"
                 carrying -> "empty_cursor"
                 state.getItem(FinishingStation.WEAPON).isEmpty -> "insert_weapon"
-                state.getItem(FinishingStation.MATERIAL).isEmpty -> "insert_material"
+                ThermalState.hot(tool, view.level()) -> "hot"
+                abrasive.isEmpty -> "insert_material"
                 upkeep != null -> upkeep
                 lock.isNotEmpty() && issue != "invalid_weapon" && blocked != "forged_tool" -> "study"
                 issue != null -> issue

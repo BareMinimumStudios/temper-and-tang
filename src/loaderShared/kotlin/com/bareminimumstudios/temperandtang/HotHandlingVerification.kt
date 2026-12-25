@@ -11,6 +11,8 @@ import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.content.TemperContent
+import com.bareminimumstudios.temperandtang.station.FinishingStation
+import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.mojang.authlib.GameProfile
 import net.minecraft.commands.CommandSourceStack
@@ -92,6 +94,23 @@ object HotHandlingVerification {
             it.damageValue=7;it.set(DataComponents.CUSTOM_NAME,Component.literal("Cooling preservation"))
             it.set(DataComponents.CUSTOM_DATA,CustomData.of(CompoundTag().also {tag->tag.putString("foreign_mod","keep")}))
         },level)
+        val anvil = CraftVerification.Fixture(source, "finishing_anvil")
+        try {
+            val slot = FinishingStation.WEAPON
+            anvil.put(slot, named)
+            anvil.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY)
+            check(!anvil.logic.mayTake(anvil.context, anvil.player, slot))
+            anvil.player.setItemSlot(EquipmentSlot.OFFHAND, tongs())
+            check(anvil.logic.mayTake(anvil.context, anvil.player, slot))
+            anvil.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY)
+            anvil.put(slot, expired(named))
+            anvil.tick()
+            check(ItemStack.matches(anvil.state.getItem(slot), ThermalState.airCooled(named, level)))
+            check(anvil.logic.mayTake(anvil.context, anvil.player, slot))
+            anvil.put(slot, ItemStack.EMPTY)
+        } finally {
+            anvil.close()
+        }
         cold.inventory.setItem(1,expired(named));cold.inventoryMenu.setCarried(expired(hot()))
         HotMetalHandling.process(cold)
         val result=cold.inventory.getItem(1)
@@ -114,6 +133,19 @@ object HotHandlingVerification {
         val blank=player();blank.inventory.setItem(1,expired(ThermalState.unquenched(ItemStack(Items.IRON_SWORD),level)))
         HotMetalHandling.process(blank)
         check(ThermalState.blank(blank.inventory.getItem(1)) && !ThermalState.hot(blank.inventory.getItem(1),level)) { "Air cooling bypassed standalone quenching" }
+        val shaping = CraftVerification.Fixture(source, "shaping_anvil")
+        try {
+            val slot = ThermalStations.WORKPIECE
+            val piece = ThermalState.unquenched(ItemStack(Items.IRON_PICKAXE), level)
+            shaping.put(slot, expired(piece))
+            shaping.tick()
+            val cooled = shaping.state.getOutput("result")
+            check(ThermalState.blank(cooled) && !ThermalState.data(cooled).contains("hot_until"))
+            check(ThermalState.quenched(cooled, level).item == Items.IRON_PICKAXE)
+            check(ItemStack.matches(shaping.take(), cooled) && shaping.take().isEmpty)
+        } finally {
+            shaping.close()
+        }
         val breaking=player();breaking.inventory.setItem(1,hot());breaking.setItemSlot(EquipmentSlot.OFFHAND,tongs().also {it.damageValue=it.maxDamage-1})
         HotMetalHandling.process(breaking);check(breaking.offhandItem.isEmpty && breaking.health==breaking.maxHealth)
         val repaired=tongs();check(repaired.repairableWith(ItemStack(Items.IRON_INGOT)))

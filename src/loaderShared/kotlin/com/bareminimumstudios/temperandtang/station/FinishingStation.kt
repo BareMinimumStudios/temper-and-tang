@@ -60,7 +60,19 @@ object FinishingStation {
         override fun onOpen(s:StationContext,player:Player) {
             WorkshopRecovery.opened(s,player)
             timing.begin(s)
-            if (!s.isClientSide) syncLevels(s, player)
+            if (!s.isClientSide) {
+                coolEquipment(s)
+                syncLevels(s, player)
+            }
+        }
+
+        override fun mayTake(s: StationContext, player: Player, slot: SlotRef) =
+            HotMetalHandling.allowPickup(player, s.state().getItem(slot))
+
+        private fun coolEquipment(s: StationContext) {
+            val gear = s.state().getItem(WEAPON)
+            val cooled = ThermalState.normalize(gear, s.level())
+            if (cooled !== gear) s.state().setItem(WEAPON, cooled)
         }
 
         private fun syncLevels(s: StationContext, player: Player) {
@@ -101,7 +113,7 @@ object FinishingStation {
             if (!hammerReady(state.getItem(HAMMER))) return false
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
-            if (gear.isEmpty || material.isEmpty) return false
+            if (gear.isEmpty || material.isEmpty || ThermalState.pending(gear)) return false
             val player = s.users().firstOrNull() ?: return false
             if (!unlocked(player, gear, material)) return false
             val finish = WeaponFinishes.ingredient(material)
@@ -188,6 +200,7 @@ object FinishingStation {
         }
         override fun tick(s:StationContext) {
             if(s.isClientSide)return
+            if (work == null) coolEquipment(s)
             if (s.level().gameTime % 20L == 0L) s.users().firstOrNull()?.let { syncStudies(s, it) }
             if(!valid(s) && s.state().getItem(FINISHED).isEmpty)work=null
             work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,s.users().firstOrNull()));updateOutputs(s)
