@@ -6,6 +6,18 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.6]
+
+### Changed
+
+- The Charcoal Hearth and both Alloy Forges now show your inventory on the right so you can reach the fuel hatch and casting mold.
+- A water bucket can top up a half-full trough. Excess water spills out. If the trough is already full, you keep the water.
+
+### Fixed
+
+- Hot bars no longer linger on the hearth after you return and collect the heated metal.
+- Both Alloy Forges keep a dim glow behind the grate while the chimney finishes smoking.
+
 ## [0.9.5]
 
 ### Added
@@ -512,7 +524,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.5%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.6%2B26.3...main
+[0.9.6]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.5%2B26.3...v0.9.6%2B26.3
 [0.9.5]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.4%2B26.3...v0.9.5%2B26.3
 [0.9.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.3%2B26.3...v0.9.4%2B26.3
 [0.9.3]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.2%2B26.3...v0.9.3%2B26.3

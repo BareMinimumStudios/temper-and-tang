@@ -1,11 +1,11 @@
-# Temper & Tang 0.9.5
-
-### Added
-
-- Eleven Finishing Anvil techniques for weapons and armor. Cut emerald, nacre, coral and prismarine now have uses in the smithy.
-- Twenty permanent blueprint unlocks. Search structures by default. Packs can enable crafting, mix sources or waive an unlock by technique.
+# Temper & Tang 0.9.6
 
 ### Changed
 
-- Learn the matching blueprint before starting a ranked technique. One sheet teaches every rank. Existing finishes stay on your gear.
-- Repairs and lightweight grips remain available without a blueprint. The workshop book and recipe displays show the required supplies and grades.
+- The Charcoal Hearth and both Alloy Forges now show your inventory on the right so you can reach the fuel hatch and casting mold.
+- A water bucket can top up a half-full trough. Excess water spills out. If the trough is already full, you keep the water.
+
+### Fixed
+
+- Hot bars no longer linger on the hearth after you return and collect the heated metal.
+- Both Alloy Forges keep a dim glow behind the grate while the chimney finishes smoking.
