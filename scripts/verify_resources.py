@@ -55,7 +55,13 @@ for path in (assets / "models").rglob("*.json"):
     for element in model.get("elements", []):
         if any(v < 0 or v > 16 for v in element["from"] + element["to"]):
             assert all("uv" in face and all(0 <= v <= 16 for v in face["uv"]) for face in element["faces"].values()), path
-assert json.loads((assets / "models/item/smithing_hammer.json").read_text(encoding="utf-8"))["parent"] == "temperandtang:diegesis/impact_hammer"
+hammer = json.loads((assets / "models/item/smithing_hammer.json").read_text(encoding="utf-8"))
+assert hammer["parent"] == "temperandtang:diegesis/impact_hammer"
+for perspective in ("firstperson", "thirdperson"):
+    grip = hammer["display"][perspective + "_righthand"]
+    # Minecraft mirrors the left hand. The hammer shaft follows model Z.
+    assert hammer["display"][perspective + "_lefthand"] == grip
+    assert grip["rotation"][2] == 0 and abs(grip["rotation"][0]) > 45
 head = json.loads((assets / "models/diegesis/impact_hammer.json").read_text(encoding="utf-8"))["elements"][-1]
 width, height, depth = [b - a for a, b in zip(head["from"], head["to"])]
 assert width == depth == 4 and height == 6, "Hammer must strike with its narrow end, not its broad cheek"
