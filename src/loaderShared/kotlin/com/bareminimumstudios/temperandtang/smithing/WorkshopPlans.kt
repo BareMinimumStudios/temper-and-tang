@@ -31,9 +31,11 @@ object WorkshopPlans {
         if(!additive.isEmpty)return HearthProcesses.alloy(stack,additive,level)?.takeIf {advanced || !it.requiresAdvanced}
         if(HearthProcesses.refinable(stack))return HearthProcesses.refine(stack,level)
         if(!heatable(stack))return null
-        val path=BuiltInRegistries.ITEM.getKey(stack.item).path
-        val factor=when {"netherite" in path->2.5;"diamond" in path->2.0;"steel" in path->1.5;else->1.0}
-        return Heating(stack.copy(),(TemperAndTang.config.heatingTicks.get()*factor).toInt())
+        // Inspect the saved gear without replacing the workpiece on the grate.
+        val gear = if (ThermalState.blank(stack)) ThermalState.quenched(stack, level) else stack
+        val material = WorkshopRhythm.material(gear)
+        val perItem = ThermalRules.heatPerItem(material, TemperAndTang.config.heatingTicks.get())
+        return Heating(stack.copy(), perItem)
     }
     data class Forming(val id:ResourceLocation,val recipe:Recipe<*>,val native:Boolean,val ghosts:List<ItemStack>,val hits:Int,val polishing:Boolean=false) {
         val requiresBlueprint get()=GearSupport.blueprint(recipe.workshopResult(RegistryAccess.EMPTY))

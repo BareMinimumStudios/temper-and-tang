@@ -4,7 +4,9 @@ The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Chec
 
 ## 0.9.3 workshop checks
 
-All 38 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 384-entry Creative catalog. The advancement layout was tightened after checking the full tree in a separate preview world.
+We checked the smaller hammer in hand and the loaded hearth on all four clients. The server tests check the first tick that each of nine materials becomes hot without pumping the bellows. They also cover two steel ingots together and reheating an unquenched steel workpiece with its gear intact.
+
+All 39 project tests passed on each Minecraft version. Each of the four dedicated servers passed 36 checks, including the 384-entry Creative catalog. The advancement layout was tightened after checking the full tree in a separate preview world.
 
 On both loaders and game versions, the smithing hammer opened the Temper & Tang tab. We checked the book at GUI scales 2 and 3, including turning pages in both directions and reading the three quartz ranks on the finishing page. We also cut lapis with the mouse, reopened the bench and checked the model from the front and side.
 
@@ -96,7 +98,7 @@ Run `scripts/build.ps1 -Clean` or `scripts/build.sh` for the reproducible local 
 
 Both loaders pass the equipment and progression diagnostics. The nine tin equipment recipes resolve to shaping, retain their material/quality on save, and preserve the bronze mining gate. Silver ore/raw items resolve to silver smelting/refining; iron-tier mining and common silver ingredients are checked. With the supported equipment integration present, 28 native silver patterns resolve and require their matching blueprint.
 
-The timed workshop diagnostic runs eleven batches in parallel: normal heating, raw iron/tin/silver and silver ore refining, ordinary bronze/steel alloys, and advanced netherite alloying. It checks accepted slot inputs, exact material consumption, whole fuel use, carbon alternatives, lava bucket return, cancellation and a single output claim. Expanded stations are checked in all four facings for anchoring, safe occupancy, collision, one drop and no orphaned parts.
+The timed workshop diagnostic runs batches in parallel for passive heating, raw iron/tin/silver and silver ore refining, ordinary bronze/steel alloys, and advanced netherite alloying. It checks accepted slot inputs, exact material consumption, whole fuel use, carbon alternatives, lava bucket return, cancellation and a single output claim. Expanded stations are checked in all four facings for anchoring, safe occupancy, collision, one drop and no orphaned parts.
 
 Separate standalone checks on both loaders pass with only the required libraries. The optional equipment test sets are restored after those runs.
 

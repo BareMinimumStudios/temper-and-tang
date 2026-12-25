@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "temperandtang:unrefined_netherite_alloy",
     {
       "id": "#c:ingots/netherite",
       "required": false

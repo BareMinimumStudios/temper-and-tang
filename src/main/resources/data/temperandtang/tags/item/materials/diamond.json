@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "minecraft:diamond",
     {
       "id": "#c:ingots/diamond",
       "required": false

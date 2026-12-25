@@ -62,7 +62,21 @@ object WorkshopVerification {
                 f.press("heat");check(ItemStack.matches(remaining,f.state.getItem(T.FUEL))){"Repeated start spent fuel twice"}
             }
             val tin=TemperContent.item("tin_ingot");val bronze=TemperContent.item("bronze_ingot");val steel=TemperContent.item("steel_ingot")
-            add("charcoal_hearth",ItemStack(Items.IRON_INGOT),ItemStack.EMPTY,ItemStack(Items.OAK_PLANKS,2),Items.IRON_INGOT,1,HearthProcesses.duration(checkNotNull(WorkshopPlans.heating(ItemStack(Items.IRON_INGOT),source.level)),1))
+            val base = TemperAndTang.config.heatingTicks.get()
+            for ((metal, percent) in listOf(
+                tin to 50, Items.GOLD_INGOT to 60, TemperContent.item("silver_ingot") to 70,
+                Items.COPPER_INGOT to 80, bronze to 90, Items.IRON_INGOT to 100, steel to 150,
+                Items.DIAMOND to 200, Items.NETHERITE_INGOT to 250
+            )) {
+                val fuel = if (metal == Items.IRON_INGOT) ItemStack(Items.OAK_PLANKS, 2) else ItemStack(Items.COAL)
+                add("charcoal_hearth", ItemStack(metal), ItemStack.EMPTY, fuel, metal, 1, base * percent / 100)
+            }
+            add("charcoal_hearth", ItemStack(steel, 2), ItemStack.EMPTY, ItemStack(Items.COAL), steel, 2, 2 * (base * 150 / 100))
+            val stamped = CraftMaterials.stamp(ItemStack(Items.IRON_SWORD), ForgeMaterial.STEEL)
+            val blank = ThermalState.airCooled(ThermalState.unquenched(stamped, source.level), source.level)
+            val reheat = checkNotNull(WorkshopPlans.heating(blank, source.level))
+            check(reheat.perItem == base * 150 / 100 && ItemStack.matches(reheat.output, blank))
+            check(WorkshopPlans.heating(ItemStack(Items.GOLDEN_PICKAXE), source.level)?.perItem == base * 60 / 100)
             for((raw,ingot) in listOf(Items.RAW_IRON to Items.IRON_INGOT,TemperContent.item("raw_tin") to tin,TemperContent.item("raw_silver") to TemperContent.item("silver_ingot"),TemperContent.item("silver_ore") to TemperContent.item("silver_ingot"))) {
                 val input=ItemStack(raw)
                 val refill = raw == Items.RAW_IRON
@@ -138,6 +152,13 @@ object WorkshopVerification {
         try {
             job.cases.forEach {it.fixture.tick()}
             val elapsed = job.source.level.gameTime - job.started
+            for (case in job.cases) {
+                if (case.refill || elapsed > case.duration) continue
+                val ready = !case.fixture.state.getOutput("result").isEmpty
+                check(ready == (elapsed == case.duration.toLong())) {
+                    "Unexpected completion time for ${case.expected} x${case.count} at tick $elapsed (expected ${case.duration})"
+                }
+            }
             if (elapsed == 160L) {
                 val detached = CraftVerification.Fixture(job.source, "alloy_forge", job.unattended)
                 check(detached.state.data().stringOrEmpty("status") == "fuel_paused" &&
@@ -171,7 +192,7 @@ object WorkshopVerification {
             for(case in job.cases){val f=case.fixture;val result=f.take();check(result.item==case.expected && result.count==case.count){"Unexpected alloy result: $result"};check(f.take().isEmpty){"Output could be taken twice"};check(f.state.getItem(T.STOCK).isEmpty && f.state.getItem(T.ADDITIVE).isEmpty){"Alloy inputs not consumed exactly"}}
             jobs.remove(server);job.cases.forEach {it.fixture.close()}
             release(server)
-            TemperAndTang.logger.info("WORKSHOP_VERIFY_PASSED: eleven timed batches including raw iron/tin/silver and silver ore refining; both carbon types; wood/stick/block/blaze/lava fuels; bucket returned; direct netherite; no duplicate output; cancellation; four-facing multiblocks")
+            TemperAndTang.logger.info("WORKSHOP_VERIFY_PASSED: ${job.cases.size} timed batches including passive heating and raw iron/tin/silver and silver ore refining; both carbon types; wood/stick/block/blaze/lava fuels; bucket returned; direct netherite; no duplicate output; cancellation; four-facing multiblocks")
             job.source.sendSuccess({Component.literal("Workshop verification passed.")},false)
         }catch(e:Exception){jobs.remove(server);job.cases.forEach {it.fixture.close()};job.source.level.removeBlock(job.unattended, false);release(server);TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e)}
     }

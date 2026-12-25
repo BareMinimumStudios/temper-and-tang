@@ -62,6 +62,7 @@ for perspective in ("firstperson", "thirdperson"):
     # Minecraft mirrors the left hand. The hammer shaft follows model Z.
     assert hammer["display"][perspective + "_lefthand"] == grip
     assert grip["rotation"][2] == 0 and abs(grip["rotation"][0]) > 45
+    assert grip["scale"] == [0.8, 0.8, 0.8]
 head = json.loads((assets / "models/diegesis/impact_hammer.json").read_text(encoding="utf-8"))["elements"][-1]
 width, height, depth = [b - a for a, b in zip(head["from"], head["to"])]
 assert width == depth == 4 and height == 6, "Hammer must strike with its narrow end, not its broad cheek"

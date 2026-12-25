@@ -12,7 +12,23 @@ At the shaping anvil, press **F** to search and select a pattern. If a recipe is
 
 ## Heating times
 
-At the default settings, one iron, copper, tin, bronze, silver or gold ingot takes 5 seconds to heat. Steel takes 7.5 seconds, diamond equipment takes 10 and netherite takes 12.5. An unquenched workpiece takes 5 seconds to reheat, even if the original item is steel. Each squeeze of the bellows can save up to 0.6 seconds on the hearth. It uses the same amount of fuel for the whole job.
+A furnace or blast furnace produces cold ingots. The Charcoal Hearth can heat those ingots for shaping or smelt raw metal and give you the ingot hot. Bring a cooled, unquenched piece back to the hearth before dipping it in the trough.
+
+| Material | Time per item without bellows |
+| --- | ---: |
+| Tin | 2.5 seconds |
+| Gold | 3 seconds |
+| Silver | 3.5 seconds |
+| Copper | 4 seconds |
+| Bronze | 4.5 seconds |
+| Iron | 5 seconds |
+| Steel | 7.5 seconds |
+| Diamond | 10 seconds |
+| Netherite | 12.5 seconds |
+
+These are the default times. A stack of two steel ingots takes 15 seconds. Reheating a workpiece uses its metal's time. Each squeeze of the bellows can save up to 0.6 seconds without changing how much fuel the job needs.
+
+Pack makers can adjust the iron baseline with `heatingTicks`. The other times scale with it. Stock and gear with no recognized material use the iron time.
 
 Raw materials follow their furnace recipes. The alloy forges have separate timers. A batch of bronze takes 10 seconds, steel takes 12 and netherite takes 60.
 

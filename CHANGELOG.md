@@ -16,13 +16,14 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Each metal has its own heating time on the Charcoal Hearth. Reheating an unquenched piece uses the metal it was forged from.
 - The floating recipe book keeps page details aligned and gives ranks and ingredient counts their own space.
 - Cleaned up overlapping surfaces on the jeweler's bench, hearth and alloy forges.
 
 ### Fixed
 
 - Fixed the Alloy Forge and Nether Alloy Forge disappearing when you step away during a pour. The Charcoal Hearth and Jeweler's Bench also keep their models visible while Minecraft redraws the area.
-- The Smithing Hammer sits in the player’s grip in either hand, including in the inventory preview.
+- Restored the smaller Smithing Hammer and aligned its handle with either hand, including in the inventory preview.
 - Loaded fuel and ingredients stay visible through both forge hatches when you close them.
 - Left click works again at the Jeweler's Bench and other hands-on workstations on Minecraft 26.3 for Fabric and NeoForge. You can hold to grind a gem and release to finish the pass.
 

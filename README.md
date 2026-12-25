@@ -40,7 +40,7 @@ At the shaping anvil, press **F** to search. **Pin** the pattern before you ligh
 
 Combine **three copper ingots and one tin ingot** and smelt the blend for four bronze ingots. Three batches cover your hammer, anvil and first pickaxe. Make **Wooden Tongs** from three sticks and a **Charcoal Hearth** from seven cobblestone and one charcoal.
 
-Lay the ingots on the grate, drag fuel into the hatch and pump the bellows to speed up heating. Hold tongs in your offhand to move hot metal. [Metal Tongs](docs/images/tongs-in-hand.png) last longer. The hearth also smelts raw metal, so you can take your first raw iron straight there.
+A furnace gives you cold ingots. Lay them on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Pump the bellows to speed things up. Hold tongs in your offhand to move hot metal. [Metal Tongs](docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
 
 Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water source before you start hammering.
 

@@ -43,6 +43,7 @@ class TemperConfig : Config(TemperAndTang.id("config")) {
     @ConfigGroup.Pop var diamondUpgrades = ValidatedBoolean(true)
     val thermal = ConfigGroup("thermal", true)
     var thermalEnabled = ValidatedBoolean(true)
+    @Translatable.Desc("Ticks to heat one iron ingot without bellows. Other materials scale from this time.")
     var heatingTicks = ValidatedInt(100, 1200, 20)
     var workingHeatTicks = ValidatedInt(1200, 12000, 200)
     var shapingStrikes = ValidatedInt(6, 40, 1)
