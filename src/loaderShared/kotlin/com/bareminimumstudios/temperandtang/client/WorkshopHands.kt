@@ -2,7 +2,12 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+import com.bareminimumstudios.temperandtang.content.WorkshopBlock
+import com.pockyl.diegesis.api.client.DiegesisClient
 import com.pockyl.diegesis.api.client.StationView
+import net.minecraft.core.BlockPos
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import net.minecraft.client.Minecraft
 import net.minecraft.nbt.CompoundTag
 import org.joml.Vector3f
@@ -27,6 +32,8 @@ internal object WorkshopHands {
     private var raised=false
     private var waitingUntil=0L
     private var compressed = false
+    private var pumpedOnDrag = false
+    private var tapStart = 0L
     private var lastZ=0f
     fun contact(v:StationView):Boolean {
         if (view!==v || waitingUntil==0L) return false
@@ -43,9 +50,30 @@ internal object WorkshopHands {
         forge = v.node("furnace_body").isPresent
         hammer = fire == null && bench == null
     }
-    fun close(v: StationView) { if (v === view) clear() }
+    private val redraws = mutableMapOf<BlockPos, Any>()
+    fun close(v: StationView) {
+        if (v === view) clear()
+        // A section built while the station was hidden can finish after Diegesis
+        // restores it. Rebuild just the occupied blocks after the camera settles.
+        val mc = Minecraft.getInstance()
+        val level = mc.level ?: return
+        val pos = v.pos().immutable()
+        val request = Any()
+        redraws[pos] = request
+        CompletableFuture.delayedExecutor(750, TimeUnit.MILLISECONDS, mc).execute {
+            if (!redraws.remove(pos, request) || mc.level !== level || !level.hasChunkAt(pos)) return@execute
+            val scene = DiegesisClient.station(pos).orElse(null)
+            if (scene != null && (scene.isFocused || scene.isBlockHidden)) return@execute
+            if (level.getBlockState(pos).block !is WorkshopBlock) return@execute
+            for (part in WorkshopBlock.span(level, pos) + pos) {
+                val state = level.getBlockState(part)
+                level.sendBlockUpdated(part, state, state, 8)
+            }
+        }
+    }
     private fun clear() {
         view = null
+        tapStart = 0L
         tool = null
         craft = null
         stove = null
@@ -68,7 +96,21 @@ internal object WorkshopHands {
         return lift
     }
     fun aim(v:StationView) = if (on(v,Tool.HAMMER)) side else 0
-    fun compression(v:StationView) = if (on(v,Tool.BELLOWS)) travel else 0f
+    fun compression(v: StationView): Float {
+        if (view !== v) return 0f
+        val drag = if (tool == Tool.BELLOWS) travel else 0f
+        if (tapStart == 0L) return drag
+        val phase = (System.nanoTime() - tapStart) / 480_000_000f
+        if (phase >= 1f) {
+            tapStart = 0L
+            return drag
+        }
+        val stroke = if (phase < .35f) phase / .35f else (1f - phase) / .65f
+        return maxOf(drag, stroke * stroke * (3f - 2f * stroke))
+    }
+    private fun pump(v: StationView) {
+        if (v.state().data().stringOrEmpty("status") == "heating") v.sendAction("pump", CompoundTag())
+    }
     fun press(button:Int, x:Double, y:Double):Boolean {
         val v = view ?: return false
         if (button!=0 || !v.isFocused || PatternPicker.active!=null || !empty() || Minecraft.getInstance().player?.isShiftKeyDown == true) return false
@@ -79,6 +121,7 @@ internal object WorkshopHands {
         fun at(h:Float) = v.screenOn(origin,startY,h).orElse(null)
         travel = 0f
         compressed = false
+        pumpedOnDrag = false
         side = 0
         tool = when {
             hammer && armed -> {
@@ -126,7 +169,8 @@ internal object WorkshopHands {
                 if (travel < .2f) compressed = false
                 if (!compressed && travel >= .72f && y < .86f && abs(x-origin) < .15f) {
                     compressed = true
-                    if (v.state().data().stringOrEmpty("status")=="heating") v.sendAction("pump",CompoundTag())
+                    pumpedOnDrag = true
+                    pump(v)
                 }
                 return null
             }
@@ -191,7 +235,10 @@ internal object WorkshopHands {
         val p=steer(v,u,t)
         when(heldTool) {
             Tool.HATCH -> stove?.endDrag(if(abs(travel)<.09f) initial<.5f else initial+travel>.5f)
-            Tool.BELLOWS -> Unit
+            Tool.BELLOWS -> if (!pumpedOnDrag && abs(u - origin) < .08f && abs(t - startY) < .05f) {
+                tapStart = System.nanoTime()
+                pump(v)
+            }
             Tool.HAMMER -> raised=false
             Tool.STONE -> craft?.dropStone(p!=null && p.x in 4.75f..12.25f && p.z in 1.25f..8.75f)
         }

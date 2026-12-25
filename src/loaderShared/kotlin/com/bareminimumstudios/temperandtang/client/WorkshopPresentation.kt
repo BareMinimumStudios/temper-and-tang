@@ -233,6 +233,7 @@ class HammerPresentation(private val finishing:Boolean) {
                 FinishingStation.isHammer(it)
             } == true
             it.setVisible(!lifting && (hint || !hammer.isEmpty || busy && !impacted))
+            it.setOutlined(hint && shaping && !lifting)
             val restPitch = when {
                 gripped -> -8f - 34f * gripLoad
                 shaping -> draw.angle(elapsed, false)
@@ -242,7 +243,11 @@ class HammerPresentation(private val finishing:Boolean) {
                 else wrist + (restPitch - wrist) * (1f - exp(-dt * 23f))
             val angle = if (landing) 0f else wrist
             it.rotateTo((angle - 9f*load - 6f*kick)*(1f-rest),0f,90f*rest,0f)
-            it.setTint(if (hint) 0x60FFFFFF else 0xFFFFFFFF.toInt())
+            it.setTint(when {
+                !hint -> 0xFFFFFFFF.toInt()
+                shaping -> 0xB8FFFFFF.toInt()
+                else -> 0x60FFFFFF
+            })
         }
         view.node("smith_hand").ifPresent {it.setVisible(false)}
         slot.ifPresent {

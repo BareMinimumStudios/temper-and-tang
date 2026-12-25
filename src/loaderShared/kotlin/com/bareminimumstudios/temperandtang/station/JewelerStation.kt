@@ -16,6 +16,8 @@ import com.bareminimumstudios.temperandtang.content.DopRules
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
+import com.bareminimumstudios.temperandtang.platform.workshopMessage
+import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 
@@ -154,8 +156,23 @@ object JewelerStation {
                 if (action == "lift") job.released = true
                 return
             }
-            if (time == last) return
-            last = time
+            // Mount and first contact can arrive in the same server tick. Contact
+            // is already exclusive and validated against the current facet below.
+            if (cut != null && !cut.done && action == "retrieve") {
+                val slot = (0 until 36).firstOrNull { player.inventory.getItem(it).isEmpty }
+                if (slot == null) {
+                    player.workshopMessage(Component.translatable("temperandtang.jewel.no_room"), true)
+                    return
+                }
+                val saved = stack.copy()
+                state.setItem(stone, ItemStack.EMPTY)
+                player.inventory.setItem(slot, saved)
+                return
+            }
+            if (cut == null || cut.done) {
+                if (time == last) return
+                last = time
+            }
             var sound = SoundEvents.AMETHYST_BLOCK_HIT
             val pitch = 1.2f
             if (cut?.done == true) {

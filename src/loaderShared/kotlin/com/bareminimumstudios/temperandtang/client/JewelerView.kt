@@ -78,6 +78,8 @@ internal class JewelerView : StationBehavior {
         previous=null
         finish = Double.NEGATIVE_INFINITY
         lastStroke = finish
+        waitingForStone = false
+        mountUntil = 0.0
         shortPassUntil = finish
         view.moveCamera(0f, 0f, 0f)
     }
@@ -156,9 +158,16 @@ internal class JewelerView : StationBehavior {
         val v=station?:return false
         if(button!=0 || PatternPicker.active!=null || !v.isFocused || busy || Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty!=true)return false
         if (loupe.active) return true
-        val cut=Lapidary.read(v.state().getItem(JewelerStation.stone))?:return false
+        val input = v.state().getItem(JewelerStation.stone)
+        val cut = Lapidary.read(input)
+        if (cut == null) {
+            // A player can press down before the server acknowledges Space.
+            waitingForStone = now < mountUntil && Lapidary.raw(input) != null
+            return waitingForStone
+        }
+        waitingForStone = false
         if(cut.done)return false
-        if(held==null && v.state().getControl("pass")==0f && now-lastStroke>.4) {
+        if (v.state().getControl("pass") == 0f && held == null) {
             held=cut
             shortPassUntil = Double.NEGATIVE_INFINITY
             lastStroke=now
@@ -168,12 +177,20 @@ internal class JewelerView : StationBehavior {
     }
     fun release(button:Int, mouseX:Double):Boolean {
         if(button!=0)return false
+        if (waitingForStone) {
+            waitingForStone = false
+            return true
+        }
         val cut=held?:return false
         held=null
         stopContact()
         if (now - lastStroke < (DopRules.LEAD + 2) / 20.0) shortPassUntil = now + 1.6
         station?.sendAction("lift",tilt(cut, eventTilt(mouseX)))
         return true
+    }
+    private fun pointerPosition(): Double {
+        val mc = Minecraft.getInstance()
+        return mc.mouseHandler.xpos() * mc.window.guiScaledWidth / mc.window.screenWidth.coerceAtLeast(1)
     }
     private fun eventTilt(mouseX: Double) =
         steering((mouseX / Minecraft.getInstance().window.guiScaledWidth.coerceAtLeast(1)).toFloat())
@@ -197,6 +214,8 @@ internal class JewelerView : StationBehavior {
         it.putInt("step",c.step)
         it.putInt("tilt",value)
     }
+    private var mountUntil = 0.0
+    private var waitingForStone = false
     private var lastSent=Int.MIN_VALUE
     private val busy get() = animation != null && !finish.isFinite()
 
@@ -214,6 +233,18 @@ internal class JewelerView : StationBehavior {
         val cut = Lapidary.read(input)
         if (held == null && state.getControl("pass") == 0f &&
             (cut != null || Lapidary.raw(input) != null) && loupe.key(keyCode)) return true
+        if (cut != null && !cut.done && !loupe.active) {
+            when (keyCode) {
+                InputConstants.KEY_R -> {
+                    if (held == null && state.getControl("pass") == 0f) view.sendAction("retrieve", CompoundTag())
+                    return true
+                }
+                InputConstants.KEY_C -> {
+                    val x = pointerPosition()
+                    return if (held == null) press(0, x) else release(0, x)
+                }
+            }
+        }
         val action = when (keyCode) {
             InputConstants.KEY_SPACE -> "work"
             InputConstants.KEY_R -> "ring"
@@ -238,6 +269,7 @@ internal class JewelerView : StationBehavior {
         if(cut!=null && !cut.done) {
             return true
         }
+        if (action == "work" && Lapidary.raw(input) != null) mountUntil = now + 1.0
         view.sendAction(action, CompoundTag())
         return true
     }
@@ -252,8 +284,17 @@ internal class JewelerView : StationBehavior {
         val stack = state.getItem(JewelerStation.stone)
         val cut = Lapidary.read(stack)
         val gem = cut?.stone ?: Lapidary.raw(stack)
+        if (waitingForStone && (now >= mountUntil || ready || gem == null || loupe.active)) waitingForStone = false
+        if (cut != null) {
+            mountUntil = 0.0
+            if (waitingForStone) {
+                waitingForStone = false
+                press(0, pointerPosition())
+            }
+        }
         if (gem == null || ready || busy || state.getControl("pass") > 0f) loupe.reset()
-        if (cut != held) held = null
+        // Recover from an unacknowledged start or a lost release.
+        if (cut != held || (state.getControl("pass") == 0f && now - lastStroke > .75)) held = null
         val score = state.getControl("score").toInt()
         val diff = state.getControl("depth_error").toInt()
         faceting.update(cut, now, score, diff)

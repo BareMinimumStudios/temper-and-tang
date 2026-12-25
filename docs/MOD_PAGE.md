@@ -42,7 +42,7 @@ Surround coal or charcoal with **eight clay balls** to make an **Alloy Forge**. 
 
 Smelt copper and tin in a furnace. Put **three copper ingots** in the forge's main slot and **one tin ingot** in the additive slot. Add fuel separately to cast **four bronze ingots**. Three batches cover your hammer, anvil and first pickaxe.
 
-Make a **Charcoal Hearth** from seven cobblestone and one charcoal. Lay cold ingots on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Pump the bellows to speed things up. Hold tongs in your offhand to move hot metal. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
+Make a **Charcoal Hearth** from seven cobblestone and one charcoal. Lay cold ingots on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Click the bellows or drag them down to speed up heating. Hold tongs in your offhand to move hot metal. [Metal Tongs](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
 
 Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water source before you start hammering.
 
@@ -135,7 +135,7 @@ Try **lapis lazuli** for your first cut. It gives you the most time to lift the 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering the dop stick against the wheel and checking the finished 4/5 diamond" width="736">
 </p>
 
-Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Expect a quick change of pace, then a steady target as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release.
+Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Expect a quick change of pace, then a steady target as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
 
 Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
 

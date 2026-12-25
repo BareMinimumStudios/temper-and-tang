@@ -10,10 +10,15 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Press **R** between cuts to retrieve a stone with its progress intact. Tap **C** to start and lift as an alternative to holding the left mouse button.
+- Click the bellows for one full squeeze or drag them down.
 - Cast bronze at the Alloy Forge with three copper ingots, one tin ingot and fuel. Bronze Blend is gone from crafting and Creative. You can still smelt any you have left.
 
 ### Fixed
 
+- Keep focus on the current station when hovering over another workshop. Refresh its blocks after the camera returns.
+- Accept the first cut when the mouse goes down as the dop stick appears.
+- Keep the selected shaping pattern while loading materials and outline the hammer position.
 - Browse shaping recipes while working or before collecting an item without changing the active pattern. The book uses the configured strike count.
 - The Jeweler's Bench remembers the selected design while a cut gem is on the wheel. Reopening a completed piece shows its actual name.
 - The Charcoal Hearth and both Alloy Forges now start a valid batch even when you leave immediately after loading it.

@@ -1,5 +1,6 @@
 {
   "camera": {
+    "neighbors": { "enabled": false },
     "position": [
       18,
       42,

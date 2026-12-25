@@ -438,6 +438,7 @@ object ThermalStations {
         private var refiningAttempt:RefiningAttempt?=null
         private var plans=emptyList<WorkshopPlans.Forming>()
         private var index=0
+        private var explicitPattern = false
         private var category=0
         private var reforgeMode=false
         private var committedTarget=ItemStack.EMPTY
@@ -499,7 +500,7 @@ object ThermalStations {
         override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null &&
             HotMetalHandling.allowPickup(player, s.state().getItem(slot))
         override fun onClose(s:StationContext,player:Player) {if(!s.isClientSide){reset(s);WorkshopRecovery.closed(s,player)}}
-        override fun onOpen(s:StationContext,player:Player) {WorkshopRecovery.opened(s,player);refresh(s);reforgeMode=!s.state().getItem(GEAR).isEmpty;onSlotChanged(s,BLUEPRINT);timing.begin(s);updateOutputs(s)}
+        override fun onOpen(s:StationContext,player:Player) {WorkshopRecovery.opened(s,player);explicitPattern=false;refresh(s);reforgeMode=!s.state().getItem(GEAR).isEmpty;onSlotChanged(s,BLUEPRINT);timing.begin(s);updateOutputs(s)}
         override fun onSlotChanged(s:StationContext,slot:SlotRef) {
             if(slot==GEAR && !s.state().getItem(GEAR).isEmpty)reforgeMode=true
             if(slot==BLUEPRINT) {
@@ -507,7 +508,11 @@ object ThermalStations {
                 if(match>=0) {index=match;category=0}
             }
             if(s.state().getItem(WORKPIECE).isEmpty) {
-                if(work==null && !reforgeMode && s.state().getItem(GEAR).isEmpty && plan()?.matches(stocks(s),s.level())!=true) {
+                // A partly filled axe pattern can be a complete shovel recipe.
+                // Only infer a pattern while the player hasn't selected one.
+                if (!explicitPattern && Blueprints.pattern(s.state().getItem(BLUEPRINT)).isEmpty() &&
+                    (work?.hits ?: 0) == 0 && !reforgeMode && s.state().getItem(GEAR).isEmpty &&
+                    plan()?.matches(stocks(s),s.level()) != true) {
                     val matching=plans.indexOfFirst {it.matches(stocks(s),s.level())}
                     if(matching>=0){index=matching;category=0}
                 }
@@ -552,7 +557,7 @@ object ThermalStations {
                     !player.inventoryMenu.carried.isEmpty || player !in s.users()) return
                 val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
                 if(chosen<0 || !plans[chosen].current(s.level()))return
-                index=chosen;category=0;reset(s);updateOutputs(s);return
+                explicitPattern=true;index=chosen;category=0;reset(s);updateOutputs(s);return
             }
             if(action in setOf("strike","next","previous","scribe","category","mode"))onButton(s,player,action)
         }
@@ -564,7 +569,7 @@ object ThermalStations {
                 if(stocks(s).any {!it.isEmpty} || !s.state().getItem(GEAR).isEmpty) {
                     player.workshopMessage(Component.translatable("temperandtang.craft.clear_mode"),true);return
                 }
-                reforgeMode=!reforgeMode;reset(s);updateOutputs(s);return
+                explicitPattern=false;reforgeMode=!reforgeMode;reset(s);updateOutputs(s);return
             }
             if(reforgeMode && control in setOf("next","previous","scribe","category"))return
             if(control=="category" || control=="next" || control=="previous") {
@@ -574,7 +579,7 @@ object ThermalStations {
                     for(i in 1..plans.size) {
                         val candidate=Math.floorMod(index+direction*i,plans.size)
                         val armor=GearSupport.armor(plans[candidate].recipe.workshopResult(s.level().registryAccess()))
-                        if(category==0 || category==1 && !armor || category==2 && armor) {index=candidate;break}
+                        if(category==0 || category==1 && !armor || category==2 && armor) {explicitPattern=true;index=candidate;break}
                     }
                 }
                 reset(s);updateOutputs(s);return

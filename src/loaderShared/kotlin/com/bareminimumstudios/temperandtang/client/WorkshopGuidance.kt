@@ -133,6 +133,8 @@ object WorkshopGuidance {
             status == "ready" && action == "strike" && !ThermalState.hot(stock, view.level()) -> Component.translatable("temperandtang.short.reheat_strike")
             status=="ready_cold"->Component.translatable("temperandtang.short.take_cooled")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
+            action == "strike" && status == "pattern" && state.getItem(ThermalStations.HAMMER).isEmpty ->
+                Component.translatable("temperandtang.short.pattern_hammer")
             action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")
             action=="quench" && status=="stock" && data.intOrZero("water_charges")==0->Component.translatable("temperandtang.short.water_needed")
             action=="quench" && status=="stock"->Component.translatable("temperandtang.short.workpiece")

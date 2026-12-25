@@ -180,6 +180,26 @@ object CraftVerification {
         check(second.state.getControl("pass") == 0f)
         second.close()
 
+        val mount = Fixture(source, "lapidary_bench")
+        mount.put(JewelerStation.stone, ItemStack(Items.EMERALD))
+        mount.press("work")
+        val mounted = checkNotNull(Lapidary.read(mount.state.getItem(JewelerStation.stone)))
+        mount.press((mounted.target + 1).toString(), data = press)
+        check(mount.state.getControl("pass") > 0f)
+        mount.press("retrieve")
+        check(!mount.state.getItem(JewelerStation.stone).isEmpty)
+        mount.close()
+
+        val returnBench = Fixture(source, "lapidary_bench")
+        val partial = cut.finishPass(100, 0)
+        returnBench.put(JewelerStation.stone, partial.stack())
+        returnBench.press("retrieve")
+        returnBench.press("retrieve")
+        check(returnBench.state.getItem(JewelerStation.stone).isEmpty)
+        check(returnBench.count(input.item) == 1)
+        check((0 until 36).any { Lapidary.read(returnBench.player.inventory.getItem(it)) == partial })
+        returnBench.close()
+
         val finished = (1..4).fold(cut) { piece, _ -> piece.finishPass(100, 0) }
         val saved = decodeStack(source.registryAccess(), finished.stack().encodeStack(source.registryAccess()) as CompoundTag)
         check(Lapidary.read(saved) == Lapidary.finished(finished.stone, finished.grade))
@@ -803,6 +823,15 @@ object CraftVerification {
         fun make(name:String)=Fixture(source,name).also {fixtures.add(it)}
         val hearth=make("charcoal_hearth");val shaper=make("shaping_anvil");val reforge=make("shaping_anvil");val blueprint=make("shaping_anvil")
         val level=source.level;val plans=WorkshopPlans.forming(level)
+        val axe = plans.first { it.recipe.workshopResult(level.registryAccess()).item == TemperContent.item("bronze_axe") }
+        val chosen = make("shaping_anvil")
+        chosen.press("select_pattern", data = CompoundTag().also { it.putString("pattern", axe.id.toString()) })
+        for (slot in listOf(4, 7, 1, 0, 3)) {
+            chosen.put(T.grid(slot), ItemStack(if (slot == 4 || slot == 7) Items.STICK else TemperContent.item("bronze_ingot")))
+            check(chosen.state.data().stringOrEmpty("pattern_id") == axe.id.toString()) { "Lost selected axe at slot $slot" }
+        }
+        chosen.close()
+        fixtures.remove(chosen)
         val barrelPos = BlockPos.containing(source.position).above(5)
         val barrelBlock = TemperContent.block("quenching_trough")
         check(level.getBlockState(barrelPos).isAir)

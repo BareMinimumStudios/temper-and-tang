@@ -21,7 +21,7 @@ abstract class PatternInputMixin {
     // Match its overlay callbacks so a press and its release use the same identifier.
     @Unique
     private fun temperContainerButton(event: MouseButtonEvent): Int? = when (val raw = event.button()) {
-        InputConstants.MOUSE_BUTTON_LEFT -> 0
+        0, InputConstants.MOUSE_BUTTON_LEFT -> 0
         InputConstants.MOUSE_BUTTON_RIGHT -> 1
         InputConstants.MOUSE_BUTTON_MIDDLE -> 2
         else -> raw.takeIf { it > 0 }
