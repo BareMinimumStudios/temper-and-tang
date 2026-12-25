@@ -517,8 +517,11 @@ object ThermalStations {
             if (WorkshopRhythm.aim(s, player, action, work)) return
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
             if (action == "list_patterns") {
-                if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || reforgeMode || work != null) return
-                refresh(s)
+                if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || reforgeMode) return
+                // Refresh resets hammer timing and settles partial refining attempts.
+                // Browsing during a job must leave both the attempt and its output alone.
+                val readOnly = work != null || !s.state().getItem(WORKPIECE).isEmpty
+                if (!readOnly) refresh(s)
                 val entries = ListTag()
                 val registries = s.level().registryAccess()
                 for (plan in plans.take(1024)) {
@@ -533,10 +536,13 @@ object ThermalStations {
                         it.putBoolean("blueprint", plan.requiresBlueprint)
                         BlueprintStudies.missingPattern(player, plan.id.toString())?.let { id -> it.putString("study", id) }
                         it.putBoolean("refining", plan.polishing)
-                        it.putInt("hits", plan.hits)
+                        it.putInt("hits", plan.required())
                     })
                 }
-                s.effect(TemperAndTang.id("pattern_list"), "pattern", CompoundTag().also { it.put("patterns", entries) })
+                s.effect(TemperAndTang.id("pattern_list"), "pattern", CompoundTag().apply {
+                    put("patterns", entries)
+                    putBoolean("read_only", readOnly)
+                })
                 return
             }
             if(action=="select_pattern") {

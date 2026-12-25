@@ -26,6 +26,7 @@ import com.bareminimumstudios.temperandtang.platform.decodeStack
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.content.Lapidary
@@ -103,6 +104,7 @@ object CraftVerification {
                 it.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("wooden_tongs")))
         }
         var sparks=0
+        var patternList: CompoundTag? = null
         val context=object:StationContext {
             override fun type()=type
             override fun state()=state
@@ -111,7 +113,10 @@ object CraftVerification {
             override fun blockState()=stationPos?.let(source.level::getBlockState) ?: TemperContent.block(name).defaultBlockState()
             override fun facing()=Direction.NORTH
             override fun users()=listOf(player)
-            override fun effect(effect:ResourceLocation,node:String?,data:CompoundTag) {if(effect==TemperAndTang.id("hammer_strike"))sparks++}
+            override fun effect(effect:ResourceLocation,node:String?,data:CompoundTag) {
+                if (effect == TemperAndTang.id("hammer_strike")) sparks++
+                if (effect == TemperAndTang.id("pattern_list")) patternList = data
+            }
         }
         val logic=type.logic().create(context)
         init {logic.onOpen(context,player)}
@@ -812,6 +817,16 @@ object CraftVerification {
         }
 
         val plan=plans.first {it.recipe.workshopResult(level.registryAccess()).item==TemperContent.item("bronze_pickaxe")}
+        // Probe vanilla container remainders with an offset, two-column input.
+        val offset = MutableList(9) { ItemStack.EMPTY }
+        offset[4] = ItemStack(Items.IRON_INGOT)
+        offset[5] = ItemStack(Items.WATER_BUCKET)
+        offset[7] = ItemStack(Items.LAVA_BUCKET)
+        val returned = plan.remainders(offset)
+        check(returned.indices.filter { !returned[it].isEmpty } == listOf(5, 7) &&
+            returned[5].item == Items.BUCKET && returned[7].item == Items.BUCKET) {
+            "Shaping moved a returned container to the wrong slot"
+        }
         val pailRecipe = level.serverRecipes().recipeById(TemperAndTang.id("wooden_pail")).orElseThrow().value() as CraftingRecipe
         val pailInput = CraftingInput.of(3, 2, listOf(
             ItemStack(Items.OAK_SLAB), ItemStack.EMPTY, ItemStack(Items.OAK_SLAB),
@@ -921,6 +936,12 @@ object CraftVerification {
                 1->if(shaper.aim()) {
                     shaper.rejectGuest(hearth, "strike")
                     shaper.press("strike")
+                    val target = shaper.state.getControl("target")
+                    shaper.press("list_patterns")
+                    check(shaper.patternList?.booleanOrFalse("read_only") == true)
+                    check(shaper.state.getControl("progress") == 1f && shaper.state.getControl("target") == target) {
+                        "Browsing patterns interrupted hammer timing"
+                    }
                     phase=11
                 }
                 11->if(shaper.state.getControl("misses")>=1f) {check(shaper.state.getControl("progress")==1f);phase=2}

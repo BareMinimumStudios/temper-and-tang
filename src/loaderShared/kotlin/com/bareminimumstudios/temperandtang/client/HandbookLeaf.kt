@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item
 /** Both leaves use the same paper coordinates as the picker. */
 internal class HandbookLeaf(
     private val g: FolioPages, private val font: Font,
-    private val stock: Map<Item, Int>, private val pinned: String?
+    private val stock: BookStock, private val pinned: String?
 ) {
     private companion object {
         const val INK = 0x482916
@@ -81,7 +81,7 @@ internal class HandbookLeaf(
             return null
         }
         val name = if (page.result.count > 1) page.result.count.toString() + " × " + page.name else page.name
-        val grid = page.pattern
+        val grid = page.inputs.size == 9
         val title = font.split(Component.literal(name), 74)
         val end = 16 + title.size.coerceAtMost(if (grid) 2 else 3) * 10
         title.take(if (grid) 2 else 3).forEachIndexed { i, line ->
@@ -99,19 +99,24 @@ internal class HandbookLeaf(
                 box(x, y, 19, 18, 0xE8D4A9)
                 return@forEachIndexed
             }
-            val item = slot.items.maxBy { (stock[it] ?: 0) - (used[it] ?: 0) }
+            val item = slot.items.maxBy { stock.count(it, slot.minGrade) - (used[it] ?: 0) }
             val need = (used[item] ?: 0) + slot.count
             used[item] = need
-            val missing = need > (stock[item] ?: 0)
+            val available = stock.count(item, slot.minGrade)
+            val missing = need > available
             box(x, y, 19, 17, if (missing) 0xF2D2B3 else 0xD8E0B5)
             box(x + 1, y + 17, 17, 1, if (missing) RED else GREEN)
             g.icon(item.defaultInstance, x + 9, y + 9)
             if (u in x until x + 19 && v in y until y + 18) {
-                val choices = slot.items.joinToString(" / ") { it.defaultInstance.hoverName.string }
+                val names = slot.items.joinToString(" / ") { it.defaultInstance.hoverName.string }
+                val choices = when (slot.minGrade) {
+                    0, 1 -> names
+                    5 -> phrase("jewel.grade", names, 5)
+                    else -> phrase("book.minimum_cut", names, slot.minGrade)
+                }
                 val required = page.inputs.filterNotNull().sumOf { if (it.items == slot.items) it.count else 0 }
-                val count = stock[item] ?: 0
-                val tint = if (count >= required) WorkshopText.BENEFIT else WorkshopText.COST
-                detail = Component.translatable("temperandtang.book.have", choices, WorkshopText.number(count).tint(tint),
+                val tint = if (available >= required) WorkshopText.BENEFIT else WorkshopText.COST
+                detail = Component.translatable("temperandtang.book.have", choices, WorkshopText.number(available).tint(tint),
                     Component.literal(required.toString()).tint(tint))
             }
             if (slot.count > 1) g.ink(Component.literal(slot.count.toString()).visualOrderText, x + 12, y + 10, 0xFFFFFF, true)
@@ -120,8 +125,8 @@ internal class HandbookLeaf(
         if (page.note.isNotEmpty()) y = lines(page.note, y, if (grid) 1 else 3, if (grid) RED else GREEN) + 1
         lines(page.hint, y, ((124 - y) / 10).coerceAtLeast(0), MUTED)
         val label = phrase(if (pinned == page.id) "book.pinned" else "book.pin")
-        center(label, if (grid) 137 else 163, 126, RED)
-        if (grid) center(phrase("book.choose"), 181, 126)
+        center(label, if (page.pattern) 137 else 163, 126, RED)
+        if (page.pattern) center(phrase("book.choose"), 181, 126)
         return detail
     }
 }

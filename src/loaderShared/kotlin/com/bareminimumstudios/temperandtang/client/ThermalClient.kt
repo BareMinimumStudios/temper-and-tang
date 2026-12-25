@@ -103,8 +103,7 @@ object ThermalClient {
             if (WorkshopHands.active(view)) return true
             patterns?.let {if(it.open)return it.key(keyCode)}
             if (view.isFocused && (keyCode == InputConstants.KEY_G || action == "strike" && keyCode == InputConstants.KEY_F)) {
-                if (action == "quench" || action == "strike" && (view.state().data().booleanOrFalse("reforging") ||
-                    view.state().data().stringOrEmpty("status") == "work" || !view.state().getOutput("result").isEmpty)) {
+                if (action == "quench" || action == "strike" && view.state().data().booleanOrFalse("reforging")) {
                     PatternPicker.show(view)
                     return true
                 }

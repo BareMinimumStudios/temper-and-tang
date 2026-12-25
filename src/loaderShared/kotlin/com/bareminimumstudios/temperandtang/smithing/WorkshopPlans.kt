@@ -45,7 +45,17 @@ object WorkshopPlans {
             val result=(recipe as CraftingRecipe).assembleWorkshop(CraftingInput.of(3,3,grid),level.registryAccess())
             return GearTransfer.inherit(result,grid.filter(GearSupport::supported).singleOrNull())
         }
-        fun remainders(grid:List<ItemStack>)=(recipe as CraftingRecipe).getRemainingItems(CraftingInput.of(3,3,grid)).toList()
+        fun remainders(grid: List<ItemStack>): List<ItemStack> {
+            // Minecraft trims empty borders. Return containers to the original anvil slots.
+            val positioned = CraftingInput.ofPositioned(3, 3, grid)
+            val input = positioned.input()
+            val remaining = (recipe as CraftingRecipe).getRemainingItems(input)
+            val slots = MutableList(9) { ItemStack.EMPTY }
+            for (y in 0 until input.height()) for (x in 0 until input.width()) {
+                slots[(y + positioned.top()) * 3 + x + positioned.left()] = remaining[y * input.width() + x]
+            }
+            return slots
+        }
         fun current(level:Level)=level.serverRecipes().recipeById(id).orElse(null)?.value()===recipe
         fun hot(grid: List<ItemStack>, level: Level): Boolean {
             var foundMetal = false

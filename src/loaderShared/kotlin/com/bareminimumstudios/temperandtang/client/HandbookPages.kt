@@ -23,6 +23,7 @@ import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.pockyl.diegesis.api.client.StationView
 import net.minecraft.client.Minecraft
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -33,8 +34,28 @@ import net.minecraft.world.item.Items
 internal fun phrase(key: String, vararg args: Any) =
     Component.translatable("temperandtang.$key", *args).string
 
-internal data class BookInput(val items: List<Item>, val count: Int = 1) {
-    constructor(item: Item) : this(listOf(item))
+internal data class BookInput(val items: List<Item>, val count: Int = 1, val minGrade: Int = 0) {
+    constructor(item: Item, minGrade: Int = 0) : this(listOf(item), 1, minGrade)
+}
+
+/** Snapshot counts once per tick so both sides of a page turn use the same inventory. */
+internal class BookStock {
+    private val totals = mutableMapOf<Item, Int>()
+    private val grades = mutableMapOf<Item, IntArray>()
+
+    fun add(stack: ItemStack, checkCut: Boolean) {
+        if (stack.isEmpty) return
+        val item = stack.item
+        totals[item] = (totals[item] ?: 0) + stack.count
+        if (!checkCut || !stack.has(DataComponents.CUSTOM_DATA)) return
+        val cut = Lapidary.read(stack)?.takeIf { it.done } ?: return
+        val stone = TemperContent.item("cut_" + cut.stone)
+        val counts = grades.getOrPut(stone) { IntArray(6) }
+        for (grade in 1..cut.grade) counts[grade] += stack.count
+    }
+
+    fun count(item: Item, minGrade: Int): Int =
+        if (minGrade == 0) totals[item] ?: 0 else grades[item]?.get(minGrade) ?: 0
 }
 
 internal class BookPage(
@@ -47,14 +68,14 @@ internal class BookPage(
 }
 
 internal object HandbookPages {
-    fun stock(view: StationView, station: String): Map<Item, Int> {
-        val counts = mutableMapOf<Item, Int>()
-        fun add(stack: ItemStack) {
-            if (!stack.isEmpty) counts[stack.item] = counts.getOrDefault(stack.item, 0) + stack.count
-        }
+    fun stock(view: StationView, station: String): BookStock {
+        val counts = BookStock()
+        val checkCut = station == "finishing_anvil" || station == "lapidary_bench"
+        fun add(stack: ItemStack) = counts.add(stack, checkCut)
         Minecraft.getInstance().player?.inventory?.let { inventory ->
             for (i in 0 until inventory.containerSize) add(inventory.getItem(i))
         }
+        Minecraft.getInstance().player?.containerMenu?.carried?.let(::add)
         val state = view.state()
         when (station) {
             "shaping_anvil" -> for (i in 0..8) add(state.getItem(ThermalStations.grid(i)))
@@ -82,8 +103,8 @@ internal object HandbookPages {
             return phrase("study.need", BlueprintStudies.title(id)) + if (source.isEmpty()) "" else "\n" + source
         }
         fun page(id: String, icon: Item, inputs: List<Item>, text: String, note: String = "",
-                 title: String = icon.defaultInstance.hoverName.string, rank: Int = 0) {
-            add(BookPage(id, ItemStack(icon), inputs.map { BookInput(it) }, text, note, name = title, rank = rank))
+                 title: String = icon.defaultInstance.hoverName.string, rank: Int = 0, minGrade: Int = 0) {
+            add(BookPage(id, ItemStack(icon), inputs.mapIndexed { i, input -> BookInput(input, if (i == 0) minGrade else 0) }, text, note, name = title, rank = rank))
         }
         when (station) {
             "charcoal_hearth" -> page("heat", Items.IRON_INGOT, listOf(Items.IRON_INGOT),
@@ -117,7 +138,7 @@ internal object HandbookPages {
                         finish == Finish.LIGHTENED && trade == "armor_level" -> phrase("book.light_armor")
                         else -> phrase("finish_benefit." + finish.key)
                     }
-                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item)), discovery(locks.stringOrEmpty(finish.key), hint), note,
+                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item, if (finish == Finish.OPTIMIZED) step.rank else 0)), discovery(locks.stringOrEmpty(finish.key), hint), note,
                         name = phrase("finish_name." + finish.key) + step.numeral))
                 }
                 val material = Maintenance.material(gear).takeIf { it != ForgeMaterial.NEUTRAL } ?: ForgeMaterial.IRON
@@ -128,7 +149,7 @@ internal object HandbookPages {
                     val stone = item("cut_" + edge.gem)
                     page(edge.key, stone, listOf(stone),
                         discovery(locks.stringOrEmpty(edge.key), phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield")),
-                        phrase("edge.needs", edge.tools, edge.grade, edge.accuracy), phrase("edge." + edge.key), edge.yieldLevel)
+                        phrase("edge.needs", edge.tools, edge.grade, edge.accuracy), phrase("edge." + edge.key), edge.yieldLevel, edge.grade)
                 }
             }
             "lapidary_bench" -> {
@@ -145,13 +166,14 @@ internal object HandbookPages {
                 for ((style, level) in listOf("solitaire" to 1, "inlaid" to 5, "masterwork" to 10))
                     for (gem in gems.keys) for ((metal, ingot) in metals) for (kind in listOf("ring", "necklace")) {
                         val id = "${style}_${metal}_${gem}_$kind"
-                        page(id, item(id), listOf(item("cut_$gem"), ingot), phrase("book.$style"), phrase("book.setting", level))
+                        page(id, item(id), listOf(item("cut_$gem"), ingot), phrase("book.$style"), phrase("book.setting", level), minGrade = 1)
                     }
             }
             "shaping_anvil" -> if (data.isEmpty) page("repair", item("smithing_flux"), listOf(item("smithing_flux")),
                 phrase("book.repair"), title = phrase("book.reforge"))
         }
         val shaping = station == "shaping_anvil"
+        val selectable = shaping && !data.booleanOrFalse("read_only")
         val refining = mutableMapOf<Item, MutableList<Item>>()
         val ores = mutableMapOf<Item, BookPage>()
         for (value in data.listOrEmpty("patterns")) {
@@ -177,7 +199,7 @@ internal object HandbookPages {
                 shaping -> phrase("book.hits", row.intOrZero("hits"))
                 else -> ""
             }
-            val entry = BookPage(row.stringOrEmpty("id"), output, grid, discovery(row.stringOrEmpty("study"), phrase("book.$hint")), note, shaping)
+            val entry = BookPage(row.stringOrEmpty("id"), output, grid, discovery(row.stringOrEmpty("study"), phrase("book.$hint")), note, selectable)
             if (station == "charcoal_hearth" && output.count == 1 && grid.size == 1 &&
                 ItemStack.isSameItemSameComponents(output, output.item.defaultInstance)) {
                 ores.putIfAbsent(output.item, entry)

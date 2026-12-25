@@ -8,6 +8,9 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Browse shaping recipes while working or before collecting an item without changing the active pattern. The book uses the configured strike count.
+- The recipe book counts only cut stones that meet the grade for Precision Cutting, Delicate Extraction and mining speed treatments.
+- The Shaping Anvil returns containers to their original slots when a recipe uses only part of the grid.
 - Hot equipment on the Finishing Anvil requires offhand tongs to lift. Let it cool in place to start finishing.
 - The Shaping Anvil shows the actual workpiece after reopening and tells you when it needs reheating. Reforging ignores any previously selected refining pattern.
 - The trough water on Fabric 1.21.1 is transparent again. Workshop items no longer render twice on that loader.

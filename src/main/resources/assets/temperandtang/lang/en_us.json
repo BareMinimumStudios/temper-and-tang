@@ -663,6 +663,7 @@
   "temperandtang.book.gem.lapis": "Mining speed",
   "temperandtang.book.gem.amethyst": "Knockback resist",
   "temperandtang.book.gem.quartz": "Attack speed",
+  "temperandtang.book.minimum_cut": "%s (%s/5+)",
   "temperandtang.book.have": "%s  ·  %s/%s",
   "temperandtang.loupe.raw": "Uncut · Start cutting to reveal the grain",
   "temperandtang.loupe.master": "Master cut · Grade %s/5 · %s cloudy",
