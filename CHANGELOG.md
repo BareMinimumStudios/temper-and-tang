@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Left click works again at the Jeweler's Bench and other hands-on workstations on Minecraft 26.3 for Fabric and NeoForge. You can hold to grind a gem and release to finish the pass.
+
 ## [0.9.2] - 2026-12-24
 
 ### Changed

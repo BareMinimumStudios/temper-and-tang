@@ -10,7 +10,16 @@ The four clients displayed forged gear, hot and cold workpieces, supplies, cut s
 
 Fabric and NeoForge on Minecraft 1.21.1 and 26.3 each passed 35 dedicated-server checks. The hot-metal checks include picking up a dropped hot ingot, removing hot stock and shaped output, and trying to quench without tongs. The bellows check rejects a bystander and verifies a single 12-tick boost under repeated input.
 
-Separate clients cut ordinary lapis lazuli at Gem Cutting level 1. Following the moving guide and releasing in cyan earned four precise passes and a 5/5 cut on each build. Short taps left the stone intact. The trough was checked empty-handed, then with wooden and metal tongs. Dragging into the water started the dip before button release. Both anvils were checked with mouse input and after closing the station.
+The 1.21.1 mouse checks used button 0. The original 26.3 test sent the same value directly to the mouse handler, bypassing the SDL button mapping. Those 26.3 results did not establish that physical left clicks worked. On both loaders, the unpatched 26.3 bench accepted Space and steering but stayed at step 0 after a left click.
+
+### 26.3 input regression
+
+Use SDL mouse down and up events in the game window on both loaders. SDL sends left as 1, middle as 2 and right as 3. Only the Diegesis overlay and shared workshop code use container numbering. Test both press and release before accepting a pass.
+
+- With Diegesis beta.30, start cutting ordinary lapis with Space. Right and middle clicks must leave the cut at step 0. A short left tap should show the hold prompt.
+- Hold left, steer and release for each pass. Both patched clients reached step 4 in Survival and kept the grade after reopening the bench. Creative lapis, Survival emerald and Creative diamond each advanced after a single pass.
+- Swing the hammer with the mouse on both anvils. Both clients finished shaping a bronze sword and finishing an iron sword without using Space to strike.
+- Turn a recipe page and drag the workpiece into the trough. Both clients turned the page, completed the dip, heated iron on the hearth and accepted iron through both alloy forge hatches.
 
 These checks used isolated worlds. They do not cover every modpack, shader or network condition.
 
