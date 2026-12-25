@@ -537,6 +537,10 @@ object CraftVerification {
             for (seed in 0..7) {
                 val rules = DopRules.stone(material)
                 val raw = Lapidary.Cut(material, seed, grain = 32767)
+                val polish = raw.copy(step = 3, perfect = 3)
+                val late = DopRules.band(polish) + 1
+                check(polish.finishPass(100, late).grade == 4 && polish.finishPass(rules.clean, 0).grade == 4)
+                check(!polish.succeeds(polish.assess(100, late)) && polish.succeeds(polish.assess(rules.clean, 0)))
                 var cut = raw
                 repeat(4) {
                     val band = DopRules.band(cut)
@@ -551,6 +555,7 @@ object CraftVerification {
                     cut = cut.finishPass(if (it == 0) 74 else 100, 0)
                 }
                 check(cut.correcting && Lapidary.read(cut.stack()) == cut)
+                check(!cut.succeeds(cut.assess(rules.precise - 1, 0)) && cut.succeeds(cut.assess(rules.precise, 0)))
                 val missed = cut.finishPass(rules.precise - 1, 0)
                 val repaired = cut.finishPass(rules.precise, 0)
                 check(missed.done && missed.flaws == 1 && missed.grade < repaired.grade)
@@ -973,10 +978,19 @@ object CraftVerification {
                     reopenTrough()
                     trough.press("quench")
                     check(BarrelWater.charges(level,barrelPos)==1)
+                    phase=30
+                }
+                30 -> if (trough.state.getControl("progress") >= 50f) {
+                    val progress = trough.state.getControl("progress")
+                    reopenTrough()
+                    check(progress < 100f && trough.state.getControl("progress") == progress)
+                    check(trough.state.data().intOrZero("quench_ticks") == TemperAndTang.config.quenchingTicks.get())
+                    check(trough.take().isEmpty && BarrelWater.charges(level, barrelPos) == 1)
                     phase=31
                 }
                 31->if(!trough.state.getOutput("result").isEmpty) {
                     reopenTrough()
+                    check(trough.state.getControl("progress") == 100f && BarrelWater.charges(level, barrelPos) == 1)
                     val result = trough.take()
                     check(result.item==TemperContent.item("bronze_pickaxe"))
                     trough.put(T.STOCK,ThermalState.unquenched(result,level))
@@ -1114,6 +1128,13 @@ object CraftVerification {
             check(level.gameTime-start<3000){"Metallurgy verification timed out"}
             for((f,item,count) in outcomes)if(f !in collected && !f.state.getOutput("result").isEmpty) {
                 f.rejectGuest(missing, "heat")
+                if (f === alloy) {
+                    val spare = f.state.getItem(T.ADDITIVE).copy()
+                    check(spare.count == 1 && spare.item == tin)
+                    f.put(T.ADDITIVE, ItemStack.EMPTY)
+                    check(f.state.getControl("progress") == 100f && f.state.getOutput("result").count == count)
+                    f.put(T.ADDITIVE, spare)
+                }
                 val hot=f.take();check(hot.item==item && hot.count==count && ThermalState.hot(hot,level));check(f.take().isEmpty)
                 val saved=decodeStack(source.registryAccess(),hot.encodeStack(source.registryAccess()) as CompoundTag)
                 check(ItemStack.isSameItemSameComponents(saved,hot) && saved.count==count)

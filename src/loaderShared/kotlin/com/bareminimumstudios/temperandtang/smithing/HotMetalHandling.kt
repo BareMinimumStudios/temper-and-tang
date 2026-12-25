@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import java.util.WeakHashMap
 import com.bareminimumstudios.temperandtang.content.Lapidary
@@ -49,6 +50,7 @@ object HotMetalHandling {
         var exposed=false
         fun normalize(stack:ItemStack):ItemStack {
             if(stack.isEmpty) return stack
+            if (!stack.has(DataComponents.CUSTOM_DATA)) return Lapidary.refreshLegacy(stack)
             val thermal = ThermalState.data(stack)
             if (thermal.longOrZero("hot_until") > now) exposed = true
             return Lapidary.refreshLegacy(ThermalState.normalize(stack, level, thermal))
@@ -58,9 +60,13 @@ object HotMetalHandling {
             val after=normalize(before)
             if(after!==before) player.inventory.setItem(i,after)
         }
-        val cursor=player.inventoryMenu.carried
-        val cooled=normalize(cursor)
-        if(cooled!==cursor) player.inventoryMenu.setCarried(cooled)
+        fun checkCursor(menu: AbstractContainerMenu) {
+            val before = menu.carried
+            val after = normalize(before)
+            if (after !== before) menu.setCarried(after)
+        }
+        checkCursor(player.inventoryMenu)
+        if (player.containerMenu !== player.inventoryMenu) checkCursor(player.containerMenu)
         if(!exposed || player.isCreative || player.isSpectator || !player.isAlive ||
             !TemperAndTang.config.thermalEnabled.get() || !TemperAndTang.config.hotMetalHandling.get()) return
         val exposure=exposures.getOrPut(player) { Exposure() }

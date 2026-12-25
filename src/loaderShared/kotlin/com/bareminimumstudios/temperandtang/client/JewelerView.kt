@@ -254,7 +254,9 @@ internal class JewelerView : StationBehavior {
         val gem = cut?.stone ?: Lapidary.raw(stack)
         if (gem == null || ready || busy || state.getControl("pass") > 0f) loupe.reset()
         if (cut != held) held = null
-        faceting.update(cut,now)
+        val score = state.getControl("score").toInt()
+        val diff = state.getControl("depth_error").toInt()
+        faceting.update(cut, now, score, diff)
         val depth = state.getControl("pass")
         val contact = depth > 0f
         if (depth >= DopRules.LEAD && cut != null && held == cut && !cut.done && !ready && !busy) {
@@ -313,17 +315,7 @@ internal class JewelerView : StationBehavior {
             Component.translatable("temperandtang.station.empty_cursor").tint(WorkshopText.QUANTITY)
         } else if(cut!=null && !cut.done && !ready) {
             val stage = when (cut.step) { 0 -> "chip"; 3 -> "polish_pass"; 4 -> "correct"; else -> "facet" }
-            val score=state.getControl("score").toInt()
-            val diff=state.getControl("depth_error").toInt()
-            val margin=DopRules.band(cut.copy(step=(cut.step-1).coerceAtLeast(0)))
             val stone = DopRules.stone(cut.stone)
-            val feedback=when {
-                diff < -margin ->"early"
-                diff > margin ->"overground"
-                score < stone.clean ->"cloudy"
-                score < stone.precise ->"clean"
-                else->"precise"
-            }
             val primary = if (contact) "track" else "cut"
             Component.translatable("temperandtang.jewel.$stage").tint(WorkshopText.STAGE)
                 .append("  ").append(Component.translatable("temperandtang.jewel.$primary").tint(WorkshopText.TEXT))
@@ -340,7 +332,10 @@ internal class JewelerView : StationBehavior {
                         append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)
                             .tint(WorkshopText.MUTED))
                     } else if (!contact && cut.step > 0 && score >= 0) {
-                        val color = if (score >= stone.clean && kotlin.math.abs(diff) <= margin) WorkshopText.BENEFIT else WorkshopText.EMBER
+                        val previous = cut.copy(step = cut.step - 1)
+                        val pass = previous.assess(score, diff)
+                        val feedback = pass.name.lowercase()
+                        val color = if (previous.succeeds(pass)) WorkshopText.BENEFIT else WorkshopText.EMBER
                         append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).tint(color))
                     }
                 }
@@ -358,9 +353,9 @@ internal class JewelerView : StationBehavior {
             caption.append("\n").append(message.tint(WorkshopText.QUANTITY))
         }
         if (!busy && !ready && cut!=null && metal==null && cut.done) {
-            val score=cut.grade
+            val grade=cut.grade
             caption.append("\n").append(Component.translatable("temperandtang.jewel.quality").tint(WorkshopText.MUTED))
-                .append(Component.literal(" $score/5").tint(if (score == 5) WorkshopText.QUANTITY else WorkshopText.EMBER))
+                .append(Component.literal(" $grade/5").tint(if (grade == 5) WorkshopText.QUANTITY else WorkshopText.EMBER))
             caption.append(Component.translatable("temperandtang.jewel.clarity", cut.flaws).tint(WorkshopText.MUTED))
         }
         if (previous != caption) {

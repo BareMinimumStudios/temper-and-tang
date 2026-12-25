@@ -29,9 +29,9 @@ object ThermalState {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(all))
     }
     fun blank(stack: ItemStack) = !stack.isEmpty && stack.item == TemperContent.item("unquenched_weapon")
-    fun pending(stack: ItemStack): Boolean = blank(stack) || data(stack).longOrZero("hot_until") > 0
+    fun pending(stack: ItemStack): Boolean = blank(stack) || (stack.has(DataComponents.CUSTOM_DATA) && data(stack).longOrZero("hot_until") > 0)
     fun hot(stack: ItemStack, level: Level): Boolean {
-        if (stack.isEmpty) return false
+        if (stack.isEmpty || !stack.has(DataComponents.CUSTOM_DATA)) return false
         val until = data(stack).longOrZero("hot_until")
         if (until > 0) return level.gameTime < until
         return false
@@ -39,7 +39,10 @@ object ThermalState {
     fun heated(stack:ItemStack,level:Level):ItemStack=stack.copy().also {result->
         update(result) {it.putInt("version",1);it.putLong("hot_until",level.gameTime+TemperAndTang.config.workingHeatTicks.get());it.putString("stage","hot")}
     }
-    fun normalize(stack: ItemStack, level: Level, thermal: CompoundTag = data(stack)): ItemStack {
+    fun normalize(stack: ItemStack, level: Level): ItemStack =
+        if (stack.has(DataComponents.CUSTOM_DATA)) normalize(stack, level, data(stack)) else stack
+
+    fun normalize(stack: ItemStack, level: Level, thermal: CompoundTag): ItemStack {
         val until = thermal.longOrZero("hot_until")
         return if ((until > 0 && until <= level.gameTime) || (until <= 0 && !blank(stack) && !thermal.isEmpty))
             airCooled(stack, level)

@@ -29,7 +29,7 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
                 ps.popPose()
             }
             if (!aligned && frame.visible) frame.align(ps)
-            if (frame.visible && (frame.casting || frame.hearth && frame.glow))
+            if (frame.visible && frame.drawsMetal)
                 frame.metal(ps.last(), buf.getBuffer(RenderType.entityCutout(WorkshopDisplay.white)))
             if (frame.visible && frame.hearth) {
                 frame.bellowsPose(ps)

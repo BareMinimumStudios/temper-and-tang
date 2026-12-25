@@ -31,6 +31,8 @@ internal class WorkshopDisplay {
     var split = false
     var glow = false
     var casting = false
+    private var finishedBar = false
+    val drawsMetal get() = casting || finishedBar || hearth && glow
     val charge = MoltenCharge()
 
     fun sample(be: WorkshopSupply, partial: Float, emit: (ItemStack, Float, Float, Float, Float, Float, Boolean) -> Unit) {
@@ -52,12 +54,14 @@ internal class WorkshopDisplay {
             if (water > 0) tint = BiomeColors.getAverageWaterColor(level, be.blockPos)
         }
         if (!hearth && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
-        // Only the heating scenes draw their own stored items during handoff.
+        // The forge shell can linger during a mesh rebuild. Its cached inventory stops
+        // updating on exit, so the live block owns the pour and items as soon as focus ends.
         val scene = DiegesisClient.station(be.blockPos).orElse(null)
-        if (scene != null && (scene.isFocused || ((hearth || alloy) && scene.isBlockHidden))) return
+        if (scene != null && (scene.isFocused || (hearth && scene.isBlockHidden))) return
         visible = true
         glow = be.glow
         casting = alloy && be.working
+        finishedBar = alloy && be.cast && !casting && !be.stock.isEmpty
         angle = when (be.blockState.getValue(WorkshopBlock.FACING)) {
             Direction.SOUTH -> 180f
             Direction.WEST -> 90f
@@ -67,7 +71,12 @@ internal class WorkshopDisplay {
         if (hearth) fold = WorkshopSixBellows.REST
         split = be.stock.count > 1
         hotBars = hearth && glow && BuiltInRegistries.ITEM.getKey(be.stock.item).path.endsWith("_ingot")
-        if (casting || hearth && glow) {
+        if (finishedBar) {
+            charge.p = 1f
+            charge.copper = be.stock.item == TemperContent.item("bronze_ingot")
+            charge.nether = be.stock.item == Items.NETHERITE_INGOT
+            charge.flowing = false
+        } else if (casting || hearth && glow) {
             val elapsed = if (glow) (level.gameTime - be.synced + partial).coerceIn(0f, 21f) else 0f
             charge.p = ((be.workTicks + elapsed) / be.workDuration.coerceAtLeast(1)).coerceIn(0f, 1f)
             charge.time = (level.gameTime % 2400 + partial) * .05f
@@ -115,12 +124,11 @@ internal class WorkshopDisplay {
                 if (split) show(be.stock, 10.84f, 9.44f, 19.15f, 6.5f, -4f)
             }
             else -> {
-                show(be.supply, 20.1f, 13.38f, 9.32f, 3.44f)
-                if (!casting && be.cast) {
-                    show(be.stock, 16f, 4.69f, 8.95f, 7.4f)
-                } else if (!casting || charge.p < MoltenCharge.POUR_START) {
-                    show(be.stock, 11.9f, 13.38f, 9.32f, 3.44f)
-                    show(be.additive, 16f, 13.38f, 9.32f, 3.44f)
+                // Match the focused firebox. The door ends at Z 8.90 and the fire starts at 13.83.
+                show(be.supply, 20.1f, 13.38f, 11.24f, 3.44f)
+                if (!casting || charge.p < MoltenCharge.POUR_START) {
+                    if (!finishedBar) show(be.stock, 11.9f, 13.38f, 11.24f, 3.44f)
+                    show(be.additive, 16f, 13.38f, 11.24f, 3.44f)
                 }
             }
         }
@@ -157,7 +165,7 @@ internal class WorkshopDisplay {
     fun metal(pose: PoseStack.Pose, buf: VertexConsumer) {
         val metal = MetalSurface(pose, buf)
         if (glow) metal.fire(hearth, charge.time)
-        if (casting) charge.render(metal)
+        if (casting || finishedBar) charge.render(metal, finishedBar)
         if (hotBars) {
             val fraction = charge.p
             val heat=0xFF0000 or ((82+107*fraction).toInt() shl 8) or (32+66*fraction).toInt()

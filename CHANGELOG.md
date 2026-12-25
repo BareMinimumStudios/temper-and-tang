@@ -9,6 +9,12 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Wooden and metal tongs sit in the grip with their jaws facing forward in either hand. Flux, compounds, the balance weight and the lightweight grip use the same hand poses as other supplies.
+- Hot metal still cools and wears down your tongs while you hold it on the cursor in an open container. Without tongs, it can still burn you.
+- Reopening the trough mid-quench resumes the dip at the right point. Completed quenches keep their full progress.
+- Missing the final pass on a gemstone no longer gives a success flash just because the stone kept its grade.
+- Both alloy forges show the time left and the finished count. A short metal sound marks completion, and the solid bar stays visible above the mold until collected.
+- The forge follows the live batch after you leave. Ingredients sit behind the grate, and moving spare ingredients no longer clears a finished batch.
+- Clearing a pattern also clears its ingredient hints.
 
 ## [0.9.3] - 2026-12-25
 

@@ -4,6 +4,7 @@ import com.bareminimumstudios.temperandtang.platform.chunkContaining
 import com.bareminimumstudios.temperandtang.platform.chunkAlreadyForced
 import com.bareminimumstudios.temperandtang.platform.blockDropsEnabled
 
+import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.content.*
@@ -155,6 +156,9 @@ object WorkshopVerification {
             for (case in job.cases) {
                 if (case.refill || elapsed > case.duration) continue
                 val ready = !case.fixture.state.getOutput("result").isEmpty
+                val state = case.fixture.state
+                check(state.data().intOrZero("seconds_left") == (case.duration - elapsed.toInt() + 19) / 20)
+                if (ready) check(state.getControl("progress") == 100f && state.data().intOrZero("yield") == case.count)
                 check(ready == (elapsed == case.duration.toLong())) {
                     "Unexpected completion time for ${case.expected} x${case.count} at tick $elapsed (expected ${case.duration})"
                 }
@@ -183,6 +187,8 @@ object WorkshopVerification {
             }
             if (elapsed == 320L) {
                 val completed = CraftVerification.Fixture(job.source, "alloy_forge", job.unattended)
+                check(completed.state.getControl("progress") == 100f)
+                check(completed.state.data().intOrZero("yield") == 4 && completed.state.data().intOrZero("seconds_left") == 0)
                 val result = completed.take()
                 check(result.item == TemperContent.item("bronze_ingot") && result.count == 4 && completed.take().isEmpty)
                 completed.close()

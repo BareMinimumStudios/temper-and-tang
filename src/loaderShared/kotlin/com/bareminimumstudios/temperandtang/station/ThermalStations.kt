@@ -16,7 +16,6 @@ import com.bareminimumstudios.temperandtang.platform.workshopResult
 
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 import com.bareminimumstudios.temperandtang.platform.intOrZero
-import com.bareminimumstudios.temperandtang.platform.longOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -78,7 +77,8 @@ object ThermalStations {
         val before = s.state().data()
         val data = before.copy()
         data.putString("status", status)
-        if (!target.isEmpty) data.putString("target", BuiltInRegistries.ITEM.getKey(target.item).toString())
+        if (target.isEmpty) data.remove("target") else data.putString("target", BuiltInRegistries.ITEM.getKey(target.item).toString())
+        if (ghosts == null && data.contains("ghost_0")) for (i in 0..8) data.remove("ghost_$i")
         if (ghosts != null) for (i in 0..8) data.putString("ghost_$i", if (ghosts[i].isEmpty) "" else BuiltInRegistries.ITEM.getKey(ghosts[i].item).toString())
         if (data != before) s.state().setData(data)
     }
@@ -230,6 +230,8 @@ object ThermalStations {
             s.state().setControl("progress",0f); s.state().setOutput("result",ItemStack.EMPTY)
         }
         override fun onSlotChanged(s: StationContext, slot: SlotRef) {
+            // Moving a leftover additive cannot turn a paid cast back into raw stock.
+            if (slot == ADDITIVE && completed) return
             if (!s.isClientSide && !committing && viewOpen && (slot == STOCK || slot == ADDITIVE || slot == FUEL)) loadedAt = s.level().gameTime + 4L
             if (!committing && (slot == STOCK || slot == ADDITIVE)) {
                 reset(s)
@@ -376,7 +378,8 @@ object ThermalStations {
                             s.state().setItem(STOCK,hot)
                         } finally {committing=false}
                         input = hot.copy(); supplement=s.state().getItem(ADDITIVE).copy(); completed = true; start = -1; changed()
-                        sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.5f,1.2f)
+                        if (candidate.process == "alloy") sound(s, SoundEvents.ANVIL_LAND, .22f, 1.5f)
+                        else sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.5f,1.2f)
                     } else if (!fuelPaused && s.level().gameTime % 40L == 0L) {
                         sound(s,SoundEvents.FURNACE_FIRE_CRACKLE,0.25f,1f)
                     }
@@ -408,13 +411,15 @@ object ThermalStations {
             s.state().setControl("fuel_cost", fuelCost.toFloat())
             note(s,when { !active()->"disabled"; ready->if (ThermalState.hot(stock,s.level())) "ready" else "ready_cold"; start>=0 && fuelPaused->"fuel_paused"; start>=0->"heating"; stock.isEmpty->"stock"; ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty->"already_hot"; candidate != null && burn <= 0 -> "fuel"; candidate==null->"recipe"; else->"idle" },candidate?.output?:stock)
             val metadata=s.state().data().copy()
+            val seconds = if (start >= 0) ((duration - heatedTicks + 19) / 20).coerceAtLeast(0) else 0
+            metadata.putInt("seconds_left", seconds)
             val process=candidate?.process ?: when {
                 !s.blockState().`is`(TemperContent.block("charcoal_hearth")) -> "alloy"
                 HearthProcesses.refinable(stock) -> "refine"
                 else -> "heat"
             }
             metadata.putString("process",process)
-            metadata.putInt("yield",candidate?.output?.count?:0)
+            metadata.putInt("yield", if (ready) stock.count else candidate?.output?.count ?: 0)
             if(metadata!=s.state().data())s.state().setData(metadata)
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
@@ -628,7 +633,11 @@ object ThermalStations {
             })reset(s)
             for (slot in shapingStockSlots) {
                 val stack=s.state().getItem(slot)
-                if(ThermalState.data(stack).longOrZero("hot_until")>0 && !ThermalState.hot(stack,s.level())) {s.state().setItem(slot,ThermalState.airCooled(stack,s.level()));reset(s)}
+                val cooled = ThermalState.normalize(stack, s.level())
+                if (cooled !== stack) {
+                    s.state().setItem(slot, cooled)
+                    reset(s)
+                }
             }
             if(status(s)!="work" && s.state().getItem(WORKPIECE).isEmpty && work!=null)reset(s)
             work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,player(s)))
@@ -746,12 +755,12 @@ object ThermalStations {
                     if (!cold.isEmpty) {
                         s.state().setItem(STOCK,cold); input=cold.copy(); completed=true; start=-1
                         stationSupply(s)?.quenchUntil = -1L
-                        s.state().setControl("progress",100f)
                         sound(s,SoundEvents.BUCKET_EMPTY,0.4f,0.9f)
                     } else reset(s)
-                } else s.state().setControl("progress",100f*(s.level().gameTime-start).toFloat()/(end-start).toFloat())
-            } else if (!completed && ThermalState.data(stock).longOrZero("hot_until")>0 && !ThermalState.hot(stock,s.level())) {
-                s.state().setItem(STOCK,ThermalState.airCooled(stock,s.level()))
+                }
+            } else if (!completed) {
+                val cooled = ThermalState.normalize(stock, s.level())
+                if (cooled !== stock) s.state().setItem(STOCK, cooled)
             }
             updateOutputs(s)
         }
@@ -759,10 +768,17 @@ object ThermalStations {
             val stock=s.state().getItem(STOCK)
             val ready=active() && completed && snapshot(stock,input)
             s.state().setOutput("result",if (ready) stock.copy() else ItemStack.EMPTY)
+            val progress = when {
+                ready -> 100f
+                start < 0 -> 0f
+                else -> (100f * (s.level().gameTime - start) / (end - start).coerceAtLeast(1L)).coerceIn(0f, 100f)
+            }
+            s.state().setControl("progress", progress)
             val charges = BarrelWater.charges(s.level(), s.pos())
             val before = s.state().data()
             val data = before.copy()
             data.putInt("water_charges", charges)
+            if (start >= 0) data.putInt("quench_ticks", (end - start).toInt()) else data.remove("quench_ticks")
             if (data != before) s.state().setData(data)
             note(s,when { !active()->"disabled";ready->"ready";start>=0->"quenching";stock.isEmpty->"stock";!ThermalState.hot(stock,s.level())->"cold";charges == 0->"water";else->"idle" },stock)
         }

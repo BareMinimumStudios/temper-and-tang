@@ -116,10 +116,18 @@ object WorkshopGuidance {
             waiting->Component.translatable(if(status=="need_experience")"temperandtang.short.xp_missing" else "temperandtang.short.pay",WorkshopText.number(TemperAndTang.config.finishCost()))
             working -> strikeFeedback(state.getControl("progress").toInt(), required,
                 state.getControl("last_score"), state.getControl("accuracy").toInt())
+            action == "heat" && process == "alloy" && status == "heating" ->
+                Component.translatable("temperandtang.short.running_alloy", WorkshopText.number(state.getControl("progress").toInt()),
+                    WorkshopText.number(data.intOrZero("seconds_left")))
             (action == "heat" && status == "heating") || (action == "quench" && status == "quenching") ->
                 Component.translatable("temperandtang.short.running_" + verb, WorkshopText.number(state.getControl("progress").toInt()))
             status=="ready" && data.booleanOrFalse("refining_failed")->Component.translatable("temperandtang.short.refining_failed")
-            status == "ready_cold" && process != "heat" -> Component.translatable("temperandtang.short.collect_batch", WorkshopText.number(stock.count))
+            batch && (status == "ready" || status == "ready_cold") -> {
+                val count = state.getOutput("result").count
+                val result = Component.translatable("temperandtang.short.collect_batch", WorkshopText.number(count))
+                if (status == "ready") result.append("\n").append(Component.translatable("temperandtang.short.ready_heat"))
+                result
+            }
             status == "ready" && action == "strike" && data.booleanOrFalse("precision_refining") -> Component.translatable("temperandtang.short.refined")
             status=="ready_cold"->Component.translatable("temperandtang.short.take_cooled")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
@@ -134,7 +142,7 @@ object WorkshopGuidance {
             status=="water"->Component.translatable("temperandtang.short.water_needed")
             else->Component.translatable("temperandtang.short."+status)
         }
-        val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
+        val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready" || status=="ready_cold"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text = Component.empty().append(WorkshopText.style(header, WorkshopText.STAGE))
         val face = data.intOrZero("hammer_face")
         if (!working || face == 0 || state.getControl("progress") > 0f) {
@@ -175,7 +183,7 @@ object WorkshopGuidance {
         if (!busy && (help || action == "quench" || choosingFinish || data.intOrZero("yield") > 0)) {
             val needs:Component=when(action) {
                 "strike"->if(data.booleanOrFalse("reforging"))Component.translatable("temperandtang.short.reforge_needs")else ingredients((0..8).map {item(data.stringOrEmpty("ghost_$it"))})
-                "heat"->if(process=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && process!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
+                "heat"->if(status=="fuel")Component.translatable("temperandtang.short.fuel_types")else if(process=="alloy" && data.intOrZero("yield")==0)Component.translatable("temperandtang.short.alloy_help")else if(data.intOrZero("yield")>0 && process!="heat")Component.translatable("temperandtang.short.hearth_yield",WorkshopText.number(data.intOrZero("yield")),WorkshopText.number(state.getControl("fuel_cost").toInt()))else if(stock.isEmpty)Component.translatable("temperandtang.short.fuel_types")else Component.translatable("temperandtang.short.fuel",WorkshopText.number(state.getControl("fuel_cost").toInt()))
                 "quench"->Component.translatable("temperandtang.short.water", data.intOrZero("water_charges"))
                 else->if (TemperAndTang.config.finishCost() == 0) Component.translatable("temperandtang.short.finish_supplies")
                     else Component.translatable("temperandtang.short.finish_cost",WorkshopText.number(TemperAndTang.config.finishCost()),state.getItem(FinishingStation.MATERIAL).takeUnless {it.isEmpty}?.hoverName?:Component.translatable("temperandtang.short.treatment"))

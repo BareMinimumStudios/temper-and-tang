@@ -84,7 +84,8 @@ object JewelerStation {
             if(count<=1){release(s);return}
             val delta=count-DopRules.depth(job.cut)
             val percent=DopRules.percent(job.clean,count)
-            val pass = job.cut.finishPass(percent, delta)
+            val rating = job.cut.assess(percent, delta)
+            val pass = job.cut.finishPass(rating)
             val next = if (pass.done && job.level == 10) pass.copy(masterCut = true) else pass
             release(s)
             state.setItem(stone,next.stack())
@@ -95,7 +96,7 @@ object JewelerStation {
                 if (next.grade == 5) WorkshopMilestone.PERFECT.award(job.owner)
                 state.setControl("cutting",mastery(job.owner, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
             }
-            s.level().playSound(null,s.pos(),SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.5f,if(next.misses==job.cut.misses && !job.cut.correcting || next.misses<job.cut.misses)1.5f else .62f)
+            s.level().playSound(null,s.pos(),SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.5f,if (job.cut.succeeds(rating)) 1.5f else .62f)
         }
         private fun mastery(player: Player, skill: String, gain: Int = 0): Int {
             val prefix = "temperandtang.$skill."

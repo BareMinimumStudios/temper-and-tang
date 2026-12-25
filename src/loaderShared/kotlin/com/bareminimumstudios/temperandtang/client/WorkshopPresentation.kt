@@ -479,8 +479,24 @@ class QuenchPresentation {
     }
     fun frame(view:StationView,dt:Float) {
         val status=view.state().data().stringOrEmpty("status")
+        // Reopening an active trough restores the paid dip without replaying the splash.
+        if (elapsed < 0f && status == "quenching" && view.isFocused) {
+            val progress = view.state().getControl("progress") * .01f
+            if (progress > 0f) {
+                startPhase = .42f
+                duration = (view.state().data().intOrZero("quench_ticks") / 20f).coerceAtLeast(.5f)
+                elapsed = progress * duration
+                hiss = startPhase + (1f - startPhase) * progress >= .52f
+            }
+        }
         if (busy && status != "quenching" && status != "ready" && elapsed > .15f) elapsed = -1f
-        if(elapsed>=0f)elapsed=(elapsed+dt).coerceAtMost(duration+.36f)
+        if (elapsed >= 0f) {
+            if (status == "quenching") {
+                val progress = view.state().getControl("progress") * .01f * duration
+                // Interpolate up to one tick ahead without putting the workpiece back early.
+                elapsed = (elapsed + dt).coerceIn(progress, progress + .05f).coerceAtMost(duration - .001f)
+            } else elapsed = (elapsed + dt).coerceAtMost(duration + .36f)
+        }
         if (!view.isFocused) {
             if (QuenchGrip.current === grab) grab.close()
             return

@@ -24,11 +24,11 @@ internal class Faceting {
     private var bank=0f
     private var attached=false
 
-    fun update(stone: Lapidary.Cut?, now:Double) {
+    fun update(stone: Lapidary.Cut?, now: Double, score: Int = -1, depthError: Int = 0) {
         val before=prior
         if(stone==before)return
         prior=stone
-        if(stone==null || (stone.done && before==null)) {
+        if(stone==null || (stone.done && (before == null || score < 0))) {
             attached=false
             hit=-1
             return
@@ -40,11 +40,8 @@ internal class Faceting {
             hit=-1;success=false
         } else {
             hit=stone.step-1
-            success = when {
-                before.correcting -> stone.flaws < before.flaws
-                stone.done -> stone.grade >= minOf(4, 5 - before.misses)
-                else -> stone.misses == before.misses
-            }
+            // Two different releases can give the same grade. Use the actual pass.
+            success = score >= 0 && before.succeeds(before.assess(score, depthError))
         }
         clock=now
         done=stone.done

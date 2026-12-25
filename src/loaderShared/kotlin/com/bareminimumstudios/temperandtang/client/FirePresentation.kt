@@ -60,6 +60,11 @@ class FirePresentation {
         latched=false
         swing=0f
         linger=0f
+        active = false
+        p = 0f
+        clock = 0f
+        melt.active = false
+        melt.flame = false
         melt.open(v)
     }
     private fun door(v: StationView, dt:Float, forge:Boolean, run:Boolean, paused:Boolean) {
@@ -91,23 +96,46 @@ class FirePresentation {
         // The hatch controls access. Loaded slots stay visible through the bars.
         val state = v.state()
         val ready = !state.getOutput("result").isEmpty
-        val solid = !ready && (!run || state.getControl("progress") * .01f < MoltenCharge.POUR_START)
+        val solid = !run || state.getControl("progress") * .01f < MoltenCharge.POUR_START
         fun slot(id: String, loaded: Boolean, enabled: Boolean) {
             v.node(id).ifPresent {
                 it.setEnabled(enabled)
                 it.setVisible(loaded || enabled)
             }
         }
+        v.node("result").ifPresent { it.setVisible(ready) }
         slot("fuel", !state.getItem(ThermalStations.FUEL).isEmpty, accessible)
-        slot("stock", solid && !state.getItem(ThermalStations.STOCK).isEmpty, accessible && !ready && !run)
+        slot("stock", !ready && solid && !state.getItem(ThermalStations.STOCK).isEmpty, accessible && !ready && !run)
         slot("additive", solid && !state.getItem(ThermalStations.ADDITIVE).isEmpty, accessible && !ready && !run)
         v.node("firelight").ifPresent { it.setVisible(false) }
     }
+    // Diegesis retains the last session after close. Keep only the replacement shell
+    // and shut door until the world mesh returns, never the last frame of the pour.
+    fun leaveForge(v: StationView) {
+        active = false
+        melt.active = false
+        melt.flame = false
+        swing = 0f
+        v.node("door").ifPresent {
+            it.setVisible(v.isBlockHidden)
+            it.rotateTo(0f, 0f, 0f, 0f)
+        }
+        for (id in forgeContents) v.node(id).ifPresent { it.setVisible(false) }
+    }
+
+    private companion object {
+        val forgeContents = listOf("stock", "fuel", "additive", "result", "spark0", "spark1", "spark2", "spark3", "spark4")
+    }
+
     fun frame(v:StationView,dt:Float,pressure:Float=0f) {
         val state=v.state()
         val status=state.data().stringOrEmpty("status")
         val run=status=="heating" || status=="fuel_paused"
         val forge=v.node("furnace_body").isPresent
+        if (forge && !v.isFocused) {
+            if (v.isBlockHidden || active || melt.flame) leaveForge(v)
+            return
+        }
         door(v,dt,forge,run,status=="fuel_paused")
         melt.flame = v.isBlockHidden && status=="heating"
         melt.hearth = !forge
@@ -409,14 +437,15 @@ internal class MoltenCharge {
             }
         }
     }
-    fun render(m:MetalSurface) {
+    fun render(m:MetalSurface, finished: Boolean = false) {
         if (p <= POUR_START) return
         val hot = if (nether) 0xFF8222 else 0xFFAF2C
         val metal = if (copper) 0xD89560 else if (nether) 0x867184 else 0xA5B8CE
         val stream = if (flowing) p.ramp(POUR_START,.409f)*(1f-p.ramp(.728f,.768f)) else 0f
         val fill = ((p-.402f)/.371f).coerceIn(0f,1f)
         val cooling = p.ramp(.777f,.96f)
-        val surface = 2.257f+.427f*fill
+        // The front rim is 2.75 high. Leave a solid bar visible above it after the pour.
+        val surface = if (finished) 2.99f else 2.257f + .427f * fill
         if (stream > .0001f) {
             val width = .275f*sqrt(stream)
             val reach = p.ramp(.372f,.402f)
@@ -428,6 +457,7 @@ internal class MoltenCharge {
             val color = mix(hot,metal,cooling)
             val center = mix(color,0xFFF290,(1f-cooling)*(.47f+.19f*stream+.044f*sin(time*9f)))
             m.pool(surface,spread,cooling,color,center)
+            if (finished) m.box(8f, surface, 4.5f, 1.31f, .09f, .49f, mix(metal, 0xFFFFFF, .16f))
         }
     }
 }
@@ -444,7 +474,7 @@ internal class MetalSurface(private val pose: PoseStack.Pose,private val buffer:
         val pitch=if(hearth) .337f else .62f
         val floor=if(hearth) 1.0f else 5.85f
         val span=if(hearth) 1.37f else 2.8f
-        val z=if(hearth)3.566f else 5.196f
+        val z=if(hearth)3.566f else 6.94f
         // A steady bed of coals and shifting pockets of radiant heat behind the iron bars.
         val rush=.5f+.5f*sin(time*4.712389f-1.7f)
         for(i in 0..9) {

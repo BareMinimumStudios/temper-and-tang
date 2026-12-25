@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
 import java.util.UUID
@@ -66,6 +67,18 @@ object HotHandlingVerification {
         val cursor=player();cursor.setItemSlot(EquipmentSlot.OFFHAND,tongs());cursor.inventoryMenu.setCarried(hot())
         HotMetalHandling.process(cursor)
         check(cursor.health==cursor.maxHealth && cursor.offhandItem.damageValue==1 && cursor.inventoryMenu.carried.count==8) { "Cursor bypass or item loss" }
+        val visitor = player()
+        val chest = ChestMenu.threeRows(1, visitor.inventory)
+        visitor.containerMenu = chest
+        chest.setCarried(hot())
+        HotMetalHandling.process(visitor)
+        check(visitor.health == visitor.maxHealth - TemperAndTang.config.hotMetalDamage.get().toFloat())
+        visitor.setItemSlot(EquipmentSlot.OFFHAND, tongs())
+        HotMetalHandling.process(visitor)
+        check(visitor.offhandItem.damageValue == 1 && visitor.inventoryMenu.carried.isEmpty)
+        chest.setCarried(expired(chest.carried))
+        HotMetalHandling.process(visitor)
+        check(chest.carried.count == 8 && ItemStack.isSameItemSameComponents(chest.carried, ItemStack(Items.IRON_INGOT)))
         val bare=player();bare.inventory.setItem(1,hot());val before=bare.health
         HotMetalHandling.process(bare)
         check(bare.health==before-TemperAndTang.config.hotMetalDamage.get().toFloat()) { "Bare-hand contact did not burn once" }

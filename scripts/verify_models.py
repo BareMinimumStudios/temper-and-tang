@@ -109,6 +109,10 @@ for station in ('alloy_forge', 'nether_alloy_forge'):
     for slot in ('stock', 'additive', 'fuel'):
         x, y, z = nodes[slot]['pos']
         assert nodes[slot]['slot']['slot'] == slot and 4 < x < 12 and 5 < y < 9 and 4 < z < 7.25, (station, slot)
+        half_depth = nodes[slot]['slot']['item_size'] / 2
+        front = transform['pos'][2] + transform['scale'][2] * (z - half_depth)
+        assert front > max(box[5] for box in door), (station, slot, 'Item intersects closed grate')
+        assert z + half_depth < 6.9, (station, slot, 'Item intersects fire')
     assert len({nodes[key]['pos'][0] for key in ('stock', 'additive', 'fuel')}) == 3
     assert nodes['result']['output']['display'] == 'flat' and nodes['result']['pos'][1] < 4
 print('Verified forge shells, firebox inputs and grounded outputs.')

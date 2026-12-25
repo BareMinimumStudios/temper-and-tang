@@ -68,8 +68,7 @@ object ThermalClient {
         override fun frame(view:StationView,deltaSeconds:Float) {
             WorkshopHands.frame(view)
             if (action == "heat") {
-                // Focus can end before Diegesis restores the chunk mesh. Keep the
-                // replacement body, hatch and pour together until that handoff.
+                // Only the shell has to outlive focus while the chunk mesh returns.
                 view.showWorkshop(view.isFocused || view.isBlockHidden)
                 bellows.frame(view, deltaSeconds)
             }
@@ -88,7 +87,8 @@ object ThermalClient {
         }
         override fun onClose(view: StationView) {
             view.showWorkshop(action == "heat" && view.isBlockHidden)
-            WorkshopHands.close(view);
+            if (action == "heat" && view.node("furnace_body").isPresent) bellows.fire.leaveForge(view)
+            WorkshopHands.close(view)
             view.moveCamera(0f, 0f, 0f)
             patterns?.close()
             patterns = null
@@ -134,7 +134,8 @@ object ThermalClient {
         private fun refresh(view: StationView) {
             val visibleState=view.state()
             val ready=!visibleState.getOutput("result").isEmpty
-            view.node("result").ifPresent {it.setVisible(ready && (action != "quench" || view.isFocused))}
+            val showItems = view.isFocused || (action != "quench" && (action != "heat" || !view.node("furnace_body").isPresent))
+            view.node("result").ifPresent { it.setVisible(ready && showItems) }
             if(action=="strike") {
                 val reforging=visibleState.data().booleanOrFalse("reforging")
                 for(i in 0..8)view.node("grid_"+i).ifPresent {it.setVisible(!reforging && !ready)}
@@ -148,7 +149,7 @@ object ThermalClient {
                 view.node("flux").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_flux"))))}
                 view.node("blueprint").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("blank_blueprint"))))}
             } else {
-                view.node("stock").ifPresent {it.setVisible(!ready && (action != "quench" || view.isFocused))}
+                view.node("stock").ifPresent { it.setVisible(!ready && showItems) }
                 val status=visibleState.data().stringOrEmpty("status")
                 if(action=="heat") {
                     view.node("additive").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("tin_ingot")),ItemStack(Items.CHARCOAL)))}

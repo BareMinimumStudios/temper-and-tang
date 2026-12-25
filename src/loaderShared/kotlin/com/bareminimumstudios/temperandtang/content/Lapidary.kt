@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
-import kotlin.math.abs
 
 internal data class JewelStat(val attribute: Holder<Attribute>, val modifier: AttributeModifier)
 
@@ -53,19 +52,35 @@ internal object Lapidary {
             flaws > 0 && step == stages.size -> (step - misses).coerceAtLeast(1)
             else -> (1 + step - misses).coerceAtMost(4)
         }
-        fun finishPass(percent:Int,delta:Int):Cut {
+        enum class Pass { EARLY, OVERGROUND, CLOUDY, CLEAN, PRECISE }
+
+        fun assess(percent: Int, delta: Int): Pass {
+            val margin = DopRules.band(this)
+            val rules = DopRules.stone(stone)
+            return when {
+                delta < -margin -> Pass.EARLY
+                delta > margin -> Pass.OVERGROUND
+                percent < rules.clean -> Pass.CLOUDY
+                percent < rules.precise -> Pass.CLEAN
+                else -> Pass.PRECISE
+            }
+        }
+
+        fun succeeds(pass: Pass) = pass == Pass.PRECISE || (!correcting && pass == Pass.CLEAN)
+
+        fun finishPass(percent: Int, delta: Int) = finishPass(assess(percent, delta))
+
+        fun finishPass(pass: Pass): Cut {
             require(!done)
-            val onTime=abs(delta)<=DopRules.band(this)
-            val excellent=onTime && percent >= DopRules.stone(stone).precise
-            if(correcting) {
-                val recover=if(excellent)1 else 0
+            if (correcting) {
+                val recover = if (succeeds(pass)) 1 else 0
                 return copy(misses=misses-recover,flaws=flaws-recover,repaired=true, cloudyFace = if (recover == flaws) -1 else cloudyFace)
             }
-            val ok=onTime && percent >= DopRules.stone(stone).clean
-            return copy(step=step+1,misses=misses+if(ok)0 else 1,
-                flaws=flaws+if(onTime && !ok)1 else 0,
-                cloudyFace = if (onTime && !ok && cloudyFace < 0) target else cloudyFace,
-                perfect=perfect+if(excellent)1 else 0)
+            val cloudy = pass == Pass.CLOUDY
+            return copy(step = step + 1, misses = misses + if (succeeds(pass)) 0 else 1,
+                flaws = flaws + if (cloudy) 1 else 0,
+                cloudyFace = if (cloudy && cloudyFace < 0) target else cloudyFace,
+                perfect = perfect + if (pass == Pass.PRECISE) 1 else 0)
         }
 
         fun description(): Component {
