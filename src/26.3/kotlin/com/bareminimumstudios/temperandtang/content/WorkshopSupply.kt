@@ -7,6 +7,7 @@ import com.pockyl.diegesis.api.state.SlotStorage
 import com.pockyl.diegesis.api.state.StationState
 import com.pockyl.diegesis.api.station.StationContext
 import net.minecraft.core.Direction
+import net.minecraft.util.RandomSource
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
@@ -71,6 +72,10 @@ class QuenchingBarrelBlock(properties: BlockBehaviour.Properties) : SupplyWorksh
         builder.add(BarrelWater.LEVEL)
     }
 
+    override fun tick(state: BlockState, level: ServerLevel, pos: BlockPos, random: RandomSource) {
+        val trough = level.getBlockEntity(pos) as? WorkshopSupply ?: return
+        BarrelWater.resumeClosed(trough)
+    }
 }
 
 class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, state), SlotStorage {
@@ -81,6 +86,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
     private var offline: StationContext? = null
 
     // 0 is idle, -1 is ready, otherwise the tick when the paid quench completes.
+    internal var quenchOpen = false
     internal var quenchUntil = 0L
         set(value) {
             if (field == value) return
@@ -215,6 +221,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
 
     fun drop() {
         val level = level ?: return
+        if (quenchUntil > 0L) BarrelWater.finishDue(this)
         val items = listOf(supply, stock, additive)+bench.values.toList()
         bench.clear()
         supply = ItemStack.EMPTY

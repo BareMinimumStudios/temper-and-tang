@@ -1,6 +1,8 @@
 package com.bareminimumstudios.temperandtang.content
 
 import com.bareminimumstudios.temperandtang.platform.workshopMessage
+import com.bareminimumstudios.temperandtang.smithing.ThermalState
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
@@ -37,6 +39,30 @@ internal object BarrelWater {
         if (!set(level, pos, current + incoming)) return stack
         level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f)
         return if (player.isCreative) stack else QuenchWater.remainder(stack)
+    }
+
+    // Closed troughs need just one wake-up. An earlier scheduled tick can belong
+    // to a previous batch at this position, so always check the stored deadline.
+    fun resumeClosed(trough: WorkshopSupply) {
+        val level = trough.level as? ServerLevel ?: return
+        if (trough.quenchOpen || trough.quenchUntil <= 0L) return
+        val left = trough.quenchUntil - level.gameTime
+        if (left > 0L) {
+            level.scheduleTick(trough.blockPos, trough.blockState.block, left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        } else if (finishDue(trough)) {
+            trough.publish()
+        }
+    }
+
+    fun finishDue(trough: WorkshopSupply): Boolean {
+        val level = trough.level as? ServerLevel ?: return false
+        if (trough.quenchUntil !in 1L..level.gameTime) return false
+        val stock = trough.bench["stock"] ?: return false
+        val cold = ThermalState.quenched(stock, level)
+        if (cold.isEmpty) return false
+        trough.bench["stock"] = cold
+        trough.quenchUntil = -1L
+        return true
     }
 
     fun spend(level: Level, pos: BlockPos): Boolean {

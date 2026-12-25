@@ -34,6 +34,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.compat.WorkshopRecipes
 import com.bareminimumstudios.temperandtang.content.BarrelWater
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.content.PailWear
 import com.bareminimumstudios.temperandtang.content.QuenchWater
 import com.bareminimumstudios.temperandtang.content.WorkshopTab
@@ -890,6 +891,7 @@ object CraftVerification {
         hearth.put(T.STOCK,ItemStack(bronze,8));hearth.press("heat");check(hearth.take().isEmpty)
         hearth.put(T.FUEL,ItemStack(Items.CHARCOAL,4));hearth.press("heat");val left=hearth.state.getItem(T.FUEL).count
         repeat(5) {hearth.press("heat")};check(hearth.state.getItem(T.FUEL).count==left)
+        var closedUntil = 0L
         var phase=0;var shaped=ItemStack.EMPTY;var grade:CraftGrade?=null;var accuracy=0
         val start=level.gameTime
         fun prepare(f:Fixture) {plan.ghosts.forEachIndexed {i,it->f.put(T.grid(i),if(WorkshopPlans.metal(it))ThermalState.heated(it,level)else it)};f.put(T.HAMMER,ItemStack(hammer))}
@@ -996,10 +998,22 @@ object CraftVerification {
                     trough.put(T.STOCK,ThermalState.unquenched(result,level))
                     trough.press("quench")
                     check(BarrelWater.charges(level,barrelPos)==0)
+                    trough.close()
+                    fixtures.remove(trough)
+                    val barrel = level.getBlockEntity(barrelPos) as WorkshopSupply
+                    closedUntil = barrel.quenchUntil
+                    check(closedUntil > level.gameTime && !barrel.quenchOpen)
+                    check(!BarrelWater.finishDue(barrel))
                     phase=32
                 }
-                32->if(!trough.state.getOutput("result").isEmpty) {
-                    check(trough.take().item==TemperContent.item("bronze_pickaxe"))
+                32 -> if (level.gameTime > closedUntil + 1L) {
+                    val barrel = level.getBlockEntity(barrelPos) as WorkshopSupply
+                    check(barrel.quenchUntil == -1L) { "Closed trough did not finish at its deadline" }
+                    val cold = checkNotNull(barrel.bench["stock"])
+                    check(!ThermalState.pending(cold) && cold.item == TemperContent.item("bronze_pickaxe"))
+                    trough = Fixture(source, "quenching_trough", barrelPos).also { fixtures.add(it) }
+                    check(trough.state.getControl("progress") == 100f && BarrelWater.charges(level, barrelPos) == 0)
+                    check(ItemStack.matches(trough.take(), cold) && trough.take().isEmpty)
                     TemperAndTang.logger.info("WATER_BARREL_FILL_PASSED: direct filling, pail quench, two quenches per bucket, bucket returned and overflow refused")
                     val armor=Craftsmanship.apply(ItemStack(Items.IRON_CHESTPLATE),CraftRoll(CraftGrade.FINE,0.8,0.5,0.5,1),"Original","fixture")
                     armor.set(DataComponents.CUSTOM_NAME,Component.literal("Reforged armor"))

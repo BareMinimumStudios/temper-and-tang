@@ -8,6 +8,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The trough water on Fabric 1.21.1 is transparent again. Workshop items no longer render twice on that loader.
+- Quenching finishes even if you leave the trough closed. Breaking it after the dip finishes returns the quenched item.
 - Wooden and metal tongs sit in the grip with their jaws facing forward in either hand. Flux, compounds, the balance weight and the lightweight grip use the same hand poses as other supplies.
 - Hot metal still cools and wears down your tongs while you hold it on the cursor in an open container. Without tongs, it can still burn you.
 - Reopening the trough mid-quench resumes the dip at the right point. Completed quenches keep their full progress.

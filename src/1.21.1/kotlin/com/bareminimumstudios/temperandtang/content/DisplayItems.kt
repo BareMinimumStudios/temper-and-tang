@@ -12,8 +12,9 @@ import net.minecraft.client.renderer.LightTexture
 import net.minecraft.world.inventory.InventoryMenu
 
 class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<WorkshopSupply> {
+    // Use the normal section pass. Opting into off-screen rendering also submits
+    // visible workshop blocks a second time on Fabric, darkening translucent water.
     private val frame = WorkshopDisplay()
-    override fun shouldRenderOffScreen(be: WorkshopSupply) = true
 
     override fun render(be: WorkshopSupply, partial: Float, ps: PoseStack, buf: MultiBufferSource, light: Int, overlay: Int) {
         val mc = Minecraft.getInstance()

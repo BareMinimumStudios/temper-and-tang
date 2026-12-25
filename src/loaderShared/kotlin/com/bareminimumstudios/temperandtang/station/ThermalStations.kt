@@ -688,7 +688,12 @@ object ThermalStations {
 
         override fun onOpen(s:StationContext,player:Player) {
             if (!s.isClientSide) {
-                val saved = stationSupply(s)?.quenchUntil ?: 0L
+                val trough = stationSupply(s)
+                if (trough != null) {
+                    trough.quenchOpen = true
+                    if (BarrelWater.finishDue(trough)) trough.publish()
+                }
+                val saved = trough?.quenchUntil ?: 0L
                 reset(s)
                 val stock = s.state().getItem(STOCK)
                 if (!stock.isEmpty && saved != 0L) {
@@ -703,7 +708,13 @@ object ThermalStations {
             }
             WorkshopRecovery.opened(s,player)
         }
-        override fun onClose(s:StationContext,player:Player)=WorkshopRecovery.closed(s,player)
+        override fun onClose(s: StationContext, player: Player) {
+            stationSupply(s)?.let { trough ->
+                trough.quenchOpen = false
+                BarrelWater.resumeClosed(trough)
+            }
+            WorkshopRecovery.closed(s, player)
+        }
         private var start = -1L
         private var end = -1L
         private var input = ItemStack.EMPTY
