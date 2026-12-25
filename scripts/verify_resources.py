@@ -55,6 +55,22 @@ for path in (assets / "models").rglob("*.json"):
     for element in model.get("elements", []):
         if any(v < 0 or v > 16 for v in element["from"] + element["to"]):
             assert all("uv" in face and all(0 <= v <= 16 for v in face["uv"]) for face in element["faces"].values()), path
+# Wooden tongs inherit the metal pair's hand poses. Minecraft mirrors the offhand.
+def item_model(name):
+    return json.loads((assets / f"models/item/{name}.json").read_text(encoding="utf-8"))
+
+wooden = item_model("wooden_tongs")
+assert wooden["parent"] == "temperandtang:item/smithing_tongs" and "display" not in wooden
+for name in ("smithing_tongs", "balance_weight", "lightweight_grip", "honing_compound",
+             "tempering_compound", "smithing_flux"):
+    display = item_model(name)["display"]
+    for view in ("firstperson", "thirdperson"):
+        assert display[view + "_lefthand"] == display[view + "_righthand"], (name, view)
+    if name == "smithing_tongs":
+        # The handles follow model Y. A diagonal sprite rotation turns them across the wrist.
+        assert display["thirdperson_righthand"]["rotation"][2] == 0
+        assert display["firstperson_righthand"]["rotation"][2] == 0
+
 hammer = json.loads((assets / "models/item/smithing_hammer.json").read_text(encoding="utf-8"))
 assert hammer["parent"] == "temperandtang:diegesis/impact_hammer"
 for perspective in ("firstperson", "thirdperson"):

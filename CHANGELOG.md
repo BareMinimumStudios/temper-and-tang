@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Wooden and metal tongs sit in the grip with their jaws facing forward in either hand. Flux, compounds, the balance weight and the lightweight grip use the same hand poses as other supplies.
+
 ## [0.9.3] - 2026-12-25
 
 ### Added
