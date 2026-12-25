@@ -119,7 +119,7 @@ internal class WorkshopDisplay {
                 else for (i in 0..8) show(items["grid"+i],12f-4*(i%3),13.25f,12f-4*(i/3),4.2f)
                 hammer(1.85f, 0f)
                 show(items["blueprint"],15f,13.35f,9f,5.3f)
-                show(items["flux"],15f,13.32f,5f,4.8f)
+                show(items["flux"],13.35f,13.32f,8f,3.1f)
             }
             "jeweler"->{
                 show(items["stone"],23f,18.82f,8f,6.6f)

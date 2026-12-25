@@ -1,11 +1,11 @@
-# Temper & Tang 0.9.6
+# Temper & Tang 0.9.7
 
 ### Changed
 
-- The Charcoal Hearth and both Alloy Forges now show your inventory on the right so you can reach the fuel hatch and casting mold.
-- A water bucket can top up a half-full trough. Excess water spills out. If the trough is already full, you keep the water.
+- Both anvils show which side to use. Tap A for left or D for right. When the letter turns green, press Space on the beat or swing the hammer down. You can change sides while holding the hammer.
+- Press R at an empty Shaping Anvil to see the reforging layout. Gold corners mark the Smithing Flux slot on the left. Place hot gear in the middle and the hammer on the right.
 
 ### Fixed
 
-- Hot bars no longer linger on the hearth after you return and collect the heated metal.
-- Both Alloy Forges keep a dim glow behind the grate while the chimney finishes smoking.
+- Reopening the Shaping Anvil with only flux in place keeps it in reforging mode.
+- The flux sits above the anvil surface, and the heading shows the gear you are reforging instead of the default pattern.

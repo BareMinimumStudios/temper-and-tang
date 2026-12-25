@@ -46,6 +46,13 @@ for name in ("charcoal_hearth", "shaping_anvil", "quenching_trough"):
     assert (root / f"data/temperandtang/recipe/{name}.json").exists()
     assert (root / f"assets/temperandtang/models/block/{name}.json").exists()
     if name == "shaping_anvil":
+        slots = {node["id"]: node for node in session_nodes(scene) if "slot" in node}
+        flux, gear = slots["flux"], slots["gear"]
+        x, y, z = flux["pos"]
+        anvil = json.loads((root / "assets/temperandtang/models/block/shaping_anvil.json").read_text(encoding="utf-8"))
+        top = max(e["to"][1] for e in anvil["elements"] if e["from"][0] <= x <= e["to"][0] and e["from"][2] <= z <= e["to"][2])
+        assert top < y < top + 0.6 and flux["slot"]["idle_highlight"] > 0
+        assert x - gear["pos"][0] > (flux["slot"]["size"] + gear["slot"]["size"]) / 2
         assert {n["slot"]["slot"] for n in session_nodes(scene) if "slot" in n and n["id"].startswith("grid_")} == {f"grid[{i}]" for i in range(9)}
 print("Verified thermal workstation recipes, models and all nine distinct grid bindings.")
 

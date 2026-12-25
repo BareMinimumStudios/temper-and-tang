@@ -62,7 +62,7 @@ The hearth and both forges keep working while the area stays loaded and ticking.
 <img src="docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Two ingots and a stick on the pattern board, followed by the last hammer blows on a steel sword" width="736">
 </p>
 
-Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. You can also tap **Space** on the beat. Use **A** or **D** when a side appears.
+Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. If a letter appears, tap **A** for left or **D** for right. Once the side is ready, tap **Space** on the beat or swing down. You can switch sides while holding the hammer.
 
 Let the first beat pass if you need a moment. After a burst, use the slower single beat to line up your next strike. Once you land a blow, missed beats count. Harder metals give you less time. **80%** accuracy guarantees at least Fine and **95%** guarantees at least Superior. The five grades run from Rough through Serviceable, Fine and Superior to Masterwork. Practice improves your chances at the top grade.
 
@@ -84,7 +84,15 @@ A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket
 
 Tin, bronze and steel each give you a sword, four tools and a full armor set. Armor takes more strikes, then goes through the same trough. Keep your bronze pickaxe for iron ore. Tin is too soft. An iron pickaxe lets you mine silver for jewelry and compatible equipment.
 
-Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. You can spend **Smithing Flux** and hammer wear to try for a different grade. Reforging keeps the original maker's name. Check your specialties with `/temperandtang mastery`.
+Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. Check your specialties with `/temperandtang mastery`.
+
+### Reforging a piece
+
+<p align="center">
+<img src="docs/images/reforging.webp" loading="lazy" decoding="async" alt="Switching to reforging, placing Smithing Flux on the left and changing sides between strikes" width="736">
+</p>
+
+Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil**. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
 
 ## Finishing and repairing gear
 
@@ -105,7 +113,7 @@ Your gear is ready to use after quenching. Bring it back to the **Finishing Anvi
 
 Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
 
-**Finding the rhythm.** Watch a beat or two before your first strike. When a side appears, use **A** or **D** once and stay on that side for the whole burst. Tap **Space** on each green beat. For single strikes, turn off `rhythmPhrases` in the [workshop settings](docs/CONFIGURATION.md).
+**Finding the rhythm.** Watch a beat or two before your first strike. Tap **A** for left or **D** for right, then let go. When the letter turns green and the prompt says **ready**, tap **Space** as the marker crosses green. Keep that side for the whole burst. You only need to tap again when the side changes. For single strikes, turn off `rhythmPhrases` in the [workshop settings](docs/CONFIGURATION.md).
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
@@ -116,7 +124,7 @@ Place the damaged item, a smithing hammer and one matching repair material on th
 A blade or mining tool missing at most **one-sixth** of its durability can take flint instead. Each pass restores **5–12.5%**. Both methods use one supply and wear the hammer. They keep the maker, grade, traits and finishes. No Maintenance perk, blueprint or minimum score is required.
 
 <p align="center">
-<img src="docs/images/maintenance.webp" loading="lazy" decoding="async" alt="Repairing a lightly worn iron sword with flint on the Finishing Anvil" width="736">
+<img src="docs/images/maintenance.webp" loading="lazy" decoding="async" alt="Repairing a lightly worn netherite sword with flint on the Finishing Anvil" width="736">
 </p>
 
 ## Learning a technique
@@ -280,7 +288,7 @@ Use the [installation guide](docs/INSTALLATION.md) to find matching dependency v
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.9.6.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.9.7.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

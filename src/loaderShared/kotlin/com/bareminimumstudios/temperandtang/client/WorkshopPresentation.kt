@@ -168,7 +168,8 @@ class HammerPresentation(private val finishing:Boolean) {
             if (landing) draw.contact(ready && pending.isEmpty())
         }
         val linger = shaping && ready && draw.hold
-        val sideTarget = (strike?.side ?: WorkshopHands.aim(view).takeIf { it!=0 } ?: state.data().intOrZero("hammer_aim")) * .68f
+        // Screen-left points toward positive local X in both anvil cameras.
+        val sideTarget = (strike?.side ?: WorkshopHands.currentFace(view)) * -1.05f
         aimOffset += (sideTarget - aimOffset) * if (landing) 1f else (1f - exp(-dt * 17f))
         val sweep = if (shaping) draw.sideOffset + aimOffset else aimOffset
         val show=working || busy || linger
@@ -233,7 +234,7 @@ class HammerPresentation(private val finishing:Boolean) {
                 FinishingStation.isHammer(it)
             } == true
             it.setVisible(!lifting && (hint || !hammer.isEmpty || busy && !impacted))
-            it.setOutlined(hint && shaping && !lifting)
+            it.setOutlined(hint && !finishing && !lifting)
             val restPitch = when {
                 gripped -> -8f - 34f * gripLoad
                 shaping -> draw.angle(elapsed, false)
@@ -245,7 +246,7 @@ class HammerPresentation(private val finishing:Boolean) {
             it.rotateTo((angle - 9f*load - 6f*kick)*(1f-rest),0f,90f*rest,0f)
             it.setTint(when {
                 !hint -> 0xFFFFFFFF.toInt()
-                shaping -> 0xB8FFFFFF.toInt()
+                !finishing -> 0xB8FFFFFF.toInt()
                 else -> 0x60FFFFFF
             })
         }

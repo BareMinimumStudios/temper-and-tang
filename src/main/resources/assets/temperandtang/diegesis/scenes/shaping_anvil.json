@@ -352,23 +352,33 @@
       "slot": {
         "slot": "gear",
         "size": 5.4,
-        "idle_highlight": 0,
-        "highlight": false
+        "display": "flat",
+        "idle_highlight": 0.16,
+        "highlight": true
       },
       "tooltip": "temperandtang.thermal.slot.gear"
     },
     {
+      "id": "flux_guide",
+      "pos": [13.35, 13.31, 9.48],
+      "hidden": true,
+      "pickable": false
+    },
+    {
       "id": "flux",
       "pos": [
-        13.6,
-        9.35,
-        5
+        13.35,
+        13.55,
+        8
       ],
       "slot": {
         "slot": "flux",
-        "size": 2.8,
-        "idle_highlight": 0,
-        "highlight": false
+        "size": 3.8,
+        "item_size": 3.1,
+        "display": "flat",
+        "counts": "hover",
+        "idle_highlight": 0.32,
+        "highlight": true
       },
       "tooltip": "temperandtang.thermal.slot.flux"
     },

@@ -500,7 +500,17 @@ object ThermalStations {
         override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null &&
             HotMetalHandling.allowPickup(player, s.state().getItem(slot))
         override fun onClose(s:StationContext,player:Player) {if(!s.isClientSide){reset(s);WorkshopRecovery.closed(s,player)}}
-        override fun onOpen(s:StationContext,player:Player) {WorkshopRecovery.opened(s,player);explicitPattern=false;refresh(s);reforgeMode=!s.state().getItem(GEAR).isEmpty;onSlotChanged(s,BLUEPRINT);timing.begin(s);updateOutputs(s)}
+        override fun onOpen(s:StationContext,player:Player) {
+            WorkshopRecovery.opened(s,player)
+            explicitPattern=false
+            refresh(s)
+            val state=s.state()
+            reforgeMode = !state.getItem(GEAR).isEmpty ||
+                (!state.getItem(FLUX).isEmpty && stocks(s).all { it.isEmpty } && state.getItem(BLUEPRINT).isEmpty)
+            onSlotChanged(s,BLUEPRINT)
+            timing.begin(s)
+            updateOutputs(s)
+        }
         override fun onSlotChanged(s:StationContext,slot:SlotRef) {
             if(slot==GEAR && !s.state().getItem(GEAR).isEmpty)reforgeMode=true
             if(slot==BLUEPRINT) {

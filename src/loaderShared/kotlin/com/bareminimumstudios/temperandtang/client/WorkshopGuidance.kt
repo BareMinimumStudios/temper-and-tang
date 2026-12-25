@@ -31,6 +31,7 @@ object WorkshopGuidance {
             InputConstants.KEY_D -> "right_face"
             else -> return false
         }
+        WorkshopHands.selectFace(view, if (keyCode == InputConstants.KEY_A) -1 else 1)
         view.sendAction(action, CompoundTag())
         return true
     }
@@ -71,11 +72,13 @@ object WorkshopGuidance {
         val status=finishStatus?:data.stringOrEmpty("status").ifEmpty {"stock"}
         val process=data.stringOrEmpty("process").ifEmpty {"heat"}
         val batch = action == "heat" && (process == "alloy" || process == "refine")
+        val reforging = action == "strike" && data.booleanOrFalse("reforging")
         val input=when(action) {
             "heat"->if(batch && !state.getItem(ThermalStations.STOCK).isEmpty)item(data.stringOrEmpty("target"))else state.getItem(ThermalStations.STOCK)
             "quench"->state.getItem(ThermalStations.STOCK)
             "finish"->state.getItem(FinishingStation.WEAPON)
-            "strike"->state.getOutput("result").takeUnless { it.isEmpty } ?: item(data.stringOrEmpty("target"))
+            "strike" -> state.getOutput("result").takeUnless { it.isEmpty }
+                ?: if (reforging) state.getItem(ThermalStations.GEAR) else item(data.stringOrEmpty("target"))
             else->item(data.stringOrEmpty("target"))
         }
         val stock=if(input.isEmpty)state.getOutput("result")else input
@@ -84,7 +87,7 @@ object WorkshopGuidance {
         val stage=when(action){"heat"->1;"strike"->2;"quench"->3;else->4}
         val help=expanded[view]==true
         val verb = if (action == "heat") process else action
-        val label = Component.translatable("temperandtang.guide." + verb)
+        val label = Component.translatable(if (reforging) "temperandtang.book.reforge" else "temperandtang.guide." + verb)
         val header = if (batch) Component.translatable("temperandtang.short.batch", label, name)
             else Component.translatable("temperandtang.short.header", label, stage, name)
         val paid=action=="finish" && !state.getItem(FinishingStation.FINISHED).isEmpty
@@ -149,16 +152,23 @@ object WorkshopGuidance {
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready" || status=="ready_cold"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text = Component.empty().append(WorkshopText.style(header, WorkshopText.STAGE))
         val face = data.intOrZero("hammer_face")
+        val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
+        if (working && face != 0) {
+            val aimed = face == WorkshopHands.currentFace(view)
+            val side = if (face < 0) "left" else "right"
+            val dragging = WorkshopHands.on(view, WorkshopHands.Tool.HAMMER)
+            val strike = if (dragging) Component.translatable("temperandtang.face.swing") else key("[SPACE]")
+            val prompt = if (aimed) Component.translatable("temperandtang.face." + side + "_ready", strike)
+                else Component.translatable("temperandtang.face." + side, key(if (face < 0) "[A]" else "[D]"), strike)
+            text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
+                if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
+        }
         if (!working || face == 0 || state.getControl("progress") > 0f) {
             text.append(Component.literal("\n")).append(WorkshopText.style(message, color))
         }
-        val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
-        if (working && face != 0) {
-            val aimed = face == data.intOrZero("hammer_aim")
-            val side = if (face < 0) "left" else "right"
-            val prompt = Component.translatable("temperandtang.face." + side + if (aimed) "_ready" else "", key("SPACE"))
-            text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
-                if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
+        if (action == "strike" && !busy && !help && !reforging && (0..8).all { state.getItem(ThermalStations.grid(it)).isEmpty }) {
+            text.append(Component.literal("\n")).append(WorkshopText.style(
+                Component.translatable("temperandtang.short.reforge_key", key("R")), WorkshopText.MUTED))
         }
         if (working && action == "finish" && step == null && edge == null) {
             val fixed = Maintenance.repair(input, state.getItem(FinishingStation.MATERIAL), 1.0)

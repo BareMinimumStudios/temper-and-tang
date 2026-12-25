@@ -29,6 +29,11 @@ internal object WorkshopHands {
     private var travel = 0f
     private var lift = 0f
     private var side = 0
+    private var pointerSide = 0
+    private var lastPointerFace: Int? = null
+    fun selectFace(v: StationView, face: Int) {
+        if (on(v, Tool.HAMMER)) side = face
+    }
     private var raised=false
     private var waitingUntil=0L
     private var compressed = false
@@ -73,6 +78,7 @@ internal object WorkshopHands {
     }
     private fun clear() {
         view = null
+        lastPointerFace = null
         tapStart = 0L
         tool = null
         craft = null
@@ -95,7 +101,8 @@ internal object WorkshopHands {
         }
         return lift
     }
-    fun aim(v:StationView) = if (on(v,Tool.HAMMER)) side else 0
+    fun currentFace(v: StationView): Int =
+        if (on(v, Tool.HAMMER) && side != 0) side else v.state().data().intOrZero("hammer_aim")
     fun compression(v: StationView): Float {
         if (view !== v) return 0f
         val drag = if (tool == Tool.BELLOWS) travel else 0f
@@ -123,6 +130,7 @@ internal object WorkshopHands {
         compressed = false
         pumpedOnDrag = false
         side = 0
+        pointerSide = 0
         tool = when {
             hammer && armed -> {
                 val p=at(13.5f) ?: return false
@@ -184,11 +192,16 @@ internal object WorkshopHands {
             val over=p.x in 3f..13f && p.z in 2f..21f
             val now=System.nanoTime()
             if (p.z>=12f && over) raised=true
-            side=when {
-            p.x > 8.55f -> -1
-            p.x < 7.45f -> 1
-            else -> 0
-        }
+            // A/D can change the face mid-drag. Vertical travel must not undo it.
+            val nextSide = when {
+                p.x > 8.55f -> -1
+                p.x < 7.45f -> 1
+                else -> 0
+            }
+            if (nextSide != pointerSide) {
+                pointerSide = nextSide
+                side = nextSide
+            }
             lift=((p.z-9.7f)/4.5f).coerceIn(0f,1f)
             if (armed && raised && lastZ>9.7f && p.z<=9.7f) {
                 raised=false
@@ -204,8 +217,9 @@ internal object WorkshopHands {
         if(tool==Tool.STONE) craft?.followStone(p.x,p.z)
         return p
     }
-    fun frame(v:StationView) {
-        if(view!==v) return
+    /** Refresh the side hint only on a change of pointer aim or input method. */
+    fun frame(v:StationView): Boolean {
+        if(view!==v) return false
         if (tool!=null) {
             if (!v.isFocused || !empty() || PatternPicker.active!=null) {
                 cancel()
@@ -216,6 +230,10 @@ internal object WorkshopHands {
             }
         }
         if (tool!=Tool.HAMMER) lift=0f
+        val face = if (tool == Tool.HAMMER && v.state().data().intOrZero("hammer_face") != 0) currentFace(v) else null
+        if (face == lastPointerFace) return false
+        lastPointerFace = face
+        return true
     }
     private fun cancel() {
         if(tool==Tool.HATCH) stove?.endDrag(initial>.5f)

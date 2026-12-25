@@ -106,7 +106,7 @@ To scribe a blueprint, select the pattern, place a blank blueprint in its slot a
 <img src="images/shaping-anvil.webp" alt="Laying out a steel sword on the board and hammering the hot metal into shape" width="736" loading="lazy" decoding="async">
 </p>
 
-Hold the hammer and swing down as the marker crosses green. Lift between blows without letting go. You can also tap **Space** on each beat. Harder metals have tighter timing.
+Hold the hammer and swing down as the marker crosses green. Lift between blows without letting go. For keyboard strikes, tap the indicated side first (**A** for left or **D** for right). Once the side is ready, tap **Space** on the beat. Harder metals have tighter timing.
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
 
@@ -134,7 +134,7 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 
 Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.
 
-**Finding the rhythm.** Watch a beat or two before your first strike. When a side appears, use **A** or **D** once and stay on that side for the whole burst. Tap **Space** on each green beat. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
+**Finding the rhythm.** Watch a beat or two before your first strike. Tap **A** for left or **D** for right, then let go. When the letter turns green and the prompt says **ready**, tap **Space** as the marker crosses green. Keep that side for the whole burst. You only need to tap again when the side changes. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
@@ -199,6 +199,14 @@ Craftsmanship affects durability, armor protection and existing toughness. Armor
 Choose between tempering for durability and plating for protection. On boots, choose between movement speed and safer falls. Finishing preserves the original craftsmanship.
 
 Epic Knights armor needs its matching reusable blueprint. Ordinary standalone tin, bronze and steel armor does not. Your existing unprocessed armor is not automatically given a new quality grade when you install the mod.
+
+## Reforge a piece
+
+<p align="center">
+<img src="images/reforging.webp" loading="lazy" decoding="async" alt="Switching to reforging, placing Smithing Flux on the left and changing sides between strikes" width="736">
+</p>
+
+Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil**. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
 
 ## Maker’s marks and mastery
 

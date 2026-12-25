@@ -6,6 +6,18 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.7]
+
+### Changed
+
+- Both anvils show which side to use. Tap A for left or D for right. When the letter turns green, press Space on the beat or swing the hammer down. You can change sides while holding the hammer.
+- Press R at an empty Shaping Anvil to see the reforging layout. Gold corners mark the Smithing Flux slot on the left. Place hot gear in the middle and the hammer on the right.
+
+### Fixed
+
+- Reopening the Shaping Anvil with only flux in place keeps it in reforging mode.
+- The flux sits above the anvil surface, and the heading shows the gear you are reforging instead of the default pattern.
+
 ## [0.9.6]
 
 ### Changed
@@ -524,7 +536,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Established the studio Kotlin/Cloche cross-loader layout and BML license.
 - Pinned Gradle 9.9.2 with a verified distribution checksum.
 
-[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.6%2B26.3...main
+[Unreleased]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.7%2B26.3...main
+[0.9.7]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.6%2B26.3...v0.9.7%2B26.3
 [0.9.6]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.5%2B26.3...v0.9.6%2B26.3
 [0.9.5]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.4%2B26.3...v0.9.5%2B26.3
 [0.9.4]: https://github.com/BareMinimumStudios/temper-and-tang/compare/v0.9.3%2B26.3...v0.9.4%2B26.3

@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
+import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 import com.bareminimumstudios.temperandtang.platform.itemById
@@ -8,6 +9,7 @@ import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.content.TemperContent
+import com.bareminimumstudios.temperandtang.content.WorkshopDisplay
 import com.pockyl.diegesis.api.client.*
 import com.pockyl.diegesis.api.state.StationState
 import net.minecraft.client.Minecraft
@@ -50,6 +52,15 @@ object ThermalClient {
                 }
                 "strike" -> {
                     hammer.sync(view)
+                    view.node("flux_guide").ifPresent { guide ->
+                        guide.setPainter { pose, buffers, _ ->
+                            val m = MetalSurface(pose.last(), buffers.jewelryBuffer(WorkshopDisplay.white), 1f)
+                            for (x in -1..1 step 2) for (z in -1..1 step 2) {
+                                m.box(x*1.48f,0f,z*1.8f,.42f,.025f,.10f,WorkshopText.STAGE)
+                                m.box(x*1.8f,0f,z*1.38f,.10f,.025f,.32f,WorkshopText.STAGE)
+                            }
+                        }
+                    }
                 }
             }
             refresh(view)
@@ -66,7 +77,7 @@ object ThermalClient {
             if(action=="quench")quench.effect(effect,data)
         }
         override fun frame(view:StationView,deltaSeconds:Float) {
-            WorkshopHands.frame(view)
+            if (WorkshopHands.frame(view)) refresh(view)
             if (action == "heat") {
                 // Only the shell has to outlive focus while the chunk mesh returns.
                 view.showWorkshop(view.isFocused || view.isBlockHidden)
@@ -100,7 +111,10 @@ object ThermalClient {
         }
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-            if (WorkshopHands.active(view)) return true
+            if (WorkshopHands.active(view)) {
+                if (action == "strike") WorkshopGuidance.aim(view, keyCode)
+                return true
+            }
             patterns?.let {if(it.open)return it.key(keyCode)}
             if (view.isFocused && (keyCode == InputConstants.KEY_G || action == "strike" && keyCode == InputConstants.KEY_F)) {
                 if (action == "quench" || action == "strike" && view.state().data().booleanOrFalse("reforging")) {
@@ -139,7 +153,10 @@ object ThermalClient {
                 val reforging=visibleState.data().booleanOrFalse("reforging")
                 for(i in 0..8)view.node("grid_"+i).ifPresent {it.setVisible(!reforging && !ready)}
                 view.node("gear").ifPresent {it.setVisible(reforging && !ready)}
-                view.node("flux").ifPresent {it.setVisible(reforging)}
+                view.node("flux").ifPresent {it.setVisible(reforging && !ready)}
+                view.node("flux_guide").ifPresent {
+                    it.setVisible(view.isFocused && reforging && !ready && visibleState.getItem(ThermalStations.FLUX).isEmpty)
+                }
                 for(key in listOf("previous","next","category","scribe","blueprint"))view.node(key).ifPresent {it.setVisible(!reforging && !ready)}
                 val working=visibleState.data().stringOrEmpty("status")=="work"
                 for(key in listOf("previous","next","category","scribe","mode"))view.node(key).ifPresent {it.setVisible(!ready && !working && (key=="mode" || !reforging))}

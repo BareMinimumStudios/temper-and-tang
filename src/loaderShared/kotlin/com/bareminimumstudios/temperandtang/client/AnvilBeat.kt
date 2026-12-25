@@ -2,11 +2,14 @@ package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.content.WorkshopDisplay
 import com.pockyl.diegesis.api.client.StationView
+import com.bareminimumstudios.temperandtang.platform.intOrZero
 import kotlin.math.abs
 
 /** The goal stays fixed on the near edge. Only its width depends on the recipe. */
 internal class AnvilBeat {
     private var installed = false
+    private var face = 0
+    private var aligned = false
     private var ticks = 0f
     private var perfect = 1f
     private var gap = 0f
@@ -17,6 +20,8 @@ internal class AnvilBeat {
         val rail = v.node("timing_rail").orElse(null) ?: return
         rail.setVisible(v.isFocused && show)
         if (!v.isFocused || !show) return
+        face = v.state().data().intOrZero("hammer_face")
+        aligned = face != 0 && face == WorkshopHands.currentFace(v)
         ticks=until
         perfect=v.state().getControl("perfect_window").coerceAtLeast(1f)
         gap=v.state().getControl("next_gap")
@@ -30,7 +35,22 @@ internal class AnvilBeat {
             paint(m)
         }
     }
+    // A single key at the requested end stays outside the moving timing track.
+    private fun faceKey(m: MetalSurface) {
+        val x = -face * 8.72f
+        val ink = if (aligned) 0xAEFFDA else 0xFFD38A
+        m.box(x,0f,0f,1.17f,.15f,1.14f,0x201D22)
+        m.box(x,.155f,0f,1.05f,.06f,1.02f,ink)
+        m.box(x,.22f,0f,.94f,.05f,.91f,if (aligned) 0x17513F else 0x392E27)
+        // Pixel lettering faces the player. Positive local X points left.
+        val glyph = if (face < 0) 0b0110_1001_1001_1111_1001_1001 else 0b1110_1001_1001_1001_1001_1110
+        for (row in 0..5) for (col in 0..3) {
+            if (glyph and (1 shl (23 - row*4 - col)) != 0)
+                m.box(x+(1.5f-col)*.28f,.275f,(2.5f-row)*.26f,.14f,.02f,.13f,ink)
+        }
+    }
     private fun paint(m:MetalSurface) {
+        if (face != 0) faceKey(m)
         val speed=.43f
         val goal=3.55f
         val half=perfect*speed

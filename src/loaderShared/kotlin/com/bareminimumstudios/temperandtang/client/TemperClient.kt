@@ -39,7 +39,7 @@ object TemperClient {
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {hammer.sync(view);refresh(view)}
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {hammer.effect(effect,data)}
         override fun frame(view:StationView,deltaSeconds:Float) {
-            WorkshopHands.frame(view)
+            if (WorkshopHands.frame(view)) refresh(view)
             hammer.frame(view,deltaSeconds)}
         override fun tick(view: StationView) {
             if (!view.isFocused) return
@@ -55,7 +55,10 @@ object TemperClient {
             view.showWorkshop(false)
             WorkshopHands.close(view); view.moveCamera(0f, 0f, 0f) }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-            if (WorkshopHands.active(view)) return true
+            if (WorkshopHands.active(view)) {
+                WorkshopGuidance.aim(view, keyCode)
+                return true
+            }
             if (keyCode == InputConstants.KEY_G && view.isFocused) {
                 PatternPicker.show(view)
                 return true

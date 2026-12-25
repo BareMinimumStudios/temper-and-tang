@@ -1,6 +1,21 @@
 package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 class RhythmRulesTest {
+    @Test fun oneTapSelectsTheFaceUntilThePlayerSwitches() {
+        val job = HammerWork(3, 22, 3, 0) { 0 }.withFaces(true)
+        job.arm(0)
+        job.aimAt(-1)
+        // Aiming before green does not spend a blow or require a held key.
+        job.tick(job.target - 2)
+        assertEquals(0, job.hits)
+        assertEquals(1.0, job.strike(job.target))
+        assertEquals(1, job.face)
+        assertEquals(-1, job.aim)
+        job.aimAt(1)
+        job.tick(job.target - 2)
+        assertEquals(1.0, job.strike(job.target))
+    }
+
     @Test fun wrongSideCannotImproveAPoorlyTimedStrike() {
         val work = HammerWork(2, 22, 3, 0) { 0 }.withFaces(true)
         work.arm(0)
