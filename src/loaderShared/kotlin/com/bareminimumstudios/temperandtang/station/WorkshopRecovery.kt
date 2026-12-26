@@ -45,6 +45,11 @@ object WorkshopRecovery {
     fun opened(station:StationContext,player:Player) {
         if(!station.isClientSide && player is ServerPlayer)active[player]=Unit
     }
+    fun beforeTravel(player: ServerPlayer) {
+        if (!player.isAlive || active.keys.none { it === player }) return
+        val server = player.workshopServer() ?: return
+        StationManager.get(server).close(player, true)
+    }
     fun stopping(server:MinecraftServer) {
         for(player in active.keys.filter {it.workshopServer()===server}.toList())
             StationManager.get(server).close(player,false)

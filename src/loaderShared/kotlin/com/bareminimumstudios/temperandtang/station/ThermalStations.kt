@@ -16,6 +16,7 @@ import com.bareminimumstudios.temperandtang.platform.workshopResult
 
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -161,10 +162,26 @@ object ThermalStations {
             pendingLoad = batch.takeUnless { it.isEmpty }
         }
 
+        // Persist the terms of a paid smelt or cast. The same recipe ID can
+        // have a different cost or yield after a reload while the chunk is away.
+        private var terms: CompoundTag? = null
+        private fun batchTerms(s: StationContext, recipe: WorkshopPlans.Heating): CompoundTag? {
+            val holder = recipe.nativeRecipe ?: return null
+            return CompoundTag().apply {
+                putString("recipe", holder.recipeId().toString())
+                putString("process", recipe.process)
+                putInt("duration", HearthProcesses.duration(recipe, input.count))
+                putInt("additive", recipe.additiveCost)
+                putBoolean("advanced", recipe.requiresAdvanced)
+                put("result", recipe.output.encodeStack(s.level().registryAccess()))
+            }
+        }
+
         fun saveBatch(): CompoundTag = pendingLoad ?: CompoundTag().also {
             if (completed) it.putBoolean("completed", true)
             if (start >= 0) {
                 it.putBoolean("working", true)
+                terms?.let { batch -> it.put("terms", batch.copy()) }
                 it.putInt("heated_ticks", heatedTicks)
                 it.putInt("burn_remaining", burnRemaining)
                 plan?.let { recipe ->
@@ -184,6 +201,10 @@ object ThermalStations {
                 val recipe = resolve(s, input) ?: return
                 if (recipe.process != saved.stringOrEmpty("process") ||
                     BuiltInRegistries.ITEM.getKey(recipe.output.item).toString() != saved.stringOrEmpty("output")) return
+                val restored = batchTerms(s, recipe)
+                // Older saves only recorded the process and output ID.
+                if (saved.contains("terms") && restored != saved.compoundOrEmpty("terms")) return
+                terms = restored
                 start = s.level().gameTime
                 val duration = HearthProcesses.duration(recipe, input.count)
                 end = start + duration
@@ -225,7 +246,7 @@ object ThermalStations {
         private var preview: WorkshopPlans.Heating? = null
         private var previewTick = -20L
         private fun reset(s: StationContext) {
-            start = -1; end = -1; completed = false; plan = null
+            start = -1; end = -1; completed = false; plan = null; terms = null
             heatedTicks = 0; burnRemaining = 0; fuelPaused = false
             changed()
             s.state().setControl("progress",0f); s.state().setOutput("result",ItemStack.EMPTY)
@@ -321,11 +342,25 @@ object ThermalStations {
             }
             loadedAt = Long.MAX_VALUE
             plan = candidate; input = stock.copy(); supplement=s.state().getItem(ADDITIVE).copy(); start = s.level().gameTime; end = start + duration
+            terms = batchTerms(s, candidate)
             ignite(s, fuel, burn)
             changed()
             sound(s,SoundEvents.FIRECHARGE_USE,0.45f,0.85f)
             updateOutputs(s)
         }
+        // Reloading datapacks replaces even unchanged recipe instances. Only
+        // carry paid heat forward if this batch still has the same terms.
+        private fun currentPlan(s: StationContext): WorkshopPlans.Heating? {
+            val previous = plan ?: return null
+            val recipe = previous.nativeRecipe ?: return previous
+            val id = recipe.recipeId()
+            if (s.level().serverRecipes().recipeById(id).orElse(null)?.value() === recipe.value()) return previous
+            val next = resolve(s, input) ?: return null
+            if (terms != batchTerms(s, next)) return null
+            plan = next
+            return next
+        }
+
         override fun tick(s: StationContext) {
             if (s.isClientSide) return
             val tick = s.level().gameTime
@@ -351,8 +386,8 @@ object ThermalStations {
                 }
             }
             if (start >= 0) {
-                val candidate = plan
-                if (candidate == null || !snapshot(stock,input) || !snapshot(s.state().getItem(ADDITIVE),supplement) || candidate.nativeRecipe?.let { s.level().serverRecipes().recipeById(it.recipeId()).orElse(null)?.value() !== it.value() } == true) {
+                val candidate = currentPlan(s)
+                if (candidate == null || !snapshot(stock,input) || !snapshot(s.state().getItem(ADDITIVE),supplement)) {
                     reset(s)
                 } else {
                     val duration = end - start

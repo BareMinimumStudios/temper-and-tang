@@ -2,6 +2,15 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## Multiplayer and workstation recovery
+
+Use disposable worlds for the death and recipe tests. Repeat them on each loader and Minecraft version.
+
+1. Have two Survival players open separate jeweler's benches and place one emerald and one diamond. With room in their inventories, have them pick up 17 iron and 11 gold ingots on their respective cursors. Change the first player's dimension and kill the second player with keepInventory off. With about 190 ms of added round-trip delay, verify the traveler has all 17 iron and no loose iron in either world. Expect one stack of 11 gold at the death site. Check that both benches retain exactly their original stones after unloading and reloading the chunks.
+2. Run a bronze forge with six copper and two tin alongside a hearth refining four raw iron. Unload the chunk mid-batch, confirm it unloaded, then return. Run `/reload` with the same recipes. Heat should continue from the saved progress with the remaining fuel. Expect eight bronze and four iron with no leftover additive.
+3. Repeat with two identical forges in separate chunks. Leave only one loaded. Change the bronze recipe's cooking time in a temporary datapack and reload it. Bring the second chunk back. Both forges should stop with their ingredients intact. The unchanged iron batch should continue. Older saves without detailed recipe data can only validate the process and output item on their first restore.
+4. Run `/temperandtang verify` in a clear area. Check the gear and trait rebuilds, smithing upgrades, external item data, jewelry slots and ranged tests. Record the equipment mods actually loaded and the number of patterns found.
+
 ## 0.9.3 workshop checks
 
 We checked the smaller hammer in hand and the loaded hearth on all four clients. The server tests check the first tick that each of nine materials becomes hot without pumping the bellows. They also cover two steel ingots together and reheating an unquenched steel workpiece with its gear intact.
