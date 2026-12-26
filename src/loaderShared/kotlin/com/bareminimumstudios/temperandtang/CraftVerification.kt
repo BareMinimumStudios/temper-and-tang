@@ -15,6 +15,7 @@ import com.bareminimumstudios.temperandtang.platform.serverRecipes
 import com.bareminimumstudios.temperandtang.platform.variants
 import com.bareminimumstudios.temperandtang.platform.workshopIngredients
 import com.bareminimumstudios.temperandtang.platform.workshopResult
+import com.bareminimumstudios.temperandtang.platform.workshopModifiers
 
 import com.bareminimumstudios.temperandtang.platform.jewelryModifiers
 import com.bareminimumstudios.temperandtang.platform.applyJewelryStats
@@ -45,6 +46,7 @@ import com.bareminimumstudios.temperandtang.smithing.*
 import com.bareminimumstudios.temperandtang.station.FinishingStation as F
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.Tiller
+import com.bareminimumstudios.temperandtang.station.BowyerStation
 import com.bareminimumstudios.temperandtang.smithing.BowCraft
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
 import com.google.gson.JsonParser
@@ -171,6 +173,27 @@ object CraftVerification {
         repeat(12) { jumped.tick() }
         jumped.release(-66,-10)
         check(jumped.cuts == 0 && jumped.hint == Tiller.Hint.RUSHED)
+        fun imperfect(hold: Int): Int {
+            val pass = Tiller(false, 1, 2)
+            pass.grab(-12,-17)
+            for (x in -16 downTo -66 step 5) {
+                pass.move(x, Tiller.edge(pass.stage, x, pass.left, pass.right) + if (x > -40) 10 else 0)
+                pass.tick()
+            }
+            repeat(hold) { pass.tick() }
+            pass.release(-66,-10)
+            check(pass.cuts == 1)
+            return pass.quality
+        }
+        val score = imperfect(0)
+        check(score < 100 && imperfect(100) == score)
+        for (stage in listOf(Tiller.Stage.STRING, Tiller.Stage.TEST)) {
+            val goal = Tiller.drawGoal(stage)
+            check(Tiller.drawHint(stage, 14, goal) == Tiller.Hint.FOLLOW)
+            check(Tiller.drawHint(stage, 0, goal + 6) == Tiller.Hint.OVER)
+            check(Tiller.drawHint(stage, 0, goal - 6) == Tiller.Hint.LIGHT)
+            check(Tiller.drawHint(stage, 0, goal + 5) == Tiller.Hint.NONE)
+        }
         val bench = Fixture(source, "bowyers_bench")
         val guest = Fixture(source, "bowyers_bench")
         val shaft = SlotRef.of("shaft")
@@ -238,6 +261,10 @@ object CraftVerification {
             val bow = bench.take()
             check(bow.item == Items.BOW && bench.take().isEmpty && !BowCraft.canRefine(bow))
             check(BowCraft.record(bow) != null && bow.maxDamage > ItemStack(Items.BOW).maxDamage)
+            val bonuses = bow.workshopModifiers().modifiers().map { it.modifier() }
+            for (id in listOf("bowyer_tension", "bowyer_flex")) {
+                check(bonuses.single { it.id() == TemperAndTang.id(id) }.amount() > 0.0)
+            }
             check(bench.state.getItem(shaft).count == 3 && bench.state.getItem(binding).isEmpty)
             if (TemperAndTang.config.bowyerArrows.get()) {
                 bench.put(binding, ItemStack(Items.FEATHER, 4))
@@ -252,6 +279,9 @@ object CraftVerification {
                 damageValue = 23
                 set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Willow"))
             }
+            check(BowyerStation.guideItem(bow) == null)
+            check(BowyerStation.guideItem(worn) == Items.BOW)
+            check(BowyerStation.guideItem(ItemStack(Items.CROSSBOW)) == Items.CROSSBOW)
             bench.put(shaft,worn)
             bench.put(binding,ItemStack(Items.STRING))
             bench.put(point,ItemStack(Items.LEATHER))

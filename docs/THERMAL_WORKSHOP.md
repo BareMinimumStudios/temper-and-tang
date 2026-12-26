@@ -243,7 +243,7 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 
 ## Bowyer’s Bench
 
-Face the green cloth. Press **G** for the recipe book or **H** to cycle the outlines on the leather pads. Leave unused pads empty.
+Face the green cloth. Press **G** for the recipe book or **H** to cycle the outlines on the leather pads. Pin a recipe to keep its outlines when you reopen the bench. The book shows the pads in the same order you see them. Leave unused pads empty.
 
 | Job | Back left | Front left | Back right | Front right |
 | --- | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ Face the green cloth. Press **G** for the recipe book or **H** to cycle the outl
 | Refit | Bow or unloaded crossbow | String | Leather | – |
 | 4 arrows | Stick | Feather | Flint | – |
 
-Press **Space** to begin. Drag the knife from the grip toward the marked tip. When both limbs are shaped, shave the stiffer one until the tips meet the green marks. Each square on the cloth is one pass. Pull the string toward you and release between the marks, then make a longer pull to test the draw. Collect the weapon from the center.
+Press **Space** to begin. Drag the knife from the grip toward the marked tip. When both limbs are shaped, shave the stiffer one until the tips meet the green marks. Each square on the cloth is one pass. Pull the string toward you and release between the marks, then make a longer pull to test the draw. The grip turns green when you’re centered at the right distance. A steady stroke matters more than waiting at the end. Collect the weapon from the center.
 
 For arrows, slide the flint over the left tip of the shaft and the feathers onto the right. The bench uses up to 16 matching sets at once for a maximum of 64 arrows.
 

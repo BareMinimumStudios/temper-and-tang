@@ -48,6 +48,13 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         const val REST = 12
         const val SEAT = 26
         const val FULL = 41
+        fun drawGoal(stage: Stage) = if (stage == Stage.STRING) SEAT else FULL
+        fun drawHint(stage: Stage, x: Int, y: Int): Hint = when {
+            abs(x) > 13 -> Hint.FOLLOW
+            y > drawGoal(stage) + 5 -> Hint.OVER
+            y < drawGoal(stage) - 5 -> Hint.LIGHT
+            else -> Hint.NONE
+        }
         fun edge(stage: Stage, x: Int, left: Int, right: Int): Int {
             if (stage == Stage.POINT || stage == Stage.FEATHER) return 0
             val stiffness = if (x < 0) left else right
@@ -101,18 +108,21 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
             else -> x*side - 10
         }
         val distance = when {
-            drawing -> (if (stage == Stage.STRING) SEAT else FULL) - REST
+            drawing -> drawGoal(stage) - REST
             fletching -> 26
             else -> 55
         }
         if (stage != Stage.TEST) backwards = max(backwards, peak - travel)
+        // Only forward progress contributes to accuracy. Waiting at the tip or
+        // retracing a clean section must not erase a mistake earlier in the pass.
+        val advancing = travel > peak
         peak = max(peak, travel)
         val offset = when {
             drawing -> abs(x)
             fletching -> abs(y)
             else -> abs(y - edge(stage,x,left,right))
         }
-        if (travel > 2) {
+        if (advancing && travel > 2) {
             samples++
             // An endpoint click followed by a long hold is not a stroke.
             visited = visited or (1 shl (travel * 6 / distance).coerceIn(0,5))
@@ -127,16 +137,18 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
     fun release(px: Int, py: Int) {
         if (!down) return
         down = false
-        val final = if (stage == Stage.STRING) SEAT else FULL
-        if (drawing && (py > final+6 || peak+REST > final+6)) return miss(Hint.OVER)
+        // Judge the release at the cursor, even when it landed between ticks.
+        // The sampled path below still has to prove a full, controlled stroke.
+        if (drawing) {
+            val reason = drawHint(stage, px, py)
+            if (reason != Hint.NONE) return miss(reason)
+            if (peak * 3 < (drawGoal(stage) - REST) * 2) return miss(Hint.RUSHED)
+        }
         if (age < (if (fletching) 3 else 5) || samples < 3 || visited.countOneBits() < (if (fletching) 2 else 3)) return miss(Hint.RUSHED)
         if (deviations > samples/3 || backwards > 14) return miss(Hint.FOLLOW)
-        if (drawing) {
-            if (abs(px) > 13) return miss(Hint.FOLLOW)
-            if (py < final-5 || pressure+REST < final-6) return miss(Hint.LIGHT)
-        } else if (fletching) {
+        if (fletching) {
             if (abs(px*side-42) > 10 || abs(py)>7 || stroke < 60) return miss(Hint.SHORT)
-        } else {
+        } else if (!drawing) {
             if (px*side < 59 || stroke < 85) return miss(Hint.SHORT)
             if (abs(py-edge(stage,px,left,right))>13) return miss(Hint.FOLLOW)
         }

@@ -40,6 +40,17 @@ internal class BowyerView : StationBehavior {
                 board.draw(pose.last()) { buffers.jewelryBuffer(it) }
             }
         }
+        showRecipe(view, PatternPicker.bookmark("bowyers_bench"))
+    }
+
+    fun showRecipe(view: StationView, id: String?) {
+        if (station !== view) return
+        recipe = when (id) {
+            "crossbow" -> 1
+            "refine" -> 2
+            "arrows" -> if (TemperAndTang.config.bowyerArrows.get()) 3 else 0
+            else -> 0
+        }
         hints(view)
     }
 

@@ -89,7 +89,7 @@ internal class HandbookLeaf(
             g.ink(line, mid - font.width(line) / 2, 16 + 10 * i, INK or -0x1000000, false)
         }
         val baseY = end + 3
-        val columns = if (grid) 3 else page.inputs.size
+        val columns = page.columns
         val used = mutableMapOf<Item, Int>()
         var detail: Component? = if (u in 120..194 && v in 11..end) Component.literal(name) else null
         page.inputs.forEachIndexed { i, slot ->
@@ -121,7 +121,7 @@ internal class HandbookLeaf(
             }
             if (slot.count > 1) g.ink(Component.literal(slot.count.toString()).visualOrderText, x + 12, y + 10, 0xFFFFFF, true)
         }
-        var y = baseY + (if (grid) 3 else 1) * 19 + 2
+        var y = baseY + ((page.inputs.size + columns - 1) / columns) * 19 + 2
         if (page.note.isNotEmpty()) y = lines(page.note, y, if (grid) 1 else 3, if (grid) RED else GREEN) + 1
         lines(page.hint, y, ((124 - y) / 10).coerceAtLeast(0), MUTED)
         val label = phrase(if (pinned == page.id) "book.pinned" else "book.pin")

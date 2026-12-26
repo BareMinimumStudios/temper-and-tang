@@ -45,9 +45,8 @@ internal class BookStock {
     private val totals = mutableMapOf<Item, Int>()
     private val grades = mutableMapOf<Item, IntArray>()
 
-    fun add(stack: ItemStack, checkCut: Boolean) {
+    fun add(stack: ItemStack, checkCut: Boolean, item: Item = stack.item) {
         if (stack.isEmpty) return
-        val item = stack.item
         totals[item] = (totals[item] ?: 0) + stack.count
         if (!checkCut || !stack.has(DataComponents.CUSTOM_DATA)) return
         val cut = Lapidary.read(stack)?.takeIf { it.done } ?: return
@@ -63,7 +62,8 @@ internal class BookStock {
 internal class BookPage(
     val id: String, val result: ItemStack, val inputs: List<BookInput?>,
     val hint: String, val note: String = "", val pattern: Boolean = false,
-    val name: String = result.hoverName.string, val rank: Int = 0
+    val name: String = result.hoverName.string, val rank: Int = 0,
+    val columns: Int = if (inputs.size == 9) 3 else inputs.size.coerceAtLeast(1)
 ) {
     val search = PatternSearch(name, id, inputs.filterNotNull().flatMap { it.items }
         .distinct().joinToString(" ") { it.defaultInstance.hoverName.string } + " " + note)
@@ -73,7 +73,11 @@ internal object HandbookPages {
     fun stock(view: StationView, station: String): BookStock {
         val counts = BookStock()
         val checkCut = station == "finishing_anvil" || station == "lapidary_bench"
-        fun add(stack: ItemStack) = counts.add(stack, checkCut)
+        fun add(stack: ItemStack) {
+            if (station == "bowyers_bench") {
+                if (!stack.isEmpty) BowyerStation.guideItem(stack)?.let { counts.add(stack, false, it) }
+            } else counts.add(stack, checkCut)
+        }
         Minecraft.getInstance().player?.inventory?.let { inventory ->
             for (i in 0 until inventory.containerSize) add(inventory.getItem(i))
         }
@@ -158,15 +162,21 @@ internal object HandbookPages {
                 }
             }
             "bowyers_bench" -> {
-                page("bow", Items.BOW, List(3) { Items.STICK } + List(3) { Items.STRING },
-                    phrase("bowyer.shape"), phrase("bowyer.reward"))
-                page("crossbow", Items.CROSSBOW, List(3) { Items.STICK } + List(2) { Items.STRING } +
-                    listOf(Items.IRON_INGOT, Items.TRIPWIRE_HOOK), phrase("bowyer.shape"), phrase("bowyer.reward"))
-                page("refine", Items.BOW, listOf(Items.BOW, Items.STRING, Items.LEATHER),
-                    phrase("bowyer.rework"), phrase("bowyer.once"), title = phrase("bowyer.refit"))
+                // Match the two pairs of pads as seen from the bench camera.
+                val sticks = BookInput(listOf(Items.STICK), 3)
+                add(BookPage("bow", ItemStack(Items.BOW),
+                    listOf(sticks, null, BookInput(listOf(Items.STRING), 3), null),
+                    phrase("bowyer.shape"), phrase("bowyer.reward"), columns = 2))
+                add(BookPage("crossbow", ItemStack(Items.CROSSBOW),
+                    listOf(sticks, BookInput(Items.IRON_INGOT), BookInput(listOf(Items.STRING), 2), BookInput(Items.TRIPWIRE_HOOK)),
+                    phrase("bowyer.shape"), phrase("bowyer.reward"), columns = 2))
+                add(BookPage("refine", ItemStack(Items.LEATHER),
+                    listOf(BookInput(listOf(Items.BOW, Items.CROSSBOW)), BookInput(Items.LEATHER), BookInput(Items.STRING), null),
+                    phrase("bowyer.rework"), phrase("bowyer.once"), name = phrase("bowyer.refit"), columns = 2))
                 if (com.bareminimumstudios.temperandtang.TemperAndTang.config.bowyerArrows.get())
-                    page("arrows", Items.ARROW, listOf(Items.STICK, Items.FEATHER, Items.FLINT),
-                        phrase("bowyer.fletch"), phrase("bowyer.batch"))
+                    add(BookPage("arrows", ItemStack(Items.ARROW, 4),
+                        listOf(BookInput(Items.STICK), BookInput(Items.FLINT), BookInput(Items.FEATHER), null),
+                        phrase("bowyer.fletch"), phrase("bowyer.batch"), columns = 2))
             }
             "lapidary_bench" -> {
                 val gems = Lapidary.inputs

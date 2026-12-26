@@ -61,6 +61,8 @@ def scene_nodes(nodes):
         yield from scene_nodes(node.get('children',[]))
 for p in (assets/'diegesis/scenes').glob('*.json'):
     scene=json.loads(p.read_text())
+    session=next(node for node in scene['nodes'] if node['id']=='workshop_session')
+    assert any(n['id']=='folio' and n.get('pickable') is False for n in session['children']), (p.name, 'missing handbook painter')
     for node in scene_nodes(scene['nodes']):
         visual=node.get('visual',{})
         assert not set(visual)-visual_fields,(p.name,node['id'],'unknown visual fields',set(visual)-visual_fields)

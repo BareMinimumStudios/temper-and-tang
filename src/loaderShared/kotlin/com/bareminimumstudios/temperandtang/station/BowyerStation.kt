@@ -40,6 +40,19 @@ object BowyerStation {
         else -> false
     }
 
+    // Count accepted tag alternatives under the representative icon in the handbook.
+    fun guideItem(stack: ItemStack) = when {
+        BowCraft.canRefine(stack) -> if (stack.item is net.minecraft.world.item.CrossbowItem) Items.CROSSBOW else Items.BOW
+        stack.`is`(wood) -> Items.STICK
+        stack.`is`(thread) -> Items.STRING
+        stack.`is`(iron) -> Items.IRON_INGOT
+        stack.`is`(leather) -> Items.LEATHER
+        stack.`is`(Items.TRIPWIRE_HOOK) -> Items.TRIPWIRE_HOOK
+        arrows() && stack.`is`(feather) -> Items.FEATHER
+        arrows() && stack.`is`(flint) -> Items.FLINT
+        else -> null
+    }
+
     enum class Job { BOW, CROSSBOW, ARROWS, REFINE }
     data class Plan(val job: Job, val costs: List<Int>)
     fun plan(stacks: List<ItemStack>): Plan? {

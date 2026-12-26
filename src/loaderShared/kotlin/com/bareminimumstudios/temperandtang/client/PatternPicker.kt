@@ -43,6 +43,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             active?.drag = false
             return consume
         }
+        fun bookmark(station: String): String? = marks.getProperty(station)
         fun show(view: StationView) = view.showOverlay(PatternPicker(view, CompoundTag(), false))
     }
 
@@ -102,6 +103,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
 
     private fun pin(page: BookPage) {
         if (marks.getProperty(station) == page.id) marks.remove(station) else marks.setProperty(station, page.id)
+        if (station == "bowyers_bench") BowyerView.current?.showRecipe(view, bookmark(station))
         runCatching {
             file.parentFile.mkdirs()
             file.outputStream().use { marks.store(it, "Smith's handbook") }

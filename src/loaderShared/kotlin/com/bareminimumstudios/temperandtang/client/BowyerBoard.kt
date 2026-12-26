@@ -246,9 +246,12 @@ internal class BowyerBoard {
         if (entry < .95f) return
         if (drawing) {
             val center = 1.2f+pressure
-            val goal = (if (stage == Stage.STRING) Tiller.SEAT else Tiller.FULL)*.1f
-            val onMark = abs(center-goal) <= .5f
-            val color = if (center > goal+.55f) 0xF37552 else if (onMark) mint else gold
+            val goal = Tiller.drawGoal(stage)*.1f
+            val color = if (!held || flash) gold else when (Tiller.drawHint(stage, (x*10).roundToInt(), (y*10).roundToInt())) {
+                Tiller.Hint.NONE -> mint
+                Tiller.Hint.LIGHT -> gold
+                else -> 0xF37552
+            }
             for (end in listOf(-1,1)) {
                 val nock = tip * .926f
                 val a = if (end < 0) -nock else 0f
