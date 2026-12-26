@@ -6,6 +6,7 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.pockyl.diegesis.api.state.StationState
 import com.pockyl.diegesis.api.station.StationContext
 import java.util.WeakHashMap
+import com.bareminimumstudios.temperandtang.station.operatedBy
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
@@ -33,7 +34,7 @@ object WorkshopRhythm {
         }
         fun acknowledge(s:StationContext,player:Player,data:CompoundTag) {
             val owner=player as? ServerPlayer?:return
-            if(s.isClientSide || nonce==0 || data.intOrZero("nonce")!=nonce || s.users().none {it.uuid==owner.uuid})return
+            if(!s.operatedBy(owner) || nonce==0 || data.intOrZero("nonce")!=nonce)return
             val measured=((System.nanoTime()-sent)/1_000_000L).coerceIn(0,5000).toInt()
             best=minOf(best,measured);timings[owner]=TimingSample(best,System.nanoTime());samples++;nonce=0
             val state=s.state().data().copy();state.putInt("rhythm_ping",best);s.state().setData(state)
@@ -51,10 +52,9 @@ object WorkshopRhythm {
         val c=TemperAndTang.config
         return RhythmRules.profile(material(gear,inputs),c.shapingBeatTicks.get(),c.shapingWindowTicks.get(),c.timingJitter.get(),c.materialDifficulty.get())
     }
-    fun aim(s: StationContext, player: Player, action: String, job: HammerWork?): Boolean {
+    fun aim(s: StationContext, player: Player, action: String, job: HammerWork?, enabled: Boolean = TemperAndTang.config.enabled.get()): Boolean {
         if (action != "left_face" && action != "right_face") return false
-        if (!s.isClientSide && job != null && job.face != 0 && player in s.users() && !player.isSpectator &&
-            player.inventoryMenu.carried.isEmpty && TemperAndTang.config.enabled.get()) {
+        if (enabled && job != null && job.face != 0 && s.operatedBy(player) && player.inventoryMenu.carried.isEmpty) {
             job.aimAt(if (action == "left_face") -1 else 1)
             val data = s.state().data().copy()
             data.putInt("hammer_aim", job.aim)

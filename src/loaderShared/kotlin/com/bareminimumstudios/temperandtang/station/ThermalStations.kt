@@ -253,7 +253,7 @@ object ThermalStations {
 
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
             if (action == "pump") {
-                if (!s.isClientSide && viewOpen && active() && !player.isSpectator && player in s.users() &&
+                if (viewOpen && active() && s.operatedBy(player) &&
                     player.inventoryMenu.carried.isEmpty && start >= 0 && burnRemaining > 0 && !fuelPaused &&
                     s.blockState().block == TemperContent.block("charcoal_hearth") && s.level().gameTime >= nextPump) {
                     // One squeeze adds at most twelve ticks. Faster firing costs the same fuel per unit of work.
@@ -263,7 +263,7 @@ object ThermalStations {
                 return
             }
             if (action == "heat") onButton(s, player, action)
-            if (action != "list_patterns" || s.isClientSide || !active() || player.isSpectator || !viewOpen || player !in s.users()) return
+            if (action != "list_patterns" || !active() || !viewOpen || !s.operatedBy(player)) return
             // Use the same recipe manager as the active station, including on dedicated servers.
             val entries = ListTag()
             val level = s.level()
@@ -300,11 +300,11 @@ object ThermalStations {
         }
         override fun onButton(s: StationContext, player: Player, control: String) {
             if (control == "hatch") {
-                if (!s.isClientSide && active() && !player.isSpectator && player in s.users())
+                if (active() && s.operatedBy(player))
                     s.effect(TemperAndTang.id("toggle_hatch"), "hatch", CompoundTag())
                 return
             }
-            if (s.isClientSide || control != "heat" || !active() || player.isSpectator || player !in s.users() || start >= 0 || completed) return
+            if (control != "heat" || !active() || !s.operatedBy(player) || start >= 0 || completed) return
             startBatch(s)
         }
         private fun startBatch(s:StationContext) {
@@ -425,7 +425,7 @@ object ThermalStations {
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock = s.state().getItem(STOCK)
-            if (s.isClientSide || player.isSpectator || player !in s.users() || output != "result" || !active() || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            if (!s.operatedBy(player) || output != "result" || !active() || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
             if (!HotMetalHandling.allowPickup(player, stock)) return ItemStack.EMPTY
             val result = ThermalState.normalize(stock,s.level()).copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             return result
@@ -436,6 +436,7 @@ object ThermalStations {
         private fun refining() = if (reforgeMode) null else plan()?.recipe as? PrecisionRefiningRecipe
         private data class RefiningAttempt(val plan:WorkshopPlans.Forming,val inputs:List<ItemStack>)
         private var refiningAttempt:RefiningAttempt?=null
+        private val removal = BreakSettlement()
         private var plans=emptyList<WorkshopPlans.Forming>()
         private var index=0
         private var explicitPattern = false
@@ -448,6 +449,7 @@ object ThermalStations {
         private fun player(s:StationContext)=s.users().firstOrNull()
         private fun plan()=plans.getOrNull(index)
         private fun reset(s:StationContext) {
+            removal.clear()
             val attempt=refiningAttempt
             refiningAttempt=null
             if(attempt!=null && s.state().getItem(WORKPIECE).isEmpty && attempt.inputs.zip(stocks(s)).all {(before,current)->snapshot(before,current)}) {
@@ -537,10 +539,10 @@ object ThermalStations {
             }
         }
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
-            if (WorkshopRhythm.aim(s, player, action, work)) return
+            if (WorkshopRhythm.aim(s, player, action, work, active())) return
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
             if (action == "list_patterns") {
-                if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || reforgeMode) return
+                if (!active() || !s.operatedBy(player) || reforgeMode) return
                 // Refresh resets hammer timing and settles partial refining attempts.
                 // Browsing during a job must leave both the attempt and its output alone.
                 val readOnly = work != null || !s.state().getItem(WORKPIECE).isEmpty
@@ -569,7 +571,7 @@ object ThermalStations {
             if(action=="select_pattern") {
                 if (s.isClientSide || !active() || player.isSpectator || reforgeMode || work != null ||
                     refiningAttempt != null || !s.state().getItem(WORKPIECE).isEmpty ||
-                    !player.inventoryMenu.carried.isEmpty || player !in s.users()) return
+                    !player.inventoryMenu.carried.isEmpty || !s.operatedBy(player)) return
                 val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
                 if(chosen<0 || !plans[chosen].current(s.level()))return
                 explicitPattern=true;index=chosen;category=0;reset(s);updateOutputs(s);return
@@ -577,7 +579,7 @@ object ThermalStations {
             if(action in setOf("strike","next","previous","scribe","category","mode"))onButton(s,player,action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(s.isClientSide || !active() || player.isSpectator || player !in s.users() || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
+            if(!active() || !s.operatedBy(player) || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
             if(refiningAttempt!=null && control!="strike")return
             if(plans.isEmpty())refresh(s)
             if(control=="mode") {
@@ -615,7 +617,10 @@ object ThermalStations {
             if(status(s)!="work")return
             val job=work?:return
             val score=job.strike(WorkshopRhythm.evaluationTick(s.level().gameTime,player),TemperAndTang.config.strikeIntervalTicks.get(),s.level().gameTime)?:return
-            if(refining() != null && refiningAttempt==null)refiningAttempt=RefiningAttempt(plan()!!,stocks(s).map(ItemStack::copy))
+            if (refining() != null && refiningAttempt == null) {
+                refiningAttempt = RefiningAttempt(plan()!!, stocks(s).map(ItemStack::copy))
+                removal.watch(s, "grid") { reset(s) }
+            }
             SmithingFeedback.strike(s,"grid_4",score)
             if(job.ready) {
                 val gear=s.state().getItem(GEAR)
@@ -627,6 +632,7 @@ object ThermalStations {
                     if(forged.isEmpty)forged else ThermalState.unquenched(forged,s.level())
                 } else plan()?.output(stocks(s),s.level(),player,job.perfect,job.accuracy)?:ItemStack.EMPTY
                 if(result.isEmpty || result.count !in 1..(if(refining() != null)8 else 1))return
+                removal.clear()
                 refiningAttempt=null
                 if(reforging) {
                     s.state().setItem(GEAR,ItemStack.EMPTY)
@@ -704,7 +710,7 @@ object ThermalStations {
             if(data!=before)state.setData(data)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
-            if(s.isClientSide || player.isSpectator || player !in s.users() || output!="result" || !active())return ItemStack.EMPTY
+            if(!s.operatedBy(player) || output!="result" || !active())return ItemStack.EMPTY
             val result=s.state().getItem(WORKPIECE).copy()
             if (!HotMetalHandling.allowPickup(player, result)) return ItemStack.EMPTY
             if(result.isEmpty)return result
@@ -761,7 +767,7 @@ object ThermalStations {
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) { if (action == "quench") onButton(s,player,action) }
         override fun onButton(s: StationContext, player: Player, control: String) {
-            if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || control != "quench" || start>=0 || completed) return
+            if (!active() || !s.operatedBy(player) || control != "quench" || start>=0 || completed) return
             val stock = s.state().getItem(STOCK)
             if (!ThermalState.hot(stock,s.level()) || BarrelWater.charges(s.level(), s.pos()) == 0) { updateOutputs(s); return }
             if (ThermalState.quenched(stock,s.level()).isEmpty) { note(s,"invalid"); return }
@@ -826,7 +832,7 @@ object ThermalStations {
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock=s.state().getItem(STOCK)
-            if (s.isClientSide || !active() || player.isSpectator || player !in s.users() || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            if (!active() || !s.operatedBy(player) || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
             stationSupply(s)?.quenchUntil = 0L
             val result=stock.copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             if (WorkshopPlans.basicWeapon(result)) WorkshopMilestone.QUENCH.award(player)

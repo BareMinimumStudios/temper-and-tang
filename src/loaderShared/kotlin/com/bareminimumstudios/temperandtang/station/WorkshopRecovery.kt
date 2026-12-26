@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.station
 
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.platform.workshopServer
 
 import com.bareminimumstudios.temperandtang.mixin.PlayerListSaveAccess
@@ -11,6 +12,32 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+
+/** Close and block destruction can arrive in either order. Bind to the original
+ * block entity so a delayed close cannot clear a replacement's handler. */
+internal class BreakSettlement {
+    private var supply: WorkshopSupply? = null
+    private var action: (() -> Unit)? = null
+
+    fun watch(s: StationContext, group: String, settle: () -> Unit) {
+        clear()
+        if (s.isClientSide || !s.state().isBound(group)) return
+        val block = s.level().getBlockEntity(s.pos()) as? WorkshopSupply ?: return
+        supply = block
+        action = settle
+        block.beforeDrop = settle
+    }
+
+    fun clear() {
+        supply?.let { if (it.beforeDrop === action) it.beforeDrop = null }
+        supply = null
+        action = null
+    }
+}
+
+internal fun StationContext.operatedBy(player: Player): Boolean =
+    !isClientSide && player.isAlive && !player.isRemoved && !player.isSpectator &&
+        player.level() === level() && users().any { it === player }
 
 /** Return owned session items before library fallback, after station-specific cancellation settles its costs. */
 object WorkshopRecovery {

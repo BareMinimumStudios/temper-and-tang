@@ -376,6 +376,14 @@ object CraftVerification {
         check(second.state.getControl("pass") == 0f)
         second.close()
 
+        val inactive = Fixture(source, "lapidary_bench")
+        inactive.put(JewelerStation.stone, input)
+        inactive.player.health = 0f
+        inactive.press("retrieve")
+        check(inactive.count(input.item) == 0 && !inactive.state.getItem(JewelerStation.stone).isEmpty)
+        inactive.player.health = 20f
+        inactive.close()
+
         val mount = Fixture(source, "lapidary_bench")
         mount.put(JewelerStation.stone, ItemStack(Items.EMERALD))
         mount.press("work")
@@ -1218,12 +1226,31 @@ object CraftVerification {
         val rough = Lapidary.Cut("diamond", 2, grain = 1468).stack()
         wheel.put(JewelerStation.stone, rough)
         wheel.press("3", data = CompoundTag().apply { putInt("step", 0); putInt("tilt", 110) })
+        val benchPos = barrelPos.above(3)
+        val benchBlock = TemperContent.block("lapidary_bench")
+        check(level.getBlockState(benchPos).isAir && level.setBlockAndUpdate(benchPos, benchBlock.defaultBlockState()))
+        val breakWheel = Fixture(source, "lapidary_bench", benchPos).also { fixtures.add(it) }
+        breakWheel.put(JewelerStation.stone, rough)
+        breakWheel.press("3", data = CompoundTag().apply { putInt("step", 0); putInt("tilt", 110) })
         jobs[key]=Job(source,fixtures,cleanup = {
+            if (level.getBlockState(benchPos).`is`(benchBlock)) level.removeBlock(benchPos, false)
             if (level.getBlockState(barrelPos).`is`(barrelBlock)) level.removeBlock(barrelPos,false)
         }) {
             check(level.gameTime-start<4000) {"Thermal scenario timed out phase $phase"}
             if (wheel in fixtures && level.gameTime - start >= 12L) {
                 check(wheel.state.getControl("pass") > DopRules.LEAD + 1)
+                // Break first, then deliver a delayed close. The drop pays for the
+                // interrupted pass and neither path may produce a second gem.
+                val block = level.getBlockEntity(benchPos) as WorkshopSupply
+                val drop = block.drainForRemoval().single { !it.isEmpty }
+                val broken = checkNotNull(Lapidary.read(drop))
+                check(drop.count == 1 && broken.step == 1 && broken.misses == 1)
+                check(block.drainForRemoval().all { it.isEmpty })
+                breakWheel.close()
+                fixtures.remove(breakWheel)
+                check(breakWheel.count(rough.item) == 0 && block.bench.isEmpty())
+                level.removeBlock(benchPos, false)
+                TemperAndTang.logger.info("WORKSHOP_INTERRUPTION_PASSED: one scored gem on break before close")
                 wheel.close()
                 fixtures.remove(wheel)
                 wheel.close()

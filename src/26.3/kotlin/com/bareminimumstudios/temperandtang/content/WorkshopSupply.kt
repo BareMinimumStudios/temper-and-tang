@@ -225,15 +225,26 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         publish()
     }
 
-    fun drop() {
-        val level = level ?: return
+    internal var beforeDrop: (() -> Unit)? = null
+
+    internal fun drainForRemoval(): List<ItemStack> {
+        // Removal may happen before Diegesis closes the view, including when
+        // another player breaks the block under an active workstation.
+        val settle = beforeDrop
+        beforeDrop = null
+        settle?.invoke()
         if (quenchUntil > 0L) BarrelWater.finishDue(this)
         val items = listOf(supply, stock, additive)+bench.values.toList()
         bench.clear()
         supply = ItemStack.EMPTY
         stock = ItemStack.EMPTY
         additive = ItemStack.EMPTY
-        for (stack in items) if (!stack.isEmpty)
+        return items
+    }
+
+    fun drop() {
+        val level = level ?: return
+        for (stack in drainForRemoval()) if (!stack.isEmpty)
             Containers.dropItemStack(level, worldPosition.x + .5, worldPosition.y + .5, worldPosition.z + .5, stack)
     }
 

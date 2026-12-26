@@ -54,7 +54,9 @@ object JewelerStation {
             var released=false
         }
         private var contact:Contact?=null
+        private val removal = BreakSettlement()
         private fun release(s:StationContext) {
+            removal.clear()
             contact=null
             s.state().setControl("pass",0f)
             s.state().setControl("steady",0f)
@@ -82,9 +84,12 @@ object JewelerStation {
             val time=s.level().gameTime
             if(time==job.sampled)return
             val state=s.state()
-            if(s.users().none { it === job.owner } || job.owner.isRemoved || job.owner.level() !== s.level() || !job.owner.isAlive || job.owner.isSpectator || !TemperAndTang.config.enabled.get() ||
-                !stillMounted(s, job)) {
+            if (!stillMounted(s, job) || !TemperAndTang.config.enabled.get()) {
                 release(s)
+                return
+            }
+            if (!s.operatedBy(job.owner)) {
+                settle(s, job)
                 return
             }
             job.sampled=time
@@ -160,7 +165,7 @@ object JewelerStation {
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
             val state = s.state()
-            if (s.isClientSide || s.users().none { it === player } || player.isSpectator || !TemperAndTang.config.enabled.get() ||
+            if (!s.operatedBy(player) || !TemperAndTang.config.enabled.get() ||
                 !player.inventoryMenu.carried.isEmpty || !state.getItem(finished).isEmpty) return
             val stack = state.getItem(stone)
             if (stack.count != 1) return
@@ -236,7 +241,11 @@ object JewelerStation {
                     val index = listOf("1","2","3","4").indexOf(action)
                     if(index!=cut.target || !data.contains("step") || !data.contains("tilt") || data.intOrZero("step")!=cut.step)return
                     val angle=(data.intOrZero("tilt")*.1f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
-                    contact=Contact(player,cut,angle,time,mastery(player,"cutting"))
+                    val started = Contact(player, cut, angle, time, mastery(player, "cutting"))
+                    contact = started
+                    removal.watch(s, "stone") {
+                        if (contact === started && stillMounted(s, started)) settle(s, started) else release(s)
+                    }
                     state.setControl("pass",1f)
                     return
                 }
@@ -248,7 +257,7 @@ object JewelerStation {
             s.state().setOutput("result", s.state().getItem(finished).copy())
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
-            if (s.isClientSide || output != "result" || player.isSpectator || s.users().none { it === player }) return ItemStack.EMPTY
+            if (output != "result" || !s.operatedBy(player)) return ItemStack.EMPTY
             val result = s.state().getItem(finished).copy()
             s.state().setItem(finished, ItemStack.EMPTY)
             updateOutputs(s)

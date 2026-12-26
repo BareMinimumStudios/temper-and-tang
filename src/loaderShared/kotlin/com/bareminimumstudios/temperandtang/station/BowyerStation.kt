@@ -166,10 +166,10 @@ object BowyerStation {
             return plan(inputs.map { s.state().getItem(it) })
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
-            if (s.isClientSide || player.isSpectator || s.users().none { it === player }) return
+            if (!s.operatedBy(player)) return
             val active = pass
             if (active == null) {
-                if (action != "work" || !player.isAlive || !player.inventoryMenu.carried.isEmpty) return
+                if (action != "work" || !player.inventoryMenu.carried.isEmpty) return
                 val job = current(s) ?: return
                 val side = if (player.random.nextBoolean()) 1 else -1
                 val crossbow = job.job == Job.CROSSBOW ||
@@ -180,7 +180,7 @@ object BowyerStation {
                 return
             }
             if (active.owner !== player) return
-            if (action == "cancel" || current(s) != active.plan || !player.isAlive) return reset(s)
+            if (action == "cancel" || current(s) != active.plan) return reset(s)
             val b = active.board
             if (!data.contains("x") || !data.contains("y") || data.intOrZero("stage") != b.stage.ordinal ||
                 data.intOrZero("step") != b.cuts) return
@@ -203,7 +203,7 @@ object BowyerStation {
         override fun tick(s: StationContext) {
             if (s.isClientSide) return
             val p = pass ?: return
-            if (p.owner.isSpectator || !p.owner.isAlive || s.users().none { it === p.owner } || current(s) != p.plan)
+            if (!s.operatedBy(p.owner) || current(s) != p.plan)
                 return reset(s)
             p.board.tick()
             sync(s)
@@ -237,8 +237,7 @@ object BowyerStation {
             s.state().setOutput("result", s.state().getItem(finished).copy())
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
-            if (s.isClientSide || output != "result" || !player.isAlive || player.isSpectator ||
-                s.users().none { it === player }) return ItemStack.EMPTY
+            if (output != "result" || !s.operatedBy(player)) return ItemStack.EMPTY
             val result = s.state().getItem(finished).copy()
             s.state().setItem(finished, ItemStack.EMPTY)
             updateOutputs(s)

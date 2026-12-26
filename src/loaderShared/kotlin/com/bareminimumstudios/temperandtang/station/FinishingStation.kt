@@ -151,7 +151,7 @@ object FinishingStation {
             else if (action == "strike") onButton(s, player, action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(s.isClientSide || control!="strike" || player.isSpectator || player !in s.users() || !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() || !s.state().getItem(FINISHED).isEmpty)return
+            if(control!="strike" || !s.operatedBy(player) || !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() || !s.state().getItem(FINISHED).isEmpty)return
             updateOutputs(s)
             if(!valid(s))return
             val job=work?:return
@@ -235,7 +235,7 @@ object FinishingStation {
             state.setControl("beat",if(job!=null && abs(s.level().gameTime-job.target)<=job.perfectWindow)1f else 0f)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
-            if(s.isClientSide || output!="result" || player.isSpectator || player !in s.users() || !TemperAndTang.config.enabled.get())return ItemStack.EMPTY
+            if(output!="result" || !s.operatedBy(player) || !TemperAndTang.config.enabled.get())return ItemStack.EMPTY
             if (s.state().getItem(FINISHED).isEmpty && !commit(s, player)) return ItemStack.EMPTY
             val result=s.state().getItem(FINISHED).copy()
             if(!result.isEmpty) {s.state().setItem(FINISHED,ItemStack.EMPTY);work=null;s.state().setControl("progress",0f)}
