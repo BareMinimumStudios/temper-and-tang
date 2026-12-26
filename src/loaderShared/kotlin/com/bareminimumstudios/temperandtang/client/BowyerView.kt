@@ -163,9 +163,16 @@ internal class BowyerView : StationBehavior {
         val amount = if (mark != null) mark.intOrZero("quality") else if (key == "arrows") (job?.costs?.first() ?: 0)*4 else
             maxOf(state.getControl("left"),state.getControl("right")).toInt()
         val level = state.getControl("level").toInt()
-        if (caption != "$key/$amount/$level") {
-            caption = "$key/$amount/$level"
-            view.showCaption(Component.translatable("temperandtang.bowyer.$key",amount,level),0f)
+        val xp = state.getControl("xp").toInt()
+        if (caption != "$key/$amount/$level/$xp") {
+            caption = "$key/$amount/$level/$xp"
+            val text = Component.translatable("temperandtang.bowyer.$key",amount,level)
+            if (stage == Stage.IDLE && level > 0) {
+                text.append(Component.translatable(
+                    if (level == 10) "temperandtang.bowyer.master" else "temperandtang.bowyer.progress",
+                    level, xp % 10).withStyle(net.minecraft.ChatFormatting.GOLD))
+            }
+            view.showCaption(text,0f)
         }
     }
 

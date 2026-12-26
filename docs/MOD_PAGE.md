@@ -185,7 +185,15 @@ You can still craft bows, crossbows and arrows at a crafting table. At the **Bow
 
 Start with **three sticks** on the back left and **three strings** on the front left. Press **Space** and drag the knife from the grip toward each tip. Watch the ends bend. The stiffer limb needs another pass. When the tips line up, pull the string toward you and release between the green marks. Pull farther for the test draw.
 
-For a **crossbow**, use three sticks and two strings on the left, an iron ingot on the back right and a tripwire hook on the front right. Crossbows take an extra balancing pass. Press **G** to pin a recipe or **H** to cycle the outlines.
+For a **crossbow**, use three sticks and two strings on the left, an iron ingot on the back right and a tripwire hook on the front right. Carve the stock and fit the limbs. Balance them, slide in the lock and trigger, then string the crossbow and test the draw. Press **G** to pin a recipe or **H** to cycle the outlines.
+
+### Building Bowyer skill
+
+Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 10. Your level when you craft a weapon determines how much of its potential you can bring out. Balance tightens the spread, string tension adds velocity, and overall quality improves draw speed and durability.
+
+In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
+
+A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
 
 ### Refitting a favorite weapon
 
@@ -193,7 +201,7 @@ For a **crossbow**, use three sticks and two strings on the left, an iron ingot 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-refit.webp" loading="lazy" decoding="async" alt="Refitting a worn, enchanted pillager crossbow with string and leather" width="736">
 </p>
 
-A skeleton’s bow or pillager’s crossbow works straight away. To earn Bowyer bonuses, put the unloaded weapon on the back left, **one string** on the front left and **one leather** on the back right. Work through the same steps as a new build. The weapon keeps its name, enchantments and roughly the same percentage of durability. You can refit it once. Bench-made weapons already have their bonuses.
+A skeleton’s bow or pillager’s crossbow works straight away. To earn Bowyer bonuses, put the unloaded weapon on the back left, **one string** on the front left and **one leather** on the back right. A crossbow refit starts at limb balancing. A refit earns 75% of the bonuses of an equally well-made new weapon, rounded to whole points. The weapon keeps its name, enchantments and roughly the same percentage of durability. You can refit it once. Bench-made weapons already have their bonuses.
 
 ### Fletching arrows
 

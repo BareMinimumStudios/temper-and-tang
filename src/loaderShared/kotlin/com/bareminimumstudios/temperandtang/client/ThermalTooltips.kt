@@ -166,7 +166,8 @@ object ThermalTooltips {
                 bowyer = true
                 val quality = data.intOrZero("quality")
                 if (details) {
-                    line("bowyer.grade", STAGE, quality, data.intOrZero("level"))
+                    line(if (data.intOrZero("refit") == 1) "bowyer.refit_grade" else "bowyer.grade",
+                        STAGE, quality, data.intOrZero("level"))
                     val maker = data.stringOrEmpty("maker")
                     if (maker.isNotBlank()) line("jewel.maker", MUTED, Component.literal(maker).tint(QUANTITY))
                     line("bowyer.perks", BENEFIT, data.intOrZero("accuracy"), data.intOrZero("extra"))

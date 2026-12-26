@@ -19,6 +19,8 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.CrossbowItem
 import com.bareminimumstudios.temperandtang.content.jewelryTags
 import com.bareminimumstudios.temperandtang.smithing.BowCraft
+import com.bareminimumstudios.temperandtang.smithing.BowyerProgress
+import com.bareminimumstudios.temperandtang.smithing.BowyerProgress.Work as Job
 import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 
 object BowyerStation {
@@ -55,7 +57,6 @@ object BowyerStation {
         else -> null
     }
 
-    enum class Job { BOW, CROSSBOW, ARROWS, REFINE }
     data class Plan(val job: Job, val costs: List<Int>)
     fun plan(stacks: List<ItemStack>): Plan? {
         val (shaft, binding, point, hook) = stacks
@@ -96,6 +97,7 @@ object BowyerStation {
                 .control("path_ready", ControlSpec.range(0f, 1f, 0f).locked())
                 .control("pressure", ControlSpec.range(0f, 45f, 0f).locked())
                 .control("quality", ControlSpec.range(0f, 100f, 0f).locked())
+                .control("xp", ControlSpec.range(0f, BowyerProgress.MAX_XP.toFloat(), 0f).locked())
                 .control("level", ControlSpec.range(0f, 10f, 0f).locked())
                 .control("shavings", ControlSpec.range(0f, 12f, 0f).locked())
                 .output("result").build())
@@ -130,22 +132,30 @@ object BowyerStation {
             pass = null
             sync(s)
         }
-        private fun skill(player: Player, gain: Int = 0): Int {
-            val prefix = "temperandtang.bowyer."
-            val old = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
-            val xp = old?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0,90) ?: 0
-            val next = if (player.isCreative) xp else (xp + gain).coerceAtMost(90)
-            if (xp != next) {
-                if (old != null) player.removeTag(old)
-                player.addTag(prefix + next)
-            }
-            return 1 + next/10
+        private val prefix = "temperandtang.bowyer."
+        private fun experience(player: Player) = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
+            ?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0, BowyerProgress.MAX_XP) ?: 0
+
+        private fun showProgress(s: StationContext, xp: Int) {
+            s.state().setControl("level", BowyerProgress.level(xp).toFloat())
+            s.state().setControl("xp", xp.toFloat())
         }
+
+        private fun award(s: StationContext, p: Pass) {
+            val xp = experience(p.owner)
+            val gain = BowyerProgress.award(p.plan.job,
+                p.board.quality, xp, p.plan.costs.first(), p.owner.isCreative)
+            if (gain == 0) return
+            p.owner.jewelryTags().firstOrNull { it.startsWith(prefix) }?.let { p.owner.removeTag(it) }
+            p.owner.addTag(prefix + (xp + gain))
+            showProgress(s, experience(p.owner))
+        }
+
         override fun onOpen(s: StationContext, player: Player) {
             WorkshopRecovery.opened(s, player)
             if (!s.isClientSide) {
                 reset(s)
-                s.state().setControl("level", skill(player).toFloat())
+                showProgress(s, experience(player))
             }
         }
         override fun onClose(s: StationContext, player: Player) {
@@ -223,11 +233,9 @@ object BowyerStation {
                 Job.ARROWS -> ItemStack(Items.ARROW, job.costs.first() * 4)
             }
             if (job.job != Job.ARROWS) {
-                val level = skill(p.owner)
+                val level = BowyerProgress.level(experience(p.owner))
                 if (job.job != Job.REFINE) applyBowFinish(result, job.job == Job.CROSSBOW)
                 BowCraft.finish(result, p.board, level, p.owner.scoreboardName)
-                val gain = if (p.board.quality >= 85) 4 else 2
-                s.state().setControl("level", skill(p.owner, gain).toFloat())
             }
             reset(s)
             inputs.forEachIndexed { i, slot ->
@@ -235,6 +243,7 @@ object BowyerStation {
                 if (count > 0) s.state().setItem(slot, s.state().getItem(slot).copy().also { it.shrink(count) })
             }
             s.state().setItem(finished, result)
+            award(s, p)
             updateOutputs(s)
             s.level().playSound(null, s.pos(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, .5f, 1.1f)
         }

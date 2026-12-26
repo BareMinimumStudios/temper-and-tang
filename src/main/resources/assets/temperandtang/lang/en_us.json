@@ -1,5 +1,8 @@
 {
   "block.temperandtang.bowyers_bench": "Bowyer's Bench",
+  "temperandtang.bowyer.progress": "   ·   Bowyer %1$s (%2$s/10 XP)",
+  "temperandtang.bowyer.master": "   ·   Master Bowyer",
+  "temperandtang.bowyer.refit_grade": "Refit %1$s%% · Bowyer Lv. %2$s",
   "temperandtang.bowyer.shape": "Drag from grip to tip.",
   "temperandtang.bowyer.reward": "Balance, string, test draw.",
   "temperandtang.bowyer.fletch": "Fit point, then feathers.",
@@ -43,7 +46,7 @@
   "temperandtang.bowyer.grade": "%1$s%% quality · Bowyer Lv. %2$s",
   "temperandtang.bowyer.perks": "Spread -%s%% · Durability +%s",
   "temperandtang.bowyer.rework": "Use an unloaded bow or crossbow.",
-  "temperandtang.bowyer.once": "Once per weapon.",
+  "temperandtang.bowyer.once": "Once · 75%% bonuses.",
   "temperandtang.bowyer.refit": "Refit",
   "advancements.temperandtang.root.title": "Temper & Tang",
   "advancements.temperandtang.root.description": "Pick up a workstation, a smithing hammer or a pair of tongs.",

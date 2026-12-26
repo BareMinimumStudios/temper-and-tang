@@ -35,7 +35,7 @@ internal object BowCraft {
 
     fun finish(stack: ItemStack, board: Tiller, level: Int, maker: String) {
         check(record(stack) == null)
-        val scale = .64 + level.coerceIn(1,10)*.036
+        val scale = BowyerProgress.power(level, board.refit)
         val quality = board.quality * scale
         val accuracy = (board.balance * scale * .22).roundToInt()
         val velocity = (board.tension * scale * .12).roundToInt()
@@ -64,6 +64,7 @@ internal object BowCraft {
             putString("maker", maker.take(64))
             putInt("level", level)
             putInt("quality", board.quality)
+            if (board.refit) putInt("refit", 1)
             putInt("accuracy", accuracy)
             putInt("extra", extra)
         })
