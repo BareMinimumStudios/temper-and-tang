@@ -17,6 +17,9 @@ enum class CraftGrade(val durability:Double,val damage:Double,val armor:Double,v
 
 data class CraftRoll(val grade:CraftGrade,val accuracy:Double,val effective:Double,val luck:Double,val mastery:Int)
 object CraftRules {
+    fun reforgeStrikes(base: Int, armor: Boolean) =
+        (base.coerceIn(1, 40) + if (armor) 2 else 0).coerceAtMost(40)
+
     private fun fraction(value: Double) = if (value.isFinite()) value.coerceIn(0.0, 1.0) else 0.0
 
     /** Accuracy sets hard limits. Luck and training can decide a close result only. */

@@ -59,6 +59,17 @@ object JewelerStation {
             s.state().setControl("pass",0f)
             s.state().setControl("steady",0f)
         }
+        override fun mayPlace(s: StationContext, player: Player, slot: SlotRef, stack: ItemStack) =
+            slot != stone || contact == null
+
+        override fun mayTake(s: StationContext, player: Player, slot: SlotRef) =
+            slot != stone || contact == null
+
+        private fun stillMounted(s: StationContext, job: Contact): Boolean {
+            val input = s.state().getItem(stone)
+            return input.count == 1 && Lapidary.read(input) == job.cut && s.state().getItem(finished).isEmpty
+        }
+
         override fun onSlotChanged(s:StationContext,slot:SlotRef) {
             if(!s.isClientSide && slot==stone) {
                 if(contact!=null)release(s)
@@ -71,9 +82,8 @@ object JewelerStation {
             val time=s.level().gameTime
             if(time==job.sampled)return
             val state=s.state()
-            val input=state.getItem(stone)
             if(s.users().none { it === job.owner } || job.owner.isRemoved || job.owner.level() !== s.level() || !job.owner.isAlive || job.owner.isSpectator || !TemperAndTang.config.enabled.get() ||
-                input.count!=1 || Lapidary.read(input)!=job.cut || !state.getItem(finished).isEmpty) {
+                !stillMounted(s, job)) {
                 release(s)
                 return
             }
@@ -83,6 +93,11 @@ object JewelerStation {
             state.setControl("pass",job.tick.toFloat())
             state.setControl("steady",job.clean.toFloat())
             if(!job.released && job.tick<DopRules.TOTAL)return
+            settle(s, job)
+        }
+
+        private fun settle(s: StationContext, job: Contact) {
+            val state = s.state()
             val count=job.tick-DopRules.LEAD
             if(count<=1){release(s);return}
             val delta=count-DopRules.depth(job.cut)
@@ -135,7 +150,12 @@ object JewelerStation {
             s.state().setControl("kind", if (saved?.necklace == true) 1f else 0f)
         }
         override fun onClose(s: StationContext, player: Player) {
-            if (!s.isClientSide && contact?.owner === player) release(s)
+            // Diegesis removes the user before this callback. Score only the samples
+            // already taken, and never write back over a replaced stone.
+            val job = contact
+            if (!s.isClientSide && job != null && job.owner === player) {
+                if (stillMounted(s, job)) settle(s, job) else release(s)
+            }
             WorkshopRecovery.closed(s,player)
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {

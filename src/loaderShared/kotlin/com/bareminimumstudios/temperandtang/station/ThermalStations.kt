@@ -470,7 +470,14 @@ object ThermalStations {
             reset(s)
         }
         private fun target(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && !committedTarget.isEmpty)committedTarget else if(!s.state().getItem(GEAR).isEmpty)s.state().getItem(GEAR) else plan()?.recipe?.workshopResult(s.level().registryAccess())?:ItemStack.EMPTY
-        private fun required(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && committedCost>0)committedCost else if(!s.state().getItem(GEAR).isEmpty) TemperAndTang.config.shapingStrikes.get()+if(GearSupport.armor(s.state().getItem(GEAR)))2 else 0 else plan()?.required()?:6
+        private fun required(s: StationContext): Int {
+            val state = s.state()
+            if (!state.getItem(WORKPIECE).isEmpty && committedCost > 0) return committedCost
+            work?.let { return it.requiredBlows }
+            val gear = state.getItem(GEAR)
+            if (gear.isEmpty) return plan()?.required() ?: 6
+            return CraftRules.reforgeStrikes(TemperAndTang.config.shapingStrikes.get(), GearSupport.armor(gear))
+        }
         private fun status(s:StationContext):String {
             if(!active())return "disabled"
             if(!s.state().getItem(WORKPIECE).isEmpty)return "ready"
@@ -615,7 +622,7 @@ object ThermalStations {
             if(job.ready) {
                 val gear=s.state().getItem(GEAR)
                 val reforging=!gear.isEmpty
-                val hammerCost=required(s)
+                val hammerCost=job.requiredBlows
                 val resultTarget=target(s).copy()
                 val result=if(reforging) {
                     val forged=Craftsmanship.forge(ThermalState.airCooled(gear,s.level()),job.accuracy,player,"reforge:"+BuiltInRegistries.ITEM.getKey(gear.item))

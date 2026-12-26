@@ -346,6 +346,14 @@ object CraftVerification {
     }
 
     private fun verifyJewelry(source: CommandSourceStack) {
+        check(Lapidary.guideItem(ItemStack(Items.DIAMOND)) == Items.DIAMOND)
+        check(Lapidary.guideItem(ItemStack(Items.DIAMOND).apply {
+            set(DataComponents.CUSTOM_NAME, Component.literal("Keepsake"))
+        }) == null)
+        val iron = ItemStack(Items.IRON_INGOT)
+        check(Lapidary.guideItem(iron) == Items.IRON_INGOT)
+        check(Lapidary.guideItem(ThermalState.heated(iron, source.level)) == null)
+        check(Lapidary.metalSamples.keys == Lapidary.metals.toSet())
         // Use independent sessions and inventories, even when both players are cutting the same gem.
         val first = Fixture(source, "lapidary_bench")
         val second = Fixture(source, "lapidary_bench")
@@ -356,10 +364,13 @@ object CraftVerification {
             bench.put(JewelerStation.stone, input)
             bench.press("3", data = press)
             check(bench.state.getControl("pass") > 0f) { "Wheel did not engage" }
+            check(!bench.logic.mayTake(bench.context, bench.player, JewelerStation.stone))
+            check(!bench.logic.mayPlace(bench.context, bench.player, JewelerStation.stone, input))
         }
         first.close()
         first.close()
         check(first.count(input.item) == 1 && first.state.getControl("pass") == 0f) { "Closed bench: inventory=${first.count(input.item)}, bound=${first.state.isBound("stone")}, stone=${first.state.getItem(JewelerStation.stone)}, pass=${first.state.getControl("pass")}" }
+        check(first.player.inventory.storageItems().single { it.item == input.item }.let { Lapidary.read(it) } == cut)
         check(second.state.getControl("pass") > 0f)
         second.put(JewelerStation.stone, ItemStack.EMPTY)
         check(second.state.getControl("pass") == 0f)
@@ -1194,10 +1205,24 @@ object CraftVerification {
         var phase=0;var shaped=ItemStack.EMPTY;var grade:CraftGrade?=null;var accuracy=0
         val start=level.gameTime
         fun prepare(f:Fixture) {plan.ghosts.forEachIndexed {i,it->f.put(T.grid(i),if(WorkshopPlans.metal(it))ThermalState.heated(it,level)else it)};f.put(T.HAMMER,ItemStack(hammer))}
+        val wheel = make("lapidary_bench")
+        val rough = Lapidary.Cut("diamond", 2, grain = 1468).stack()
+        wheel.put(JewelerStation.stone, rough)
+        wheel.press("3", data = CompoundTag().apply { putInt("step", 0); putInt("tilt", 110) })
         jobs[key]=Job(source,fixtures,cleanup = {
             if (level.getBlockState(barrelPos).`is`(barrelBlock)) level.removeBlock(barrelPos,false)
         }) {
             check(level.gameTime-start<4000) {"Thermal scenario timed out phase $phase"}
+            if (wheel in fixtures && level.gameTime - start >= 12L) {
+                check(wheel.state.getControl("pass") > DopRules.LEAD + 1)
+                wheel.close()
+                fixtures.remove(wheel)
+                wheel.close()
+                check(wheel.count(rough.item) == 1)
+                val returned = wheel.player.inventory.storageItems().single { it.item == rough.item }
+                val interrupted = checkNotNull(Lapidary.read(returned))
+                check(interrupted.step == 1 && interrupted.misses == 1) { "Lost interrupted pass: $interrupted" }
+            }
             // A bystander cannot pump. Repeated client packets cannot stack forced draft.
             val elapsed = level.gameTime-start
             if (elapsed == 1L) hearth.logic.onCustomAction(hearth.context, shaper.player, "pump", CompoundTag())
@@ -1332,7 +1357,7 @@ object CraftVerification {
                     if(!reforge.state.getOutput("result").isEmpty) {
                         val output=ThermalState.quenched(reforge.take(),level)
                         check(output.item==Items.IRON_CHESTPLATE && output.hoverName.string=="Reforged armor" && Craftsmanship.grade(output)!=null)
-                        check(reforge.state.getItem(T.FLUX).count==1 && reforge.state.getItem(T.HAMMER).damageValue==TemperAndTang.config.shapingStrikes.get()+2)
+                        check(reforge.state.getItem(T.FLUX).count==1 && reforge.state.getItem(T.HAMMER).damageValue==CraftRules.reforgeStrikes(TemperAndTang.config.shapingStrikes.get(), true))
                         check(SmithingProgress.get(source.server).xp(reforge.player.uuid)==5L)
                         val specialized=plans.firstOrNull {GearSupport.blueprint(it.recipe.workshopResult(level.registryAccess()))}?:plan
                         var tries=0

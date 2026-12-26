@@ -166,16 +166,21 @@ internal object Lapidary {
     private val tags = metals.associateWith {
         TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots/$it"))
     }
+    val metalSamples by lazy {
+        mapOf("bronze" to TemperContent.item("bronze_ingot"), "iron" to Items.IRON_INGOT,
+            "gold" to Items.GOLD_INGOT, "silver" to TemperContent.item("silver_ingot"), "netherite" to Items.NETHERITE_INGOT)
+    }
+
+    fun guideItem(stack: ItemStack) = when {
+        raw(stack) != null -> stack.item
+        read(stack)?.done == true -> stack.item
+        else -> metal(stack)?.let { metalSamples[it] }
+    }
+
     fun metal(stack: ItemStack): String? {
         if (stack.isEmpty || !ItemStack.isSameItemSameComponents(stack, ItemStack(stack.item))) return null
-        return when (stack.item) {
-            Items.GOLD_INGOT -> "gold"
-            Items.IRON_INGOT -> "iron"
-            Items.NETHERITE_INGOT -> "netherite"
-            TemperContent.item("silver_ingot") -> "silver"
-            TemperContent.item("bronze_ingot") -> "bronze"
-            else -> tags.entries.firstOrNull { stack.`is`(it.value) }?.key
-        }
+        return metalSamples.entries.firstOrNull { stack.item == it.value }?.key
+            ?: tags.entries.firstOrNull { stack.`is`(it.value) }?.key
     }
     fun raw(stack: ItemStack) = stones[stack.item]?.takeIf {
         ItemStack.isSameItemSameComponents(stack, ItemStack(stack.item))

@@ -25,7 +25,8 @@ object FinishingStation {
     val WEAPON=SlotRef.of("weapon");val MATERIAL=SlotRef.of("material");val HAMMER=SlotRef.of("hammer");val FINISHED=SlotRef.of("finished")
     private val hammerTag=TagKey.create(Registries.ITEM,TemperAndTang.id("smithing_hammers"))
     fun isHammer(stack:ItemStack)=!stack.isEmpty && stack.isDamageableItem && stack.`is`(hammerTag)
-    fun hammerReady(stack:ItemStack)=isHammer(stack) && stack.maxDamage-stack.damageValue>=TemperAndTang.config.requiredStrikes.get()
+    fun hammerReady(stack: ItemStack, blows: Int = TemperAndTang.config.requiredStrikes.get()) =
+        isHammer(stack) && stack.maxDamage - stack.damageValue >= blows
     fun acceptsMaterial(stack: ItemStack) = WeaponFinishes.ingredient(stack) != null || MiningEdge.accepts(stack) || Maintenance.accepts(stack)
 
     fun register() {
@@ -113,7 +114,7 @@ object FinishingStation {
         private var work:HammerWork?=null
         private fun valid(s:StationContext):Boolean {
             val state = s.state()
-            if (!hammerReady(state.getItem(HAMMER))) return false
+            if (!hammerReady(state.getItem(HAMMER), work?.requiredBlows ?: TemperAndTang.config.requiredStrikes.get())) return false
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
             if (gear.isEmpty || material.isEmpty || ThermalState.pending(gear)) return false
@@ -186,7 +187,7 @@ object FinishingStation {
             }
             if(!player.isCreative)player.giveExperienceLevels(-config.finishCost())
             state.setItem(WEAPON,ItemStack.EMPTY);state.setItem(MATERIAL,state.getItem(MATERIAL).copy().also {it.shrink(1)})
-            val hammer=state.getItem(HAMMER).copy().also {it.damageValue+=config.requiredStrikes.get()}
+            val hammer=state.getItem(HAMMER).copy().also {it.damageValue+=job.requiredBlows}
             state.setItem(HAMMER,if(hammer.damageValue>=hammer.maxDamage)ItemStack.EMPTY else hammer)
             state.setItem(FINISHED,result)
             if (edge != null) WorkshopMilestone.EDGE.award(player)

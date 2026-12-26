@@ -74,9 +74,15 @@ internal object HandbookPages {
         val counts = BookStock()
         val checkCut = station == "finishing_anvil" || station == "lapidary_bench"
         fun add(stack: ItemStack) {
-            if (station == "bowyers_bench") {
-                if (!stack.isEmpty) BowyerStation.guideItem(stack)?.let { counts.add(stack, false, it) }
-            } else counts.add(stack, checkCut)
+            if (stack.isEmpty) return
+            val icon = when (station) {
+                "bowyers_bench" -> BowyerStation.guideItem(stack)
+                "lapidary_bench" -> Lapidary.guideItem(stack)
+                "finishing_anvil" -> Maintenance.stock(stack)?.let(Maintenance::sample)
+                    ?: stack.item.takeIf { FinishingStation.acceptsMaterial(stack) }
+                else -> stack.item
+            }
+            if (icon != null) counts.add(stack, checkCut, icon)
         }
         Minecraft.getInstance().player?.inventory?.let { inventory ->
             for (i in 0 until inventory.containerSize) add(inventory.getItem(i))
@@ -187,8 +193,7 @@ internal object HandbookPages {
                     }
                     page(gem, item("cut_$gem"), listOf(raw), hint, phrase("book.gem_perk", phrase("book.gem.$gem")))
                 }
-                val metals = mapOf("bronze" to item("bronze_ingot"), "iron" to Items.IRON_INGOT,
-                    "gold" to Items.GOLD_INGOT, "silver" to item("silver_ingot"), "netherite" to Items.NETHERITE_INGOT)
+                val metals = Lapidary.metalSamples
                 for ((style, level) in listOf("solitaire" to 1, "inlaid" to 5, "masterwork" to 10))
                     for (gem in gems.keys) for ((metal, ingot) in metals) for (kind in listOf("ring", "necklace")) {
                         val id = "${style}_${metal}_${gem}_$kind"

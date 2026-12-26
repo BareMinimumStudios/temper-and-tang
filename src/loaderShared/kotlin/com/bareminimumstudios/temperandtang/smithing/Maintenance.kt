@@ -28,7 +28,7 @@ object Maintenance {
         else -> TemperContent.item(metal.key + "_ingot")
     }
 
-    private fun stock(item: ItemStack): ForgeMaterial? {
+    internal fun stock(item: ItemStack): ForgeMaterial? {
         if (item.isEmpty || !ItemStack.isSameItemSameComponents(item, ItemStack(item.item))) return null
         return tags.entries.firstOrNull { (metal, tag) -> item.item == sample(metal) || item.`is`(tag) }?.key
     }

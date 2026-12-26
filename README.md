@@ -221,7 +221,7 @@ Press **Space** to begin. Line up the dop stick before you hold the left mouse b
 
 Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
 
-The diamond above came out **4/5** with two precise passes. Land all four precisely for **5/5**. If a facet goes cloudy, inspect it and try one corrective polish on that face. An early or late release sticks, so take your time lining up the next pass.
+The diamond above came out **4/5** with two precise passes. Land all four precisely for **5/5**. If a facet goes cloudy, inspect it and try one corrective polish on that face. Once grinding starts, closing the bench counts as lifting the stone. An early or late release sticks, so take your time lining up the next pass.
 
 ## Which stone should I cut?
 

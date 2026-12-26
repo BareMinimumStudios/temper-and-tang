@@ -1,6 +1,12 @@
 package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 class RhythmRulesTest {
+    @Test fun armorReforgeNeverCostsMoreThanTheStrikeLimit() {
+        assertEquals(6, CraftRules.reforgeStrikes(6, false))
+        assertEquals(8, CraftRules.reforgeStrikes(6, true))
+        for (base in 38..40) assertEquals(40, CraftRules.reforgeStrikes(base, true))
+    }
+
     @Test fun oneTapSelectsTheFaceUntilThePlayerSwitches() {
         val job = HammerWork(3, 22, 3, 0) { 0 }.withFaces(true)
         job.arm(0)
