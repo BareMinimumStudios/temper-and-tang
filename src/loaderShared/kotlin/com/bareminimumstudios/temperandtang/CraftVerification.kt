@@ -18,6 +18,7 @@ import com.bareminimumstudios.temperandtang.platform.workshopResult
 import com.bareminimumstudios.temperandtang.platform.workshopModifiers
 
 import com.bareminimumstudios.temperandtang.platform.jewelryModifiers
+import com.bareminimumstudios.temperandtang.content.jewelryTags
 import com.bareminimumstudios.temperandtang.platform.applyJewelryStats
 import com.bareminimumstudios.temperandtang.platform.refreshWornJewelry
 import com.bareminimumstudios.temperandtang.content.JewelStat
@@ -99,9 +100,10 @@ object CraftVerification {
     internal class Fixture(val source:CommandSourceStack,name:String, private val stationPos: BlockPos? = null) {
         val type=Diegesis.stationType(TemperAndTang.id(name)).orElseThrow()
         val state=StationState(type.schema())
+        var creativeMode = false
         val player=object:WorkshopFixturePlayer(source.level,BlockPos.ZERO,GameProfile(UUID.randomUUID(),"SmithFixture")) {
             override fun isSpectator()=false
-            override fun isCreative()=false
+            override fun isCreative()=creativeMode
         }.also {
             it.experienceLevel=10
             if (name in setOf("charcoal_hearth","alloy_forge","nether_alloy_forge","shaping_anvil","quenching_trough"))
@@ -417,6 +419,18 @@ object CraftVerification {
         check(bonus(traded, "masterwork", 9).isEmpty())
         check(bonus(traded, "masterwork", 10).single().amount() == .5)
         check(bonus(finished, "masterwork", 10).single().amount() < .5)
+        // Multiple copies share a modifier per accessory type. A pendant can still
+        // complement a ring. Check the actual loader component after serialization.
+        for (stone in Lapidary.names) for (grade in 1..5) for (kind in listOf("ring", "necklace")) {
+            val sample = Lapidary.finished(stone, grade)
+            for (metal in Lapidary.metals) {
+                val piece = Lapidary.jewel(sample, metal, kind, "masterwork", 10, "Test")
+                val restored = decodeStack(source.registryAccess(), piece.encodeStack(source.registryAccess()) as CompoundTag)
+                val mods = jewelryModifiers(restored)
+                if (grade < 4) check(mods.isEmpty())
+                else check(mods.single().id() == TemperAndTang.id("$kind/gem"))
+            }
+        }
         var cloudy = cut.finishPass(100, 0)
         val face = cloudy.target
         cloudy = cloudy.finishPass(70, 0).finishPass(100, 0).finishPass(100, 0)
@@ -435,6 +449,15 @@ object CraftVerification {
         bench.close()
         check(bench.count(saved.item) == 0 && bench.count(Items.GOLD_INGOT) == 0 && bench.count(product.item) == 0)
 
+        check(bench.player.jewelryTags().any { it.startsWith("temperandtang.setting.") })
+        val creative = Fixture(source, "lapidary_bench")
+        creative.creativeMode = true
+        creative.put(JewelerStation.stone, saved.copy())
+        creative.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
+        creative.press("work")
+        check(creative.take().item == product.item)
+        check(creative.player.jewelryTags().none { it.startsWith("temperandtang.setting.") })
+        creative.close()
         check(Craftsmanship.root(product).stringOrEmpty("jeweler") == bench.player.scoreboardName)
         check(jewelryModifiers(product).isEmpty())
         val necklace = Lapidary.jewel(finished, "gold", "necklace", "solitaire", 1, "SmithFixture")
@@ -533,6 +556,17 @@ object CraftVerification {
     }
 
     private fun verifyTechniques(source: CommandSourceStack) {
+        val history = CompoundTag()
+        fun improves(finish: Finish, rank: Int) = FinishProfile.advances(history, FinishStep(finish, rank))
+        check(improves(Finish.KEEN, 1))
+        FinishProfile.write(history, AppliedFinish(Finish.KEEN, 1.0, 3))
+        check(!improves(Finish.BEVELED_EDGE, 1))
+        FinishProfile.write(history, AppliedFinish(Finish.BEVELED_EDGE, 1.0))
+        FinishProfile.write(history, AppliedFinish(Finish.TEMPERED, 1.0))
+        check(!improves(Finish.BEVELED_EDGE, 2) && improves(Finish.TEMPERED, 2))
+        FinishProfile.write(history, AppliedFinish(Finish.KEEN, 1.0, 2))
+        check(!improves(Finish.KEEN, 3) && improves(Finish.KEEN, 4))
+
         val player = Fixture(source, "finishing_anvil").player
         val looting = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING)
 

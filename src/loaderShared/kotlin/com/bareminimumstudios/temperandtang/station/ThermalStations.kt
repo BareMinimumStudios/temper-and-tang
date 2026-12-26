@@ -680,8 +680,9 @@ object ThermalStations {
                 s.state().setItem(HAMMER,if(worn.damageValue>=worn.maxDamage)ItemStack.EMPTY else worn)
                 committedTarget=if(refining() != null)result.copy()else resultTarget;committedCost=hammerCost
                 s.state().setItem(WORKPIECE,result)
-                if (!reforging && ThermalState.blank(result)) WorkshopMilestone.SHAPE.award(player)
-                player.workshopServer()?.let {
+                val failed = refining()?.let { job.accuracy < it.minimumAccuracy } == true
+                if (!failed && !reforging && ThermalState.blank(result)) WorkshopMilestone.SHAPE.award(player)
+                if (!failed && !player.isCreative) player.workshopServer()?.let {
                     val trade = when {
                         reforging -> Specialty.forGear(gear)
                         refining() != null -> Specialty.METALLURGY

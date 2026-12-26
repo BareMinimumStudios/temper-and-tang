@@ -134,7 +134,7 @@ object BowyerStation {
             val prefix = "temperandtang.bowyer."
             val old = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
             val xp = old?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0,90) ?: 0
-            val next = (xp + gain).coerceAtMost(90)
+            val next = if (player.isCreative) xp else (xp + gain).coerceAtMost(90)
             if (xp != next) {
                 if (old != null) player.removeTag(old)
                 player.addTag(prefix + next)

@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.level.Level
 
+internal fun net.minecraft.server.level.ServerPlayer.keepsInventory() = serverLevel().gameRules.getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY)
 internal fun Player.workshopServer() = server
 internal fun Player.workshopMessage(message: Component, overlay: Boolean) = displayClientMessage(message, overlay)
 internal fun CommandSourceStack.canVerifyWorkshop() = hasPermission(2)

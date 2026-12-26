@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.station
 
 import com.bareminimumstudios.temperandtang.content.WorkshopSupply
+import com.bareminimumstudios.temperandtang.platform.keepsInventory
 import com.bareminimumstudios.temperandtang.platform.workshopServer
 
 import com.bareminimumstudios.temperandtang.mixin.PlayerListSaveAccess
@@ -45,6 +46,11 @@ object WorkshopRecovery {
     fun opened(station:StationContext,player:Player) {
         if(!station.isClientSide && player is ServerPlayer)active[player]=Unit
     }
+    fun beforeDeath(player: ServerPlayer) {
+        if (player !in active || !player.keepsInventory()) return
+        val server = player.workshopServer() ?: return
+        StationManager.get(server).close(player, true)
+    }
     fun beforeTravel(player: ServerPlayer) {
         if (!player.isAlive || active.keys.none { it === player }) return
         val server = player.workshopServer() ?: return
@@ -58,7 +64,8 @@ object WorkshopRecovery {
     fun closed(station:StationContext,player:Player) {
         val owner = player
         if (owner is ServerPlayer) active.remove(owner)
-        if(station.isClientSide || owner.isDeadOrDying)return
+        if (station.isClientSide) return
+        if (owner.isDeadOrDying && (owner !is ServerPlayer || !owner.keepsInventory())) return
         val items=mutableListOf<ItemStack>()
         val cursor=owner.inventoryMenu.carried
         if(!cursor.isEmpty){items.add(cursor.copy());owner.inventoryMenu.carried=ItemStack.EMPTY}

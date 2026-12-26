@@ -5,6 +5,7 @@
   "mixins": [
     "HotPickupMixin",
     "WorkshopTravelMixin",
+    "WorkshopDeathMixin",
     "RecipeManagerMixin",
     "SmithingUpgradeMixin",
     "WorkshopSmithAccess",

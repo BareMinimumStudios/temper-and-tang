@@ -117,6 +117,8 @@ Press **G** to check the next rank. If you miss the accuracy target, you keep th
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
+**Can I practice in Creative?** Yes. Shaping, finishing, gem cutting, setting stones and bow making in Creative leave your mastery unchanged. In Survival, a failed precision recipe gives no mastery. If your server allows refinishing, each slot remembers its highest rank. Switching techniques and working back up to the same rank won't earn that XP again.
+
 ### Keeping a favorite tool
 
 Place the damaged item, a smithing hammer and one matching repair material on the **Finishing Anvil**. For example, bring an iron ingot for an iron sword or a regular diamond for a diamond pickaxe. Complete the hammer strikes to restore **20–40%** of maximum durability. Even a low score works. Repeat until the item is fully repaired.
@@ -309,6 +311,8 @@ Choose the Fabric or NeoForge build for your Minecraft version. Use **Java 21 wi
 | Both loaders | Fabric also needs | NeoForge also needs |
 | --- | --- | --- |
 | Diegesis, Fzzy Config and [Ranged Weapon API](https://modrinth.com/mod/ranged-weapon-api) | Fabric API and Fabric Language Kotlin | Kotlin for Forge |
+
+We tested [Diegesis](https://modrinth.com/mod/diegesis-api) **1.0.0-beta.32** on Minecraft **1.21.1** and **1.0.0-beta.31** on **26.3**. Use the matching loader build on the client and server.
 
 Fabric 1.21.1 requires [Trinkets](https://modrinth.com/mod/trinkets). Fabric 26.3 requires [Trinkets Updated](https://modrinth.com/mod/trinkets-updated). Both NeoForge builds require [Curios API](https://modrinth.com/mod/curios).
 

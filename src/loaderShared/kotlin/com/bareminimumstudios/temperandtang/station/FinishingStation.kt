@@ -193,8 +193,8 @@ object FinishingStation {
             if (edge != null) WorkshopMilestone.EDGE.award(player)
             else if (step != null) WorkshopMilestone.FINISH.award(player)
             // Changing a fitting back and forth must not be a source of mastery.
-            val fresh = edge != null || step != null && FinishProfile.read(Craftsmanship.root(gear)).none { it.finish.slot == step.finish.slot }
-            if (!player.isCreative && (fresh || (step?.rank ?: 0) > 1)) {
+            val advances = edge != null || step != null && FinishProfile.advances(Craftsmanship.root(gear), step)
+            if (!player.isCreative && advances) {
                 val trade = if (edge != null) Specialty.TOOLS else Specialty.forGear(gear)
                 val gain = 4 + target / 5 + (job.accuracy * 6).toInt()
                 player.workshopServer()?.let { SmithingProgress.get(it).award(player.uuid, gain, trade) }

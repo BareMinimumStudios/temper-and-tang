@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.server.permissions.Permissions
 import net.minecraft.world.level.GameType
 
+internal fun net.minecraft.server.level.ServerPlayer.keepsInventory() = level().gameRules.get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY)
 internal fun Player.workshopServer() = (level() as? ServerLevel)?.server
 internal fun Player.workshopMessage(message: Component, overlay: Boolean) {
     if (overlay) sendOverlayMessage(message) else sendSystemMessage(message)

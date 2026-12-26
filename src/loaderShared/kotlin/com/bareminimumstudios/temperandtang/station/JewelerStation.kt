@@ -125,7 +125,7 @@ object JewelerStation {
             val prefix = "temperandtang.$skill."
             val tag = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
             val points = tag?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0,90) ?: 0
-            val next = (points + gain).coerceAtMost(90)
+            val next = if (player.isCreative) points else (points + gain).coerceAtMost(90)
             if (next != points) {
                 if (tag != null) player.removeTag(tag)
                 player.addTag(prefix + next)
