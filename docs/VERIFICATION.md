@@ -2,6 +2,31 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## Empty-inventory Survival route
+
+Run each loader and Minecraft version in a new game directory with a fresh Overworld, a new player and default progression. Leave the bonus chest off. Check that the inventory is empty and the game mode is Survival before harvesting anything. Count fuel separately from alloy ingredients.
+
+1. Gather logs. Make a crafting table, wooden pick, stone picks and furnace. Mine the tin and copper with stone. Check that a stone pick cannot harvest iron.
+2. Smelt eleven copper and three tin. Reserve two copper for the finishing anvil. Collect eight clay balls, craft the Alloy Forge and make tongs. With tongs in the offhand, cast eight bronze ingots and then four more. Spend three on the hammer and three on the shaping anvil.
+3. Make the hearth, quenching trough and pail. Fill the pail at a natural source. Leave three bronze ingots to cool, reheat them, shape a pick and quench it. Check the empty pail comes back. Mine iron with the resulting pick.
+4. Smelt 38 iron ingots. Use two for steel with two coal plus fuel. Reheat the steel, shape and quench a sword. Use 31 iron to make the anvil for finishing. Wear the sword through use and repair the light wear with flint. Compare its maker, grade and trait before and after.
+5. Make a Jeweler’s Bench. Mine lapis, cut two stones and set an iron ring and necklace. Check the cut grade and maker on both. Reserve two iron ingots for the tripwire hook recipe and crossbow.
+6. Leave inventory space before mining through to the mineshaft. Use the sword on naturally generated webs. Six string covers the Bowyer’s Bench, a bow and a crossbow. Complete both assemblies, collect once each and check that the player has both weapons.
+
+### 0.10.0 server run on 7426950
+
+Each row started with a new player in a separate generated world on seed 0. The route produced a bronze pickaxe, a repaired steel sword, an iron lapis ring and necklace with 5/5 stones, a bow and a crossbow. All 14 station collections per run rejected a second claim. Both weapons from the Bowyer’s Bench recorded the maker and 100 quality.
+
+| Minecraft | Loader | Diegesis | Final world tick |
+| --- | --- | --- | ---: |
+| 1.21.1 | Fabric | beta.32 | 75,233 |
+| 1.21.1 | NeoForge | beta.32 | 80,663 |
+| 26.3 | Fabric | beta.31 | 73,425 |
+| 26.3 | NeoForge | beta.31 | 79,551 |
+
+The test used Peaceful Survival and accelerated server ticks. A test-only player used generated block positions to plan routes, mined actual drops, consumed inventory for recipe-manager crafting, and drove station actions through server logic at placed blocks. The test supplied no items, experience or unlocks. It used scripted timing and a test station context. Check client controls, rendering, hostile combat and the late-game upgrades separately.
+
+
 ## Archery and timing regression checks
 
 - Follow the rendered strike cue at 20 FPS. Change side before the beat. Test shaping, reforging, honing and repairs. Record the hit count, score and early or late feedback. Repeat on a remote server with added delay and a lower tick rate. Compare against a local run.
