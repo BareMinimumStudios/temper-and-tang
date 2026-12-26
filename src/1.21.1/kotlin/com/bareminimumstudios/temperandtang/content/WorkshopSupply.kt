@@ -95,6 +95,13 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         }
     internal var necklace = false
     internal var settingStyle = 0
+    internal var bowPause: CompoundTag? = null
+        set(value) {
+            if (field != value) {
+                field = value
+                setChanged()
+            }
+        }
     internal val bench = linkedMapOf<String, ItemStack>()
     internal var waterY=0f
     internal var waterFrame=-10L
@@ -124,6 +131,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
     override fun getUpdateTag(registries:HolderLookup.Provider):CompoundTag {
         val tag=saveWithoutMetadata(registries)
         tag.remove("batch")
+        tag.remove("bowWork")
         tag.putBoolean("fired",heating.burning)
         tag.putBoolean("working",heating.busy)
         tag.putLong("synced",level?.gameTime?:0L)
@@ -146,6 +154,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
                         necklace = false
                         settingStyle = 0
                     }
+                    bowPause = null
                     if(stack.isEmpty)bench.remove(key(slot)) else bench[key(slot)]=stack.copy()
                     publish()
                 }
@@ -235,6 +244,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         settle?.invoke()
         if (quenchUntil > 0L) BarrelWater.finishDue(this)
         val items = listOf(supply, stock, additive)+bench.values.toList()
+        bowPause = null
         bench.clear()
         supply = ItemStack.EMPTY
         stock = ItemStack.EMPTY
@@ -255,12 +265,14 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         stock = ItemStack.parseOptional(registries, tag.getCompound("stock"))
         additive = ItemStack.parseOptional(registries, tag.getCompound("additive"))
         heating.loadBatch(tag.getCompound("batch"))
+        bowPause = null
         bench.clear()
         val stored=tag.getCompound("bench")
         for(key in stored.allKeys) {
             val item=ItemStack.parseOptional(registries,stored.getCompound(key))
             if(!item.isEmpty)bench[key]=item
         }
+        bowPause = tag.getCompound("bowWork").takeUnless { it.isEmpty }
         necklace = tag.getBoolean("necklace")
         settingStyle = tag.getInt("settingStyle")
         glow=tag.getBoolean("fired")
@@ -282,6 +294,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         if(bench.isNotEmpty())tag.put("bench",CompoundTag().also { store ->
             for((key,item) in bench) if(!item.isEmpty)store.put(key,item.save(registries))
         })
+        bowPause?.let { tag.put("bowWork",it.copy()) }
         val batch = heating.saveBatch()
         if (!batch.isEmpty) tag.put("batch", batch)
     }

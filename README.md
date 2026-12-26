@@ -15,7 +15,7 @@
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
 <p align="center">
-<img src="docs/images/workshop-preview.webp" decoding="async" alt="Heating bronze, casting steel, shaping a sword and quenching it, then inspecting, cutting and setting a diamond in gold" width="736">
+<img src="docs/images/workshop-preview.webp" decoding="async" alt="Heating, shaping, quenching, finishing, cutting an emerald and making a bow and crossbow" width="736">
 </p>
 
 In **Temper & Tang**, you make your own tools, weapons, armor and jewelry. The way you swing the hammer and hold a stone against the wheel makes a difference long after you leave the workshop.
@@ -42,7 +42,7 @@ Surround coal or charcoal with **eight clay balls** to make an **Alloy Forge**. 
 
 Smelt copper and tin in a furnace. Put **three copper ingots** in the forge's main slot and **one tin ingot** in the additive slot. Add fuel separately to cast **four bronze ingots**. Three batches cover your hammer, anvil and first pickaxe.
 
-Make a **Charcoal Hearth** from seven cobblestone and one charcoal. Lay cold ingots on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Click the bellows or drag them down to speed up heating. Hold tongs in your offhand to move hot metal. [Metal Tongs](docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
+Make a **Charcoal Hearth** from seven cobblestone and one charcoal. Lay cold ingots on the hearth and drag fuel into the hatch to bring them to forging heat. Tin takes 2.5 seconds, iron takes 5 and steel takes 7.5. Click the bellows or drag them down for a short burst of extra heat. Let them open again before pumping. Hold tongs in your offhand to move hot metal. [Metal Tongs](docs/images/tongs-in-hand.png) last longer. You can also smelt raw iron directly on the hearth and take the hot ingot straight to the anvil.
 
 Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water source before you start hammering.
 
@@ -59,7 +59,7 @@ The hearth and both forges keep working while the area stays loaded and ticking.
 ## Getting the swing right
 
 <p align="center">
-<img src="docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Two ingots and a stick on the pattern board, followed by the last hammer blows on a steel sword" width="736">
+<img src="docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Laying out a steel sword and striking on alternating sides" width="736">
 </p>
 
 Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. If a letter appears, tap **A** for left or **D** for right. Once the side is ready, tap **Space** on the beat or swing down. You can switch sides while holding the hammer.
@@ -89,7 +89,7 @@ Hover over your gear to see its craftsmanship, material, trait and finish. Hold 
 ### Reforging a piece
 
 <p align="center">
-<img src="docs/images/reforging.webp" loading="lazy" decoding="async" alt="Switching to reforging, placing Smithing Flux on the left and changing sides between strikes" width="736">
+<img src="docs/images/reforging.webp" loading="lazy" decoding="async" alt="Placing flux, changing sides and reforging a netherite sword" width="736">
 </p>
 
 Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil**. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
@@ -113,7 +113,7 @@ Your gear is ready to use after quenching. Bring it back to the **Finishing Anvi
 
 Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
 
-**Finding the rhythm.** Watch a beat or two before your first strike. Tap **A** for left or **D** for right, then let go. When the letter turns green and the prompt says **ready**, tap **Space** as the marker crosses green. Keep that side for the whole burst. You only need to tap again when the side changes. For single strikes, turn off `rhythmPhrases` in the [workshop settings](docs/CONFIGURATION.md).
+**Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](docs/CONFIGURATION.md).
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
@@ -187,6 +187,22 @@ Start with **three sticks** on the back left and **three strings** on the front 
 
 For a **crossbow**, use three sticks and two strings on the left, an iron ingot on the back right and a tripwire hook on the front right. Carve the stock and fit the limbs. Balance them, slide in the lock and trigger, then string the crossbow and test the draw. Press **G** to pin a recipe or **H** to cycle the outlines.
 
+<p align="center">
+<img src="docs/images/bowyer-crossbow.webp" loading="lazy" decoding="async" alt="Carving the stock, fitting the lock and testing a crossbow" width="736">
+</p>
+
+Leaving mid-job keeps the materials and the last completed step. Return to the same bench with the same supplies and press **Space** to resume. Repeat the unfinished stroke. Pressing **Space** during a run cancels it. Changing the supplies clears the saved work.
+
+### Which frame should I build?
+
+Try the **Shortbow** at level 3 for a quick follow-up shot. At level 5, trade speed for a harder hit with a **Longbow**. The **Arbalest** at level 7 hits hardest and takes longest to reload. The **Recurve** at level 8 pairs a fast draw with a flatter flight.
+
+<p align="center">
+<img src="docs/images/bowyer-arbalest.webp" loading="lazy" decoding="async" alt="Fitting the steel limbs and lock on an arbalest" width="736">
+</p>
+
+[See all six recipes, draw times and fitting bonuses](docs/ARCHERY.md).
+
 ### Building Bowyer skill
 
 Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 10. Your level when you craft a weapon determines how much of its potential you can bring out. Balance tightens the spread, string tension adds velocity, and overall quality improves draw speed and durability.
@@ -194,6 +210,8 @@ Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 
 In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
 
 A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
+
+Try a bullseye on a target block from **12, 24 and 36 blocks** away for one-time Bowyer XP.
 
 ### Refitting a favorite weapon
 
@@ -203,13 +221,23 @@ A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, on
 
 A skeleton’s bow or pillager’s crossbow works straight away. To earn Bowyer bonuses, put the unloaded weapon on the back left, **one string** on the front left and **one leather** on the back right. A crossbow refit starts at limb balancing. A refit earns 75% of the bonuses of an equally well-made new weapon, rounded to whole points. The weapon keeps its name, enchantments and roughly the same percentage of durability. You can refit it once. Bench-made weapons already have their bonuses.
 
+### Fittings and repairs
+
+<p align="center">
+<img src="docs/images/bowyer-fittings.webp" loading="lazy" decoding="async" alt="The same bow after copper, bronze, iron, steel, cut diamond and netherite fittings" width="736">
+</p>
+
+Put your worked bow or unloaded crossbow back on the left with **one string**. Add the next material on the back right. Start with **copper**, then work through **bronze, iron, steel, cut diamond and netherite**. The tooltip shows the next step. A longbow already has bronze, and a recurve or arbalest already has steel.
+
+Use just string to replace a worn string and recover durability. Add leather to improve your weakest fitting, or a better cut diamond to upgrade the stone. Check the required quality before starting.
+
 ### Fletching arrows
 
 <p align="center">
-<img src="docs/images/bowyer-arrows.webp" loading="lazy" decoding="async" alt="Fitting the point and feathers, then drawing a finished bow at the archery range" width="736">
+<img src="docs/images/bowyer-arrows.webp" loading="lazy" decoding="async" alt="Fitting points and feathers to make 17 arrows in one batch" width="736">
 </p>
 
-Put a **stick** on the back left, a **feather** on the front left and **flint** on the back right. Slide the point onto the shaft, then fit the feathers at the other end. Each set makes four arrows. Load up to 16 sets to make a full stack.
+Put a **stick** on the back left, a **feather** on the front left and **flint** on the back right. Slide the point onto the shaft, then fit the feathers at the other end. Each set makes four arrows. Load up to 16 sets. At 90% quality or better, every four sets earn one extra arrow up to a stack of 64.
 
 ## Looking through the loupe
 
@@ -330,7 +358,7 @@ Use the [installation guide](docs/INSTALLATION.md) to find matching dependency v
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.10.0-alpha.1 (unreleased).** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.10.0.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

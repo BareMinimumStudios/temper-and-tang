@@ -67,7 +67,7 @@ class HammerPresentation(private val finishing:Boolean) {
     private var strength = 0f
     private var swingStart = 0f
     private val beat = AnvilBeat()
-    private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float,val side:Int)
+    private data class Strike(val pitch:Float,val sparks:Boolean,val accuracy:Float,val side:Int,val report:CompoundTag)
     private val pending=ArrayDeque<Strike>()
     private var strike:Strike?=null
     private var elapsed=0f
@@ -111,18 +111,23 @@ class HammerPresentation(private val finishing:Boolean) {
         val rawUntil=state.getControl("target").takeIf {it>0f}?:((.5f-state.getControl("phase"))*period)
         val mc=Minecraft.getInstance()
         val ping=if(state.data().contains("rhythm_ping"))state.data().intOrZero("rhythm_ping")else mc.player?.uuid?.let {mc.connection?.getPlayerInfo(it)?.latency}?:0
-        val until=rawUntil-RhythmLatency.ticks(ping,TemperAndTang.config.latencyCompensationTicks.get())
+        val until=rawUntil-RhythmLatency.ticks(ping,TemperAndTang.config.latencyCompensationTicks.get(),view.level().tickRateManager().tickrate())
         if(state.getControl("target")>0f || state.getControl("phase")>0f)beatArmed=true
         val id=state.data().longOrZero("rhythm_target")
         if(!initialized){marker=until;initialized=true}
         else if(id!=0L && noteId!=0L && id!=noteId)marker+=(id-noteId).toFloat()
         noteId=id
         anchor=until;sinceSync=0f
+        if (view.isFocused) {
+            val face=state.data().intOrZero("hammer_face")
+            WorkshopSignals.forView(view).rhythm(until,face==0 || face==WorkshopHands.currentFace(view),
+                state.getControl("perfect_window").coerceAtLeast(1f))
+        }
     }
 
     fun effect(effect:ResourceLocation,data:CompoundTag) {
         if(effect!=TemperAndTang.id("hammer_strike"))return
-        if(pending.size<40)pending.addLast(Strike(data.floatOrZero("pitch"),data.booleanOrFalse("sparks"),data.floatOrZero("accuracy"),data.intOrZero("aim")))
+        if(pending.size<40)pending.addLast(Strike(data.floatOrZero("pitch"),data.booleanOrFalse("sparks"),data.floatOrZero("accuracy"),data.intOrZero("aim"),data.copy()))
     }
     fun frame(view:StationView,dt:Float) {
         acknowledgeTiming(view)
@@ -374,10 +379,12 @@ class HammerPresentation(private val finishing:Boolean) {
         if(finishing)view.node("weapon").ifPresent {it.setVisible(!ready && !show)}
         pulseTime+=dt
         glow=(glow-dt*5f).coerceAtLeast(0f)
-        sinceSync+=dt
+        val rate=view.level().tickRateManager()
+        val clockStep=if (rate.isFrozen) 0f else dt*rate.tickrate()/20f
         val predicted=anchor-sinceSync*20f
-        marker=if(!working || !beatArmed)anchor else RhythmTrack.advance(marker,predicted,dt)
-        beat.frame(view,working && !ready && beatArmed,marker,glow,glowScore)
+        sinceSync+=clockStep
+        marker=if(!working || !beatArmed)anchor else
+            RhythmTrack.advance(marker,predicted,clockStep).coerceIn(predicted-.35f,predicted+.35f)
         strike?.let {event->
             val before=elapsed;elapsed+=advance
             if(!impacted && before<Motion.IMPACT && elapsed>=Motion.IMPACT) {
@@ -385,10 +392,11 @@ class HammerPresentation(private val finishing:Boolean) {
                 view.node("strike").ifPresent {it.rotateTo(0f,0f,0f,0f)}
 
                 impacted=true;glow=1f;glowScore=event.accuracy
+                if (view.isFocused) WorkshopSignals.forView(view).impact(event.report,event.accuracy,rate.tickrate())
                 view.playSound(SoundEvent.createVariableRangeEvent(TemperAndTang.id("forge_impact")),"impact",.72f,event.pitch * Motion.ring(workMaterial))
                 if(event.sparks) {
                     val random=view.level().random
-                    repeat(if(shaping) (9+12*event.accuracy).roundToInt() else if(event.accuracy>=.99f)18 else if(event.accuracy>=.75f)12 else 5) {
+                    repeat(when { event.accuracy>=.99f -> 10; event.accuracy>=.75f -> 6; else -> 2 }) {
                         val a=random.nextFloat()*PI.toFloat()*2
                         val speed=6f+random.nextFloat()*(8f+9f*event.accuracy)
                         view.spawnParticles(TemperAndTang.id("forge_spark"),Vector3f(8f+sweep,contactY+.15f,9f),Vector3f(cos(a)*speed + 2.4f*sweep,4f+random.nextFloat()*11f,sin(a)*speed),.18f,1,
@@ -398,6 +406,7 @@ class HammerPresentation(private val finishing:Boolean) {
             }
             if(elapsed>=Motion.SWING)strike=null
         }
+        beat.frame(view,working && !ready && beatArmed,marker,glow,glowScore)
         val warmth = (if (shaping) draw.bloom else glow) * (.52f + .48f * strength)
         view.node("workpiece_display").ifPresent { it.setTint(Motion.heatTint(heat*(if(shaping) 1f-.85f*draw.reveal else 1f), warmth)) }
         view.node("workpiece_heat").ifPresent {
@@ -568,6 +577,7 @@ class QuenchPresentation {
             it.setEmitRate(5f + 22f * (1f - Motion.ease((u-.55f)/.25f)))
         }
         if(busy && !hiss && u>=.52f) {
+            if (view.isFocused) WorkshopSignals.forView(view).pulse("hiss")
             hiss=true;view.playSound(SoundEvents.FIRE_EXTINGUISH,"water_surface",.65f,1.25f)
             view.spawnParticles(DiegesisParticles.SPLASH,Vector3f(8f,14.45f-down,8f),Vector3f(0f,6f,0f),1f,7,0xAA88BBE8.toInt())
             view.spawnParticles(DiegesisParticles.STEAM,Vector3f(8f,14.5f-down,8f),Vector3f(0f,6f,0f),.66f,10,0)

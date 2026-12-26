@@ -26,6 +26,14 @@ object BowyerProgress {
         return minOf(gain, MAX_XP - xp)
     }
 
+    // Only called after the station has accepted the score and consumed the fitting.
+    fun fittingAward(requiredLevel: Int, quality: Int, xp: Int, creative: Boolean): Int {
+        if (creative || xp !in 0 until MAX_XP || requiredLevel !in 2..10) return 0
+        val ahead = level(xp) - requiredLevel
+        if (ahead !in 0..1) return 0
+        return minOf(MAX_XP - xp, if (ahead == 0 && quality >= 95) 2 else 1)
+    }
+
     fun power(level: Int, refit: Boolean): Double {
         val mastery = .40 + (level.coerceIn(1, 10) - 1) / 15.0
         return if (refit) mastery * .75 else mastery

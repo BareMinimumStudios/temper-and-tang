@@ -32,6 +32,16 @@ class TemperConfig : Config(TemperAndTang.id("config")) {
     @Translatable.Name("Reduced workstation motion")
     @Translatable.Desc("Keep the camera still during automatic workshop actions. Inspection uses a fixed close-up.")
     var reducedStationMotion = ValidatedBoolean(false)
+
+    @NonSync
+    @Translatable.Name("Compact workshop feedback")
+    @Translatable.Desc("Hide the left meter label. Keep timing, accuracy, and warnings.")
+    var minimalWorkshopHud = ValidatedBoolean(false)
+
+    @NonSync
+    @Translatable.Name("High contrast strike cues")
+    @Translatable.Desc("Use blue timing bands and extra marks when the hammer is lined up.")
+    var distinctCues = ValidatedBoolean(false)
     @Translatable.Name("Charge vanilla levels")
     @Translatable.Desc("Optional extra cost for finishing. Workshop mastery is never spent.")
     var chargeVanillaLevels = ValidatedBoolean(false)

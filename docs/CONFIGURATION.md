@@ -52,3 +52,9 @@ The server adds a random adjustment and a training adjustment to shaping accurac
 A score of 100% can produce Masterwork only when the original accuracy reaches 92%. Raw accuracy of 95% guarantees at least Superior regardless of settings. The grade affects new work. It does not reroll items already in the world. A perfect new piece grants 30 smithing XP and a perfect reforge grants 5.
 
 At the station, H opens help. Shift shows the expanded equipment tooltip. [API and datapack reference](API.md) documents the stable tags and recipe types.
+
+## Reading the beat
+
+Turn on `distinctCues` for stronger visual cues. Use `minimalWorkshopHud` to hide extra labels while keeping warnings. Lower motion with `reducedStationMotion`. For single strikes, disable `rhythmPhrases`. The server still grades each strike and checks the side.
+
+`latencyCompensationTicks` limits the timing correction for a network round trip. A private single-player world needs no network correction. The timing readout uses the world's tick rate.

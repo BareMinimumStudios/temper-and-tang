@@ -6,6 +6,12 @@ import com.bareminimumstudios.temperandtang.content.DopRules
 import kotlin.math.*
 
 internal class Faceting {
+    companion object {
+        fun depth(v:StationView):Float {
+            val sampled=v.state().getControl("pass")
+            return if (sampled<=0f) 0f else (sampled+v.state().getControl("lead")).coerceAtMost(DopRules.TOTAL.toFloat())
+        }
+    }
     private val gauge=DopGauge()
     fun atWheel(t:Double)=attached && (!done || t-clock<.45)
     fun open(v:StationView)=gauge.open(v)
@@ -70,8 +76,8 @@ internal class Faceting {
         }
         gauge.level=v.state().getControl("cutting").toInt()
         gauge.steady=v.state().getControl("steady")
-        val depth=v.state().getControl("pass")
-        elapsedTicks=if(depth<=0f)0f else (elapsedTicks+dt*20f).coerceIn(depth,depth+1)
+        val depth=depth(v)
+        elapsedTicks=if(depth<=0f)0f else (elapsedTicks+dt*v.level().tickRateManager().tickrate()).coerceIn(depth,depth+.49f)
         val pass=if(depth>0f)smooth(elapsedTicks/4f) else if(hit>=0)1f-smooth(t/.26f) else 0f
         val turning=if(hit<0)smooth((t-.15f)/.46f) else smooth((t-.47f)/.37f)
         angle=startTurn+(endTurn-startTurn)*turning

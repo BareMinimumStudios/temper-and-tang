@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:bowyer/crossbow_firework",
+  "textures": {
+    "layer1": "temperandtang:item/fitting/iron/crossbow_firework"
+  }
+}

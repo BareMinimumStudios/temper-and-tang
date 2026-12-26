@@ -165,14 +165,31 @@ object ThermalTooltips {
             BowCraft.record(stack)?.let { data ->
                 bowyer = true
                 val quality = data.intOrZero("quality")
+                val fitted = com.bareminimumstudios.temperandtang.smithing.BowFitting.entries.getOrNull(data.intOrZero("fittings")-1)
+                val refit = data.intOrZero("refit") == 1
                 if (details) {
-                    line(if (data.intOrZero("refit") == 1) "bowyer.refit_grade" else "bowyer.grade",
-                        STAGE, quality, data.intOrZero("level"))
-                    val maker = data.stringOrEmpty("maker")
-                    if (maker.isNotBlank()) line("jewel.maker", MUTED, Component.literal(maker).tint(QUANTITY))
-                    line("bowyer.perks", BENEFIT, data.intOrZero("accuracy"), data.intOrZero("extra"))
+                    line(if (refit) "bowyer.refit_grade" else "bowyer.grade", STAGE, quality, data.intOrZero("level"))
                 } else {
-                    line("bowyer.summary", STAGE, quality, Component.literal("[Shift]").tint(MUTED))
+                    line(if (refit) "meter.refit" else "bowyer.summary", STAGE, quality, Component.literal("[Shift]").tint(MUTED))
+                }
+                if (fitted != null && data.contains("fit_score")) {
+                    line("bowyer.fit_line", STAGE, fitted.label, data.intOrZero("fit_score"))
+                }
+                val maker = data.stringOrEmpty("maker")
+                if (maker.isNotBlank()) line(if (refit) "meter.refitter" else "jewel.maker", MUTED, Component.literal(maker).tint(QUANTITY))
+                if (details) {
+                    if (data.contains("damage")) line("bowyer.damage_line",BENEFIT,BowCraft.points(data.intOrZero("damage")),
+                        BowCraft.points(data.intOrZero("gain")))
+                    BowCraft.next(stack)?.let { step ->
+                        line("bowyer.next_fitting", STAGE, step.label, step.level, step.skill)
+                    }
+                    if (stack.isDamaged) line("bowyer.repair_tip",STAGE)
+                    BowCraft.weakest(data)?.let { line("bowyer.rework_tip",STAGE,it.label,BowCraft.fittedScore(data,it)) }
+                    if (data.contains("cut_grade")) line("bowyer.diamond_grade",STAGE,data.intOrZero("cut_grade"))
+                    if (!data.contains("fit_score")) fitted?.let {
+                        line("bowyer.fitted", STAGE, Component.translatable("temperandtang.bowyer.fit." + it.name.lowercase()))
+                    }
+                    line("bowyer.perks", BENEFIT, data.intOrZero("accuracy"), data.intOrZero("extra"))
                 }
             }
             val level = Minecraft.getInstance().level ?: return
@@ -204,6 +221,8 @@ object ThermalTooltips {
                 return
             }
             if (!details && blank) {
+                val maker = craft.stringOrEmpty("maker")
+                if (maker.isNotBlank()) line("jewel.maker", MUTED, Component.literal(maker).tint(QUANTITY))
                 expand()
                 return
             }
@@ -251,6 +270,10 @@ object ThermalTooltips {
             }
             if (details && GearSupport.ranged(shown) && (grade != null || hasFinishes))
                 rows.add(WorkshopDescriptions.ranged(shown))
+            if (grade != null && !details) {
+                val name = craft.stringOrEmpty("maker")
+                if (name.isNotBlank()) line("jewel.maker", MUTED, Component.literal(name).tint(QUANTITY))
+            }
             if (details && grade != null) {
                 val maker = craft.stringOrEmpty("maker")
                 val mastery = craft.intOrZero(if (craft.contains("original_mastery")) "original_mastery" else "mastery")
@@ -259,7 +282,7 @@ object ThermalTooltips {
                 val reforger = craft.stringOrEmpty("reforged_by")
                 if (reforger.isNotBlank()) line("craft.reforged_by", MUTED, Component.literal(reforger).tint(QUANTITY))
             }
-            expand()
+            if (!bowyer) expand()
         }
 
         private fun cutStats(cut: DiamondCut, stat: String) {

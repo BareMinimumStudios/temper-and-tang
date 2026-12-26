@@ -144,6 +144,7 @@ object ThermalStations {
 
         private var nextPump = 0L
         private var forcedDraft = 0
+        private var boosted = false
         private fun tryLoadedBatch(s: StationContext, operator: Player?) {
             loadedAt = Long.MAX_VALUE
             if (viewOpen && !s.isClientSide && operator != null && !operator.isSpectator &&
@@ -330,6 +331,7 @@ object ThermalStations {
         }
         private fun startBatch(s:StationContext) {
             forcedDraft = 0
+            boosted = false
             val stock = s.state().getItem(STOCK)
             if (stock.isEmpty || ThermalState.hot(stock,s.level()) && s.state().getItem(ADDITIVE).isEmpty) { updateOutputs(s); return }
             val candidate = resolve(s,stock) ?: return
@@ -396,12 +398,14 @@ object ThermalStations {
                         val burn = burnAvailable(s, fuel)
                         if (burn > 0) ignite(s, fuel, burn)
                     }
+                    boosted = false
                     val wasPaused=fuelPaused
                     fuelPaused = burnRemaining == 0
                     if(wasPaused!=fuelPaused) changed()
                     if (!fuelPaused && s.level().gameTime > start) {
                         val step=if (forcedDraft>0 && burnRemaining>=2 && heatedTicks+1<duration) 2 else 1
-                        if (step==2) forcedDraft--
+                        boosted = step==2
+                        if (boosted) forcedDraft--
                         burnRemaining-=step
                         heatedTicks+=step
                         if (heatedTicks % 20 < step) changed()
@@ -449,6 +453,8 @@ object ThermalStations {
             val metadata=s.state().data().copy()
             val seconds = if (start >= 0) ((duration - heatedTicks + 19) / 20).coerceAtLeast(0) else 0
             metadata.putInt("seconds_left", seconds)
+            metadata.putBoolean("boosted",boosted && start>=0 && !fuelPaused)
+            metadata.putBoolean("recovering",start>=0 && s.level().gameTime<nextPump)
             val process=candidate?.process ?: when {
                 !s.blockState().`is`(TemperContent.block("charcoal_hearth")) -> "alloy"
                 HearthProcesses.refinable(stock) -> "refine"
@@ -656,7 +662,7 @@ object ThermalStations {
                 refiningAttempt = RefiningAttempt(plan()!!, stocks(s).map(ItemStack::copy))
                 removal.watch(s, "grid") { reset(s) }
             }
-            SmithingFeedback.strike(s,"grid_4",score)
+            SmithingFeedback.strike(s,"grid_4",score,job)
             if(job.ready) {
                 val gear=s.state().getItem(GEAR)
                 val reforging=!gear.isEmpty

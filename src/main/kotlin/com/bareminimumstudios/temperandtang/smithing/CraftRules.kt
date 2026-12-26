@@ -65,6 +65,8 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
     var combo=0;private set
     var lastScore=0.0;private set
     var lastOffset=0;private set
+    var lastWrongFace=false;private set
+    val bestPossible get() = (points + (requiredBlows-hits)) / (requiredBlows+misses).coerceAtLeast(1)
     private var points=0.0
     private var lastHit=Long.MIN_VALUE
     private var lastArrival=Long.MIN_VALUE
@@ -144,12 +146,22 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
             delta <= window * 2L -> .40
             else -> .10
         }
-        val score = if (face == aim) timing else minOf(timing, .25)
+        lastWrongFace = face != aim
+        val score = if (lastWrongFace) minOf(timing, .25) else timing
         lastOffset=(now-target).coerceIn(-120,120).toInt()
         minimumGap=minGap.coerceIn(1,40)
         lastHit=now;lastArrival=arrivalTick;lastScore=score;hits++;points+=score;if(score==1.0)perfect++
         combo=if(score>=.75)combo+1 else 0
-        if(!ready)advance(now)
+        if (!ready) {
+            advance(now)
+            // A late swing must never put the next perfect window inside recovery.
+            // Move the remaining burst together, preserving its cadence.
+            val delay = now + minimumGap + perfectWindow - target
+            if (delay>0) {
+                for (i in noteIndex until notes.size) notes[i] += delay
+                target = notes[noteIndex]
+            }
+        }
         return score
     }
     fun phase(now:Long):Float=((now-target).toFloat()/tempo+.5f).coerceIn(0f,1f)

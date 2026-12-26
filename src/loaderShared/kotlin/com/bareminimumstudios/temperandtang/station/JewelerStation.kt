@@ -37,6 +37,7 @@ object JewelerStation {
                 .control("setting", ControlSpec.range(1f,10f,1f).locked())
                 .control("style", ControlSpec.range(0f,2f,0f).locked())
                 .control("kind", ControlSpec.range(0f,1f,0f).locked())
+                .control("lead",ControlSpec.range(0f,12f,0f).locked())
                 .control("pass",ControlSpec.range(0f,52f,0f).locked())
                 .control("steady",ControlSpec.range(0f,52f,0f).locked())
                 .control("depth_error",ControlSpec.range(-50f,50f,0f).locked())
@@ -53,6 +54,7 @@ object JewelerStation {
             var clean=0
             var released=false
         }
+        private val timing = com.bareminimumstudios.temperandtang.smithing.WorkshopRhythm.Measurement()
         private var contact:Contact?=null
         private val removal = BreakSettlement()
         private fun release(s:StationContext) {
@@ -88,7 +90,7 @@ object JewelerStation {
                 release(s)
                 return
             }
-            if (!s.operatedBy(job.owner)) {
+            if (job.released || !s.operatedBy(job.owner)) {
                 settle(s, job)
                 return
             }
@@ -97,7 +99,7 @@ object JewelerStation {
             job.tick++
             state.setControl("pass",job.tick.toFloat())
             state.setControl("steady",job.clean.toFloat())
-            if(!job.released && job.tick<DopRules.TOTAL)return
+            if(job.tick<DopRules.TOTAL)return
             settle(s, job)
         }
 
@@ -145,6 +147,7 @@ object JewelerStation {
             WorkshopRecovery.opened(s, player)
             if (s.isClientSide) return
             release(s)
+            timing.begin(s)
             s.state().setControl("score", -1f)
             val level = mastery(player, "setting")
             val saved = if (Lapidary.read(s.state().getItem(stone))?.done == true) bench(s) else null
@@ -164,6 +167,10 @@ object JewelerStation {
             WorkshopRecovery.closed(s,player)
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
+            if (action=="timing_ack") {
+                timing.acknowledge(s,player,data)
+                return
+            }
             val state = s.state()
             if (!s.operatedBy(player) || !TemperAndTang.config.enabled.get() ||
                 !player.inventoryMenu.carried.isEmpty || !state.getItem(finished).isEmpty) return
@@ -242,6 +249,7 @@ object JewelerStation {
                     if(index!=cut.target || !data.contains("step") || !data.contains("tilt") || data.intOrZero("step")!=cut.step)return
                     val angle=(data.intOrZero("tilt")*.1f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
                     val started = Contact(player, cut, angle, time, mastery(player, "cutting"))
+                    state.setControl("lead",com.bareminimumstudios.temperandtang.smithing.WorkshopRhythm.steeringLead(player).toFloat())
                     contact = started
                     removal.watch(s, "stone") {
                         if (contact === started && stillMounted(s, started)) settle(s, started) else release(s)

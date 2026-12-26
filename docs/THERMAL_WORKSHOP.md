@@ -135,7 +135,7 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 
 Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.
 
-**Finding the rhythm.** Watch a beat or two before your first strike. Tap **A** for left or **D** for right, then let go. When the letter turns green and the prompt says **ready**, tap **Space** as the marker crosses green. Keep that side for the whole burst. You only need to tap again when the side changes. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
+**Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
@@ -241,24 +241,36 @@ Tin offers a softer, pale equipment set once the workshop is built. Silver is an
 
 Names, enchantments, wear, craftsmanship and finishes follow supported upgrades. An unquenched workpiece and a legacy alloy billet are different items: only the workpiece belongs to the current shaping-to-quenching loop. The old alloy billet remains solely for old-save recovery.
 
+## Reading the workshop
+
+![The hearth, alloy mold, water trough and emerald cutting wheel in use](images/workshop-feedback.webp)
+
+Wait for the bellows to rise before the next pump. At the forge, wait for the bar to set. At the trough, lift in the marked band. At the wheel, keep the angle in the upper band and release when the lower pointer reaches cyan. A pass and a whole job have separate indicators.
+
 ## Bowyer’s Bench
 
-Face the green cloth. Press **G** for the recipe book or **H** to cycle the outlines on the leather pads. Pin a recipe to keep its outlines when you reopen the bench. The book shows the pads in the same order you see them. Leave unused pads empty.
+Face the green cloth. Pin a recipe with **G** and cycle the outlines with **H**. Put sticks at the back left and string at the front left. The two pads on the right take the materials shown below.
 
-| Job | Back left | Front left | Back right | Front right |
-| --- | --- | --- | --- | --- |
-| Bow | 3 sticks | 3 strings | – | – |
-| Crossbow | 3 sticks | 2 strings | Iron ingot | Tripwire hook |
-| Refit | Bow or unloaded crossbow | String | Leather | – |
-| 4 arrows | Stick | Feather | Flint | – |
+| Frame | Bowyer level | Sticks | String | Back right | Front right | Draw or load |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bow | 1 | 3 | 3 | — | — | 20 ticks |
+| Crossbow | 1 | 3 | 2 | Iron ingot | Tripwire hook | 25 ticks |
+| Shortbow | 3 | 3 | 3 | Leather | — | 16 ticks |
+| Longbow | 5 | 4 | 3 | Bronze ingot | — | 22 ticks |
+| Arbalest | 7 | 4 | 2 | 2 steel ingots | Tripwire hook | 28 ticks |
+| Recurve | 8 | 3 | 3 | 2 steel ingots | — | 16 ticks |
 
-Press **Space** to begin. Drag the knife from the grip toward the marked tip. When both limbs are shaped, shave the stiffer one until the tips meet the green marks. Each square on the cloth is one pass. Pull the string toward you and release between the marks, then make a longer pull to test the draw. The grip turns green when you’re centered at the right distance. A steady stroke matters more than waiting at the end. Collect the weapon from the center.
+Press **Space**, shape the limbs, balance the tips, then pull and release in the marked band. For a crossbow, shape the stock and seat the lock and trigger too.
 
-For arrows, slide the flint over the left tip of the shaft and the feathers onto the right. The bench uses up to 16 matching sets at once for a maximum of 64 arrows.
+Leaving mid-job keeps the materials and the last completed step. Return to the same bench with the same supplies and press **Space** to resume. Repeat the unfinished stroke. Pressing **Space** during a run cancels it. Changing the supplies clears the saved work.
 
-Press **Space** during a job to cancel it. Leaving resets the attempt and keeps your materials on the bench. A finished weapon shows its maker and quality. Bows and crossbows from mob drops, chests and the crafting table work immediately. Complete a single refit to earn Bowyer bonuses while keeping its name, enchantments and percentage of remaining durability, rounded to the nearest use. Crossbows take three or four balancing passes, including refits. Bows take two or three. A weapon made at the bench already has its improvements.
+Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 10. Your level when you craft a weapon determines how much of its potential you can bring out. Balance tightens the spread, string tension adds velocity, and overall quality improves draw speed and durability.
 
-Each finished weapon or refit earns **2 Bowyer points**, or **4** at 85% quality or better. Every 10 points raises your level, up to level 10. Arrows give no points. Better balance narrows shot spread, and string tension increases arrow speed. Overall quality improves draw speed and durability.
+In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
+
+A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
+
+[See fittings, refits, repairs, fletching and target practice](ARCHERY.md).
 
 ## Jeweler’s Bench
 

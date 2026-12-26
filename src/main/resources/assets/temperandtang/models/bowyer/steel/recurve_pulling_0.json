@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:bowyer/recurve_pulling_0",
+  "textures": {
+    "layer0": "temperandtang:item/fitting/steel/recurve_pulling_0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:bowyer/crossbow_pulling_1",
+  "textures": {
+    "layer0": "temperandtang:item/fitting/bronze/crossbow_pulling_1"
+  }
+}

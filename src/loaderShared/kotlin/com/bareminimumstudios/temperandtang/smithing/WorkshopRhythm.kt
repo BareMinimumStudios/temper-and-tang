@@ -17,6 +17,7 @@ object WorkshopRhythm {
     private val timings=WeakHashMap<ServerPlayer,TimingSample>()
     private fun roundTrip(player:Player?):Int {
         val serverPlayer=player as? ServerPlayer?:return 0
+        if (serverPlayer.level().server?.isPublished == false) return 0
         val sample=timings[serverPlayer]
         return if(sample!=null && System.nanoTime()-sample.measuredAt<120_000_000_000L)sample.milliseconds else serverPlayer.connection.latency()
     }
@@ -25,6 +26,14 @@ object WorkshopRhythm {
         private var nonce=0;private var sent=0L;private var samples=0;private var best=Int.MAX_VALUE
         fun begin(s:StationContext) {
             if(s.isClientSide)return
+            nonce=0
+            if (s.level().server?.isPublished == false) {
+                val state=s.state().data().copy()
+                state.putInt("rhythm_ping",0)
+                state.remove("timing_probe")
+                s.state().setData(state)
+                return
+            }
             samples=0;best=Int.MAX_VALUE;challenge(s)
         }
         private fun challenge(s:StationContext) {
@@ -44,7 +53,12 @@ object WorkshopRhythm {
 
     fun evaluationTick(now:Long,player:Player?):Long {
         val ping=roundTrip(player)
-        return RhythmLatency.evaluationTick(now,ping,TemperAndTang.config.latencyCompensationTicks.get())
+        return RhythmLatency.evaluationTick(now,ping,TemperAndTang.config.latencyCompensationTicks.get(),
+            player?.level()?.tickRateManager()?.tickrate() ?: 20f)
+    }
+    fun steeringLead(player:Player):Int {
+        return RhythmLatency.contactLead(roundTrip(player),TemperAndTang.config.latencyCompensationTicks.get(),
+            player.level().tickRateManager().tickrate())
     }
 
     fun material(gear:ItemStack,inputs:List<ItemStack> = emptyList())=CraftMaterials.recorded(gear).takeUnless {it==ForgeMaterial.NEUTRAL}?:CraftMaterials.choose(gear,inputs)
@@ -70,6 +84,9 @@ object WorkshopRhythm {
     }
     fun sync(state:StationState,job:HammerWork?,profile:WorkRhythm) {
         val data=state.data().copy()
+        data.putBoolean("hammer_wrong",job?.lastWrongFace==true && job.lastScore>0)
+        data.putInt("hammer_misses",job?.misses ?: 0)
+        data.putInt("hammer_ceiling",job?.let { (it.bestPossible*100).toInt().coerceIn(0,100) } ?: 100)
         data.putInt("hammer_face", job?.face ?: 0)
         data.putInt("hammer_aim", job?.aim ?: 0)
         data.putLong("rhythm_target",job?.target?:0L)

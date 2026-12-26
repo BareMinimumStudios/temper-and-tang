@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/bow_pulling_1",
+  "textures": {
+    "layer0": "temperandtang:item/bowyer_longbow_pulling_1"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        0.4,
+        4.65,
+        -0.25
+      ],
+      "scale": [
+        0.596,
+        0.596,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -80,
+        260,
+        -40
+      ],
+      "translation": [
+        -1,
+        -1.6,
+        2.93
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        0.4,
+        4.65,
+        -0.25
+      ],
+      "scale": [
+        0.596,
+        0.596,
+        0.42
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -80,
+        -280,
+        40
+      ],
+      "translation": [
+        -1,
+        -1.6,
+        2.93
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        0.5
+      ]
+    }
+  }
+}

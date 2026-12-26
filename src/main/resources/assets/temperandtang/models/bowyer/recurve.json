@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "temperandtang:item/bowyer_recurve"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "temperandtang:bowyer/recurve_pulling_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.65
+      },
+      "model": "temperandtang:bowyer/recurve_pulling_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.9
+      },
+      "model": "temperandtang:bowyer/recurve_pulling_2"
+    }
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        0.4,
+        3.85,
+        -0.25
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -54,
+        260,
+        -40
+      ],
+      "translation": [
+        1.25,
+        -3.26,
+        1.63
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        0.4,
+        3.85,
+        -0.25
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.42
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -54,
+        -280,
+        40
+      ],
+      "translation": [
+        1.25,
+        -3.26,
+        1.63
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.5
+      ]
+    }
+  }
+}

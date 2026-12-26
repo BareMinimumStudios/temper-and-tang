@@ -99,10 +99,10 @@ internal class HandbookLeaf(
                 box(x, y, 19, 18, 0xE8D4A9)
                 return@forEachIndexed
             }
-            val item = slot.items.maxBy { stock.count(it, slot.minGrade) - (used[it] ?: 0) }
+            val item = slot.items.maxBy { stock.count(it, slot) - (used[it] ?: 0) }
             val need = (used[item] ?: 0) + slot.count
             used[item] = need
-            val available = stock.count(item, slot.minGrade)
+            val available = stock.count(item, slot)
             val missing = need > available
             box(x, y, 19, 17, if (missing) 0xF2D2B3 else 0xD8E0B5)
             box(x + 1, y + 17, 17, 1, if (missing) RED else GREEN)
@@ -117,7 +117,7 @@ internal class HandbookLeaf(
                 val required = page.inputs.filterNotNull().sumOf { if (it.items == slot.items) it.count else 0 }
                 // Individual grid cells can mix equivalent items. A stack in a single
                 // alloy slot must still be large enough on its own.
-                val have = if (slot.count == 1) slot.items.sumOf { stock.count(it, slot.minGrade) } else available
+                val have = if (slot.count == 1) slot.items.sumOf { stock.count(it, slot) } else available
                 val tint = if (have >= required) WorkshopText.BENEFIT else WorkshopText.COST
                 detail = Component.translatable("temperandtang.book.have", choices, WorkshopText.number(have).tint(tint),
                     Component.literal(required.toString()).tint(tint))

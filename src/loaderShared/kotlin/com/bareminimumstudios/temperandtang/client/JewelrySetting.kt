@@ -117,15 +117,18 @@ internal class JewelrySetting private constructor(
     private fun contactSound(view: StationView, age: Float, phase: Float) {
         if (!seated && age >= 2.47f) {
             view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .27f, 1.65f)
+            if (view.isFocused) WorkshopSignals.forView(view).pulse("click")
             seated = true
         }
         val index = floor(phase - .24f).toInt()
         if (index in anchors.indices && index > lastContact && age < toolEnd) {
             view.playSound(SoundEvents.AMETHYST_BLOCK_HIT, "bezel", .13f, 1.25f + index * .07f)
+            if (view.isFocused && lastContact < 0) WorkshopSignals.forView(view).pulse("snap")
             lastContact = index
         }
         if (!polished && age >= toolEnd + .28f) {
             view.playSound(SoundEvents.BRUSH_GENERIC, "bezel", .13f, 1.34f)
+            if (view.isFocused) WorkshopSignals.forView(view).pulse("buff")
             polished = true
         }
     }

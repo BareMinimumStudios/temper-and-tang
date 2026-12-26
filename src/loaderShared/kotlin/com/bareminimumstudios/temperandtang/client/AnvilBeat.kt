@@ -22,8 +22,10 @@ internal class AnvilBeat {
         if (!v.isFocused || !show) return
         face = v.state().data().intOrZero("hammer_face")
         aligned = face != 0 && face == WorkshopHands.currentFace(v)
+        val window=v.state().getControl("perfect_window").coerceAtLeast(1f)
+        WorkshopSignals.forView(v).rhythm(until, face == 0 || aligned, window)
         ticks=until
-        perfect=v.state().getControl("perfect_window").coerceAtLeast(1f)
+        perfect=window
         gap=v.state().getControl("next_gap")
         following=(v.state().getControl("phrase_size")-v.state().getControl("phrase_step")).toInt().coerceIn(0,2)
         flash=pulse
@@ -38,7 +40,7 @@ internal class AnvilBeat {
     // A single key at the requested end stays outside the moving timing track.
     private fun faceKey(m: MetalSurface) {
         val x = -face * 8.72f
-        val ink = if (aligned) 0xAEFFDA else 0xFFD38A
+        val ink = if (aligned) WorkshopText.BENEFIT else WorkshopText.STAGE
         m.box(x,0f,0f,1.17f,.15f,1.14f,0x201D22)
         m.box(x,.155f,0f,1.05f,.06f,1.02f,ink)
         m.box(x,.22f,0f,.94f,.05f,.91f,if (aligned) 0x17513F else 0x392E27)
@@ -53,8 +55,8 @@ internal class AnvilBeat {
         if (face != 0) faceKey(m)
         val speed=.43f
         val goal=3.55f
-        val half=perfect*speed
-        val on=abs(ticks)<=perfect
+        val half=(perfect+.5f)*speed
+        val on=abs(ticks)<perfect+.5f && (face==0 || aligned)
         val near=abs(ticks)<perfect+2.4f
         m.box(0f,0f,0f,7.45f,.15f,1.14f,0x201D22)
         m.box(0f,.155f,0f,7.29f,.07f,1.02f,0x827465)
@@ -62,12 +64,16 @@ internal class AnvilBeat {
         for (i in -6..6) if (abs(i-goal)>half+.16f) {
             m.box(i.toFloat(),.29f,0f,.048f,.015f,if (i%2==0) .36f else .19f,0x887965)
         }
+        val assisted = com.bareminimumstudios.temperandtang.TemperAndTang.config.distinctCues.get()
         val edge=if (on) 0xF1FFF0 else if(near) 0x9AEEC0 else 0x71CE97
-        m.box(goal,.31f,0f,half,.05f,.86f,if(on) 0x6DF29A else 0x24935D)
+        m.box(goal,.31f,0f,half,.05f,.86f,if(assisted) (if(on) 0xA3EDFF else 0x2786AE) else if(on) 0x6DF29A else 0x24935D)
         for (sign in -1..1 step 2) {
             m.box(goal+sign*(half+.078f),.32f,0f,.074f,.11f,1.04f,edge)
             m.box(goal,.38f,sign*.93f,half,.13f,.102f,edge)
             m.box(goal,.38f,sign*1.21f,.32f,.12f,.165f,edge)
+        }
+        if (assisted && on) for (dir in -1..1 step 2) {
+            m.box(goal,.58f,dir*1.51f,.16f,.05f,.13f,0xFFF4CF)
         }
         if(flash>.25f) m.box(0f,.31f,-.95f,7.13f,.03f,.05f,if(score>=.75f) 0xABFFD4 else 0xEC8652)
         for(i in following downTo 0) {

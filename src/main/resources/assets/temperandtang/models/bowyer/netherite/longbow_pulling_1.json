@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:bowyer/longbow_pulling_1",
+  "textures": {
+    "layer0": "temperandtang:item/fitting/netherite/longbow_pulling_1"
+  }
+}

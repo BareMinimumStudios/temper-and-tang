@@ -14,12 +14,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 @Mixin(AbstractArrow::class)
 abstract class ArrowQualityMixin {
     @Unique private var temperPowerApplied=false
+    @Unique private var temperOrigin: net.minecraft.world.phys.Vec3? = null
+
+    @Inject(method=["onHitBlock"],at=[At("HEAD")])
+    private fun temperTrial(hit:net.minecraft.world.phys.BlockHitResult,ci:CallbackInfo) {
+        val start = temperOrigin ?: return
+        temperOrigin = null
+        com.bareminimumstudios.temperandtang.smithing.ArcheryTraining.hit(this as Any as AbstractArrow,start,hit)
+    }
+
     @Inject(method=["tick"],at=[At("HEAD")])
     private fun temperPower(ci:CallbackInfo) {
         val arrow=this as Any as AbstractArrow
         if(temperPowerApplied || arrow.level().isClientSide)return
         temperPowerApplied=true
         val weapon=arrow.weaponItem?:return
+        if (arrow.owner is net.minecraft.world.entity.player.Player &&
+            com.bareminimumstudios.temperandtang.smithing.BowCraft.record(weapon) != null)
+            temperOrigin = arrow.position()
         val multiplier=RangedCraftsmanship.damageMultiplier(weapon)
         if(multiplier!=1.0 && arrow.baseDamage.isFinite())arrow.baseDamage=(arrow.baseDamage*multiplier).coerceAtLeast(0.0)
     }

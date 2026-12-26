@@ -3,6 +3,7 @@
 For Minecraft **1.21.1** and **26.3** on Fabric and NeoForge.
 
 - [Start at the workshop](THERMAL_WORKSHOP.md)
+- [Bowyer recipes, fittings and maintenance](ARCHERY.md)
 - [Metals, ores and equipment](METALLURGY.md)
 - [Craftsmanship, materials and traits](MATERIALS_AND_TRAITS.md)
 - [Install](INSTALLATION.md)

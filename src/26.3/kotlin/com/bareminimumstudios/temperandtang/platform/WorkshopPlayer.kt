@@ -29,3 +29,4 @@ internal abstract class WorkshopFixturePlayer(level: Level, pos: BlockPos, profi
 }
 
 internal fun createPailFixtureCow(level: Level) = checkNotNull(BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("minecraft:cow")).orElseThrow().create(level, EntitySpawnReason.COMMAND) as? LivingEntity)
+internal fun createRangeHusk(level: Level) = checkNotNull(BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("minecraft:husk")).orElseThrow().create(level, EntitySpawnReason.COMMAND) as? LivingEntity)

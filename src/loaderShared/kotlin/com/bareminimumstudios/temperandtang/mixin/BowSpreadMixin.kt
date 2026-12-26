@@ -17,7 +17,7 @@ abstract class BowSpreadMixin {
     @Inject(method = ["shoot"], at = [At("HEAD")])
     private fun temperSpread(ci: CallbackInfo, @Local(argsOnly = true) weapon: ItemStack,
                              @Local(argsOnly = true, ordinal = 1) spread: LocalFloatRef) {
-        val amount = BowCraft.record(weapon)?.intOrZero("accuracy")?.coerceIn(0,22) ?: return
+        val amount = BowCraft.record(weapon)?.intOrZero("accuracy")?.coerceIn(0,32) ?: return
         spread.set(spread.get() * (1f - amount / 100f))
     }
 }

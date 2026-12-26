@@ -48,8 +48,9 @@ def verify_advancements(z, files):
 
 def artifacts():
     found = {}
-    for p in sorted((ROOT / "build/libs").glob(f"TemperAndTang-{EXPECTED_VERSION}-*-{MINECRAFT_TARGET}.jar")):
-        if p.name.endswith(("-sources.jar", "-dev.jar")): continue
+    for expected_loader in ("fabric", "neoforge"):
+        p = ROOT / "build/libs" / f"TemperAndTang-{EXPECTED_VERSION}-{expected_loader}-{MINECRAFT_TARGET}.jar"
+        assert p.is_file(), f"Missing distribution: {p.name}"
         with zipfile.ZipFile(p) as z:
             files = set(z.namelist())
             loader = None
@@ -184,6 +185,7 @@ def artifacts():
             for n in files:
                 if n.endswith(".json"): json.loads(z.read(n))
             verify_advancements(z, files)
+            assert loader == expected_loader, f"Incorrect loader metadata: {p.name}"
             found[loader] = p
     assert set(found) == {"fabric", "neoforge"}, f"Expected both loader distributions, found {found}"
     return found

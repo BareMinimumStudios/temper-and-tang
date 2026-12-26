@@ -28,16 +28,30 @@ abstract class WorkshopCaptionMixin {
         val width = mc.window.guiScaledWidth
         val height = mc.window.guiScaledHeight
         val lines = font.split(text, (width - 26).coerceAtLeast(80))
-        val leading = font.lineHeight + 4
-        var y = if (look.edge() == CaptionOptions.Edge.TOP) 9 else height - 6 - lines.size * leading
+        val leading = font.lineHeight + 3
+        var y = if (look.edge() == CaptionOptions.Edge.TOP) 10 else height - 6 - lines.size * leading
+        val widest = lines.maxOfOrNull { font.width(it) } ?: 0
+        if (widest>0) {
+            val l = (width-widest)/2-7
+            val r = l+widest+14
+            val end = y+lines.size*leading+1
+            val shade = 0xBD191410.toInt()
+            graphics.fill(l+2,y-4,r-2,y-2,shade)
+            graphics.fill(l,y-2,r,end-2,shade)
+            graphics.fill(l+2,end-2,r-2,end,shade)
+        }
         for (line in lines) {
-            val span = font.width(line)
-            val x = (width - span) / 2
-            graphics.fill(x - 5, y - 2, x + span + 5, y + font.lineHeight + 1, WorkshopText.LEATHER)
-            graphics.workshopText(font, line, x, y, WorkshopText.TEXT or -0x1000000, true)
+            val x = (width-font.width(line))/2
+            graphics.workshopText(font,line,x,y,WorkshopText.TEXT or -0x1000000,true)
             y += leading
         }
-        if (PatternPicker.active != null || station.type().id().path in setOf("lapidary_bench", "bowyers_bench")) return
+        if (PatternPicker.active != null) return
+        if (station.type().id().path == "bowyers_bench") {
+            com.bareminimumstudios.temperandtang.client.BowyerView.current?.feedback?.draw(graphics,y)
+            return
+        }
+        if (!WorkshopGuidance.showingHelp()) com.bareminimumstudios.temperandtang.client.WorkshopSignals.draw(graphics,y)
+        if (station.type().id().path == "lapidary_bench") return
         val key = if (WorkshopGuidance.showingHelp()) "short.hide" else "short.help"
         val controls = Component.translatable("temperandtang.$key")
         val span = font.width(controls)

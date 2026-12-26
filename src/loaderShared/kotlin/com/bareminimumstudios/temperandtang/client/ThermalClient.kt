@@ -67,7 +67,10 @@ object ThermalClient {
         }
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {if(action=="strike")hammer.sync(view);refresh(view)}
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {
-            if (action == "heat" && effect == TemperAndTang.id("toggle_hatch") && view.isFocused) bellows.toggle()
+            if (action == "heat" && effect == TemperAndTang.id("toggle_hatch") && view.isFocused) {
+                bellows.toggle()
+                WorkshopSignals.forView(view).pulse("clank")
+            }
             if (effect == TemperAndTang.id("pattern_list") && requestedPatterns && view.isFocused) {
                 requestedPatterns = false
                 patterns = PatternPicker(view, data, quickSearch)
@@ -97,6 +100,7 @@ object ThermalClient {
             }
         }
         override fun onClose(view: StationView) {
+            WorkshopSignals.close(view)
             view.showWorkshop(action == "heat" && view.isBlockHidden)
             if (action == "heat") bellows.fire.leave(view)
             WorkshopHands.close(view)

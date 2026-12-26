@@ -4,6 +4,19 @@ import com.bareminimumstudios.temperandtang.smithing.BowyerProgress.Work
 import kotlin.test.*
 
 class BowyerProgressTest {
+    @Test fun fittingRewardsStayNearTheTrainingLevel() {
+        fun earn(level: Int, xp: Int, quality: Int = 100, creative: Boolean = false) =
+            BowyerProgress.fittingAward(level, quality, xp, creative)
+        assertEquals(0, earn(2,9))
+        assertEquals(1, earn(2,10,70))
+        assertEquals(2, earn(2,10))
+        assertEquals(1, earn(2,20))
+        assertEquals(0, earn(2,30))
+        assertEquals(0, earn(9,80,100,true))
+        assertEquals(1, earn(9,89))
+        assertEquals(0, earn(10,90))
+    }
+
     @Test fun trainingStopsAtItsCap() {
         fun earn(job: Work, xp: Int, sets: Int = 4, grade: Int = 85) =
             BowyerProgress.award(job, grade, xp, sets, false)

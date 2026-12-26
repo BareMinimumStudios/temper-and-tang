@@ -19,3 +19,7 @@ The tin equipment set uses the original Platinum set pixel colors. Bronze retain
 ## Lapidary audio
 
 The wheel turns silently until a gem touches it. Cutting and polishing crossfade Minecraft’s grindstone samples over three ticks. Polishing uses a finer scrape. Amethyst taps mark each lift and setting contact. Only the final cloth wipe uses the brush sound.
+
+## Archery and workshop feedback
+
+Bow and crossbow finishes use 16 by 16 item sprites. Check every frame through the pull sequence, including loaded arrows and fireworks. The bowyer, anvil and workshop feedback clips use actual gameplay captures. Keep the screen prompts visible in captures that teach timing.

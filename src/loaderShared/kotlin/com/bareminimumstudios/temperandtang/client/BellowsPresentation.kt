@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.pockyl.diegesis.api.client.*
@@ -27,6 +28,8 @@ class BellowsPresentation {
             view.node("furnace_body").ifPresent {it.setVisible(view.isBlockHidden)}
             return
         }
+        val boosted = heating && view.state().data().booleanOrFalse("boosted")
+        if (view.isFocused) WorkshopSignals.forView(view).bellows(boosted)
         val previousOpening=opening
         val target = WorkshopSixBellows.REST - 14.5f * WorkshopHands.compression(view)
         board+=(target-board)*(1f-exp(-dt*31f))
@@ -35,7 +38,7 @@ class BellowsPresentation {
         view.node("heat").ifPresent {it.setVisible(view.isBlockHidden)}
         if (view.isBlockHidden) WorkshopSixBellows.frame(view,angle)
         val compression=(previousOpening-opening)/dt.coerceAtLeast(.0001f)
-        val push = if (heating) (compression / 10f).coerceIn(0f, 1f) else 0f
+        val push = if (boosted) (compression / 10f).coerceIn(.52f, 1f) else 0f
         blast += (push - blast) * (1f - exp(-dt * if (push > blast) 24f else 7f))
         val pressure = blast
         fire.frame(view,dt,pressure)

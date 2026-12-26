@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.client
 
 import net.minecraft.client.Minecraft
+import com.bareminimumstudios.temperandtang.platform.storageItems
 import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
 import com.bareminimumstudios.temperandtang.platform.booleanOrFalse
@@ -46,14 +47,14 @@ object WorkshopGuidance {
         }
         return text
     }
-    private fun strikeFeedback(progress: Int, required: Int, score: Float, accuracy: Int): Component {
+    private fun strikeFeedback(progress: Int, required: Int, score: Float, accuracy: Int, wrong: Boolean): Component {
         if (progress == 0) return Component.translatable("temperandtang.short.first_blow", key("SPACE"),
             WorkshopText.style(Component.translatable("temperandtang.guide.green"), WorkshopText.BENEFIT))
         val timing = when {
             score >= 1f -> "perfect"
             score >= .75f -> "clean"
             score >= .4f -> "glancing"
-            score == .25f -> "wrong_side"
+            wrong -> "wrong_side"
             score > 0f -> "off_beat"
             else -> "missed"
         }
@@ -98,6 +99,7 @@ object WorkshopGuidance {
         val step = if (action == "finish" && !input.isEmpty) WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))
             ?.let { WeaponFinishes.step(input, it) } else null
         val release = action == "quench" && QuenchGrip.current?.overWater == true && QuenchGrip.current?.held == true
+        WorkshopSignals.forView(view).update(view, action, process, status, working, required, waiting || paid, release)
         val message=when {
             status == "study" -> {
                 val id = if (action == "finish") data.compoundOrEmpty("study_locks")
@@ -119,7 +121,7 @@ object WorkshopGuidance {
             paid->Component.translatable("temperandtang.short.take")
             waiting->Component.translatable(if(status=="need_experience")"temperandtang.short.xp_missing" else "temperandtang.short.pay",WorkshopText.number(TemperAndTang.config.finishCost()))
             working -> strikeFeedback(state.getControl("progress").toInt(), required,
-                state.getControl("last_score"), state.getControl("accuracy").toInt())
+                state.getControl("last_score"), state.getControl("accuracy").toInt(), data.booleanOrFalse("hammer_wrong"))
             action == "heat" && process == "alloy" && status == "heating" ->
                 Component.translatable("temperandtang.short.running_alloy", WorkshopText.number(state.getControl("progress").toInt()),
                     WorkshopText.number(data.intOrZero("seconds_left")))
@@ -151,6 +153,9 @@ object WorkshopGuidance {
         }
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready" || status=="ready_cold"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val text = Component.empty().append(WorkshopText.style(header, WorkshopText.STAGE))
+        if (working && state.getControl("perfect_window")>0f) {
+            text.append(Component.translatable("temperandtang.meter.window",com.bareminimumstudios.temperandtang.smithing.RhythmLatency.millis(state.getControl("perfect_window").toInt(),view.level().tickRateManager().tickrate())).tint(WorkshopText.QUANTITY))
+        }
         val face = data.intOrZero("hammer_face")
         val busy=working || status in listOf("heating","quenching","ready","ready_cold","fuel_paused") || paid || waiting
         if (working && face != 0) {
@@ -163,7 +168,8 @@ object WorkshopGuidance {
             text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
                 if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
         }
-        if (!working || face == 0 || state.getControl("progress") > 0f) {
+        if (help || (!working && status != "heating" && status != "quenching") ||
+            (working && face == 0 && state.getControl("progress") == 0f)) {
             text.append(Component.literal("\n")).append(WorkshopText.style(message, color))
         }
         if (action == "strike" && !busy && !help && !reforging && (0..8).all { state.getItem(ThermalStations.grid(it)).isEmpty }) {
@@ -192,6 +198,24 @@ object WorkshopGuidance {
             }
         }
         if(working && action=="strike" && data.booleanOrFalse("precision_refining"))text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.refining_accuracy",WorkshopText.number(data.intOrZero("refining_accuracy"))),WorkshopText.MUTED))
+        fun warn(key:String, vararg args:Any) {
+            text.append(Component.literal("\n")).append(WorkshopText.style(
+                Component.translatable("temperandtang.meter."+key,*args), WorkshopText.COST))
+        }
+        if (working && action=="strike" && data.booleanOrFalse("precision_refining"))
+            warn(if (state.getControl("progress")>0f) "abandon" else "commit")
+        if (working && action=="finish") {
+            val goal = step?.accuracy ?: edge?.accuracy ?: 0
+            val ceiling = data.intOrZero("hammer_ceiling")
+            if (data.contains("hammer_ceiling") && ceiling<goal) warn("blocked",ceiling,goal)
+        }
+        if (status=="ready" || paid || waiting) {
+            val out = if (paid) state.getItem(FinishingStation.FINISHED) else state.getOutput("result")
+            val slots = Minecraft.getInstance().player?.inventory?.storageItems()
+            if (!out.isEmpty && slots!=null && slots.none { it.isEmpty } &&
+                slots.filter { net.minecraft.world.item.ItemStack.isSameItemSameComponents(it,out) }
+                    .sumOf { it.maxStackSize-it.count } < out.count) warn("space")
+        }
         if(working && action=="finish" && TemperAndTang.config.finishCost() > 0)text.append(Component.literal("\n")).append(WorkshopText.style(Component.translatable("temperandtang.short.cost",WorkshopText.number(TemperAndTang.config.finishCost())),WorkshopText.MUTED))
         val choosingFinish = action == "finish" && status.startsWith("insert_")
         if (!busy && (help || action == "quench" || choosingFinish || data.intOrZero("yield") > 0)) {

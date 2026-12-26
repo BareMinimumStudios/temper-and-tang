@@ -12,8 +12,9 @@ internal fun ItemStack.componentChanges(): Map<DataComponentType<*>, Any?> {
     }
 }
 
-internal fun ItemAttributeModifiers.Builder.keepEntry(entry: ItemAttributeModifiers.Entry) =
-    add(entry.attribute(), entry.modifier(), entry.slot(), entry.display())
+internal fun ItemAttributeModifiers.Builder.keepEntry(entry: ItemAttributeModifiers.Entry,
+        modifier: net.minecraft.world.entity.ai.attributes.AttributeModifier = entry.modifier()) =
+    add(entry.attribute(), modifier, entry.slot(), entry.display())
 
 @Suppress("UNUSED_PARAMETER")
 internal fun ItemAttributeModifiers.Builder.buildLike(original: ItemAttributeModifiers) = build()

@@ -157,8 +157,8 @@ object FinishingStation {
             val job=work?:return
             if(job.ready) {commit(s,player);updateOutputs(s);return}
             val score=job.strike(WorkshopRhythm.evaluationTick(s.level().gameTime,player),TemperAndTang.config.strikeIntervalTicks.get(),s.level().gameTime)?:return
-            SmithingFeedback.strike(s,"weapon",score)
-            if(job.ready)commit(s,player)
+            val failed = job.ready && !commit(s,player)
+            SmithingFeedback.strike(s,"weapon",score,job,failed)
             updateOutputs(s)
         }
         private fun commit(s:StationContext,player:Player):Boolean {

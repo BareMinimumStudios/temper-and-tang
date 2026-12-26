@@ -49,6 +49,7 @@ import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.Tiller
 import com.bareminimumstudios.temperandtang.station.BowyerStation
 import com.bareminimumstudios.temperandtang.smithing.BowCraft
+import com.bareminimumstudios.temperandtang.smithing.BowFitting
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
 import com.google.gson.JsonParser
 import com.mojang.authlib.GameProfile
@@ -169,6 +170,19 @@ object CraftVerification {
     private fun verifyBowyer(source: CommandSourceStack) {
         if (!TemperAndTang.config.bowyerEnabled.get()) return
         // Reject jumping directly to a tip, even if the button stays down.
+        val recovery = Tiller(false, 1, 2, false, true)
+        recovery.startService(false)
+        repeat(2) { n ->
+            for (x in 12..54 step 3) {
+                val px=x*recovery.side
+                val py=Tiller.edge(recovery.stage,px,recovery.left,recovery.right)
+                if(x==12) recovery.grab(px,py) else recovery.move(px,py)
+                recovery.tick()
+                if(x==54) recovery.release(px,py)
+            }
+            check(recovery.hint == if(n==0) Tiller.Hint.CORRECT else Tiller.Hint.SHORT)
+            check(recovery.cuts==0 && recovery.quality==100-4*n)
+        }
         val jumped = Tiller(false, 1, 2)
         jumped.grab(-12,-17)
         jumped.move(-66,-10)
@@ -197,6 +211,14 @@ object CraftVerification {
             repeat(hold) { pass.tick() }
             pass.release(if (extend) -95 else -66,-10)
             check(pass.cuts == 1)
+            val plan = BowyerStation.plan(listOf(ItemStack(Items.STICK,3), ItemStack(Items.STRING,3),ItemStack.EMPTY,ItemStack.EMPTY))!!
+            val id=java.util.UUID.randomUUID()
+            val saved=BowyerStation.checkpoint(id,plan,pass)
+            val restored=checkNotNull(BowyerStation.resume(saved.copy(),id,plan,false))
+            check(restored.snapshot()==pass.snapshot() && !restored.pathReady)
+            check(BowyerStation.resume(saved,java.util.UUID.randomUUID(),plan,false)==null)
+            check(BowyerStation.resume(saved.copy().also{ it.putInt("step5",101) },id,plan,false)==null)
+            check(BowyerStation.resume(saved,id,plan.copy(grade=3),false)==null)
             return pass.quality
         }
         val score = imperfect(0)
@@ -215,6 +237,39 @@ object CraftVerification {
             check(Tiller.drawHint(stage, 0, goal + 6) == Tiller.Hint.OVER)
             check(Tiller.drawHint(stage, 0, goal - 6) == Tiller.Hint.LIGHT)
             check(Tiller.drawHint(stage, 0, goal + 5) == Tiller.Hint.NONE)
+        }
+        for (perfect in 1..4) for (lag in 0..5) {
+            val burst = com.bareminimumstudios.temperandtang.smithing.HammerWork(4,24,4,0) { 0 }
+                .configureRhythm(100,100,10,perfect,8)
+            burst.arm(100L)
+            val start = burst.target+lag
+            check(burst.strike(start)!=null)
+            val firstGreen = burst.target-perfect
+            check(firstGreen-start>=8 && burst.strike(firstGreen)==1.0)
+            check(burst.strike(burst.target+perfect)==1.0)
+        }
+        for (rate in listOf(10f,16f,20f,30f)) for (ping in listOf(0,50,100,150,250,450)) {
+            val correction = com.bareminimumstudios.temperandtang.smithing.RhythmLatency.ticks(ping,3,rate)
+            val tick = com.bareminimumstudios.temperandtang.smithing.RhythmLatency.evaluationTick(100L+correction,ping,3,rate)
+            check(tick==100L && correction in 0..3)
+            val prediction = com.bareminimumstudios.temperandtang.smithing.RhythmLatency.contactLead(ping,3,rate)
+            check(prediction in 0..6)
+        }
+        for (offset in -5..5) {
+            val job = com.bareminimumstudios.temperandtang.smithing.HammerWork(4,24,4,0) { 0 }.withFaces(true)
+            job.arm(100L)
+            job.aimAt(job.face)
+            val score = requireNotNull(job.strike(job.target+offset))
+            check((score==1.0)==(kotlin.math.abs(offset)<=2))
+            check(job.lastOffset==offset && !job.lastWrongFace && job.bestPossible==(3+score)/4)
+            job.aimAt(-job.face)
+            check(requireNotNull(job.strike(job.target))<=.25 && job.lastWrongFace)
+            val best = job.bestPossible
+            check(job.tick(job.target+30) && job.misses>0 && job.bestPossible<best)
+        }
+        for (sets in 1..16) {
+            check(com.bareminimumstudios.temperandtang.station.BowyerStation.arrowCount(sets,89)==sets*4)
+            check(com.bareminimumstudios.temperandtang.station.BowyerStation.arrowCount(sets,90)==minOf(64,sets*4+sets/4))
         }
         val bench = Fixture(source, "bowyers_bench")
         val guest = Fixture(source, "bowyers_bench")
@@ -248,9 +303,12 @@ object CraftVerification {
             bench.press("work")
             fun value(key: String) = bench.state.getControl(key).toInt()
             fun complete(cross: Boolean = false) {
+                val actions = value("actions")
+                check(actions in 2..12)
                 repeat(12) {
                     if (value("phase") == 0) return
                     val step = value("shavings")
+                    check(value("actions")==actions && step in 0 until actions)
                     val stage = Tiller.Stage.entries[value("phase")]
                     val side = value("side")
                     fun send(action: String, index: Int) {
@@ -279,10 +337,17 @@ object CraftVerification {
                         send("move",tick)
                         bench.tick()
                     }
+                    if (stage == Tiller.Stage.STRING || stage == Tiller.Stage.TEST) {
+                        val rank=value("fit_rank")
+                        if (rank==6) check(value("path_ready")==0)
+                        repeat(Tiller.settle(rank)) { bench.tick() }
+                    }
                     check(value("path_ready") == 1) { "No release cue on a valid $stage stroke" }
                     send("release",12)
                     check(value("path_ready") == 0)
                     send("release",12)
+                    check(if (value("phase")==0) value("actions")==0 && step+1==actions
+                        else value("actions")==actions && step+1<actions)
                     check(value("phase")==0 || value("shavings")==step+1) { "Failed $stage with hint ${value("hint")}" }
                 }
                 error("Bowyer did not finish")
@@ -370,6 +435,165 @@ object CraftVerification {
             complete(true)
             val built = bench.take()
             check(built.item == Items.CROSSBOW && BowCraft.record(built) != null)
+            for (frame in com.bareminimumstudios.temperandtang.smithing.BowPattern.entries) {
+                bench.put(shaft,ItemStack(Items.STICK,frame.sticks))
+                bench.put(binding,ItemStack(Items.STRING,frame.thread))
+                bench.put(point,ItemStack(frame.material,frame.fittings))
+                if (frame.crossbow) bench.put(hook,ItemStack(Items.TRIPWIRE_HOOK))
+                fun train(xp: Int) {
+                    bench.player.jewelryTags().filter { it.startsWith("temperandtang.bowyer.") }.forEach { bench.player.removeTag(it) }
+                    bench.player.addTag("temperandtang.bowyer.$xp")
+                }
+                train(10*(frame.level-1)-1)
+                bench.press("work")
+                check(value("phase")==0 && bench.take().isEmpty)
+                train(10*(frame.level-1))
+                bench.press("work")
+                complete(frame.crossbow)
+                val made = bench.take()
+                check(BowCraft.record(made)?.stringOrEmpty("frame") == frame.key)
+                check(!BowCraft.canRefine(made) && bench.take().isEmpty)
+                val included = (frame.builtIn?.ordinal ?: -1)+1
+                fun pull(stack: ItemStack) = com.bareminimumstudios.temperandtang.platform.frameDuration(stack)
+                check(pull(made) == frame.pullTicks - if (included >= 2) 2 else 0)
+                check(BowCraft.next(made) == BowFitting.entries[included])
+                val fitted = made.copy()
+                var expectedDamage = (if (frame.crossbow) 1000 else 600) + frame.damageDelta + BowFitting.entries.take(included).sumOf { it.cap }
+                for (step in BowFitting.entries.drop(included)) {
+                    BowCraft.upgrade(fitted, step, 5, step.skill)
+                    expectedDamage += step.cap/2
+                    check(pull(fitted) == frame.pullTicks - if (step.ordinal >= 1) 2 else 0)
+                    check(BowCraft.record(fitted)?.intOrZero("damage") == expectedDamage)
+                    val mark = requireNotNull(BowCraft.record(fitted))
+                    check(mark.stringOrEmpty("frame") == frame.key && mark.intOrZero("gain") == step.cap/2)
+                }
+                check(BowCraft.next(fitted) == null)
+            }
+            val supplies = listOf(ItemStack(Items.COPPER_INGOT),ItemStack(TemperContent.item("bronze_ingot")),
+                ItemStack(Items.IRON_INGOT),ItemStack(TemperContent.item("steel_ingot")),
+                Lapidary.finished("diamond",5).stack(),ItemStack(Items.NETHERITE_INGOT))
+            for (start in listOf(refit,built)) {
+                var weapon = start.copy()
+                val old = requireNotNull(BowCraft.record(start))
+                val cross = start.item == Items.CROSSBOW
+                for ((i, step) in BowFitting.entries.withIndex()) {
+                    check(BowCraft.next(weapon) == step && BowyerStation.accepts(0,weapon))
+                    fun train(xp: Int) {
+                        bench.player.jewelryTags().filter { it.startsWith("temperandtang.bowyer.") }.forEach { bench.player.removeTag(it) }
+                        bench.player.addTag("temperandtang.bowyer.$xp")
+                    }
+                    bench.put(shaft,weapon.copy())
+                    bench.put(binding,ItemStack(Items.STRING))
+                    bench.put(point, supplies[if (i == 0) 1 else i-1].copy())
+                    train(90)
+                    bench.press("work")
+                    check(value("phase")==0 && bench.take().isEmpty)
+                    bench.put(point,supplies[i].copy())
+                    train((step.level-1)*10 - 1)
+                    bench.press("work")
+                    check(value("phase")==0 && bench.take().isEmpty)
+                    train((step.level-1)*10)
+                    bench.press("work")
+                    check(value("phase")!=0)
+                    bench.press("cancel")
+                    check(bench.take().isEmpty && bench.state.getItem(point).count==1)
+                    bench.press("work")
+                    if (step == BowFitting.COPPER) {
+                        val side = value("side")
+                        val phase = value("phase")
+                        val px = side*12
+                        val py = Tiller.edge(Tiller.Stage.entries[phase],px,value("left"),value("right"),cross)
+                        repeat(9) {
+                            for (action in listOf("grab","release")) bench.press(action,true,CompoundTag().apply {
+                                putInt("stage",phase)
+                                putInt("step",0)
+                                putInt("x",px)
+                                putInt("y",py)
+                            })
+                        }
+                        check(value("phase") == 0 && value("hint") == Tiller.Hint.FIT.ordinal)
+                        check(value("actions")==0 && value("shavings")==0)
+                        check(bench.take().isEmpty && bench.state.getItem(point).count==1 && bench.state.getItem(binding).count==1)
+                        check(BowCraft.next(bench.state.getItem(shaft))==step)
+                        bench.press("work")
+                    }
+                    complete(cross)
+                    weapon = bench.take()
+                    check(!weapon.isEmpty && bench.take().isEmpty)
+                    val prior = (step.level - 1) * 10
+                    val expected = if (bench.player.isCreative) prior else minOf(90, prior + 2)
+                    check(bench.player.jewelryTags().contains("temperandtang.bowyer.$expected")) { "Fitting XP mismatch at $step, expected $expected" }
+                    val tag = requireNotNull(BowCraft.record(weapon))
+                    check(tag.intOrZero("fit_score") == 100)
+                    val rated = (if (cross) 1000 else 600) + BowFitting.entries.take(i+1).sumOf { it.cap }
+                    check(tag.intOrZero("damage")==rated) { "Expected damage $rated for $step, got $tag" }
+                    check(weapon.workshopModifiers().modifiers().single { it.modifier().id().toString()=="ranged_weapon:base_damage" }.modifier().amount()==rated/100.0)
+                    check(tag.intOrZero("fittings")==i+1 && tag.intOrZero("quality")==old.intOrZero("quality"))
+                    check(tag.stringOrEmpty("maker")==old.stringOrEmpty("maker"))
+                    if (!cross) {
+                        check(weapon.hoverName.string=="Willow" && weapon.enchantments.getLevel(power)==2)
+                        check(weapon.maxDamage-weapon.damageValue==1)
+                    }
+                }
+                val tag = requireNotNull(BowCraft.record(weapon))
+                check(tag.intOrZero("accuracy")==old.intOrZero("accuracy")+5 && tag.intOrZero("cut_grade")==5)
+                check(weapon.maxDamage > start.maxDamage && BowyerStation.accepts(0,weapon) && BowCraft.next(weapon)==null)
+                check(weapon.workshopModifiers().modifiers().none { it.modifier().id() == TemperAndTang.id("bowyer_bronze") })
+                check(com.bareminimumstudios.temperandtang.platform.frameDuration(weapon) == if (cross) 23 else 18)
+                // Rebuild from a low passing score so even a Netherite piece has room for rework.
+                val used = start.copy()
+                for (step in BowFitting.entries) BowCraft.upgrade(used,step,1,step.skill)
+                used.damageValue = used.maxDamage - 1
+                val original = requireNotNull(BowCraft.record(used))
+                val xpBefore = bench.player.jewelryTags().toSet()
+                bench.put(shaft,used)
+                bench.put(binding,ItemStack(Items.STRING))
+                bench.press("work")
+                check(value("phase")==Tiller.Stage.STRING.ordinal)
+                bench.press("cancel")
+                check(bench.state.getItem(binding).count==1 && bench.take().isEmpty)
+                bench.press("work")
+                complete(cross)
+                var repaired=bench.take()
+                check(repaired.damageValue in 1 until used.damageValue && repaired.maxDamage==used.maxDamage)
+                check(BowCraft.record(repaired)==original && repaired.enchantments==used.enchantments)
+                val wear = repaired.damageValue
+                repeat(6) {
+                    val prior = requireNotNull(BowCraft.record(repaired))
+                    val next = requireNotNull(BowCraft.weakest(prior))
+                    bench.put(shaft,repaired)
+                    bench.put(binding,ItemStack(Items.STRING))
+                    bench.put(point,ItemStack(Items.LEATHER))
+                    bench.press("work")
+                    check(value("phase")==Tiller.Stage.BALANCE.ordinal)
+                    complete(cross)
+                    repaired=bench.take()
+                    check(repaired.damageValue==wear && repaired.maxDamage==used.maxDamage)
+                    val now = requireNotNull(BowCraft.record(repaired))
+                    check(now.intOrZero("damage") - prior.intOrZero("damage")==next.cap/2)
+                    check(now.intOrZero("fittings")==6 && now.intOrZero("cut_grade")==1)
+                }
+                check(repaired.workshopModifiers()==weapon.workshopModifiers())
+                check(BowCraft.weakest(requireNotNull(BowCraft.record(repaired)))==null)
+                bench.put(shaft,repaired)
+                bench.put(binding,ItemStack(Items.STRING))
+                for (supply in listOf(ItemStack(Items.LEATHER),Lapidary.finished("diamond",1).stack())) {
+                    bench.put(point,supply)
+                    bench.press("work")
+                    check(value("phase")==0 && bench.take().isEmpty)
+                }
+                bench.put(point, Lapidary.finished("diamond",5).stack())
+                bench.press("work")
+                complete(cross)
+                val recut = bench.take()
+                val after = requireNotNull(BowCraft.record(recut))
+                check(after.intOrZero("cut_grade")==5 && after.intOrZero("accuracy")==tag.intOrZero("accuracy"))
+                check(after.intOrZero("fittings")==6 && recut.damageValue==wear && recut.workshopModifiers()==weapon.workshopModifiers())
+                check(!BowCraft.resetDiamond(recut,4) && !BowCraft.resetDiamond(recut,5))
+                check(bench.player.jewelryTags()==xpBefore && bench.take().isEmpty)
+                for (id in listOf("bowyer_steel"))
+                    check(weapon.workshopModifiers().modifiers().count { it.modifier().id()==TemperAndTang.id(id) }==1)
+            }
             check(BowyerStation.inputs.all { bench.state.getItem(it).isEmpty })
             check(bench.take().isEmpty)
         } finally {
@@ -731,6 +955,116 @@ object CraftVerification {
         TemperAndTang.logger.info("MINING_EDGES_PASSED: tier gates, single loot rolls, intact blocks, XP, save and conflicts")
     }
 
+    private fun rangeTest(source: CommandSourceStack) {
+        val level = source.level
+        val frames = com.bareminimumstudios.temperandtang.smithing.BowPattern.entries
+        for (range in listOf(8,24,124)) for (maxed in listOf(false,true)) for (kind in listOf("bow","shortbow","longbow","recurve","crossbow","arbalest")) {
+            val dist=range%100
+            val f = Fixture(source,"bowyers_bench")
+            val player = f.player
+            val frame = frames.firstOrNull { it.key == kind }
+            val cross = frame?.crossbow ?: (kind=="crossbow")
+            val weapon = frame?.create() ?: ItemStack(if (cross) Items.CROSSBOW else Items.BOW)
+            val board = Tiller(false, -1, 2, cross, false)
+            repeat(12) {
+                if (board.stage==Tiller.Stage.DONE) return@repeat
+                val op=Tiller.Fit.forStage(board.stage)
+                val pull=board.stage==Tiller.Stage.TEST || board.stage==Tiller.Stage.STRING
+                for (i in 0..12) {
+                    val x=when { op!=null->op.x+op.length*op.dx*i/12;pull->0;else->board.side*(12+(if(cross)41 else 54)*i/12) }
+                    val y=when { op!=null->op.y+op.length*op.dy*i/12;pull->12+(Tiller.drawGoal(board.stage)-12)*i/12;else->Tiller.edge(board.stage,x,board.left,board.right,cross) }
+                    if(i==0)board.grab(x,y) else board.move(x,y)
+                    board.tick()
+                    if(i==12)board.release(x,y)
+                }
+            }
+            check(board.stage==Tiller.Stage.DONE && board.quality==100 && board.tension==100)
+            BowCraft.finish(weapon,board,10,"Range",frame)
+            if(maxed) for (step in BowFitting.entries) if (BowCraft.next(weapon)==step) BowCraft.upgrade(weapon,step,5,100)
+            val start = source.position.add(0.5,0.0,0.5)
+            for(z in 0..dist step 4) level.getChunkAt(BlockPos.containing(start.add(0.0,0.0,z.toDouble())))
+            player.setPos(start.x,start.y,start.z)
+            player.yRot=0f
+            player.yHeadRot=0f
+            player.xRot=if (dist==8) 5f else -1f
+            player.setItemSlot(EquipmentSlot.MAINHAND,weapon)
+            player.setItemSlot(EquipmentSlot.OFFHAND,ItemStack(Items.ARROW,64))
+            weapon.forEachModifier(EquipmentSlot.MAINHAND) { attr, mod -> player.getAttribute(attr)?.addTransientModifier(mod) }
+            val samples=mutableListOf<Double>()
+            val box = player.boundingBox.inflate(6.0)
+            try {
+                val ticks = if(cross) net.minecraft.world.item.CrossbowItem.getChargeDuration(weapon,player)
+                    else (6..35).first { draw ->
+                        weapon.releaseUsing(level,player,weapon.getUseDuration(player)-draw)
+                        val trial = level.getEntitiesOfClass(com.bareminimumstudios.temperandtang.platform.RangeArrow::class.java,box)
+                            .singleOrNull { !it.isRemoved && it.owner==player }
+                        val full=trial?.isCritArrow==true
+                        trial?.discard()
+                        full
+                    }
+                TemperAndTang.logger.info("FULL_DRAW {} {} {} {}",kind,range,maxed,ticks)
+                if(kind=="bow" && maxed && range==24) {
+                    // Separate deterministic collision test. Never alter any combat sample.
+                    val origin=Vec3.atCenterOf(BlockPos.containing(start).above(5))
+                    fun shootTarget(d:Int, offset:Double) {
+                        val pos=BlockPos.containing(origin.add(0.0,0.0,d.toDouble()))
+                        val prev=level.getBlockState(pos)
+                        check(prev.isAir)
+                        check(level.setBlockAndUpdate(pos,Blocks.TARGET.defaultBlockState()))
+                        try {
+                            weapon.releaseUsing(level,player,weapon.getUseDuration(player)-ticks)
+                            val arrow=level.getEntitiesOfClass(com.bareminimumstudios.temperandtang.platform.RangeArrow::class.java,box)
+                                .single { !it.isRemoved && it.owner==player }
+                            try {
+                                arrow.setPos(origin.x+offset,origin.y,origin.z)
+                                arrow.setNoGravity(true)
+                                arrow.setDeltaMovement(0.0,0.0,3.0)
+                                repeat(16){if(!arrow.isRemoved) arrow.tick()}
+                            } finally { arrow.discard() }
+                        } finally { level.setBlockAndUpdate(pos,prev) }
+                    }
+                    f.creativeMode=true
+                    shootTarget(12,0.0)
+                    f.creativeMode=false
+                    shootTarget(8,0.0)
+                    shootTarget(12,.24)
+                    check(player.jewelryTags().none { it.startsWith("temperandtang.bowyer.") })
+                    for((i,m) in listOf(12,24,36).withIndex()) {
+                        repeat(2){ shootTarget(m,0.0) }
+                        check(player.jewelryTags().contains("temperandtang.bowyer." + listOf(1,3,6)[i])) { "Trial $m: ${player.jewelryTags()}" }
+                    }
+                    TemperAndTang.logger.info("BOW_TRIALS PASS")
+                }
+                repeat(20) {
+                    val cow=if(range==124) com.bareminimumstudios.temperandtang.platform.createRangeHusk(level).also {
+                        it.getAttribute(Attributes.ARMOR)!!.baseValue=15.0
+                        check(it.getAttributeValue(Attributes.ARMOR)==15.0)
+                    } else createPailFixtureCow(level)
+                    cow.setPos(start.x,start.y,start.z+dist)
+                    cow.getAttribute(Attributes.MAX_HEALTH)!!.baseValue=100.0
+                    cow.health=100f
+                    check(level.addFreshEntity(cow))
+                    try {
+                        if(cross) {
+                            weapon.set(DataComponents.CHARGED_PROJECTILES, com.bareminimumstudios.temperandtang.platform.testArrow())
+                            weapon.use(level,player,InteractionHand.MAIN_HAND)
+                        } else weapon.releaseUsing(level,player,weapon.getUseDuration(player)-ticks)
+                        val projectile=level.getEntitiesOfClass(com.bareminimumstudios.temperandtang.platform.RangeArrow::class.java,box)
+                            .singleOrNull { !it.isRemoved && it.owner==player } ?: error("No arrow: $kind $dist")
+                        try {
+                            repeat(18){ if(!projectile.isRemoved && cow.health==100f) {
+                                projectile.tick()
+
+                            } }
+                            samples.add(kotlin.math.round((100.0-cow.health)*100)/100)
+                        } finally {projectile.discard()}
+                    } finally {cow.discard()}
+                }
+                TemperAndTang.logger.info("BOW_RANGE {} {} {} {}",kind,range,maxed,samples.joinToString(","))
+            } finally { f.close() }
+        }
+    }
+
     fun verify(source:CommandSourceStack) {
         verifyMining(source)
         verifyTechniques(source)
@@ -887,6 +1221,10 @@ object CraftVerification {
                 var cut = raw
                 repeat(4) {
                     val band = DopRules.band(cut)
+                    for (sign in listOf(-1,1)) {
+                        check(cut.succeeds(cut.assess(100,sign*band)))
+                        check(!cut.succeeds(cut.assess(100,sign*(band+1))))
+                    }
                     check(cut.finishPass(rules.precise, band).perfect == cut.perfect + 1)
                     check(cut.finishPass(100, -band - 1).misses == cut.misses + 1)
                     check(cut.finishPass(rules.clean, 0).misses == cut.misses)
@@ -909,6 +1247,7 @@ object CraftVerification {
         }
         verifyJewelry(source)
         verifyBowyer(source)
+        if (System.getenv("TT_PREVIEW_RANGE") == "yes") rangeTest(source)
         TemperAndTang.logger.info("LAPIDARY_VERIFY_PASSED")
         val firstMark = Craftsmanship.apply(ItemStack(Items.IRON_SWORD), CraftRules.roll(.9, 7, .4), "First", "fixture")
         val nextMark = Craftsmanship.apply(firstMark, CraftRules.roll(.7, 3, .2), "Second", "reforge:fixture")
@@ -1329,6 +1668,9 @@ object CraftVerification {
             if (elapsed == 1L) hearth.logic.onCustomAction(hearth.context, shaper.player, "pump", CompoundTag())
             if (elapsed == 4L) check((hearth.logic as T.Hearth).elapsed == 4)
             if (elapsed in 4L..14L) hearth.press("pump")
+            if (elapsed in 5L..16L) check(hearth.state.data().booleanOrFalse("boosted"))
+            if (elapsed == 18L) check(!hearth.state.data().booleanOrFalse("boosted") &&
+                hearth.state.data().booleanOrFalse("recovering"))
             if (elapsed == 18L) check((hearth.logic as T.Hearth).elapsed == 30) { "Expected one 12-tick bellows boost" }
             when(phase) {
                 0->if(!hearth.state.getOutput("result").isEmpty) {

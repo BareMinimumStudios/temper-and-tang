@@ -32,16 +32,23 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import com.bareminimumstudios.temperandtang.smithing.BowFitting
+import com.bareminimumstudios.temperandtang.smithing.BowCraft
 
 internal fun phrase(key: String, vararg args: Any) =
     Component.translatable("temperandtang.$key", *args).string
 
-internal data class BookInput(val items: List<Item>, val count: Int = 1, val minGrade: Int = 0) {
+internal data class BookInput(val items: List<Item>, val count: Int = 1, val minGrade: Int = 0, val fitting: BowFitting? = null) {
     constructor(item: Item, minGrade: Int = 0) : this(listOf(item), 1, minGrade)
 }
 
 /** Snapshot counts once per tick so both sides of a page turn use the same inventory. */
 internal class BookStock {
+    private val ready = mutableMapOf<Pair<Item,BowFitting>,Int>()
+    fun addWeapon(stack: ItemStack, step: BowFitting) {
+        val key = (if (stack.item is net.minecraft.world.item.CrossbowItem) Items.CROSSBOW else Items.BOW) to step
+        ready[key] = (ready[key] ?: 0) + 1
+    }
     private val totals = mutableMapOf<Item, Int>()
     private val grades = mutableMapOf<Item, IntArray>()
 
@@ -55,6 +62,8 @@ internal class BookStock {
         for (grade in 1..cut.grade) counts[grade] += stack.count
     }
 
+    fun count(item: Item, slot: BookInput): Int = slot.fitting?.let { ready[item to it] ?: 0 }
+        ?: count(item,slot.minGrade)
     fun count(item: Item, minGrade: Int): Int =
         if (minGrade == 0) totals[item] ?: 0 else grades[item]?.get(minGrade) ?: 0
 }
@@ -72,9 +81,10 @@ internal class BookPage(
 internal object HandbookPages {
     fun stock(view: StationView, station: String): BookStock {
         val counts = BookStock()
-        val checkCut = station == "finishing_anvil" || station == "lapidary_bench"
+        val checkCut = station == "bowyers_bench" || station == "finishing_anvil" || station == "lapidary_bench"
         fun add(stack: ItemStack) {
             if (stack.isEmpty) return
+            if (station == "bowyers_bench") BowCraft.next(stack)?.let { counts.addWeapon(stack,it) }
             val icon = when (station) {
                 "bowyers_bench" -> BowyerStation.guideItem(stack)
                 "lapidary_bench" -> Lapidary.guideItem(stack)
@@ -176,6 +186,26 @@ internal object HandbookPages {
                 add(BookPage("crossbow", ItemStack(Items.CROSSBOW),
                     listOf(sticks, BookInput(Items.IRON_INGOT), BookInput(listOf(Items.STRING), 2), BookInput(Items.TRIPWIRE_HOOK)),
                     phrase("bowyer.stock"), phrase("bowyer.assemble"), columns = 2))
+                for (frame in com.bareminimumstudios.temperandtang.smithing.BowPattern.entries) {
+                    add(BookPage(frame.key, frame.create(),
+                        listOf(BookInput(listOf(Items.STICK),frame.sticks),BookInput(listOf(frame.material),frame.fittings),
+                            BookInput(listOf(Items.STRING),frame.thread),if (frame.crossbow) BookInput(Items.TRIPWIRE_HOOK) else null),
+                        phrase("bowyer.needs",frame.level), phrase("bowyer." + frame.key + "_use"), columns = 2))
+                }
+                for (step in BowFitting.entries) {
+                    add(BookPage(step.id, ItemStack(step.material),
+                        listOf(BookInput(listOf(Items.BOW,Items.CROSSBOW), fitting = step),
+                            BookInput(step.material, if (step == BowFitting.DIAMOND) 1 else 0), BookInput(Items.STRING),null),
+                        phrase("bowyer.fit_level", step.level, step.skill), phrase("bowyer." + step.id + "_use"),
+                        name = phrase("bowyer." + step.id), columns = 2))
+                }
+                for ((id, material) in listOf("restring" to null, "improve" to Items.LEATHER, "recut" to BowFitting.DIAMOND.material)) {
+                    add(BookPage(id, ItemStack(material ?: Items.STRING),
+                        listOf(BookInput(listOf(Items.BOW, Items.CROSSBOW)), material?.let { BookInput(it, if (id=="recut") 2 else 0) },
+                            BookInput(Items.STRING), null),
+                        phrase("bowyer.info_" + id), phrase("bowyer.tip_" + id),
+                        name = phrase("bowyer.title_" + id), columns = 2))
+                }
                 add(BookPage("refine", ItemStack(Items.LEATHER),
                     listOf(BookInput(listOf(Items.BOW, Items.CROSSBOW)), BookInput(Items.LEATHER), BookInput(Items.STRING), null),
                     phrase("bowyer.rework"), phrase("bowyer.once"), name = phrase("bowyer.refit"), columns = 2))

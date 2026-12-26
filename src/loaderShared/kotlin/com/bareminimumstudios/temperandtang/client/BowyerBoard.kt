@@ -30,6 +30,8 @@ internal class BowyerBoard {
     private var left = 0f
     private var right = 0f
     private var lift = 0f
+    private var rank = 0
+    private var steady = 0
     private var pressure = 0f
     private var x = 0f
     private var y = 0f
@@ -41,7 +43,8 @@ internal class BowyerBoard {
     private var cuts = 0
     private var flakeStart = -10.0
     private var flakeSide = 0
-    private var canRelease = false
+    var canRelease = false
+        private set
 
     private var seatingUntil = 0.0
     private var bindingStart = 0.0
@@ -67,6 +70,8 @@ internal class BowyerBoard {
     }
     fun update(v: StationView, now: Stage, px: Int, py: Int, grab: Boolean) {
         val state = v.state()
+        rank = state.getControl("fit_rank").toInt()
+        steady = state.getControl("steady").toInt()
         val shaft = state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.first())
         refit = shaft.item is net.minecraft.world.item.CrossbowItem
         crossbow = refit || !state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.last()).isEmpty
@@ -79,7 +84,7 @@ internal class BowyerBoard {
             right = 0f
             lift = 0f
             pressure = 0f
-        } else if (n != cuts && (stage == Stage.SHAPE || stage == Stage.BALANCE)) {
+        } else if (n > cuts && (stage == Stage.SHAPE || stage == Stage.BALANCE)) {
             flakeStart = t
             flakeSide = side
         }
@@ -105,7 +110,7 @@ internal class BowyerBoard {
         flash = state.getControl("hint") > 0f
         canRelease = held && !flash && state.getControl("path_ready") > 0f &&
             Tiller.endpointHint(stage, side, px, py, state.getControl("left").toInt(),
-                state.getControl("right").toInt(),crossbow) == Tiller.Hint.NONE
+                state.getControl("right").toInt(),crossbow,rank) == Tiller.Hint.NONE
         val draw = if (held && !flash && (now == Stage.STRING || now == Stage.TEST)) (y-1.2f).coerceIn(0f,4.2f) else 0f
         pressure = if (held && !flash) draw else pressure * (1f-blend)
     }
@@ -336,7 +341,7 @@ internal class BowyerBoard {
         if (drawing) {
             val center = 1.2f+pressure
             val goal = Tiller.drawGoal(stage)*.1f
-            val color = if (!held || flash) gold else when (Tiller.drawHint(stage, (x*10).roundToInt(), (y*10).roundToInt())) {
+            val color = if (!held || flash) gold else when (Tiller.drawHint(stage, (x*10).roundToInt(), (y*10).roundToInt(),rank)) {
                 Tiller.Hint.NONE -> if (canRelease) mint else gold
                 Tiller.Hint.LIGHT -> gold
                 else -> 0xF37552
@@ -355,8 +360,15 @@ internal class BowyerBoard {
                     p.strip(x0,x1,h,h,.22f,.16f,0x49382C)
                     p.strip(x0,x1,h-.06f,h-.06f,.13f,.19f,0xE3CEA1)
                 }
-                p.rect(end*(if (crossbow) 1.62f else 1.27f),goal,.40f,.59f,.21f,0x35281F)
-                p.rect(end*(if (crossbow) 1.62f else 1.27f),goal,.22f,.39f,.24f,mint)
+                val span = Tiller.window(rank)*.1f
+                val pin = end*((if (crossbow) 1.62f else 1.27f)-rank*.062f)
+                p.rect(pin,goal,.35f,span+.13f,.21f,0x35281F)
+                p.rect(pin,goal,.21f,span,.24f,if (Tiller.settle(rank)==0 || canRelease) mint else gold)
+                for (i in 0 until Tiller.settle(rank)/2) {
+                    val dot = pin + end*(.62f+i*.45f)
+                    p.rect(dot,goal,.23f,.22f,.21f,0x35281F)
+                    p.rect(dot,goal,.13f,.13f,.24f,if (steady >= 2*i+2) mint else 0x997148)
+                }
             }
             if (!held) p.arrow(0f,goal+bob,0f,1f,gold)
             if (crossbow) {
@@ -370,12 +382,24 @@ internal class BowyerBoard {
         }
         val sign = side.toFloat()
         val contact = if (held && !flash) (x*sign).coerceIn(.6f,radius-.2f) else 1.25f
-        val c = if (held && !flash && abs(y-curve(x))<=1f) mint else gold
+        val c = if (held && !flash && abs(y-curve(x))<=Tiller.lane(rank)*.1f) mint else gold
         for (i in 0..1) {
             val mark = sign*((if (crossbow) 2.7f+i*1.5f else 3.25f+i*1.9f)+bob)
             if (abs(mark)>contact+.60f) p.arrow(mark,curve(mark),sign,0f,c)
         }
-        if (held && !flash) p.mark(sign*(radius-.42f),curve(sign*(radius-.42f)),if (canRelease) mint else gold)
+        // The five brass marks follow the active limb. Leave a cut trail behind the blade.
+        for (i in 0..4) {
+            val at = sign*(1.55f + (radius-2.1f)*i/4f)
+            val done = held && !flash && (abs(at) <= contact || canRelease)
+            val edge = curve(at)+1.05f
+            p.rect(at,edge,.235f,.19f,.22f,0x34251B)
+            p.rect(at,edge,.15f,.105f,.25f,when {
+                done && c == mint -> mint
+                done -> 0xFF9265
+                else -> 0xB18B52
+            })
+        }
+        p.mark(sign*(radius-.42f),curve(sign*(radius-.42f)),if (canRelease) mint else gold)
         val elapsed = (last-flakeStart).toFloat()
         if (elapsed in 0f.. .64f) for (i in 0..3) {
             val a = flakeSide*(2.2f+i*.98f+elapsed*1.3f)

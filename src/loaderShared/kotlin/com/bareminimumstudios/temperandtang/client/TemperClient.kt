@@ -53,6 +53,7 @@ object TemperClient {
             }
         }
         override fun onClose(view: StationView) {
+            WorkshopSignals.close(view)
             view.showWorkshop(false)
             WorkshopHands.close(view); view.moveCamera(0f, 0f, 0f) }
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {

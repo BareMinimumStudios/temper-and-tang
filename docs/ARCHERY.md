@@ -1,0 +1,62 @@
+# From sticks to a fitted bow
+
+Face the green cloth. Press **G** to pin a recipe and **H** to cycle the outlines. Sticks go on the **back left** and string on the **front left**. Leave unused pads empty. Vanilla crafting still works.
+
+| Frame | Bowyer level | Sticks | String | Back right | Front right | Draw or load |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bow | 1 | 3 | 3 | — | — | 20 ticks |
+| Crossbow | 1 | 3 | 2 | Iron ingot | Tripwire hook | 25 ticks |
+| Shortbow | 3 | 3 | 3 | Leather | — | 16 ticks |
+| Longbow | 5 | 4 | 3 | Bronze ingot | — | 22 ticks |
+| Arbalest | 7 | 4 | 2 | 2 steel ingots | Tripwire hook | 28 ticks |
+| Recurve | 8 | 3 | 3 | 2 steel ingots | — | 16 ticks |
+
+The times above include the metal built into the frame, before additional haste. At normal speed, 20 ticks take one second. Pick a shortbow for close shots. A longbow trades speed for a harder hit. A recurve shoots quickly with a flatter flight. An arbalest hits hardest and takes the longest to reload.
+
+## Making your first weapon
+
+Press **Space**. Drag the knife from the grip toward the indicated tip. Compare the bend on each side and take a little more wood off the stiff limb. Draw the string toward you and release inside the marked band. The test draw needs a longer pull. Watch the step count and quality after each pass.
+
+For a crossbow, shape the stock first and seat the limbs. After balancing, slide the lock and trigger home before stringing and testing.
+
+Leaving mid-job keeps the materials and the last completed step. Return to the same bench with the same supplies and press **Space** to resume. Repeat the unfinished stroke. Pressing **Space** during a run cancels it. Changing the supplies clears the saved work.
+
+## Moving up a tier
+
+Put your worked weapon on the **back left**, one string on the **front left** and the next ingot or cut stone on the **back right**. Unload crossbows first. The tooltip tells you what comes next. Your level lets you attempt the work and your score decides whether it takes. A better pass adds more damage within the range below. Actual hits also depend on draw strength, range and armor.
+
+| Fitting | Level | Minimum quality | Added base damage | Extra benefit |
+| --- | --- | --- | --- | --- |
+| Copper | 2 | 70% | +0.10 to +0.20 | 5% more durability |
+| Bronze | 4 | 75% | +0.15 to +0.30 | Draw or load two ticks faster |
+| Iron | 5 | 80% | +0.15 to +0.30 | 8% more durability |
+| Steel | 6 | 85% | +0.20 to +0.40 | +0.04 arrow velocity |
+| Cut diamond | 9 | 90% | +0.20 to +0.40 | One accuracy point per grade, up to the cap |
+| Netherite | 10 | 92% | +0.20 to +0.40 | 20% more durability |
+
+Start at copper on ordinary frames and shortbows. A longbow needs 75% on its first build and already includes copper and bronze. Go straight to iron. Recurves and arbalests need 85% and include everything through steel. Their next fitting is a **cut diamond**. Built-in fittings count once. For example, a longbow already has the two-tick bronze reduction.
+
+![The same bow with all six successive fittings](images/bowyer-fittings.webp)
+
+On this bow, six 100% fitting scores raised base damage from 6 to 8. Bronze cut the pull from 20 ticks to 18. A grade 5 diamond raised accuracy by five points. The original 96% craft score and the maker stayed on the bow.
+
+## Keeping a favorite
+
+- **Found gear.** You can shoot a skeleton bow or a pillager crossbow immediately. Add string and leather to refit it once. Keep the name, enchantments and remaining durability percentage. Refits earn 75% of the crafting bonuses of equivalent new work.
+- **Worn gear.** Put a damaged bench weapon on the left with string alone. Score at least 60% to restore roughly 10–35% of maximum durability. Both quality and string tension matter.
+- **Weak fitting.** Add leather with the string. The bench picks the fitting with the most damage still available. Beat its old bonus to improve it. Repeating the same result gives no extra damage.
+- **Better stone.** Use string and a higher-grade cut diamond to replace the old stone, even after netherite. Only the difference in accuracy counts.
+
+## Arrows and practice
+
+Use a stick on the back left, a feather on the front left and flint on the back right. Slide on the point and attach the feathers. Each set makes four arrows. At **90%**, each group of four sets earns one more arrow, up to 64 total. Try four sets for 17 arrows.
+
+Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 10. Your level when you craft a weapon determines how much of its potential you can bring out. Balance tightens the spread, string tension adds velocity, and overall quality improves draw speed and durability.
+
+In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
+
+A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
+
+A successful fitting can earn XP at its required level or one above. A 95% pass at its required level earns two points. Try a bullseye on a target block from 12, 24 and 36 blocks away for one-time awards of 1, 2 and 3 XP. Distance is horizontal.
+
+[Back to the workshop](THERMAL_WORKSHOP.md)

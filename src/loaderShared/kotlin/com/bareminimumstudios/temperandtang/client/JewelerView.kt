@@ -11,6 +11,7 @@ import com.bareminimumstudios.temperandtang.smithing.DopMotion
 import net.minecraft.client.Minecraft
 import net.minecraft.util.RandomSource
 import net.minecraft.nbt.CompoundTag
+import com.bareminimumstudios.temperandtang.platform.intOrZero
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -40,6 +41,7 @@ internal class JewelerView : StationBehavior {
     }
 
     override fun onOpen(view: StationView) {
+        probe = 0
         syncShell(view)
         view.showWorkshop(true)
         view.setInventoryFilter { Lapidary.raw(it) != null || Lapidary.read(it) != null || Lapidary.metal(it) != null }
@@ -63,6 +65,7 @@ internal class JewelerView : StationBehavior {
     }
 
     override fun onClose(view: StationView) {
+        WorkshopSignals.close(view)
         view.showWorkshop(false)
         syncShell(view)
         WorkshopHands.close(view)
@@ -217,6 +220,7 @@ internal class JewelerView : StationBehavior {
     private var mountUntil = 0.0
     private var waitingForStone = false
     private var lastSent=Int.MIN_VALUE
+    private var probe = 0
     private val busy get() = animation != null && !finish.isFinite()
 
     override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
@@ -280,6 +284,11 @@ internal class JewelerView : StationBehavior {
             return
         }
         val state = view.state()
+        val nonce = state.data().intOrZero("timing_probe")
+        if (nonce!=0 && nonce!=probe) {
+            probe=nonce
+            view.sendAction("timing_ack",CompoundTag().also {it.putInt("nonce",nonce)})
+        }
         val ready = !state.getOutput("result").isEmpty
         val stack = state.getItem(JewelerStation.stone)
         val cut = Lapidary.read(stack)
@@ -298,7 +307,8 @@ internal class JewelerView : StationBehavior {
         val score = state.getControl("score").toInt()
         val diff = state.getControl("depth_error").toInt()
         faceting.update(cut, now, score, diff)
-        val depth = state.getControl("pass")
+        val measured = state.getControl("pass")
+        val depth = Faceting.depth(view)
         val contact = depth > 0f
         if (depth >= DopRules.LEAD && cut != null && held == cut && !cut.done && !ready && !busy) {
             soundContact(view, cut, depth)
@@ -343,6 +353,8 @@ internal class JewelerView : StationBehavior {
             metal == null -> "metal"
             else -> "set"
         }
+        WorkshopSignals.forView(view).jewelry(cut,depth.toInt(),measured.toInt(),state.getControl("steady").toInt(),score,diff,ready,loupe.active,hint,
+            if (busy && piece!=null) ((now-start)*100/piece.duration).toInt() else null)
         if (loupe.active && gem != null) {
             val caption = loupe.caption(gem, cut)
             if (previous != caption) {
@@ -360,24 +372,22 @@ internal class JewelerView : StationBehavior {
             val primary = if (contact) "track" else "cut"
             Component.translatable("temperandtang.jewel.$stage").tint(WorkshopText.STAGE)
                 .append("  ").append(Component.translatable("temperandtang.jewel.$primary").tint(WorkshopText.TEXT))
-                .append(Component.literal("  ${cut.grade}/5").tint(WorkshopText.QUANTITY))
+
                 .apply {
                     if (!contact) append(Component.literal("  ${angle().roundToInt()}°").tint(WorkshopText.MUTED))
                 }
                 .apply {
                     if (!contact && now < shortPassUntil) {
                         append("\n").append(Component.translatable("temperandtang.jewel.short_pass").tint(WorkshopText.EMBER))
+                    } else if (contact && !cut.correcting) {
+                        append("\n").append(Component.translatable("temperandtang.jewel.target",stone.clean,stone.precise).tint(WorkshopText.MUTED))
                     } else if (cut.correcting) {
                         append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).tint(WorkshopText.EMBER))
                     } else if (!contact && cut.step == 0) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)
                             .tint(WorkshopText.MUTED))
                     } else if (!contact && cut.step > 0 && score >= 0) {
-                        val previous = cut.copy(step = cut.step - 1)
-                        val pass = previous.assess(score, diff)
-                        val feedback = pass.name.lowercase()
-                        val color = if (previous.succeeds(pass)) WorkshopText.BENEFIT else WorkshopText.EMBER
-                        append("\n").append(Component.translatable("temperandtang.jewel.$feedback", score).tint(color))
+                        append("\n").append(Component.translatable("temperandtang.meter.last",score).tint(WorkshopText.MUTED))
                     }
                 }
         } else if (ready) state.getOutput("result").hoverName.copy().tint(WorkshopText.STAGE)

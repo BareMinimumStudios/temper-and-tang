@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:bowyer/longbow_pulling_2",
+  "textures": {
+    "layer0": "temperandtang:item/fitting/diamond/longbow_pulling_2"
+  }
+}

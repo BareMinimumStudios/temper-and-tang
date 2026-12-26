@@ -19,3 +19,4 @@ internal fun ItemStack.repairableWith(other: ItemStack) = item.isValidRepairItem
 internal abstract class WorkshopFixturePlayer(level: Level, pos: BlockPos, profile: GameProfile) : Player(level, pos, 0f, profile)
 
 internal fun createPailFixtureCow(level: Level) = checkNotNull(EntityType.COW.create(level))
+internal fun createRangeHusk(level: Level) = checkNotNull(EntityType.HUSK.create(level))

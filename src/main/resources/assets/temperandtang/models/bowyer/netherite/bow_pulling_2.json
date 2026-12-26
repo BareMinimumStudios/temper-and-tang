@@ -1,0 +1,6 @@
+{
+  "parent": "temperandtang:bowyer/bow_pulling_2",
+  "textures": {
+    "layer1": "temperandtang:item/fitting/netherite/bow_pulling_2"
+  }
+}

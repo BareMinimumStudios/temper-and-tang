@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/bow_pulling_0",
+  "textures": {
+    "layer0": "temperandtang:item/bowyer_recurve_pulling_0"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        0.4,
+        4.65,
+        -0.25
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -80,
+        260,
+        -40
+      ],
+      "translation": [
+        -1,
+        -1.6,
+        2.44
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        0.4,
+        4.65,
+        -0.25
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.42
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -80,
+        -280,
+        40
+      ],
+      "translation": [
+        -1,
+        -1.6,
+        2.44
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.5
+      ]
+    }
+  }
+}

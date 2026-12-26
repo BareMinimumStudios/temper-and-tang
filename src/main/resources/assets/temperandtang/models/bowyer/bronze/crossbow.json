@@ -1,0 +1,41 @@
+{
+  "parent": "temperandtang:bowyer/crossbow",
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "temperandtang:bowyer/bronze/crossbow_pulling_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.58
+      },
+      "model": "temperandtang:bowyer/bronze/crossbow_pulling_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 1
+      },
+      "model": "temperandtang:bowyer/bronze/crossbow_pulling_2"
+    },
+    {
+      "predicate": {
+        "charged": 1
+      },
+      "model": "temperandtang:bowyer/bronze/crossbow_arrow"
+    },
+    {
+      "predicate": {
+        "charged": 1,
+        "firework": 1
+      },
+      "model": "temperandtang:bowyer/bronze/crossbow_firework"
+    }
+  ],
+  "textures": {
+    "layer0": "temperandtang:item/fitting/bronze/crossbow"
+  }
+}

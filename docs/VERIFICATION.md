@@ -2,6 +2,14 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## Archery and timing regression checks
+
+- Follow the rendered strike cue at 20 FPS. Change side before the beat. Test shaping, reforging, honing and repairs. Record the hit count, score and early or late feedback. Repeat on a remote server with added delay and a lower tick rate. Compare against a local run.
+- On the Bowyer's Bench, close after one completed pass and part of the next. Reopen with the same player and use Space. Check the completed count and score, then complete the weapon once. Repeat with different inputs, a different player and a malformed checkpoint. None should inherit the previous progress.
+- For each frame, measure full draw and fire 20 shots at each distance and armor condition. Compare damage and time between shots. Check that bronze shortens the actual pull by two ticks, including on advanced frames. Load arrows and firework rockets separately.
+- Try improving a weak fitting, replacing a diamond with an equal grade and restringing an undamaged weapon. Check that changes require an improvement, costs apply once, and the original maker survives.
+- Check that four precise arrow sets give 17 arrows and a full batch stays at 64. Repeating a target award at the same distance must give no more XP.
+
 ## Multiplayer and workstation recovery
 
 Use disposable worlds for the death and recipe tests. Repeat them on each loader and Minecraft version.
