@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.platform
 
 import com.bareminimumstudios.temperandtang.content.JewelStat
+import com.bareminimumstudios.temperandtang.content.JewelryBonuses
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import eu.pb4.trinkets.api.TrinketsApi
 import eu.pb4.trinkets.api.component.TrinketDataComponents
@@ -19,12 +20,19 @@ internal fun applyJewelryStats(stack: ItemStack, kind: String, vararg stats: Jew
 internal fun jewelryModifiers(stack: ItemStack): List<AttributeModifier> =
     stack.get(TrinketDataComponents.ATTRIBUTE_MODIFIERS)?.modifiers()?.map { it.modifier() }.orEmpty()
 
-internal fun refreshWornJewelry(player: Player) {
+internal fun refreshWornJewelry(player: Player, refreshLegacy: Boolean = true) {
+    val bonuses = JewelryBonuses(player)
     for (slot in TrinketsApi.getAttachment(player).allEquipped(false)) {
         val before = slot.get()
-        val after = Lapidary.refreshLegacy(before)
+        val after = if (refreshLegacy) Lapidary.refreshLegacy(before) else before
         if (after !== before) slot.set(after)
+        val kind = slot.slotType().name()
+        if (!slot.canApplyEffects() || !bonuses.accepts(kind, after)) continue
+        after.get(TrinketDataComponents.ATTRIBUTE_MODIFIERS)?.forEach(slot) { attribute, modifier ->
+            bonuses.add(kind, attribute, modifier)
+        }
     }
+    bonuses.apply()
 }
 
 internal fun verifyJewelrySlots(player: Player, ring: ItemStack, necklace: ItemStack) {

@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.platform
 
 import com.bareminimumstudios.temperandtang.content.JewelStat
+import com.bareminimumstudios.temperandtang.content.JewelryBonuses
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.player.Player
@@ -19,16 +20,24 @@ internal fun applyJewelryStats(stack: ItemStack, kind: String, vararg stats: Jew
 internal fun jewelryModifiers(stack: ItemStack): List<AttributeModifier> =
     stack.get(CuriosDataComponents.ATTRIBUTE_MODIFIERS)?.modifiers()?.map { it.modifier() }.orEmpty()
 
-internal fun refreshWornJewelry(player: Player) {
+internal fun refreshWornJewelry(player: Player, refreshLegacy: Boolean = true) {
+    val bonuses = JewelryBonuses(player)
     val inventory = CuriosApi.getCuriosInventory(player).orElse(null) ?: return
     for (kind in listOf("ring", "necklace")) {
-        val slots = inventory.getStacksHandler(kind).orElse(null)?.stacks ?: continue
+        val handler = inventory.getStacksHandler(kind).orElse(null) ?: continue
+        val slots = handler.stacks
         for (i in 0 until slots.slots) {
             val before = slots.getStackInSlot(i)
-            val after = Lapidary.refreshLegacy(before)
+            val after = if (refreshLegacy) Lapidary.refreshLegacy(before) else before
             if (after !== before) slots.setStackInSlot(i, after)
+            if (handler.activeStates.getOrNull(i) == false || !bonuses.accepts(kind, after)) continue
+            val slot = SlotContext(kind, player, i, false, handler.renders.getOrNull(i) != false)
+            after.get(CuriosDataComponents.ATTRIBUTE_MODIFIERS)?.forEach(slot) { attribute, modifier ->
+                bonuses.add(kind, attribute, modifier)
+            }
         }
     }
+    bonuses.apply()
 }
 
 internal fun verifyJewelrySlots(player: Player, ring: ItemStack, necklace: ItemStack) {

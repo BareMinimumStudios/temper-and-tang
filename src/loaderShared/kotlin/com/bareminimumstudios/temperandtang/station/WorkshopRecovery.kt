@@ -43,10 +43,37 @@ internal fun StationContext.operatedBy(player: Player): Boolean =
 /** Return owned session items before library fallback, after station-specific cancellation settles its costs. */
 object WorkshopRecovery {
     private val active=WeakHashMap<ServerPlayer,Unit>()
+    private val pending = WeakHashMap<ServerPlayer, ItemStack>()
+
+    // The vanilla inventory save omits the cursor. Persist only the workshop
+    // cursor, leaving the live menu and all block-bound slots untouched.
+    fun savedCursor(player: ServerPlayer): ItemStack = pending[player]
+        ?: if (player in active) player.inventoryMenu.carried else ItemStack.EMPTY
+
+    fun loadCursor(player: ServerPlayer, item: ItemStack) {
+        if (!item.isEmpty) pending[player] = item
+    }
+
+    fun recoverCursor(player: ServerPlayer) {
+        val item = pending.remove(player) ?: return
+        player.inventory.add(item)
+        if (!item.isEmpty) {
+            val overflow = ItemEntity(player.level(), player.x, player.y, player.z, item)
+            overflow.setTarget(player.uuid)
+            overflow.setUnlimitedLifetime()
+            overflow.setDefaultPickUpDelay()
+            player.level().addFreshEntity(overflow)
+        }
+    }
+
     fun opened(station:StationContext,player:Player) {
-        if(!station.isClientSide && player is ServerPlayer)active[player]=Unit
+        if (!station.isClientSide && player is ServerPlayer) {
+            recoverCursor(player)
+            active[player] = Unit
+        }
     }
     fun beforeDeath(player: ServerPlayer) {
+        recoverCursor(player)
         if (player !in active || !player.keepsInventory()) return
         val server = player.workshopServer() ?: return
         StationManager.get(server).close(player, true)
@@ -60,7 +87,10 @@ object WorkshopRecovery {
         for(player in active.keys.filter {it.workshopServer()===server}.toList())
             StationManager.get(server).close(player,false)
     }
-    fun clear(server:MinecraftServer) {active.keys.removeIf {it.workshopServer()===server}}
+    fun clear(server:MinecraftServer) {
+        active.keys.removeIf { it.workshopServer() === server }
+        pending.keys.removeIf { it.workshopServer() === server }
+    }
     fun closed(station:StationContext,player:Player) {
         val owner = player
         if (owner is ServerPlayer) active.remove(owner)

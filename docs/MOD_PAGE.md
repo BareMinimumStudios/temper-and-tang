@@ -266,6 +266,8 @@ Watch the gold around the stone. The **Masterwork ring** has prongs that close o
 
 Wear a ring and a necklace together. **Solitaire** and **Inlaid** (Jewelry 5) are decorative. **Masterwork** (Jewelry 10) needs a cut of **4/5 or better** to give a bonus. The diamond ring adds armor. For the full effect, use a 5/5 stone finished by a level 10 cutter. Choose the metal for its color.
 
+If your pack adds extra slots, only the strongest ring and strongest necklace for each bonus count. Wear a diamond ring and an emerald ring together for both armor and luck.
+
 Watch the full [inspection](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-loupe.webp), [cut](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-cutting.webp), [ring](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-ring.webp) or [necklace](https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/diamond-necklace.webp) at the bench.
 
 ## Saving a cut stone for your pickaxe

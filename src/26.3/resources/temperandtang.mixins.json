@@ -6,6 +6,7 @@
     "HotPickupMixin",
     "WorkshopTravelMixin",
     "WorkshopDeathMixin",
+    "WorkshopCursorMixin",
     "RecipeManagerMixin",
     "RecipeRoutingMixin",
     "SmithingUpgradeMixin",

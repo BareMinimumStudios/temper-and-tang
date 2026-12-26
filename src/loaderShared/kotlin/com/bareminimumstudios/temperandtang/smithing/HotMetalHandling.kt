@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack
 import java.util.WeakHashMap
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.platform.refreshWornJewelry
+import com.bareminimumstudios.temperandtang.station.WorkshopRecovery
 
 /** Owned heat is processed once per player, including the cursor, rather than once per hot stack. */
 object HotMetalHandling {
@@ -39,8 +40,9 @@ object HotMetalHandling {
 
     fun tick(server:MinecraftServer) {
         server.playerList.players.forEach { player ->
+            WorkshopRecovery.recoverCursor(player)
             if (player.level().gameTime % 10L == 0L) process(player)
-            if (player.tickCount == 1 || player.tickCount % 100 == 0) refreshWornJewelry(player)
+            refreshWornJewelry(player, player.tickCount == 1 || player.tickCount % 100 == 0)
         }
     }
     fun process(player:Player) {
