@@ -27,6 +27,33 @@ Each row started with a new player in a separate generated world on seed 0. The 
 The test used Peaceful Survival and accelerated server ticks. A test-only player used generated block positions to plan routes, mined actual drops, consumed inventory for recipe-manager crafting, and drove station actions through server logic at placed blocks. The test supplied no items, experience or unlocks. It used scripted timing and a test station context. Check client controls, rendering, hostile combat and the late-game upgrades separately.
 
 
+### Diamond upgrade from generated loot
+
+A second run on each build started empty on the same seed. Gather 43 iron instead of 38. Use three more for a steel pickaxe and two for the smithing table. Take extra stone picks for the approach to the mineshaft so the bronze pick survives for the harvest check.
+
+- In the mineshaft, check that bronze cannot harvest diamond ore. Mine diamond with the steel pick and search the chest minecarts. On this seed, the cart near **−204, −37, −103** contained a Diamond Upgrade Smithing Template in all four worlds.
+- Cut the mined diamond at the bench and spend the template at the smithing table. Compare the maker, pattern, craftsmanship and trait before and after the upgrade. Verify that a single pickaxe returns.
+
+All four runs reached a diamond pickaxe with a 5/5 cut, Superior grade, the original maker and the original steel pickaxe pattern. The end ticks were 88,814 and 89,091 on 1.21.1 and 88,127 and 95,687 on 26.3, in Fabric and NeoForge order.
+
+
+### Nether Alloy Forge from mined debris
+
+Repeat the route through the diamond upgrade in another fresh world. Reserve seven more clay balls, coal and a flint and steel. Check that the upgrade recipe rejects an uncut diamond before using the cut stone.
+
+1. Pour the pail onto a lava pool and mine at least ten obsidian with the upgraded pickaxe. Build and light the portal. Travel to the Nether, mine five ancient debris and return through the portal.
+2. Mine four raw gold. Smelt the gold and debris. Spend one scrap, seven clay balls and a piece of coal on the Nether Alloy Forge.
+3. Place the forge. With tongs in the offhand, load fuel, four gold ingots and the four remaining scraps. Wait for the batch to finish. Collect exactly one netherite ingot and try a second collection.
+
+| Minecraft | Loader | Final world tick | Station collections |
+| --- | --- | ---: | ---: |
+| 1.21.1 | Fabric | 123,158 | 18 |
+| 1.21.1 | NeoForge | 115,878 | 18 |
+| 26.3 | Fabric | 115,587 | 18 |
+| 26.3 | NeoForge | 121,514 | 18 |
+
+The four completed routes each covered eight station types. The last cast took 1,200 ticks on every build. Across the three routes on all four builds, all 196 immediate second claims returned empty. The diamond and Nether runs used the same automated Peaceful setup as the initial route. These figures count completed worlds only. Some attempts restarted because of test-player navigation, item pickup or simulated portal handling. The route ends at the ingot and leaves the bastion template and netherite equipment upgrade for separate verification.
+
 ## Archery and timing regression checks
 
 - Follow the rendered strike cue at 20 FPS. Change side before the beat. Test shaping, reforging, honing and repairs. Record the hit count, score and early or late feedback. Repeat on a remote server with added delay and a lower tick rate. Compare against a local run.
