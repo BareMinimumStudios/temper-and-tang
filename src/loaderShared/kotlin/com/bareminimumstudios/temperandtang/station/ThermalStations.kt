@@ -131,7 +131,7 @@ object ThermalStations {
                 .output("result").build())
             .exclusive().openWhen { player,_,_ ->
                 active() && !player.isSpectator
-            }.logic { context -> bindWorkshopItems(context); Trough() }.register()
+            }.logic { context -> bindWorkshopItems(context); Trough(stationSupply(context)) }.register()
     }
     internal class Hearth(private val changed: () -> Unit = {}) : StationLogic {
         private var pendingLoad: CompoundTag? = null
@@ -717,15 +717,20 @@ object ThermalStations {
             s.state().setItem(WORKPIECE,ItemStack.EMPTY);reset(s);return result
         }
     }
-    private class Trough : StationLogic {
+    private class Trough(private val trough: WorkshopSupply?) : StationLogic {
+        // A queued pour or late close belongs to the original barrel, even when
+        // another player has already placed an identical one at this position.
+        private fun current(s: StationContext) = s.isClientSide ||
+            trough != null && !trough.isRemoved && s.level().getBlockEntity(s.pos()) === trough
+
         override fun mayTake(s: StationContext, player: Player, slot: SlotRef) =
-            slot != STOCK || (start < 0 && HotMetalHandling.allowPickup(player, s.state().getItem(slot)))
+            current(s) && (slot != STOCK || start < 0 && HotMetalHandling.allowPickup(player, s.state().getItem(slot)))
         override fun mayPlace(s: StationContext, player: Player, slot: SlotRef, stack: ItemStack) =
-            slot != STOCK || start < 0 && (!ThermalState.hot(stack, s.level()) || HotMetalHandling.requireTongs(player))
+            current(s) && (slot != STOCK || start < 0 && (!ThermalState.hot(stack, s.level()) || HotMetalHandling.requireTongs(player)))
 
         override fun onOpen(s:StationContext,player:Player) {
             if (!s.isClientSide) {
-                val trough = stationSupply(s)
+                if (!current(s)) return
                 if (trough != null) {
                     trough.quenchOpen = true
                     if (BarrelWater.finishDue(trough)) trough.publish()
@@ -746,7 +751,7 @@ object ThermalStations {
             WorkshopRecovery.opened(s,player)
         }
         override fun onClose(s: StationContext, player: Player) {
-            stationSupply(s)?.let { trough ->
+            if (trough != null && current(s)) {
                 trough.quenchOpen = false
                 BarrelWater.resumeClosed(trough)
             }
@@ -758,28 +763,28 @@ object ThermalStations {
         private var completed = false
         private fun reset(s: StationContext) { start=-1; end=-1; completed=false; s.state().setControl("progress",0f); s.state().setOutput("result",ItemStack.EMPTY) }
         override fun onSlotChanged(s: StationContext, slot: SlotRef) {
-            if (slot == STOCK) {
+            if (slot == STOCK && current(s)) {
                 if ((completed || start >= 0) && snapshot(s.state().getItem(STOCK), input)) return
                 reset(s)
-                stationSupply(s)?.quenchUntil = 0L
+                trough?.quenchUntil = 0L
                 s.state().setItem(STOCK,ThermalState.normalize(s.state().getItem(STOCK),s.level()))
             }
         }
         override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) { if (action == "quench") onButton(s,player,action) }
         override fun onButton(s: StationContext, player: Player, control: String) {
-            if (!active() || !s.operatedBy(player) || control != "quench" || start>=0 || completed) return
+            if (!current(s) || !active() || !s.operatedBy(player) || control != "quench" || start>=0 || completed) return
             val stock = s.state().getItem(STOCK)
             if (!ThermalState.hot(stock,s.level()) || BarrelWater.charges(s.level(), s.pos()) == 0) { updateOutputs(s); return }
             if (ThermalState.quenched(stock,s.level()).isEmpty) { note(s,"invalid"); return }
             if (!HotMetalHandling.requireTongs(player)) return
             if (!BarrelWater.spend(s.level(), s.pos())) return
             input=stock.copy(); start=s.level().gameTime; end=start+TemperAndTang.config.quenchingTicks.get()
-            stationSupply(s)?.quenchUntil = end
+            trough?.quenchUntil = end
             s.effect(TemperAndTang.id("quench_started"),"quench",CompoundTag().also {it.putInt("ticks",TemperAndTang.config.quenchingTicks.get())})
             updateOutputs(s)
         }
         override fun tick(s: StationContext) {
-            if (s.isClientSide) return
+            if (s.isClientSide || !current(s)) return
             if (!active()) { reset(s); note(s,"disabled"); return }
             // Process after the inventory transfer has settled. A cancelled transfer stays with the player.
             val vessel = s.state().getItem(WATER)
@@ -802,7 +807,7 @@ object ThermalStations {
                     val cold=ThermalState.quenched(stock,s.level())
                     if (!cold.isEmpty) {
                         s.state().setItem(STOCK,cold); input=cold.copy(); completed=true; start=-1
-                        stationSupply(s)?.quenchUntil = -1L
+                        trough?.quenchUntil = -1L
                         sound(s,SoundEvents.BUCKET_EMPTY,0.4f,0.9f)
                     } else reset(s)
                 }
@@ -814,7 +819,7 @@ object ThermalStations {
         }
         override fun updateOutputs(s: StationContext) {
             val stock=s.state().getItem(STOCK)
-            val ready=active() && completed && snapshot(stock,input)
+            val ready=current(s) && active() && completed && snapshot(stock,input)
             s.state().setOutput("result",if (ready) stock.copy() else ItemStack.EMPTY)
             val progress = when {
                 ready -> 100f
@@ -832,8 +837,8 @@ object ThermalStations {
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
             val stock=s.state().getItem(STOCK)
-            if (!active() || !s.operatedBy(player) || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
-            stationSupply(s)?.quenchUntil = 0L
+            if (!current(s) || !active() || !s.operatedBy(player) || output!="result" || !completed || !snapshot(stock,input)) return ItemStack.EMPTY
+            trough?.quenchUntil = 0L
             val result=stock.copy(); s.state().setItem(STOCK,ItemStack.EMPTY); reset(s)
             if (WorkshopPlans.basicWeapon(result)) WorkshopMilestone.QUENCH.award(player)
             return result

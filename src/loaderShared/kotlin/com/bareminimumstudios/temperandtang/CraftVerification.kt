@@ -1382,6 +1382,20 @@ object CraftVerification {
                     trough = Fixture(source, "quenching_trough", barrelPos).also { fixtures.add(it) }
                     check(trough.state.getControl("progress") == 100f && BarrelWater.charges(level, barrelPos) == 0)
                     check(ItemStack.matches(trough.take(), cold) && trough.take().isEmpty)
+                    val oldTrough = trough
+                    oldTrough.put(SlotRef.of("water"), ItemStack(Items.WATER_BUCKET))
+                    check(level.removeBlock(barrelPos, false))
+                    check(level.setBlockAndUpdate(barrelPos, barrelBlock.defaultBlockState()))
+                    trough = Fixture(source, "quenching_trough", barrelPos).also { fixtures.add(it) }
+                    val replacement = level.getBlockEntity(barrelPos) as WorkshopSupply
+                    oldTrough.tick()
+                    oldTrough.close()
+                    fixtures.remove(oldTrough)
+                    check(BarrelWater.charges(level, barrelPos) == 0 && replacement.quenchOpen)
+                    check(oldTrough.count(Items.WATER_BUCKET) == 1 && oldTrough.count(Items.BUCKET) == 0)
+                    check(pourIntoBarrel(ItemStack(Items.WATER_BUCKET)).`is`(Items.BUCKET))
+                    check(BarrelWater.charges(level, barrelPos) == 2)
+                    TemperAndTang.logger.info("TROUGH_REPLACEMENT_PASSED: queued water returned and replacement still usable")
                     TemperAndTang.logger.info("WATER_BARREL_FILL_PASSED: direct filling, pail quench, two quenches per bucket, bucket returned and overflow refused")
                     val armor=Craftsmanship.apply(ItemStack(Items.IRON_CHESTPLATE),CraftRoll(CraftGrade.FINE,0.8,0.5,0.5,1),"Original","fixture")
                     armor.set(DataComponents.CUSTOM_NAME,Component.literal("Reforged armor"))
