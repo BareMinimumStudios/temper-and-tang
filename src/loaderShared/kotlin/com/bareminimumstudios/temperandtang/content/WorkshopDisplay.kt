@@ -26,6 +26,7 @@ internal class WorkshopDisplay {
     var fold = 0f
     var water = 0f
     var tint = 0
+    var rack = false
     var hearth = false
     var alloy = false
     var visible = false
@@ -60,11 +61,14 @@ internal class WorkshopDisplay {
         // The chimney continues smoking briefly after a pour. Keep a dim bed of
         // coals until LIT clears, without extending the batch or consuming fuel.
         ember = alloy && !be.working && !be.glow && lit(be.blockState)
-        if (!hearth && !ember && !be.glow && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
+        rack = b.kind == "bowyer" && be.bench["shaft"]?.item !is net.minecraft.world.item.ProjectileWeaponItem && be.bench["finished"].let {
+            it == null || it.isEmpty || it.item == Items.ARROW
+        }
+        if (!rack && !hearth && !ember && !be.glow && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
         // While the shell is still hidden the scene supplies the physical bellows.
         // As soon as focus ends only the live block may draw the metal and fire.
         val scene = DiegesisClient.station(be.blockPos).orElse(null)
-        if (scene?.isFocused == true) return
+        if (scene?.isFocused == true || b.kind == "bowyer" && scene?.isBlockHidden == true) return
         drawsBellows = hearth && scene?.isBlockHidden != true
         visible = true
         glow = be.glow
@@ -121,6 +125,13 @@ internal class WorkshopDisplay {
                 show(items["blueprint"],15f,13.35f,9f,5.3f)
                 show(items["flux"],13.35f,13.32f,8f,3.1f)
             }
+            "bowyer" -> {
+                show(items["shaft"],27f,16.5f,9f,4f)
+                show(items["binding"],27f,16.5f,3.5f,4f)
+                show(items["point"],5f,16.5f,9f,4f)
+                show(items["catch"],5f,16.5f,3.5f,4f)
+                show(items["finished"],16f,16.85f,7f,8f)
+            }
             "jeweler"->{
                 show(items["stone"],23f,18.82f,8f,6.6f)
                 show(items["metal"],11f,17.23f,12.75f,6f)
@@ -140,6 +151,17 @@ internal class WorkshopDisplay {
                 }
             }
         }
+    }
+
+    fun drawRack(pose: PoseStack.Pose, buf: VertexConsumer, light: Int) {
+        fun vertex(x: Float, y: Float, u: Float, v: Float) {
+            buf.addVertex(pose, x, y, 13.5f).setColor(255,255,255,255).setUv(u,v)
+                .setUv1(0,10).setLight(light).setNormal(pose,0f,0f,-1f)
+        }
+        vertex(6.5f,15.6f,1f,.75f)
+        vertex(6.5f,22.1f,1f,.0625f)
+        vertex(25.5f,22.1f,0f,.0625f)
+        vertex(25.5f,15.6f,0f,.75f)
     }
 
     fun align(ps: PoseStack) {
@@ -267,6 +289,7 @@ internal class WorkshopDisplay {
 
         val skin = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/workshop_six/blacksmith_bellows.png")
         val board = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/wrought1.png")
+        val rackBow = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/bowyer_recurve.png")
         val white = ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png")
         val stillWater = ResourceLocation.withDefaultNamespace("block/water_still")
     }

@@ -17,6 +17,7 @@
     "WorkshopAnvilMixin",
     "MiningLootMixin",
     "MiningExperienceMixin",
+    "BowSpreadMixin",
     "ArrowQualityMixin"
   ],
   "injectors": {

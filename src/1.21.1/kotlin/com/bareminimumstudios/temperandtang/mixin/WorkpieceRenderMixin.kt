@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.Mixin
 abstract class WorkpieceRenderMixin {
     @WrapMethod(method=["getModel"])
     private fun temperModel(stack: ItemStack, level: Level?, entity: LivingEntity?, seed: Int, original: Operation<BakedModel>): BakedModel =
-        original.call(WorkpieceAppearance.shown(stack), level, entity, seed)
+        com.bareminimumstudios.temperandtang.client.BowFinish.resolve(stack, level, entity, seed)
+            ?: original.call(WorkpieceAppearance.shown(stack), level, entity, seed)
 
     @WrapMethod(method=["render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V"])
     private fun temperAppearance(stack: ItemStack, context: ItemDisplayContext, leftHand: Boolean, pose: PoseStack, buffers: MultiBufferSource, light: Int, overlay: Int, model: BakedModel, original: Operation<Void>) {

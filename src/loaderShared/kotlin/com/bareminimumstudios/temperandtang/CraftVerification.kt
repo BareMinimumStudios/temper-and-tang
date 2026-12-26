@@ -44,6 +44,8 @@ import com.bareminimumstudios.temperandtang.content.WorkshopCatalog
 import com.bareminimumstudios.temperandtang.smithing.*
 import com.bareminimumstudios.temperandtang.station.FinishingStation as F
 import com.bareminimumstudios.temperandtang.station.JewelerStation
+import com.bareminimumstudios.temperandtang.station.Tiller
+import com.bareminimumstudios.temperandtang.smithing.BowCraft
 import com.bareminimumstudios.temperandtang.station.ThermalStations as T
 import com.google.gson.JsonParser
 import com.mojang.authlib.GameProfile
@@ -160,6 +162,114 @@ object CraftVerification {
         }
     }
     fun stop(server:MinecraftServer) {jobs.filterKeys {it.first===server}.values.forEach(::clean);jobs.keys.removeIf {it.first===server}}
+    private fun verifyBowyer(source: CommandSourceStack) {
+        if (!TemperAndTang.config.bowyerEnabled.get()) return
+        // Reject jumping directly to a tip, even if the button stays down.
+        val jumped = Tiller(false, 1, 2)
+        jumped.grab(-12,-17)
+        jumped.move(-66,-10)
+        repeat(12) { jumped.tick() }
+        jumped.release(-66,-10)
+        check(jumped.cuts == 0 && jumped.hint == Tiller.Hint.RUSHED)
+        val bench = Fixture(source, "bowyers_bench")
+        val guest = Fixture(source, "bowyers_bench")
+        val shaft = SlotRef.of("shaft")
+        val binding = SlotRef.of("binding")
+        val point = SlotRef.of("point")
+        val hook = SlotRef.of("catch")
+        try {
+            bench.put(shaft, ItemStack(Items.STICK, 6))
+            bench.put(binding, ItemStack(Items.STRING, 3))
+            bench.put(hook, ItemStack(Items.TRIPWIRE_HOOK))
+            bench.press("work")
+            check(bench.state.getControl("phase") == 0f) { "Incomplete crossbow became a bow" }
+            bench.put(hook, ItemStack.EMPTY)
+            bench.logic.onCustomAction(bench.context, guest.player, "work", CompoundTag())
+            check(bench.state.getControl("phase") == 0f)
+            bench.press("work")
+            repeat(5) { bench.tick() }
+            bench.press("cancel")
+            check(bench.state.getItem(shaft).count == 6 && bench.take().isEmpty)
+            bench.press("work")
+            fun value(key: String) = bench.state.getControl(key).toInt()
+            fun complete() {
+                repeat(10) {
+                    if (value("phase") == 0) return
+                    val step = value("shavings")
+                    val stage = Tiller.Stage.entries[value("phase")]
+                    val side = value("side")
+                    fun send(action: String, index: Int) {
+                        val (x,y) = when (stage) {
+                            Tiller.Stage.STRING -> 0 to 12 + 14*index/12
+                            Tiller.Stage.TEST -> 0 to 12 + 29*index/12
+                            Tiller.Stage.POINT, Tiller.Stage.FEATHER -> side*(68-26*index/12) to 0
+                            else -> {
+                                val pos = side*(12+54*index/12)
+                                pos to Tiller.edge(stage,pos,value("left"),value("right"))
+                            }
+                        }
+                        bench.press(action, true, CompoundTag().apply {
+                            putInt("stage",stage.ordinal)
+                            putInt("step",step)
+                            putInt("x",x)
+                            putInt("y",y)
+                        })
+                    }
+                    send("grab",0)
+                    for (tick in 1..12) {
+                        send("move",tick)
+                        bench.tick()
+                    }
+                    send("release",12)
+                    send("release",12)
+                    check(value("phase")==0 || value("shavings")==step+1) { "Failed $stage with hint ${value("hint")}" }
+                }
+                error("Bowyer did not finish")
+            }
+            bench.press("grab",true,CompoundTag().apply {
+                putInt("stage",1)
+                putInt("step",0)
+                putInt("x",12)
+                putInt("y",-17)
+            })
+            check(value("hint") != 0 && value("shavings")==0)
+            complete()
+            check(bench.logic.takeOutput(bench.context, guest.player, "result").isEmpty)
+            val bow = bench.take()
+            check(bow.item == Items.BOW && bench.take().isEmpty && !BowCraft.canRefine(bow))
+            check(BowCraft.record(bow) != null && bow.maxDamage > ItemStack(Items.BOW).maxDamage)
+            check(bench.state.getItem(shaft).count == 3 && bench.state.getItem(binding).isEmpty)
+            if (TemperAndTang.config.bowyerArrows.get()) {
+                bench.put(binding, ItemStack(Items.FEATHER, 4))
+                bench.put(point, ItemStack(Items.FLINT, 4))
+                bench.press("work")
+                complete()
+                val stack = bench.take()
+                check(stack.item == Items.ARROW && stack.count == 12 && bench.take().isEmpty)
+                check(bench.state.getItem(binding).count == 1 && bench.state.getItem(point).count == 1)
+            }
+            val worn = ItemStack(Items.BOW).apply {
+                damageValue = 23
+                set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Willow"))
+            }
+            bench.put(shaft,worn)
+            bench.put(binding,ItemStack(Items.STRING))
+            bench.put(point,ItemStack(Items.LEATHER))
+            bench.press("work")
+            complete()
+            val refit = bench.take()
+            check(refit.hoverName.string == "Willow" && refit.damageValue == 23 && !BowCraft.canRefine(refit))
+            bench.put(shaft,refit)
+            bench.put(binding,ItemStack(Items.STRING))
+            bench.put(point,ItemStack(Items.LEATHER))
+            bench.press("work")
+            check(value("phase")==0 && bench.take().isEmpty)
+        } finally {
+            bench.close()
+            guest.close()
+        }
+    }
+
     private fun verifyJewelry(source: CommandSourceStack) {
         // Use independent sessions and inventories, even when both players are cutting the same gem.
         val first = Fixture(source, "lapidary_bench")
@@ -639,6 +749,7 @@ object CraftVerification {
             }
         }
         verifyJewelry(source)
+        verifyBowyer(source)
         TemperAndTang.logger.info("LAPIDARY_VERIFY_PASSED")
         val firstMark = Craftsmanship.apply(ItemStack(Items.IRON_SWORD), CraftRules.roll(.9, 7, .4), "First", "fixture")
         val nextMark = Craftsmanship.apply(firstMark, CraftRules.roll(.7, 3, .2), "Second", "reforge:fixture")

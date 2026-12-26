@@ -1,0 +1,175 @@
+package com.bareminimumstudios.temperandtang.station
+
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Board coordinates in tenths of a model pixel. X increases right, Y towards the player. */
+internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
+    enum class Stage { IDLE, SHAPE, BALANCE, STRING, TEST, POINT, FEATHER, DONE }
+    enum class Hint { NONE, START, FOLLOW, SHORT, RUSHED, OVER, LIGHT, WRONG }
+    var stage = if (arrows) Stage.POINT else Stage.SHAPE
+        private set
+    var side = -1
+        private set
+    var left = if (stiffSide < 0) shavings else 0
+        private set
+    var right = if (stiffSide > 0) shavings else 0
+        private set
+    var hint = Hint.NONE
+        private set
+    var cuts = 0
+        private set
+    var stroke = 0
+        private set
+    var pressure = 0
+        private set
+    var quality = 100
+        private set
+    var tension = 0
+        private set
+    var balance = 100
+        private set
+
+    private var down = false
+    private var age = 0
+    private var x = 0
+    private var y = 0
+    private var peak = 0
+    private var backwards = 0
+    private var deviations = 0
+    private var samples = 0
+    private var visited = 0
+    private var error = 0
+    private val drawing get() = stage == Stage.STRING || stage == Stage.TEST
+    private val fletching get() = stage == Stage.POINT || stage == Stage.FEATHER
+
+    companion object {
+        const val REST = 12
+        const val SEAT = 26
+        const val FULL = 41
+        fun edge(stage: Stage, x: Int, left: Int, right: Int): Int {
+            if (stage == Stage.POINT || stage == Stage.FEATHER) return 0
+            val stiffness = if (x < 0) left else right
+            val bend = if (stage == Stage.SHAPE) 8 else 29 - stiffness*5
+            val t = (abs(x)/72f).coerceAtMost(1f)
+            return -17 + (bend*t*t).roundToInt()
+        }
+    }
+
+    private fun miss(reason: Hint) {
+        hint = reason
+        down = false
+        stroke = 0
+        pressure = 0
+        if (reason != Hint.START && reason != Hint.WRONG) quality = (quality-4).coerceAtLeast(0)
+    }
+
+    fun grab(px: Int, py: Int) {
+        if (down || stage == Stage.DONE) return
+        val valid = when {
+            drawing -> abs(px) <= 14 && abs(py-REST) <= 8
+            fletching -> abs(px*side-68) <= 14 && abs(py) <= 15
+            else -> px*side in -5..23 && abs(py-edge(stage, px, left, right)) <= 13
+        }
+        if (!valid) return miss(if (!drawing && !fletching && px*side < -6) Hint.WRONG else Hint.START)
+        down = true
+        age = 0
+        peak = 0
+        backwards = 0
+        deviations = 0
+        samples = 0
+        visited = 0
+        error = 0
+        hint = Hint.NONE
+        move(px,py)
+    }
+
+    fun move(px: Int, py: Int) {
+        if (!down) return
+        x = px.coerceIn(-95,95)
+        y = py.coerceIn(-60,65)
+    }
+
+    // One sample per server tick, independent of packet frequency or mouse polling rate.
+    fun tick() {
+        if (!down) return
+        age++
+        val travel = when {
+            drawing -> y - REST
+            fletching -> 68 - x*side
+            else -> x*side - 10
+        }
+        val distance = when {
+            drawing -> (if (stage == Stage.STRING) SEAT else FULL) - REST
+            fletching -> 26
+            else -> 55
+        }
+        if (stage != Stage.TEST) backwards = max(backwards, peak - travel)
+        peak = max(peak, travel)
+        val offset = when {
+            drawing -> abs(x)
+            fletching -> abs(y)
+            else -> abs(y - edge(stage,x,left,right))
+        }
+        if (travel > 2) {
+            samples++
+            // An endpoint click followed by a long hold is not a stroke.
+            visited = visited or (1 shl (travel * 6 / distance).coerceIn(0,5))
+            error += (offset-3).coerceAtLeast(0)
+            if (offset > 13) deviations++
+        }
+        stroke = (travel * 100 / distance).coerceIn(0,100)
+        if (drawing) pressure = travel.coerceIn(0,42)
+        if (age > 400) miss(Hint.START)
+    }
+
+    fun release(px: Int, py: Int) {
+        if (!down) return
+        down = false
+        val final = if (stage == Stage.STRING) SEAT else FULL
+        if (drawing && (py > final+6 || peak+REST > final+6)) return miss(Hint.OVER)
+        if (age < (if (fletching) 3 else 5) || samples < 3 || visited.countOneBits() < (if (fletching) 2 else 3)) return miss(Hint.RUSHED)
+        if (deviations > samples/3 || backwards > 14) return miss(Hint.FOLLOW)
+        if (drawing) {
+            if (abs(px) > 13) return miss(Hint.FOLLOW)
+            if (py < final-5 || pressure+REST < final-6) return miss(Hint.LIGHT)
+        } else if (fletching) {
+            if (abs(px*side-42) > 10 || abs(py)>7 || stroke < 60) return miss(Hint.SHORT)
+        } else {
+            if (px*side < 59 || stroke < 85) return miss(Hint.SHORT)
+            if (abs(py-edge(stage,px,left,right))>13) return miss(Hint.FOLLOW)
+        }
+        cuts++
+        val penalty = ((error*2/samples) + (backwards-4).coerceAtLeast(0)).coerceAtMost(16)
+        quality = (quality - penalty).coerceAtLeast(0)
+        when (stage) {
+            Stage.SHAPE -> if (side == -1) side = 1 else {
+                stage = Stage.BALANCE
+                side = if (left > right) -1 else 1
+            }
+            Stage.BALANCE -> {
+                if (side < 0) left-- else right--
+                if (left == right) {
+                    balance = quality
+                    stage = Stage.STRING
+                    side = 0
+                }
+            }
+            Stage.STRING -> {
+                tension = (100-abs(py-SEAT)*9-penalty).coerceAtLeast(0)
+                stage = Stage.TEST
+            }
+            Stage.TEST -> {
+                quality = (quality-abs(py-FULL)*3).coerceAtLeast(0)
+                stage = Stage.DONE
+            }
+            Stage.POINT -> { stage = Stage.FEATHER; side = 1 }
+            Stage.FEATHER -> stage = Stage.DONE
+            else -> return
+        }
+        pressure = 0
+        stroke = 0
+        hint = Hint.NONE
+    }
+}

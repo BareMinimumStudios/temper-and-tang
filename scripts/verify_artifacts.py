@@ -22,7 +22,16 @@ def verify_advancements(z, files):
                 assert language[entry["display"][field]["translate"]].strip(), path
         if path.startswith(data + "advancement/recipes/") and path.endswith(".json"):
             rewards.extend(json.loads(z.read(path))["rewards"]["recipes"])
-    assert len(milestones) == 15 and len(rewards) == len(set(rewards)) == 53
+    assert len(milestones) == 15 and len(rewards) == len(set(rewards)) == 54
+    assert "temperandtang:bowyers_bench" in rewards
+    assert "assets/temperandtang/diegesis/scenes/bowyers_bench.json" in files
+    for kind in ("bow", "crossbow"):
+        for pose in ("", "_pulling_0", "_pulling_1", "_pulling_2"):
+            assert f"assets/temperandtang/models/bowyer/{kind}{pose}.json" in files
+        if MINECRAFT_TARGET == "26.3":
+            assert f"assets/temperandtang/items/bowyer_{kind}.json" in files
+    for payload in ("_arrow", "_firework"):
+        assert f"assets/temperandtang/models/bowyer/crossbow{payload}.json" in files
     for key in milestones:
         seen = set()
         while key != tree + "root":

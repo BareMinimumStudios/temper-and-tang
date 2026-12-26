@@ -28,7 +28,7 @@ def session_nodes(scene):
 for path in (root / "assets/temperandtang/diegesis/scenes").glob("*.json"):
     data = json.loads(path.read_text(encoding="utf-8"))
     assert session_nodes(data), path
-    assert len(data["nodes"]) == (2 if path.stem == "lapidary_bench" else 1), path
+    assert len(data["nodes"]) == (2 if path.stem in ("lapidary_bench", "bowyers_bench") else 1), path
 
 def node_ids(nodes):
     return {n["id"] for n in nodes} | set().union(*(node_ids(n.get("children", [])) for n in nodes))

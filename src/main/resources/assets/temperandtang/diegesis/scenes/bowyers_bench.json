@@ -1,0 +1,256 @@
+{
+  "camera": {
+    "neighbors": {
+      "enabled": false
+    },
+    "position": [
+      16,
+      44,
+      -17
+    ],
+    "target": [
+      16,
+      15.5,
+      7
+    ],
+    "fov": 41
+  },
+  "interface": {
+    "inventory_panel": true,
+    "show_counts": true,
+    "hide_player": true,
+    "shadows": false
+  },
+  "nodes": [
+    {
+      "id": "workshop_session",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "hidden": true,
+      "children": [
+        {
+          "id": "shaft",
+          "pos": [
+            27,
+            16.55,
+            9
+          ],
+          "tooltip": "temperandtang.bowyer.shaft",
+          "slot": {
+            "slot": "shaft",
+            "size": 4,
+            "display": "flat",
+            "idle_highlight": 0,
+            "highlight": false
+          },
+          "collider": {
+            "from": [
+              -2.5,
+              -0.4,
+              -2.45
+            ],
+            "to": [
+              2.5,
+              0.4,
+              2.45
+            ]
+          }
+        },
+        {
+          "id": "binding",
+          "pos": [
+            27,
+            16.55,
+            3.5
+          ],
+          "tooltip": "temperandtang.bowyer.binding",
+          "slot": {
+            "slot": "binding",
+            "size": 4,
+            "display": "flat",
+            "idle_highlight": 0,
+            "highlight": false
+          },
+          "collider": {
+            "from": [
+              -2.5,
+              -0.4,
+              -2.45
+            ],
+            "to": [
+              2.5,
+              0.4,
+              2.45
+            ]
+          }
+        },
+        {
+          "id": "point",
+          "pos": [
+            5,
+            16.55,
+            9
+          ],
+          "tooltip": "temperandtang.bowyer.point",
+          "slot": {
+            "slot": "point",
+            "size": 4,
+            "display": "flat",
+            "idle_highlight": 0,
+            "highlight": false
+          },
+          "collider": {
+            "from": [
+              -2.5,
+              -0.4,
+              -2.45
+            ],
+            "to": [
+              2.5,
+              0.4,
+              2.45
+            ]
+          }
+        },
+        {
+          "id": "catch",
+          "pos": [
+            5,
+            16.55,
+            3.5
+          ],
+          "tooltip": "temperandtang.bowyer.catch",
+          "slot": {
+            "slot": "catch",
+            "size": 4,
+            "display": "flat",
+            "idle_highlight": 0,
+            "highlight": false
+          },
+          "collider": {
+            "from": [
+              -2.5,
+              -0.4,
+              -2.45
+            ],
+            "to": [
+              2.5,
+              0.4,
+              2.45
+            ]
+          }
+        },
+        {
+          "id": "result",
+          "pos": [
+            16,
+            16.9,
+            7
+          ],
+          "tooltip": "temperandtang.bowyer.collect",
+          "output": {
+            "output": "result",
+            "size": 8,
+            "display": "flat"
+          },
+          "collider": {
+            "from": [
+              -5,
+              -0.4,
+              -4
+            ],
+            "to": [
+              5,
+              0.4,
+              4
+            ]
+          },
+          "hidden": true
+        },
+        {
+          "id": "jig",
+          "pos": [
+            16,
+            17,
+            7
+          ],
+          "pickable": false
+        }
+      ]
+    },
+    {
+      "id": "bench_shell",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "hidden": true,
+      "children": [
+        {
+          "id": "bench_0",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "pickable": false,
+          "visual": {
+            "model": "temperandtang:diegesis/bowyers_bench",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "bench_1",
+          "pos": [
+            16,
+            0,
+            0
+          ],
+          "pickable": false,
+          "visual": {
+            "model": "temperandtang:diegesis/bowyers_wing",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "rack",
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "pickable": false,
+          "visual": {
+            "model": "temperandtang:diegesis/bowyer_rack",
+            "anchor": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "inventory_drawer": {
+    "side": "bottom",
+    "style": "minimal",
+    "always_open": true,
+    "compact": true,
+    "margin": 12,
+    "carry_size": 3.5
+  },
+  "work_plane": 17
+}

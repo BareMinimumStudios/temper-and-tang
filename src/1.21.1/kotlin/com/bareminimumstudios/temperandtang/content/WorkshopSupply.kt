@@ -280,7 +280,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             private set
 
         fun createType(): BlockEntityType<WorkshopSupply> {
-            val blocks = listOf("charcoal_hearth", "alloy_forge", "nether_alloy_forge", "quenching_trough","lapidary_bench","shaping_anvil","finishing_anvil")
+            val blocks = listOf("charcoal_hearth", "alloy_forge", "nether_alloy_forge", "quenching_trough","lapidary_bench","bowyers_bench","shaping_anvil","finishing_anvil")
                 .map(TemperContent::block).toSet()
             return BlockEntityType.Builder.of(::WorkshopSupply, *blocks.toTypedArray()).build(null).also { TYPE = it }
         }

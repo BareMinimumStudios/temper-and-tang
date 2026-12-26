@@ -17,6 +17,7 @@ object TemperContent {
         "raw_silver_block" to { Block(blockProperties("raw_silver_block", Blocks.RAW_IRON_BLOCK)) },
         "tin_ore" to { Block(blockProperties("tin_ore", Blocks.IRON_ORE)) },
         "deepslate_tin_ore" to { Block(blockProperties("deepslate_tin_ore", Blocks.DEEPSLATE_IRON_ORE)) },
+        "bowyers_bench" to { SupplyWorkshopBlock(blockProperties("bowyers_bench", Blocks.CRAFTING_TABLE).noOcclusion(), "bowyer") },
         "lapidary_bench" to { SupplyWorkshopBlock(blockProperties("lapidary_bench", Blocks.CRAFTING_TABLE).noOcclusion(), "jeweler") },
         "tin_block" to { Block(blockProperties("tin_block", Blocks.IRON_BLOCK)) },
         "bronze_block" to { Block(blockProperties("bronze_block", copperBlock())) },

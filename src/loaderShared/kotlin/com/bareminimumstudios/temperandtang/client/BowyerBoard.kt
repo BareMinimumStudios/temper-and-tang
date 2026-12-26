@@ -1,0 +1,291 @@
+package com.bareminimumstudios.temperandtang.client
+
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.WorkshopDisplay
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import com.bareminimumstudios.temperandtang.station.Tiller
+import com.bareminimumstudios.temperandtang.station.Tiller.Stage
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
+import com.pockyl.diegesis.api.client.StationView
+import org.joml.Vector4f
+import kotlin.math.*
+
+/** Small textured planes in the bench's own coordinate system. No screen-space meter. */
+internal class BowyerBoard {
+    private val limb = skin("limb")
+    private val knife = skin("knife")
+    private val point = skin("head")
+    private val feather = skin("vane")
+    private fun skin(name: String) = TemperAndTang.id("textures/block/bowyer_$name.png")
+    private var stage = Stage.IDLE
+    private var side = 0
+    private var left = 0f
+    private var right = 0f
+    private var lift = 0f
+    private var pressure = 0f
+    private var x = 0f
+    private var y = 0f
+    private var held = false
+    private var phaseStart = 0.0
+    private var last = 0.0
+    private var time = 0f
+    private var flash = false
+    private var cuts = 0
+    private var flakeStart = -10.0
+    private var flakeSide = 0
+    private var stroke = 0f
+
+    private var seatingUntil = 0.0
+    private var bindingStart = 0.0
+    private var arrowUntil = 0L
+
+    fun clear() {
+        stage = Stage.IDLE
+        flakeStart = -10.0
+        arrowUntil = 0L
+        seatingUntil = 0.0
+    }
+
+    // Only show a joined arrow after the server has produced a real stack.
+    fun revealArrow(): Boolean {
+        if (stage == Stage.FEATHER) {
+            bindingStart = System.nanoTime()*1e-9
+            arrowUntil = System.nanoTime() + 720_000_000L
+            stage = Stage.DONE
+        }
+        return stage == Stage.DONE && System.nanoTime() < arrowUntil
+    }
+    fun update(v: StationView, now: Stage, px: Int, py: Int, grab: Boolean) {
+        val state = v.state()
+        val t = System.nanoTime()*1e-9
+        val blend = (1.0-exp(-16.0*(t-last).coerceIn(0.0,.1))).toFloat()
+        val n = state.getControl("shavings").toInt()
+        if (stage == Stage.IDLE) {
+            phaseStart = t
+            left = 0f
+            right = 0f
+            lift = 0f
+            pressure = 0f
+        } else if (n != cuts && (stage == Stage.SHAPE || stage == Stage.BALANCE)) {
+            flakeStart = t
+            flakeSide = side
+        }
+        last = t
+        cuts = n
+        time = (t-phaseStart).toFloat()
+        if (stage != now) {
+            bindingStart = t
+            seatingUntil = 0.0
+        } else if (held && !grab && (stage == Stage.POINT || stage == Stage.FEATHER) &&
+            abs(px*side - 42) <= 10 && abs(py) <= 7) {
+            // Keep the fitting in place while the server acknowledges release.
+            seatingUntil = t + .25
+        }
+        stage = now
+        side = state.getControl("side").toInt()
+        left += (state.getControl("left") - left)*blend
+        right += (state.getControl("right") - right)*blend
+        lift += ((if (now == Stage.SHAPE) 0f else 1f)-lift)*blend
+        x = px*.1f
+        y = py*.1f
+        held = grab
+        flash = state.getControl("hint") > 0f
+        stroke = state.getControl("stroke")*.01f
+        val draw = if (held && !flash && (now == Stage.STRING || now == Stage.TEST)) (y-1.2f).coerceIn(0f,4.2f) else 0f
+        pressure = if (held && !flash) draw else pressure * (1f-blend)
+    }
+
+    private class Board(val pose: PoseStack.Pose, val buffer: (ResourceLocation)->VertexConsumer) {
+        private val unit = 1f/(16f*pose.pose().getColumn(1,Vector4f()).length())
+        private var tex = buffer(WorkshopDisplay.white)
+        fun use(texture: ResourceLocation = WorkshopDisplay.white) { tex = buffer(texture) }
+        private fun vertex(x:Float, y:Float, h:Float, u:Float, v:Float, rgb:Int) {
+            tex.addVertex(pose,-x*unit,h*unit,-y*unit)
+                .setColor(rgb shr 16 and 255,rgb shr 8 and 255,rgb and 255,255)
+                .setUv(u,v).setUv1(0,10).setLight(15728880).setNormal(pose,0f,1f,0f)
+        }
+        fun strip(a: Float, b: Float, ya: Float, yb: Float, width: Float, h: Float, rgb: Int, u:Float=0f, end:Float=1f, flip:Boolean=false) {
+            val top = if (flip) 1f else 0f
+            vertex(a,ya-width,h,u,top,rgb)
+            vertex(a,ya+width,h,u,1f-top,rgb)
+            vertex(b,yb+width,h,end,1f-top,rgb)
+            vertex(b,yb-width,h,end,top,rgb)
+        }
+        fun rect(x:Float,y:Float,w:Float,d:Float,h:Float,c:Int) = strip(x-w,x+w,y,y,d,h,c)
+        // Three-pixel inlays share the same shape in every step.
+        fun mark(x:Float,y:Float,c:Int) {
+            rect(x,y,.59f,.30f,.26f,0x342821)
+            rect(x,y,.30f,.59f,.27f,0x342821)
+            rect(x,y,.31f,.31f,.30f,c)
+        }
+        fun arrow(x:Float,y:Float,dx:Float,dy:Float,c:Int) {
+            for (i in -1..1) {
+                val along = if (i == 0) .14f else -.11f
+                val a = x + along*dx - i*.32f*dy
+                val b = y + along*dy + i*.32f*dx
+                rect(a,b,.29f,.29f,.22f,0x382B23)
+                rect(a,b,.215f,.18f,.25f,c)
+            }
+        }
+    }
+
+    private fun curve(at:Float):Float {
+        val t = (abs(at)/7.2f).coerceAtMost(1f)
+        val stiff = if (at < 0) left else right
+        return -1.7f + pressure*.07f +
+            (.8f+lift*(2.1f-.5f*stiff)+pressure*.17f)*t*t
+    }
+
+    // Ease between pixel rows as the limb flexes, without snapping the tool.
+    private fun lerpPixel(y: Float): Float {
+        val row = y/.36f
+        return (row - .13f*sin(2f*PI.toFloat()*row))*.36f
+    }
+
+    private fun drawArrow(p: Board, gold: Int, mint: Int) {
+        val unit = .22f
+        val seat = 4.2f
+        val active = stage != Stage.DONE
+        val dragging = active && held && !flash
+        val now = System.nanoTime()*1e-9
+        val ready = !flash && (now < seatingUntil ||
+            (dragging && abs(side*x-seat) <= 1f && abs(y) <= .7f && stroke >= .6f))
+        val along = when {
+            !active || ready -> seat
+            dragging -> (x*side).coerceIn(seat,7.2f)
+            else -> 6.8f
+        }
+        val dy = if (dragging && !ready && abs(y) > .7f) y.coerceIn(-2.5f,2.5f) else 0f
+        if (active && !ready) {
+            val c = if (dragging && abs(y) <= .7f) mint else gold
+            p.rect(side*seat,1.1f,.45f,.24f,.1f,0x3D2E24)
+            p.rect(side*seat,1.1f,.29f,.13f,.14f,c)
+            if (!dragging) p.arrow(side*5.65f,1.1f,-side.toFloat(),0f,gold)
+        }
+
+        // One capped shaft stays on the runner, including the wood under the fletching.
+        val center = 3*unit
+        val half = seat + center
+        p.rect(center,0f,half,2*unit,.38f,0x3D2E24)
+        p.rect(center,-unit*.5f,half-unit,unit*.5f,.39f,0xE2BE80)
+        p.rect(center,unit*.5f,half-unit,unit*.5f,.39f,0x905C34)
+        p.rect(seat+4*unit,0f,unit,unit,.4f,0x76412C)
+        val fitting = stage == Stage.POINT
+        p.use(point)
+        p.rect(if (fitting) -along else -seat,if (fitting) dy else 0f,unit*8,unit*8,.41f,0xFFFFFF)
+        if (fitting) return
+
+        // The two vanes fan out from a loose pair and tuck behind the same shaft.
+        val spread = ((6.8f-along)/2.6f).coerceIn(0f,1f)
+        val offset = (1f+2.5f*spread)*unit
+        p.use(feather)
+        p.strip(along-8*unit,along+8*unit,dy+offset,dy+offset,8*unit,.35f,0xFFFFFF,flip=true)
+        p.rect(along,dy-offset,8*unit,8*unit,.36f,0xFFFFFF)
+        p.use()
+        val turns = ((now-bindingStart)/.08).toInt().coerceIn(0,2)
+        fun bind(at: Float, count: Int) {
+            for (i in 0 until count) {
+                val x = at + unit*i
+                p.rect(x,0f,unit*.5f,unit*2,.43f,if (i==0) 0x563528 else 0x895333)
+                p.rect(x,-unit*.5f,unit*.5f,unit,.44f,if (i==0) 0xC28948 else 0xF1CD89)
+            }
+        }
+        bind(-seat+4.5f*unit,if (active) turns else 2)
+        if (!active) bind(seat-5.5f*unit,turns)
+    }
+
+    fun draw(pose: PoseStack.Pose, buffer: (ResourceLocation)->VertexConsumer) {
+        val p = Board(pose,buffer)
+        val bob = .10f*sin(time*5f)
+        val gold = if (flash) 0xF48B5E else 0xF5C16D
+        val mint = 0x96DC9E
+        if (stage == Stage.POINT || stage == Stage.FEATHER || stage == Stage.DONE) {
+            drawArrow(p, gold, mint)
+            return
+        }
+
+        val entry = ((time-.02f)/.55f).coerceIn(0f,1f)
+        val carry = 1f - entry*entry*(3f-2f*entry)
+        val tip = 7.2f - pressure*.16f
+        val drawing = stage == Stage.STRING || stage == Stage.TEST
+        if (stage == Stage.BALANCE) {
+            // Brass pins show how far each limb must bend to match its partner.
+            for (end in listOf(-1,1)) {
+                val h = curve(end*7.2f)
+                val c = if (end == side) gold else mint
+                val peg = end*7.85f
+                p.rect(peg,.34f,.32f,1.57f,.04f,0x402F26)
+                p.rect(peg,.34f,.16f,1.32f,.07f,0x805738)
+                p.rect(peg,1.2f,.38f,.21f,.09f,mint)
+                p.rect(peg,h,.41f,.19f,.13f,c)
+            }
+            val n = max(left,right).roundToInt()
+            for (i in 0 until n) {
+                val at = (i-(n-1)*.5f)*1.12f
+                p.rect(at,2.84f,.44f,.44f,.09f,0x3A3023)
+                p.rect(at,2.84f,.26f,.26f,.12f,gold)
+            }
+        }
+        // Sample each column as a unit. The end caps sit square on the pins,
+        // even while the two limbs have different stiffness.
+        val width = tip+carry*2.2f
+        val height = .12f+carry*2.3f+sin(entry*Math.PI.toFloat())*1.5f
+        p.use(limb)
+        for (i in 0..31) {
+            val f = (i-15.5f)/16f
+            val endCap = i < 2 || i > 29
+            val at = (f/.90625f).coerceIn(-1f,1f)
+            val y0 = curve(at*7.2f) - carry*(4.8f-2.1f*at*at)
+            val y1 = if (endCap) y0 else lerpPixel(y0)
+            val u = (i+.5f)/32f
+            val half = if (endCap) .57f else .69f
+            p.strip((i-16)*width/16f,(i-15)*width/16f,y1,y1,half,height,0xFFFFFF,u,u)
+        }
+        p.use()
+        if (entry < .95f) return
+        if (drawing) {
+            val center = 1.2f+pressure
+            val goal = (if (stage == Stage.STRING) Tiller.SEAT else Tiller.FULL)*.1f
+            val onMark = abs(center-goal) <= .5f
+            val color = if (center > goal+.55f) 0xF37552 else if (onMark) mint else gold
+            for (end in listOf(-1,1)) {
+                val nock = tip * .926f
+                val a = if (end < 0) -nock else 0f
+                val b = if (end < 0) 0f else nock
+                val y0 = if (end < 0) curve(-7.2f) else center
+                val y1 = if (end < 0) center else curve(7.2f)
+                for (i in 0 until 16) {
+                    val dy = y0+(y1-y0)*(i+.5f)/16f
+                    val h = (dy + lerpPixel(dy))*.5f
+                    val x0 = a + (b-a)*i/16f
+                    val x1 = a + (b-a)*(i+1)/16f
+                    p.strip(x0,x1,h,h,.22f,.16f,0x49382C)
+                    p.strip(x0,x1,h-.06f,h-.06f,.13f,.19f,0xE3CEA1)
+                }
+                p.rect(end*1.27f,goal,.40f,.59f,.21f,0x35281F)
+                p.rect(end*1.27f,goal,.22f,.39f,.24f,mint)
+            }
+            if (!held) p.arrow(0f,goal+bob,0f,1f,gold)
+            p.rect(0f,center,.74f,.45f,.27f,0x362219)
+            p.rect(0f,center,.48f,.24f,.30f,color)
+            return
+        }
+        val sign = side.toFloat()
+        val contact = if (held && !flash) (x*sign).coerceIn(.6f,7f) else 1.25f
+        val c = if (held && !flash && abs(y-curve(x))<=1f) mint else gold
+        for (i in 0..1) {
+            val mark = sign*(3.25f + i*1.9f+bob)
+            if (abs(mark)>contact+.60f) p.arrow(mark,curve(mark),sign,0f,c)
+        }
+        if (stroke>.9f) p.mark(sign*6.78f,curve(sign*6.78f),mint)
+        val elapsed = (last-flakeStart).toFloat()
+        if (elapsed in 0f.. .64f) for (i in 0..3) {
+            val a = flakeSide*(2.2f+i*.98f+elapsed*1.3f)
+            val b = curve(a)+.55f+elapsed*(1.5f+(i%3)*.65f)
+            p.rect(a,b,.22f,.16f,.48f+elapsed*(1.3f-2f*elapsed),if (i%2==0) 0xE4BC7A else 0xB17340)
+        }
+        p.use(knife)
+        p.rect(sign*contact,curve(sign*contact),2.06f,2.06f,.45f,0xFFFFFF)
+    }
+}

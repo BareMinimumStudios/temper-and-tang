@@ -30,6 +30,8 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
                 ps.popPose()
             }
             if (!aligned && frame.visible) frame.align(ps)
+            if (frame.visible && frame.rack)
+                frame.drawRack(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(WorkshopDisplay.rackBow)), light)
             if (frame.visible && frame.drawsMetal)
                 frame.metal(ps.last(), buf.getBuffer(RenderType.entityCutout(WorkshopDisplay.white)))
             if (frame.visible && frame.drawsBellows) {

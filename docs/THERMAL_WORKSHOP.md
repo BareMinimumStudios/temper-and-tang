@@ -48,6 +48,7 @@ Open the crafting table’s recipe book and turn off **Show Craftable** to see r
 | Smithing Hammer | Bronze ingot | – / Bronze / Bronze | – / Stick / Bronze | Stick / – / – |
 | Quenching Trough | Planks | Planks / – / Planks | 3 Planks | Stick / – / Stick |
 | Finishing Anvil | Copper ingot | Copper / – / Copper | – / Anvil / – | 3 Planks |
+| Bowyer’s Bench | Crafting table | Flint / String / Flint | 3 Planks | Stick / – / Stick |
 | Jeweler’s Bench | Crafting table | 3 Smooth stone slabs | Planks / Crafting table / Planks | Planks / – / Planks |
 | Nether Alloy Forge | Netherite scrap | Clay ball / Netherite scrap / Clay ball | Clay ball / Fuel / Clay ball | 3 Clay balls |
 
@@ -57,7 +58,7 @@ Both forges accept coal or charcoal in the center. The hearth needs charcoal. Us
 
 Open **Advancements** and choose the hammer tab to track your work. To earn **Flawless!**, land four precise passes on one gem. For **Crown Jewels!**, reach Jewelry level 10 and set a grade 4 or 5 gem in a Masterwork ring or necklace.
 
-Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for the hearth or jeweler’s bench. Each alloy forge is one block wide, two deep and two high. Both alloy forges have the same shape, with darker colors on the Nether version.
+Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for the hearth, bowyer’s bench or jeweler’s bench. Each alloy forge is one block wide, two deep and two high. Both alloy forges have the same shape, with darker colors on the Nether version.
 
 | Key | What it does |
 | --- | --- |
@@ -239,6 +240,25 @@ Carrying a final rank of Tempered, Plated, Keen or Optimized into netherite? Stu
 Tin offers a softer, pale equipment set once the workshop is built. Silver is an optional side material mined with an iron-tier pickaxe. Common silver tags make its ingots usable by compatible silver equipment patterns.
 
 Names, enchantments, wear, craftsmanship and finishes follow supported upgrades. An unquenched workpiece and a legacy alloy billet are different items: only the workpiece belongs to the current shaping-to-quenching loop. The old alloy billet remains solely for old-save recovery.
+
+## Bowyer’s Bench
+
+Face the green cloth. Press **G** for the recipe book or **H** to cycle the outlines on the leather pads. Leave unused pads empty.
+
+| Job | Back left | Front left | Back right | Front right |
+| --- | --- | --- | --- | --- |
+| Bow | 3 sticks | 3 strings | – | – |
+| Crossbow | 3 sticks | 2 strings | Iron ingot | Tripwire hook |
+| Refit | Bow or unloaded crossbow | String | Leather | – |
+| 4 arrows | Stick | Feather | Flint | – |
+
+Press **Space** to begin. Drag the knife from the grip toward the marked tip. When both limbs are shaped, shave the stiffer one until the tips meet the green marks. Each square on the cloth is one pass. Pull the string toward you and release between the marks, then make a longer pull to test the draw. Collect the weapon from the center.
+
+For arrows, slide the flint over the left tip of the shaft and the feathers onto the right. The bench uses up to 16 matching sets at once for a maximum of 64 arrows.
+
+Press **Space** during a job to cancel it. Leaving resets the attempt and keeps your materials on the bench. A finished weapon shows its maker and quality. You can refit an ordinary weapon once, keeping its name, wear and enchantments. A weapon made at the bench already has its improvements.
+
+Each finished weapon or refit earns **2 Bowyer points**, or **4** at 85% quality or better. Every 10 points raises your level, up to level 10. Arrows give no points. Better balance narrows shot spread, and string tension increases arrow speed. Overall quality improves draw speed and durability.
 
 ## Jeweler’s Bench
 

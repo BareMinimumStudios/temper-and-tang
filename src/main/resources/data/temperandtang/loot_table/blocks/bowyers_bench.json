@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "temperandtang:bowyers_bench"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "temperandtang:bowyers_bench",
+          "properties": {
+            "part": "0"
+          }
+        }
+      ]
+    }
+  ]
+}

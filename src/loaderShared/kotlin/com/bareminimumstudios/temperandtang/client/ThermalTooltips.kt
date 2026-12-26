@@ -150,6 +150,12 @@ object ThermalTooltips {
         }
 
         fun equipment(stack: ItemStack) {
+            BowCraft.record(stack)?.let { data ->
+                line("bowyer.grade", STAGE, data.intOrZero("quality"), data.intOrZero("level"))
+                line("jewel.maker", MUTED, data.stringOrEmpty("maker"))
+                if (details) line("bowyer.perks", BENEFIT, data.intOrZero("accuracy"), data.intOrZero("extra"))
+                expand()
+            }
             val level = Minecraft.getInstance().level ?: return
             val blank = ThermalState.blank(stack)
             val mark = Craftsmanship.root(stack)

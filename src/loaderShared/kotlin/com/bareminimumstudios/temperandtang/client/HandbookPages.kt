@@ -21,6 +21,7 @@ import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.station.FinishingStation
 import com.bareminimumstudios.temperandtang.station.JewelerStation
+import com.bareminimumstudios.temperandtang.station.BowyerStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.pockyl.diegesis.api.client.StationView
 import net.minecraft.client.Minecraft
@@ -81,6 +82,7 @@ internal object HandbookPages {
         when (station) {
             "shaping_anvil" -> for (i in 0..8) add(state.getItem(ThermalStations.grid(i)))
             "finishing_anvil" -> add(state.getItem(FinishingStation.MATERIAL))
+            "bowyers_bench" -> BowyerStation.inputs.forEach { add(state.getItem(it)) }
             "lapidary_bench" -> {
                 add(state.getItem(JewelerStation.stone))
                 add(state.getItem(JewelerStation.ingot))
@@ -154,6 +156,17 @@ internal object HandbookPages {
                         discovery(locks.stringOrEmpty(edge.key), phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield")),
                         phrase("edge.needs", edge.tools, edge.grade, edge.accuracy), phrase("edge." + edge.key), edge.yieldLevel, edge.grade)
                 }
+            }
+            "bowyers_bench" -> {
+                page("bow", Items.BOW, List(3) { Items.STICK } + List(3) { Items.STRING },
+                    phrase("bowyer.shape"), phrase("bowyer.reward"))
+                page("crossbow", Items.CROSSBOW, List(3) { Items.STICK } + List(2) { Items.STRING } +
+                    listOf(Items.IRON_INGOT, Items.TRIPWIRE_HOOK), phrase("bowyer.shape"), phrase("bowyer.reward"))
+                page("refine", Items.BOW, listOf(Items.BOW, Items.STRING, Items.LEATHER),
+                    phrase("bowyer.rework"), phrase("bowyer.once"), title = phrase("bowyer.refit"))
+                if (com.bareminimumstudios.temperandtang.TemperAndTang.config.bowyerArrows.get())
+                    page("arrows", Items.ARROW, listOf(Items.STICK, Items.FEATHER, Items.FLINT),
+                        phrase("bowyer.fletch"), phrase("bowyer.batch"))
             }
             "lapidary_bench" -> {
                 val gems = Lapidary.inputs

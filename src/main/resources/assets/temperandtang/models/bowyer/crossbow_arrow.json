@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/crossbow_arrow",
+  "textures": {
+    "layer1": "temperandtang:item/wrap_crossbow"
+  }
+}

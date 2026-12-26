@@ -59,6 +59,10 @@ class DisplayItems(context: BlockEntityRendererProvider.Context) : BlockEntityRe
             piece.model.submit(ps, nodes, if (piece.hot) 15728880 else light, overlay, 0)
             ps.popPose()
         }
+        if (frame.rack)
+            nodes.submitCustomGeometry(ps, RenderTypes.entityCutout(WorkshopDisplay.rackBow)) { pose, buf ->
+                frame.drawRack(pose, buf, light)
+            }
         if (frame.drawsMetal)
             nodes.submitCustomGeometry(ps, RenderTypes.entityCutout(WorkshopDisplay.white), frame::metal)
         if (frame.drawsBellows) {

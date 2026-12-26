@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FSF",
+    "PPP",
+    "R R"
+  ],
+  "key": {
+    "F": {
+      "tag": "c:flints"
+    },
+    "S": {
+      "tag": "c:strings"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "result": {
+    "id": "temperandtang:bowyers_bench"
+  }
+}

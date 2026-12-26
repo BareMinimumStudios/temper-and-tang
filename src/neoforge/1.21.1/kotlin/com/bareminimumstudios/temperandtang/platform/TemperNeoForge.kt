@@ -88,6 +88,11 @@ class TemperNeoForge(bus: IEventBus) {
         NeoForge.EVENT_BUS.addListener { event: ServerTickEvent.Post -> HotMetalHandling.tick(event.server); StationVerification.tick(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppingEvent -> WorkshopRecovery.stopping(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppedEvent -> StationVerification.stop(event.server); WorkshopRecovery.clear(event.server); HotMetalHandling.clear() }
+        bus.addListener { event: net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional ->
+            com.bareminimumstudios.temperandtang.client.BowFinish.models.forEach {
+                event.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(it))
+            }
+        }
         bus.addListener { event: EntityRenderersEvent.RegisterRenderers ->
             event.registerBlockEntityRenderer(WorkshopSupply.TYPE, ::DisplayItems)
         }

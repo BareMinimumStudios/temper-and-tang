@@ -22,6 +22,7 @@ import com.mojang.blaze3d.platform.InputConstants
 object TemperClient {
     fun initialize() {
         ThermalClient.initialize()
+        DiegesisClient.registerBehavior(TemperAndTang.id("bowyers_bench")) { BowyerView() }
         DiegesisClient.registerBehavior(TemperAndTang.id("lapidary_bench")) { JewelerView() }
         DiegesisClient.registerBehavior(TemperAndTang.id("finishing_anvil")) { Feedback() }
     }

@@ -14,6 +14,12 @@ internal object WorkshopShapes {
     )
 
     fun parts(kind:String):List<DoubleArray> = when(kind) {
+        "bowyer" -> listOf(
+            doubleArrayOf(0.0, 12.0, 0.0, 32.0, 16.0, 16.0),
+            doubleArrayOf(1.0, 0.0, 1.0, 4.0, 12.0, 15.0),
+            doubleArrayOf(28.0, 0.0, 1.0, 31.0, 12.0, 15.0),
+            doubleArrayOf(4.0, 2.0, 3.0, 28.0, 3.0, 14.0)
+        )
         "jeweler" -> listOf(
             doubleArrayOf(0.0,10.0,0.0,32.0,16.0,16.0),
             doubleArrayOf(2.0,0.0,0.0,6.0,10.0,16.0),

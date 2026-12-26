@@ -37,7 +37,7 @@ abstract class WorkshopCaptionMixin {
             graphics.workshopText(font, line, x, y, WorkshopText.TEXT or -0x1000000, true)
             y += leading
         }
-        if (PatternPicker.active != null || station.type().id().path == "lapidary_bench") return
+        if (PatternPicker.active != null || station.type().id().path in setOf("lapidary_bench", "bowyers_bench")) return
         val key = if (WorkshopGuidance.showingHelp()) "short.hide" else "short.help"
         val controls = Component.translatable("temperandtang.$key")
         val span = font.width(controls)

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.BooleanOp
 
 /** A single owned station spanning real occupied cells; every part anchors to the same session. */
 open class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block(properties.pushReaction(PushReaction.IMMOVEABLE)) {
-    val width=if(kind=="hearth" || kind=="jeweler")2 else 1
+    val width=if(kind=="hearth" || kind=="jeweler" || kind=="bowyer")2 else 1
     val depth=if(kind=="alloy_forge" || kind=="nether_alloy_forge")2 else 1
     val height=if(kind == "alloy_forge" || kind == "nether_alloy_forge")2 else 1
     // Preserve the original x + 2*z + 4*y part IDs when shrinking an existing workshop.

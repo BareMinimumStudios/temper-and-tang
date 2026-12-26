@@ -24,6 +24,10 @@ enum class BlueprintSource(val loot: Boolean, val craft: Boolean) {
 class TemperConfig : Config(TemperAndTang.id("config")) {
     val station = ConfigGroup("station", false)
     var enabled = ValidatedBoolean(true)
+    @Translatable.Name("Enable bowyer's bench")
+    var bowyerEnabled = ValidatedBoolean(true)
+    @Translatable.Name("Allow arrow batches at the bowyer's bench")
+    var bowyerArrows = ValidatedBoolean(true)
     @NonSync
     @Translatable.Name("Reduced workstation motion")
     @Translatable.Desc("Keep the camera still during automatic workshop actions. Inspection uses a fixed close-up.")

@@ -67,11 +67,13 @@ cloche {
                 modImplementation("maven.modrinth:fzzy-config:YkOumqzV")
                 modImplementation("maven.modrinth:diegesis-api:HsxwNbOW")
                 modImplementation("maven.modrinth:trinkets-updated:lVR1OKgV")
+                modImplementation("maven.modrinth:ranged-weapon-api:5ywtfrkS")
                 modCompileOnly("maven.modrinth:jei:s5IfQyC6")
             } else {
                 modImplementation(libs.fzzy.config.fabric)
                 modImplementation(libs.diegesis.fabric)
                 modImplementation("maven.modrinth:trinkets:JagCscwi")
+                modImplementation("maven.modrinth:ranged-weapon-api:D23XVjUe")
                 // Trinkets bundles this API at runtime.
                 modCompileOnly("org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0")
                 modCompileOnly(libs.emi.fabric)
@@ -85,6 +87,7 @@ cloche {
                 dependency { modId = "fabric-api"; version(fabricApiVersion) }
                 dependency { modId = "fabric-language-kotlin"; version(fabricKotlinVersion) }
                 dependency { modId = "fzzy_config"; version(fzzyFabricVersion) }
+                dependency { modId = "ranged_weapon_api"; version(if (modern) "4.0.0" else "3.0.0") }
                 dependency { modId = "diegesis"; version("1.0.0-beta.19") }
                 dependency {
                     modId = if (modern) "trinkets_updated" else "trinkets"
@@ -114,11 +117,13 @@ cloche {
                 modImplementation("maven.modrinth:fzzy-config:FS7j9uST")
                 modImplementation("maven.modrinth:diegesis-api:tbUr385F")
                 modImplementation("maven.modrinth:curios:bSnCUKKF")
+                modImplementation("maven.modrinth:ranged-weapon-api:WPQVFuAQ")
                 modCompileOnly("maven.modrinth:jei:Hod891eG")
             } else {
                 modImplementation(libs.fzzy.config.neoforge)
                 modImplementation(libs.diegesis.neoforge)
                 modImplementation("maven.modrinth:curios:8lywiRts")
+                modImplementation("maven.modrinth:ranged-weapon-api:WxNYN3Zh")
                 modCompileOnly(libs.emi.neoforge)
                 modCompileOnly(libs.jei.neoforge)
             }
@@ -132,6 +137,7 @@ cloche {
                 dependency { modId = "neoforge"; version(neoforgeVersion) }
                 dependency { modId = "kotlinforforge"; version(kotlinForForgeVersion) }
                 dependency { modId = "fzzy_config"; version(fzzyNeoforgeVersion) }
+                dependency { modId = "ranged_weapon_api"; version(if (modern) "4.0.0" else "3.0.0") }
                 dependency { modId = "diegesis"; version("1.0.0-beta.19") }
                 dependency { modId = "curios"; version(if (modern) "17.0.2" else "9.6.1") }
             }

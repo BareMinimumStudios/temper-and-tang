@@ -173,6 +173,18 @@ Three-rank techniques in this table need trade levels **2, 5 and 10** and **65%,
 
 **Playing without structures?** All 20 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
+## Making a bow
+
+<p align="center">
+<img src="docs/images/bowyers-bench.webp" loading="lazy" decoding="async" alt="Shaping and balancing a bow, testing its draw and fitting an arrow at the Bowyer's Bench" width="736">
+</p>
+
+You can still craft bows, crossbows and arrows at a crafting table. At the **Bowyer’s Bench**, the way you shape the limbs and tension the string affects how the weapon shoots.
+
+Start with **three sticks** on the back left and **three strings** on the front left. Press **Space** and drag the knife from the grip toward each tip. Watch the ends bend. The stiffer limb needs another pass. When the tips line up, pull the string toward you and release between the green marks. Pull farther for the test draw.
+
+Already have a favorite bow? Refit it once with **one string and one leather**. You keep its name, enchantments and wear. Unload a crossbow before you refit it. Press **G** for recipes or **H** to cycle the ingredient outlines.
+
 ## Looking through the loupe
 
 <p align="center">
@@ -280,7 +292,7 @@ Choose the Fabric or NeoForge build for your Minecraft version. Use **Java 21 wi
 
 | Both loaders | Fabric also needs | NeoForge also needs |
 | --- | --- | --- |
-| Diegesis and Fzzy Config | Fabric API and Fabric Language Kotlin | Kotlin for Forge |
+| Diegesis, Fzzy Config and [Ranged Weapon API](https://modrinth.com/mod/ranged-weapon-api) | Fabric API and Fabric Language Kotlin | Kotlin for Forge |
 
 Fabric 1.21.1 requires [Trinkets](https://modrinth.com/mod/trinkets). Fabric 26.3 requires [Trinkets Updated](https://modrinth.com/mod/trinkets-updated). Both NeoForge builds require [Curios API](https://modrinth.com/mod/curios).
 
@@ -288,7 +300,7 @@ Use the [installation guide](docs/INSTALLATION.md) to find matching dependency v
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.9.7.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.10.0-alpha.1 (unreleased).** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

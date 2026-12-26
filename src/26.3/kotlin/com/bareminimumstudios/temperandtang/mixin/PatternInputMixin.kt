@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.mixin
 
 import com.bareminimumstudios.temperandtang.client.JewelerView
+import com.bareminimumstudios.temperandtang.client.BowyerView
 import com.bareminimumstudios.temperandtang.client.PatternPicker
 import com.bareminimumstudios.temperandtang.client.QuenchGrip
 import com.bareminimumstudios.temperandtang.client.WorkshopHands
@@ -31,7 +32,8 @@ abstract class PatternInputMixin {
     private fun temperDopPress(event: MouseButtonEvent, doubleClick: Boolean, result: CallbackInfoReturnable<Boolean>) {
         val button = temperContainerButton(event) ?: return
         if (PatternPicker.active != null) return
-        if (WorkshopHands.press(button, event.x(), event.y()) ||
+        if (BowyerView.current?.press(button,event.x(),event.y()) == true ||
+            WorkshopHands.press(button, event.x(), event.y()) ||
             QuenchGrip.current?.press(button, event.x(), event.y()) == true ||
             JewelerView.current?.press(button, event.x()) == true
         ) result.returnValue = true
@@ -40,7 +42,8 @@ abstract class PatternInputMixin {
     @Inject(method = ["mouseReleased"], at = [At("HEAD")], cancellable = true)
     private fun temperPatternRelease(event: MouseButtonEvent, result: CallbackInfoReturnable<Boolean>) {
         val button = temperContainerButton(event) ?: return
-        if (WorkshopHands.release(button, event.x(), event.y()) ||
+        if (BowyerView.current?.release(button,event.x(),event.y()) == true ||
+            WorkshopHands.release(button, event.x(), event.y()) ||
             QuenchGrip.current?.release(button, event.x(), event.y()) == true ||
             JewelerView.current?.release(button, event.x()) == true ||
             PatternPicker.consumeRelease(button)

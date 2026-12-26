@@ -14,13 +14,16 @@ import net.minecraft.client.renderer.RenderType
 
 object TemperFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
+        net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register { context ->
+            com.bareminimumstudios.temperandtang.client.BowFinish.models.forEach { context.addModels(it) }
+        }
         TemperClient.initialize()
         BlockEntityRendererRegistry.register(WorkshopSupply.TYPE, ::DisplayItems)
         ColorProviderRegistry.BLOCK.register({ _, level, pos, _ ->
             if (level != null && pos != null) BiomeColors.getAverageWaterColor(level, pos) else 0x3F76E4
         }, TemperContent.block("quenching_trough"))
         val cutout = RenderType.cutout()
-        for (name in listOf("charcoal_hearth", "alloy_forge", "nether_alloy_forge")) {
+        for (name in listOf("bowyers_bench", "charcoal_hearth", "alloy_forge", "nether_alloy_forge")) {
             BlockRenderLayerMap.INSTANCE.putBlock(TemperContent.block(name), cutout)
         }
         ItemTooltipCallback.EVENT.register { stack, _, _, lines ->

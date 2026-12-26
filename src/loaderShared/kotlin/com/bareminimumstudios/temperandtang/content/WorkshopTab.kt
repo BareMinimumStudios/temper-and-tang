@@ -18,7 +18,7 @@ internal object WorkshopTab {
     fun populate(registries: HolderLookup.Provider, accept: (ItemStack) -> Unit) {
         fun add(vararg ids: String) = ids.forEach { accept(TemperContent.item(it).defaultInstance) }
         add("charcoal_hearth", "alloy_forge", "shaping_anvil", "quenching_trough",
-            "finishing_anvil", "nether_alloy_forge", "lapidary_bench")
+            "finishing_anvil", "nether_alloy_forge", "lapidary_bench", "bowyers_bench")
         add("smithing_hammer", "wooden_tongs", "smithing_tongs", "wooden_pail",
             "water_pail", "milk_pail", "powder_snow_pail")
         for (metal in listOf("tin", "bronze", "silver", "steel")) {

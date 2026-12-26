@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "recurve": "temperandtang:block/bowyer_recurve",
+    "particle": "temperandtang:block/bowyer_recurve"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        15.6,
+        13.5
+      ],
+      "to": [
+        25.5,
+        22.1,
+        13.52
+      ],
+      "faces": {
+        "north": {
+          "texture": "#recurve",
+          "uv": [
+            0,
+            1,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#recurve",
+          "uv": [
+            16,
+            1,
+            0,
+            12
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

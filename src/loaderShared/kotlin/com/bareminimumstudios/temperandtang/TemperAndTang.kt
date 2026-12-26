@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang
 import com.bareminimumstudios.temperandtang.station.FinishingStation
+import com.bareminimumstudios.temperandtang.station.BowyerStation
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import me.fzzyhmstrs.fzzy_config.api.ConfigApi
@@ -18,6 +19,7 @@ object TemperAndTang {
         config = ConfigApi.registerAndLoadConfig(::TemperConfig)
         FinishingStation.register()
         JewelerStation.register()
+        BowyerStation.register()
         ThermalStations.register()
         logger.info("Temper & Tang ready: standalone craftsmanship workshop; Simply Swords={}, Epic Knights={}",
             presence("simplyswords"), presence("magistuarmory"))

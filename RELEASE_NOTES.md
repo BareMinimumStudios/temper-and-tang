@@ -1,11 +1,11 @@
-# Temper & Tang 0.9.7
+# Temper & Tang 0.10.0-alpha.1
 
-### Changed
+### Added
 
-- Both anvils show which side to use. Tap A for left or D for right. When the letter turns green, press Space on the beat or swing the hammer down. You can change sides while holding the hammer.
-- Press R at an empty Shaping Anvil to see the reforging layout. Gold corners mark the Smithing Flux slot on the left. Place hot gear in the middle and the hammer on the right.
+- Shape bows and crossbows at the Bowyer’s Bench, balance the limbs and test the draw. Skilled work improves accuracy, arrow speed, draw speed and durability.
+- Refit an existing bow or unloaded crossbow once, or make up to 64 arrows per batch. Vanilla recipes remain available.
+- Track Bowyer skill and see who made each weapon. Servers can disable the bench or just arrow batching.
 
-### Fixed
+### Installation
 
-- Reopening the Shaping Anvil with only flux in place keeps it in reforging mode.
-- The flux sits above the anvil surface, and the heading shows the gear you are reforging instead of the default pattern.
+- Install Ranged Weapon API on the client and server. Use 3.0.0 for Minecraft 1.21.1 or 4.0.0 for 26.3, matching your loader.
