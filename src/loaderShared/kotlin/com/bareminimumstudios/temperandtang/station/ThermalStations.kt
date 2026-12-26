@@ -91,7 +91,7 @@ object ThermalStations {
                 .slots("additive",1,SlotRules.DEFAULT.kept().maxStack(8).accepts {name!="charcoal_hearth" && it.`is`(TemperAndTangApi.ALLOY_ADDITIVES)})
                 .control("hatch",ControlSpec.button()).control("heat",ControlSpec.button()).control("progress",ControlSpec.range(0f,100f,0f).locked())
                 .control("fuel_cost",ControlSpec.range(0f,64f,1f).locked()).output("result").build())
-            .hidesBlocks(WorkshopBlock::span).exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { station ->
+            .hidesBlocks(WorkshopBlock::span).exclusive().openWhen { player,pos,state -> !player.isSpectator && active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) }.logic { station ->
                 stationSupply(station)?.let { supply ->
                     supply.bindHeatingSlots(station.state())
                     supply.heating
@@ -121,7 +121,7 @@ object ThermalStations {
                 .control("progress",ControlSpec.range(0f,40f,0f).locked()).control("required",ControlSpec.range(1f,40f,6f).locked())
                 .control("clean",ControlSpec.range(0f,40f,0f).locked()).control("beat",ControlSpec.range(0f,1f,0f).locked())
                 .output("result").build())
-            .exclusive().openWhen { player,pos,state -> active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) && (state.`is`(TemperContent.block("shaping_anvil")) || TemperAndTang.config.vanillaAnvilWorkshop.get() && player.isShiftKeyDown) }.logic { context -> bindWorkshopItems(context); Shaper() }.register()
+            .exclusive().openWhen { player,pos,state -> !player.isSpectator && active() && WorkshopBlock.ensureSpace(player.level(),pos,state,player) && (state.`is`(TemperContent.block("shaping_anvil")) || TemperAndTang.config.vanillaAnvilWorkshop.get() && player.isShiftKeyDown) }.logic { context -> bindWorkshopItems(context); Shaper() }.register()
         Diegesis.station(TemperAndTang.id("quenching_trough")).block { TemperContent.block("quenching_trough") }
             .anchor(WorkshopBlock::anchor)
             .schema(StationSchema.builder()

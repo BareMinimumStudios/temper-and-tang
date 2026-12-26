@@ -24,7 +24,7 @@ internal object BowCraft {
 
     fun canRefine(stack: ItemStack): Boolean {
         if (stack.isEmpty || stack.item !is BowItem && stack.item !is CrossbowItem ||
-            !stack.`is`(refinable) || !stack.isDamageableItem || record(stack) != null) return false
+            !stack.`is`(refinable) || !stack.isDamageableItem || stack.damageValue >= stack.maxDamage || record(stack) != null) return false
         // Do not rework a loaded or already improved weapon, including early preview gear.
         if (stack.get(DataComponents.CHARGED_PROJECTILES)?.isEmpty == false) return false
         return stack.workshopModifiers().modifiers().none {
@@ -40,7 +40,8 @@ internal object BowCraft {
         val accuracy = (board.balance * scale * .22).roundToInt()
         val velocity = (board.tension * scale * .12).roundToInt()
         val haste = (quality * .08).roundToInt()
-        val extra = (stack.maxDamage * .0008 * quality).roundToInt().coerceIn(0, 512)
+        val originalMax = stack.maxDamage
+        val extra = (originalMax * .0008 * quality).roundToInt().coerceIn(0, minOf(512, Int.MAX_VALUE - originalMax))
         val old = stack.workshopModifiers()
         val builder = ItemAttributeModifiers.builder()
         old.modifiers().forEach { builder.keepEntry(it) }
@@ -51,8 +52,12 @@ internal object BowCraft {
             AttributeModifier(TemperAndTang.id("bowyer_flex"), haste/100.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
             EquipmentSlotGroup.MAINHAND)
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.buildLike(old))
-        if (extra > 0 && stack.maxDamage <= Int.MAX_VALUE-extra) {
-            stack.set(DataComponents.MAX_DAMAGE, stack.maxDamage+extra)
+        if (extra > 0) {
+            // A refit improves the weapon's lifetime, not the condition of a worn drop.
+            val maximum = originalMax + extra
+            val wear = stack.damageValue.toDouble() / originalMax
+            stack.set(DataComponents.MAX_DAMAGE, maximum)
+            stack.damageValue = (wear * maximum).roundToInt().coerceIn(0, maximum - 1)
         }
         val tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
         tag.put(KEY, CompoundTag().apply {

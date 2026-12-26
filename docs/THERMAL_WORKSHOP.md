@@ -256,7 +256,7 @@ Press **Space** to begin. Drag the knife from the grip toward the marked tip. Wh
 
 For arrows, slide the flint over the left tip of the shaft and the feathers onto the right. The bench uses up to 16 matching sets at once for a maximum of 64 arrows.
 
-Press **Space** during a job to cancel it. Leaving resets the attempt and keeps your materials on the bench. A finished weapon shows its maker and quality. You can refit an ordinary weapon once, keeping its name, wear and enchantments. A weapon made at the bench already has its improvements.
+Press **Space** during a job to cancel it. Leaving resets the attempt and keeps your materials on the bench. A finished weapon shows its maker and quality. Bows and crossbows from mob drops, chests and the crafting table work immediately. Complete a single refit to earn Bowyer bonuses while keeping its name, enchantments and percentage of remaining durability, rounded to the nearest use. Crossbows take three or four balancing passes, including refits. Bows take two or three. A weapon made at the bench already has its improvements.
 
 Each finished weapon or refit earns **2 Bowyer points**, or **4** at 85% quality or better. Every 10 points raises your level, up to level 10. Arrows give no points. Better balance narrows shot spread, and string tension increases arrow speed. Overall quality improves draw speed and durability.
 

@@ -50,7 +50,7 @@ object FinishingStation {
                 .control("beat",ControlSpec.range(0f,1f,0f).locked()).control("accuracy",ControlSpec.range(0f,100f,0f).locked())
                 .control("window",ControlSpec.range(0f,10f,0f).locked())
                 .control("last_score",ControlSpec.range(0f,1f,0f).locked()).output("result").build())
-            .exclusive().openWhen {player,pos,state->TemperAndTang.config.enabled.get() && WorkshopBlock.ensureSpace(player.level(),pos,state,player)}.logic { context -> bindWorkshopItems(context); Logic() }.register()
+            .exclusive().openWhen {player,pos,state->!player.isSpectator && TemperAndTang.config.enabled.get() && WorkshopBlock.ensureSpace(player.level(),pos,state,player)}.logic { context -> bindWorkshopItems(context); Logic() }.register()
     }
     private val trades = mapOf(Specialty.TOOLS to "tool_level", Specialty.WEAPONS to "weapon_level", Specialty.ARMOR to "armor_level")
     fun levelKey(gear: ItemStack) = trades.getValue(Specialty.forGear(gear))
@@ -106,7 +106,10 @@ object FinishingStation {
             val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it) }
             return BlueprintStudies.missing(player, MiningEdge.next(gear, material), step, gear) == null
         }
-        override fun onClose(s:StationContext,player:Player)=WorkshopRecovery.closed(s,player)
+        override fun onClose(s: StationContext, player: Player) {
+            work = null
+            WorkshopRecovery.closed(s, player)
+        }
         private var work:HammerWork?=null
         private fun valid(s:StationContext):Boolean {
             val state = s.state()
@@ -159,7 +162,8 @@ object FinishingStation {
         }
         private fun commit(s:StationContext,player:Player):Boolean {
             val state=s.state();val job=work?:return false
-            if(!state.getItem(FINISHED).isEmpty || !job.ready || !valid(s))return false
+            if (!player.isAlive || !player.inventoryMenu.carried.isEmpty ||
+                !state.getItem(FINISHED).isEmpty || !job.ready || !valid(s)) return false
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
             val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it) }
@@ -231,7 +235,7 @@ object FinishingStation {
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
             if(s.isClientSide || output!="result" || player.isSpectator || player !in s.users() || !TemperAndTang.config.enabled.get())return ItemStack.EMPTY
-            if(s.state().getItem(FINISHED).isEmpty)commit(s,player)
+            if (s.state().getItem(FINISHED).isEmpty && !commit(s, player)) return ItemStack.EMPTY
             val result=s.state().getItem(FINISHED).copy()
             if(!result.isEmpty) {s.state().setItem(FINISHED,ItemStack.EMPTY);work=null;s.state().setControl("progress",0f)}
             return result

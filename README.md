@@ -176,14 +176,30 @@ Three-rank techniques in this table need trade levels **2, 5 and 10** and **65%,
 ## Making a bow
 
 <p align="center">
-<img src="docs/images/bowyers-bench.webp" loading="lazy" decoding="async" alt="Shaping and balancing a bow, testing its draw and fitting an arrow at the Bowyer's Bench" width="736">
+<img src="docs/images/bowyers-bench.webp" loading="lazy" decoding="async" alt="Shaping a bow, balancing its limbs and testing the draw at the Bowyer's Bench" width="736">
 </p>
 
 You can still craft bows, crossbows and arrows at a crafting table. At the **Bowyer’s Bench**, the way you shape the limbs and tension the string affects how the weapon shoots.
 
 Start with **three sticks** on the back left and **three strings** on the front left. Press **Space** and drag the knife from the grip toward each tip. Watch the ends bend. The stiffer limb needs another pass. When the tips line up, pull the string toward you and release between the green marks. Pull farther for the test draw.
 
-Already have a favorite bow? Refit it once with **one string and one leather**. You keep its name, enchantments and wear. Unload a crossbow before you refit it. Press **G** for recipes or **H** to cycle the ingredient outlines.
+For a **crossbow**, use three sticks and two strings on the left, an iron ingot on the back right and a tripwire hook on the front right. Crossbows take an extra balancing pass. Press **G** to pin a recipe or **H** to cycle the outlines.
+
+### Refitting a favorite weapon
+
+<p align="center">
+<img src="docs/images/bowyer-refit.webp" loading="lazy" decoding="async" alt="Refitting a worn, enchanted pillager crossbow with string and leather" width="736">
+</p>
+
+A skeleton’s bow or pillager’s crossbow works straight away. To earn Bowyer bonuses, put the unloaded weapon on the back left, **one string** on the front left and **one leather** on the back right. Work through the same steps as a new build. The weapon keeps its name, enchantments and roughly the same percentage of durability. You can refit it once. Bench-made weapons already have their bonuses.
+
+### Fletching arrows
+
+<p align="center">
+<img src="docs/images/bowyer-arrows.webp" loading="lazy" decoding="async" alt="Fitting the point and feathers, then drawing a finished bow at the archery range" width="736">
+</p>
+
+Put a **stick** on the back left, a **feather** on the front left and **flint** on the back right. Slide the point onto the shaft, then fit the feathers at the other end. Each set makes four arrows. Load up to 16 sets to make a full stack.
 
 ## Looking through the loupe
 

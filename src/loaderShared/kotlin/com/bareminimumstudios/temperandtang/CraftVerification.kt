@@ -173,6 +173,14 @@ object CraftVerification {
         repeat(12) { jumped.tick() }
         jumped.release(-66,-10)
         check(jumped.cuts == 0 && jumped.hint == Tiller.Hint.RUSHED)
+        val skipped = Tiller(false, 1, 2)
+        skipped.grab(-12, -17)
+        for (at in listOf(14, 14, 21, 21, 66, 66)) {
+            skipped.move(-at, Tiller.edge(skipped.stage, -at, skipped.left, skipped.right))
+            skipped.tick()
+        }
+        skipped.release(-66, -10)
+        check(skipped.cuts == 0 && skipped.hint == Tiller.Hint.RUSHED)
         fun imperfect(hold: Int): Int {
             val pass = Tiller(false, 1, 2)
             pass.grab(-12,-17)
@@ -201,6 +209,13 @@ object CraftVerification {
         val point = SlotRef.of("point")
         val hook = SlotRef.of("catch")
         try {
+            val hot = ThermalState.heated(ItemStack(Items.IRON_INGOT), source.level)
+            bench.put(point, hot)
+            check(!bench.logic.mayTake(bench.context, bench.player, point))
+            check(!bench.logic.mayPlace(bench.context, bench.player, point, hot))
+            bench.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack(TemperContent.item("wooden_tongs")))
+            check(bench.logic.mayTake(bench.context, bench.player, point))
+            bench.put(point, ItemStack.EMPTY)
             bench.put(shaft, ItemStack(Items.STICK, 6))
             bench.put(binding, ItemStack(Items.STRING, 3))
             bench.put(hook, ItemStack(Items.TRIPWIRE_HOOK))
@@ -211,7 +226,10 @@ object CraftVerification {
             check(bench.state.getControl("phase") == 0f)
             bench.press("work")
             repeat(5) { bench.tick() }
+            check(!bench.logic.mayTake(bench.context, bench.player, shaft))
+            check(!bench.logic.mayPlace(bench.context, bench.player, binding, ItemStack(Items.STRING)))
             bench.press("cancel")
+            check(bench.logic.mayTake(bench.context, bench.player, shaft))
             check(bench.state.getItem(shaft).count == 6 && bench.take().isEmpty)
             bench.press("work")
             fun value(key: String) = bench.state.getControl(key).toInt()
@@ -275,8 +293,10 @@ object CraftVerification {
                 check(stack.item == Items.ARROW && stack.count == 12 && bench.take().isEmpty)
                 check(bench.state.getItem(binding).count == 1 && bench.state.getItem(point).count == 1)
             }
+            val power = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER)
             val worn = ItemStack(Items.BOW).apply {
-                damageValue = 23
+                damageValue = maxDamage - 1
+                enchant(power, 2)
                 set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Willow"))
             }
             check(BowyerStation.guideItem(bow) == null)
@@ -288,12 +308,23 @@ object CraftVerification {
             bench.press("work")
             complete()
             val refit = bench.take()
-            check(refit.hoverName.string == "Willow" && refit.damageValue == 23 && !BowCraft.canRefine(refit))
+            check(refit.hoverName.string == "Willow" && refit.enchantments.getLevel(power) == 2)
+            check(refit.maxDamage > worn.maxDamage && refit.maxDamage - refit.damageValue == 1)
+            check(!BowCraft.canRefine(refit) && BowCraft.record(worn) == null)
             bench.put(shaft,refit)
             bench.put(binding,ItemStack(Items.STRING))
             bench.put(point,ItemStack(Items.LEATHER))
             bench.press("work")
             check(value("phase")==0 && bench.take().isEmpty)
+            val crossbow = ItemStack(Items.CROSSBOW).apply { damageValue = maxDamage / 2 }
+            bench.put(shaft, crossbow)
+            bench.press("work")
+            check(value("left") + value("right") in 3..4)
+            complete()
+            val improved = bench.take()
+            check(improved.item == Items.CROSSBOW && !BowCraft.canRefine(improved))
+            check(kotlin.math.abs(improved.damageValue * 2 - improved.maxDamage) <= 2)
+            check(bench.take().isEmpty)
         } finally {
             bench.close()
             guest.close()

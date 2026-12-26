@@ -40,6 +40,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
     private var deviations = 0
     private var samples = 0
     private var visited = 0
+    private var skipped = false
     private var error = 0
     private val drawing get() = stage == Stage.STRING || stage == Stage.TEST
     private val fletching get() = stage == Stage.POINT || stage == Stage.FEATHER
@@ -87,6 +88,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         deviations = 0
         samples = 0
         visited = 0
+        skipped = false
         error = 0
         hint = Hint.NONE
         move(px,py)
@@ -115,6 +117,9 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         if (stage != Stage.TEST) backwards = max(backwards, peak - travel)
         // Only forward progress contributes to accuracy. Waiting at the tip or
         // retracing a clean section must not erase a mistake earlier in the pass.
+        // Allow irregular sampling, but not a single jump over half of the guide.
+        // Ignore the part of a pull beyond the mark when measuring coverage.
+        if (travel.coerceAtMost(distance) - peak > (distance + 1) / 2) skipped = true
         val advancing = travel > peak
         peak = max(peak, travel)
         val offset = when {
@@ -144,7 +149,8 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
             if (reason != Hint.NONE) return miss(reason)
             if (peak * 3 < (drawGoal(stage) - REST) * 2) return miss(Hint.RUSHED)
         }
-        if (age < (if (fletching) 3 else 5) || samples < 3 || visited.countOneBits() < (if (fletching) 2 else 3)) return miss(Hint.RUSHED)
+        val coverage = if (drawing || fletching) 3 else 4
+        if (skipped || age < (if (fletching) 3 else 5) || visited.countOneBits() < coverage) return miss(Hint.RUSHED)
         if (deviations > samples/3 || backwards > 14) return miss(Hint.FOLLOW)
         if (fletching) {
             if (abs(px*side-42) > 10 || abs(py)>7 || stroke < 60) return miss(Hint.SHORT)

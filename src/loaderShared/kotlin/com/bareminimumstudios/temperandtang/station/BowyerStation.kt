@@ -16,8 +16,10 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.CrossbowItem
 import com.bareminimumstudios.temperandtang.content.jewelryTags
 import com.bareminimumstudios.temperandtang.smithing.BowCraft
+import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 
 object BowyerStation {
     private fun common(path: String) = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path))
@@ -42,7 +44,7 @@ object BowyerStation {
 
     // Count accepted tag alternatives under the representative icon in the handbook.
     fun guideItem(stack: ItemStack) = when {
-        BowCraft.canRefine(stack) -> if (stack.item is net.minecraft.world.item.CrossbowItem) Items.CROSSBOW else Items.BOW
+        BowCraft.canRefine(stack) -> if (stack.item is CrossbowItem) Items.CROSSBOW else Items.BOW
         stack.`is`(wood) -> Items.STICK
         stack.`is`(thread) -> Items.STRING
         stack.`is`(iron) -> Items.IRON_INGOT
@@ -148,6 +150,12 @@ object BowyerStation {
             if (!s.isClientSide) reset(s)
             WorkshopRecovery.closed(s, player)
         }
+        override fun mayPlace(s: StationContext, player: Player, slot: SlotRef, stack: ItemStack) =
+            pass == null && HotMetalHandling.allowPickup(player, stack)
+
+        override fun mayTake(s: StationContext, player: Player, slot: SlotRef) =
+            pass == null && HotMetalHandling.allowPickup(player, s.state().getItem(slot))
+
         override fun onSlotChanged(s: StationContext, slot: SlotRef) {
             if (!s.isClientSide && pass != null) reset(s)
         }
@@ -159,10 +167,12 @@ object BowyerStation {
             if (s.isClientSide || player.isSpectator || s.users().none { it === player }) return
             val active = pass
             if (active == null) {
-                if (action != "work") return
+                if (action != "work" || !player.isAlive || !player.inventoryMenu.carried.isEmpty) return
                 val job = current(s) ?: return
                 val side = if (player.random.nextBoolean()) 1 else -1
-                val steps = (if (job.job == Job.CROSSBOW) 3 else 2) + player.random.nextInt(2)
+                val crossbow = job.job == Job.CROSSBOW ||
+                    (job.job == Job.REFINE && s.state().getItem(inputs.first()).item is CrossbowItem)
+                val steps = (if (crossbow) 3 else 2) + player.random.nextInt(2)
                 pass = Pass(player, job, Tiller(job.job == Job.ARROWS, side, steps))
                 sync(s)
                 return
