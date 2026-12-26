@@ -115,8 +115,11 @@ internal class HandbookLeaf(
                     else -> phrase("book.minimum_cut", names, slot.minGrade)
                 }
                 val required = page.inputs.filterNotNull().sumOf { if (it.items == slot.items) it.count else 0 }
-                val tint = if (available >= required) WorkshopText.BENEFIT else WorkshopText.COST
-                detail = Component.translatable("temperandtang.book.have", choices, WorkshopText.number(available).tint(tint),
+                // Individual grid cells can mix equivalent items. A stack in a single
+                // alloy slot must still be large enough on its own.
+                val have = if (slot.count == 1) slot.items.sumOf { stock.count(it, slot.minGrade) } else available
+                val tint = if (have >= required) WorkshopText.BENEFIT else WorkshopText.COST
+                detail = Component.translatable("temperandtang.book.have", choices, WorkshopText.number(have).tint(tint),
                     Component.literal(required.toString()).tint(tint))
             }
             if (slot.count > 1) g.ink(Component.literal(slot.count.toString()).visualOrderText, x + 12, y + 10, 0xFFFFFF, true)

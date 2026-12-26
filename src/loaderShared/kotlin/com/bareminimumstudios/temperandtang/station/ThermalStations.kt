@@ -553,9 +553,7 @@ object ThermalStations {
                     entries.add(CompoundTag().also {
                         it.putString("id", plan.id.toString())
                         it.put("result", result.encodeStack(registries))
-                        it.putString("ingredients", plan.ghosts.joinToString(" ") { stack ->
-                            if (stack.isEmpty) "-" else BuiltInRegistries.ITEM.getKey(stack.item).toString()
-                        })
+                        it.putString("ingredients", plan.bookIngredients())
                         it.putBoolean("blueprint", plan.requiresBlueprint)
                         BlueprintStudies.missingPattern(player, plan.id.toString())?.let { id -> it.putString("study", id) }
                         it.putBoolean("refining", plan.polishing)

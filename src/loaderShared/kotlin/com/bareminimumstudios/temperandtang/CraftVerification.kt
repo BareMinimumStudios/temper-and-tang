@@ -852,9 +852,18 @@ object CraftVerification {
         }
         check(movementIds.toSet().size==4) {"Armor movement modifiers collide across equipment slots"}
         check(GearSupport.supported(ItemStack(Items.IRON_HOE)) && GearSupport.supported(ItemStack(Items.GOLDEN_HOE))){"Metal tools bypass the workshop filter"}
+        check(WorkshopPlans.bookSlot(emptyList()) == "-")
+        check(WorkshopPlans.bookSlot(listOf(ItemStack(Items.IRON_INGOT), ItemStack(Items.GOLD_INGOT))) ==
+            "minecraft:iron_ingot|minecraft:gold_ingot")
         val catalogPlayer=Fixture(source,"shaping_anvil").player
         var patterns=0;var armor=0;var knights=0;var swords=0;var more=0
         for(plan in WorkshopPlans.forming(source.level).filterNot {it.polishing}) {
+            val cells = plan.bookIngredients().split(' ')
+            check(cells.size == 9)
+            plan.ghosts.forEachIndexed { index, stack ->
+                val icon = if (stack.isEmpty) "-" else BuiltInRegistries.ITEM.getKey(stack.item).toString()
+                check(cells[index].substringBefore('|') == icon) { "Misaligned book slot $index for " + plan.id }
+            }
             val grid=plan.ghosts.map {if(WorkshopPlans.metal(it))ThermalState.heated(it,source.level)else it.copy()}
             check(plan.matches(grid,source.level) && plan.hot(grid,source.level)) {"Unreachable pattern: "+plan.id}
             val result=plan.assemble(grid,source.level)

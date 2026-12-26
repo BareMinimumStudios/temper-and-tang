@@ -37,7 +37,10 @@ object WorkshopPlans {
         val perItem = ThermalRules.heatPerItem(material, TemperAndTang.config.heatingTicks.get())
         return Heating(stack.copy(), perItem)
     }
-    data class Forming(val id:ResourceLocation,val recipe:Recipe<*>,val native:Boolean,val ghosts:List<ItemStack>,val hits:Int,val polishing:Boolean=false) {
+    data class Forming(val id:ResourceLocation,val recipe:Recipe<*>,val native:Boolean,val choices:List<List<ItemStack>>,val hits:Int,val polishing:Boolean=false) {
+        val ghosts = choices.map { it.firstOrNull()?.copyWithCount(1) ?: ItemStack.EMPTY }
+        fun bookIngredients() = choices.joinToString(" ", transform = ::bookSlot)
+
         val requiresBlueprint get()=GearSupport.blueprint(recipe.workshopResult(RegistryAccess.EMPTY))
         @Suppress("UNCHECKED_CAST")
         fun matches(grid:List<ItemStack>,level:Level)=(recipe as CraftingRecipe).matches(CraftingInput.of(3,3,grid),level)
@@ -79,20 +82,30 @@ object WorkshopPlans {
             val recipe=holder.value() as? ShapingRecipe ?: continue;val output=recipe.workshopResult(level.registryAccess())
             val refining=recipe is PrecisionRefiningRecipe
             if(!GearSupport.supported(output) && !refining)continue
-            val ghosts=ghostGrid(recipe.workshopIngredients(),recipe.width,recipe.height)?:continue
-            if(ghosts.none(::metal))continue
+            val choices=ingredientGrid(recipe.workshopIngredients(),recipe.width,recipe.height)?:continue
+            if (choices.none { it.any(::metal) }) continue
             val id=BuiltInRegistries.ITEM.getKey(output.item).path
             val hits=TemperAndTang.config.shapingStrikes.get()+(if(GearSupport.armor(output))2 else 0)+(if("netherite" in id || "diamond" in id)2 else 0)
-            result.add(Forming(holder.recipeId(),recipe,false,ghosts,(recipe as? PrecisionRefiningRecipe)?.strikes?:hits,refining))
+            result.add(Forming(holder.recipeId(),recipe,false,choices,(recipe as? PrecisionRefiningRecipe)?.strikes?:hits,refining))
         }
         return result.sortedBy {it.id.toString()}
     }
-    private fun ghostGrid(ingredients:List<Ingredient?>,width:Int,height:Int):List<ItemStack>? {
-        if(width !in 1..3 || height !in 1..3 || ingredients.any {it != null && it.variants().isEmpty()})return null
-        val grid=MutableList(9){ItemStack.EMPTY};val offset=(3-width)/2
-        for(y in 0 until height)for(x in 0 until width) {
-            val ingredient=ingredients.getOrNull(y*width+x)?:continue
-            if(!ingredient.isEmpty)grid[y*3+x+offset]=ingredient.variants().first().copyWithCount(1)
+    // Share the forge book format. Only the anvil outline needs a single representative.
+    internal fun bookSlot(options: List<ItemStack>): String =
+        if (options.isEmpty()) "-" else options.take(16).joinToString("|") {
+            BuiltInRegistries.ITEM.getKey(it.item).toString()
+        }
+
+    private fun ingredientGrid(ingredients: List<Ingredient?>, width: Int, height: Int): List<List<ItemStack>>? {
+        if (width !in 1..3 || height !in 1..3) return null
+        val grid = MutableList<List<ItemStack>>(9) { emptyList() }
+        val offset = (3 - width) / 2
+        for (y in 0 until height) for (x in 0 until width) {
+            val ingredient = ingredients.getOrNull(y * width + x) ?: continue
+            val options = ingredient.variants().filterNot { it.isEmpty }.distinctBy { it.item }
+            if (options.isEmpty()) return null
+            // A tag can list a cold alternative before a heatable one.
+            grid[y * 3 + x + offset] = options.sortedByDescending(::metal)
         }
         return grid
     }
