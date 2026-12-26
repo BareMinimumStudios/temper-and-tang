@@ -56,6 +56,16 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
             y < drawGoal(stage) - 5 -> Hint.LIGHT
             else -> Hint.NONE
         }
+        fun endpointHint(stage: Stage, side: Int, x: Int, y: Int, left: Int, right: Int): Hint = when (stage) {
+            Stage.STRING, Stage.TEST -> drawHint(stage, x, y)
+            Stage.POINT, Stage.FEATHER -> if (abs(x*side-42) <= 10 && abs(y) <= 7) Hint.NONE else Hint.SHORT
+            Stage.SHAPE, Stage.BALANCE -> when {
+                x*side < 59 -> Hint.SHORT
+                abs(y-edge(stage,x,left,right)) > 13 -> Hint.FOLLOW
+                else -> Hint.NONE
+            }
+            else -> Hint.START
+        }
         fun edge(stage: Stage, x: Int, left: Int, right: Int): Int {
             if (stage == Stage.POINT || stage == Stage.FEATHER) return 0
             val stiffness = if (x < 0) left else right
@@ -120,7 +130,8 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         // Allow irregular sampling, but not a single jump over half of the guide.
         // Ignore the part of a pull beyond the mark when measuring coverage.
         if (travel.coerceAtMost(distance) - peak > (distance + 1) / 2) skipped = true
-        val advancing = travel > peak
+        // Extra movement past the end cannot dilute earlier errors.
+        val advancing = travel.coerceAtMost(distance) > peak
         peak = max(peak, travel)
         val offset = when {
             drawing -> abs(x)
@@ -139,25 +150,26 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         if (age > 400) miss(Hint.START)
     }
 
+    // The client can predict the endpoint, but only the server has a history of the stroke.
+    private fun pathHint(): Hint {
+        if (drawing && peak * 3 < (drawGoal(stage) - REST) * 2) return Hint.RUSHED
+        val coverage = if (drawing || fletching) 3 else 4
+        if (skipped || age < (if (fletching) 3 else 5) || visited.countOneBits() < coverage) return Hint.RUSHED
+        if (deviations > samples/3 || backwards > 14) return Hint.FOLLOW
+        if (fletching && stroke < 60 || !drawing && !fletching && stroke < 85) return Hint.SHORT
+        return Hint.NONE
+    }
+
+    val pathReady get() = down && pathHint() == Hint.NONE
+
     fun release(px: Int, py: Int) {
         if (!down) return
         down = false
-        // Judge the release at the cursor, even when it landed between ticks.
-        // The sampled path below still has to prove a full, controlled stroke.
-        if (drawing) {
-            val reason = drawHint(stage, px, py)
-            if (reason != Hint.NONE) return miss(reason)
-            if (peak * 3 < (drawGoal(stage) - REST) * 2) return miss(Hint.RUSHED)
-        }
-        val coverage = if (drawing || fletching) 3 else 4
-        if (skipped || age < (if (fletching) 3 else 5) || visited.countOneBits() < coverage) return miss(Hint.RUSHED)
-        if (deviations > samples/3 || backwards > 14) return miss(Hint.FOLLOW)
-        if (fletching) {
-            if (abs(px*side-42) > 10 || abs(py)>7 || stroke < 60) return miss(Hint.SHORT)
-        } else if (!drawing) {
-            if (px*side < 59 || stroke < 85) return miss(Hint.SHORT)
-            if (abs(py-edge(stage,px,left,right))>13) return miss(Hint.FOLLOW)
-        }
+        val endpoint = endpointHint(stage, side, px, py, left, right)
+        if (drawing && endpoint != Hint.NONE) return miss(endpoint)
+        val path = pathHint()
+        if (path != Hint.NONE) return miss(path)
+        if (endpoint != Hint.NONE) return miss(endpoint)
         cuts++
         val penalty = ((error*2/samples) + (backwards-4).coerceAtLeast(0)).coerceAtMost(16)
         quality = (quality - penalty).coerceAtLeast(0)

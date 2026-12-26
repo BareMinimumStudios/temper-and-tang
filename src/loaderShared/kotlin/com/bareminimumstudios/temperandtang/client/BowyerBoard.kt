@@ -34,7 +34,7 @@ internal class BowyerBoard {
     private var cuts = 0
     private var flakeStart = -10.0
     private var flakeSide = 0
-    private var stroke = 0f
+    private var canRelease = false
 
     private var seatingUntil = 0.0
     private var bindingStart = 0.0
@@ -42,6 +42,8 @@ internal class BowyerBoard {
 
     fun clear() {
         stage = Stage.IDLE
+        held = false
+        canRelease = false
         flakeStart = -10.0
         arrowUntil = 0L
         seatingUntil = 0.0
@@ -77,8 +79,8 @@ internal class BowyerBoard {
         if (stage != now) {
             bindingStart = t
             seatingUntil = 0.0
-        } else if (held && !grab && (stage == Stage.POINT || stage == Stage.FEATHER) &&
-            abs(px*side - 42) <= 10 && abs(py) <= 7) {
+        } else if (held && !grab && canRelease && (stage == Stage.POINT || stage == Stage.FEATHER) &&
+            Tiller.endpointHint(stage, side, px, py, 0, 0) == Tiller.Hint.NONE) {
             // Keep the fitting in place while the server acknowledges release.
             seatingUntil = t + .25
         }
@@ -91,7 +93,9 @@ internal class BowyerBoard {
         y = py*.1f
         held = grab
         flash = state.getControl("hint") > 0f
-        stroke = state.getControl("stroke")*.01f
+        canRelease = held && !flash && state.getControl("path_ready") > 0f &&
+            Tiller.endpointHint(stage, side, px, py, state.getControl("left").toInt(),
+                state.getControl("right").toInt()) == Tiller.Hint.NONE
         val draw = if (held && !flash && (now == Stage.STRING || now == Stage.TEST)) (y-1.2f).coerceIn(0f,4.2f) else 0f
         pressure = if (held && !flash) draw else pressure * (1f-blend)
     }
@@ -149,16 +153,15 @@ internal class BowyerBoard {
         val active = stage != Stage.DONE
         val dragging = active && held && !flash
         val now = System.nanoTime()*1e-9
-        val ready = !flash && (now < seatingUntil ||
-            (dragging && abs(side*x-seat) <= 1f && abs(y) <= .7f && stroke >= .6f))
+        val ready = !flash && (now < seatingUntil || canRelease)
         val along = when {
             !active || ready -> seat
             dragging -> (x*side).coerceIn(seat,7.2f)
             else -> 6.8f
         }
         val dy = if (dragging && !ready && abs(y) > .7f) y.coerceIn(-2.5f,2.5f) else 0f
-        if (active && !ready) {
-            val c = if (dragging && abs(y) <= .7f) mint else gold
+        if (active && now >= seatingUntil) {
+            val c = if (canRelease) mint else gold
             p.rect(side*seat,1.1f,.45f,.24f,.1f,0x3D2E24)
             p.rect(side*seat,1.1f,.29f,.13f,.14f,c)
             if (!dragging) p.arrow(side*5.65f,1.1f,-side.toFloat(),0f,gold)
@@ -248,7 +251,7 @@ internal class BowyerBoard {
             val center = 1.2f+pressure
             val goal = Tiller.drawGoal(stage)*.1f
             val color = if (!held || flash) gold else when (Tiller.drawHint(stage, (x*10).roundToInt(), (y*10).roundToInt())) {
-                Tiller.Hint.NONE -> mint
+                Tiller.Hint.NONE -> if (canRelease) mint else gold
                 Tiller.Hint.LIGHT -> gold
                 else -> 0xF37552
             }
@@ -281,7 +284,7 @@ internal class BowyerBoard {
             val mark = sign*(3.25f + i*1.9f+bob)
             if (abs(mark)>contact+.60f) p.arrow(mark,curve(mark),sign,0f,c)
         }
-        if (stroke>.9f) p.mark(sign*6.78f,curve(sign*6.78f),mint)
+        if (held && !flash) p.mark(sign*6.78f,curve(sign*6.78f),if (canRelease) mint else gold)
         val elapsed = (last-flakeStart).toFloat()
         if (elapsed in 0f.. .64f) for (i in 0..3) {
             val a = flakeSide*(2.2f+i*.98f+elapsed*1.3f)

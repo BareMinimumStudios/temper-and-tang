@@ -181,20 +181,32 @@ object CraftVerification {
         }
         skipped.release(-66, -10)
         check(skipped.cuts == 0 && skipped.hint == Tiller.Hint.RUSHED)
-        fun imperfect(hold: Int): Int {
+        fun imperfect(hold: Int, extend: Boolean = false): Int {
             val pass = Tiller(false, 1, 2)
             pass.grab(-12,-17)
             for (x in -16 downTo -66 step 5) {
                 pass.move(x, Tiller.edge(pass.stage, x, pass.left, pass.right) + if (x > -40) 10 else 0)
                 pass.tick()
             }
+            if (extend) for (x in -67 downTo -95) {
+                pass.move(x, Tiller.edge(pass.stage, x, pass.left, pass.right))
+                pass.tick()
+            }
             repeat(hold) { pass.tick() }
-            pass.release(-66,-10)
+            pass.release(if (extend) -95 else -66,-10)
             check(pass.cuts == 1)
             return pass.quality
         }
         val score = imperfect(0)
-        check(score < 100 && imperfect(100) == score)
+        check(score < 100 && imperfect(100) == score && imperfect(0, extend = true) == score)
+        check(!jumped.pathReady && !skipped.pathReady)
+        val rushed = Tiller(true, 1, 2)
+        rushed.grab(-68, 0)
+        rushed.move(-42, 0)
+        repeat(10) { rushed.tick() }
+        check(!rushed.pathReady)
+        rushed.release(-42, 0)
+        check(rushed.cuts == 0 && rushed.hint == Tiller.Hint.RUSHED)
         for (stage in listOf(Tiller.Stage.STRING, Tiller.Stage.TEST)) {
             val goal = Tiller.drawGoal(stage)
             check(Tiller.drawHint(stage, 14, goal) == Tiller.Hint.FOLLOW)
@@ -261,7 +273,9 @@ object CraftVerification {
                         send("move",tick)
                         bench.tick()
                     }
+                    check(value("path_ready") == 1) { "No release cue on a valid $stage stroke" }
                     send("release",12)
+                    check(value("path_ready") == 0)
                     send("release",12)
                     check(value("phase")==0 || value("shavings")==step+1) { "Failed $stage with hint ${value("hint")}" }
                 }

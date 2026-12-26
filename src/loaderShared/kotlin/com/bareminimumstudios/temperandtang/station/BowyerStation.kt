@@ -93,6 +93,7 @@ object BowyerStation {
                 .control("right", ControlSpec.range(0f, 5f, 0f).locked())
                 .control("hint", ControlSpec.range(0f, 9f, 0f).locked())
                 .control("stroke", ControlSpec.range(0f, 100f, 0f).locked())
+                .control("path_ready", ControlSpec.range(0f, 1f, 0f).locked())
                 .control("pressure", ControlSpec.range(0f, 45f, 0f).locked())
                 .control("quality", ControlSpec.range(0f, 100f, 0f).locked())
                 .control("level", ControlSpec.range(0f, 10f, 0f).locked())
@@ -119,6 +120,7 @@ object BowyerStation {
             set("left", b?.left)
             set("right", b?.right)
             set("stroke", b?.stroke)
+            set("path_ready", if (b?.pathReady == true) 1 else 0)
             set("pressure", b?.pressure)
             set("hint", b?.hint?.ordinal)
             set("quality", b?.quality)
@@ -235,7 +237,8 @@ object BowyerStation {
             s.state().setOutput("result", s.state().getItem(finished).copy())
         }
         override fun takeOutput(s: StationContext, player: Player, output: String): ItemStack {
-            if (s.isClientSide || output != "result" || player.isSpectator || s.users().none { it === player }) return ItemStack.EMPTY
+            if (s.isClientSide || output != "result" || !player.isAlive || player.isSpectator ||
+                s.users().none { it === player }) return ItemStack.EMPTY
             val result = s.state().getItem(finished).copy()
             s.state().setItem(finished, ItemStack.EMPTY)
             updateOutputs(s)
