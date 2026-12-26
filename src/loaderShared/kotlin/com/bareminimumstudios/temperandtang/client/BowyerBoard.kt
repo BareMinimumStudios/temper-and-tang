@@ -14,6 +14,13 @@ import kotlin.math.*
 /** Small textured planes in the bench's own coordinate system. No screen-space meter. */
 internal class BowyerBoard {
     private val limb = skin("limb")
+    private val stock = skin("stock")
+    private val prod = skin("prod")
+    private val lock = skin("lock")
+    private val trigger = skin("trigger")
+    private var crossbow = false
+    private var refit = false
+    private val radius get() = if (crossbow) 5.8f else 7.2f
     private val knife = skin("knife")
     private val point = skin("head")
     private val feather = skin("vane")
@@ -60,6 +67,9 @@ internal class BowyerBoard {
     }
     fun update(v: StationView, now: Stage, px: Int, py: Int, grab: Boolean) {
         val state = v.state()
+        val shaft = state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.first())
+        refit = shaft.item is net.minecraft.world.item.CrossbowItem
+        crossbow = refit || !state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.last()).isEmpty
         val t = System.nanoTime()*1e-9
         val blend = (1.0-exp(-16.0*(t-last).coerceIn(0.0,.1))).toFloat()
         val n = state.getControl("shavings").toInt()
@@ -79,7 +89,7 @@ internal class BowyerBoard {
         if (stage != now) {
             bindingStart = t
             seatingUntil = 0.0
-        } else if (held && !grab && canRelease && (stage == Stage.POINT || stage == Stage.FEATHER) &&
+        } else if (held && !grab && canRelease && (stage == Stage.POINT || stage == Stage.FEATHER || Tiller.Fit.forStage(stage) != null) &&
             Tiller.endpointHint(stage, side, px, py, 0, 0) == Tiller.Hint.NONE) {
             // Keep the fitting in place while the server acknowledges release.
             seatingUntil = t + .25
@@ -88,14 +98,14 @@ internal class BowyerBoard {
         side = state.getControl("side").toInt()
         left += (state.getControl("left") - left)*blend
         right += (state.getControl("right") - right)*blend
-        lift += ((if (now == Stage.SHAPE) 0f else 1f)-lift)*blend
+        lift += ((if (now == Stage.SHAPE || now == Stage.MOUNT || now == Stage.STOCK) 0f else 1f)-lift)*blend
         x = px*.1f
         y = py*.1f
         held = grab
         flash = state.getControl("hint") > 0f
         canRelease = held && !flash && state.getControl("path_ready") > 0f &&
             Tiller.endpointHint(stage, side, px, py, state.getControl("left").toInt(),
-                state.getControl("right").toInt()) == Tiller.Hint.NONE
+                state.getControl("right").toInt(),crossbow) == Tiller.Hint.NONE
         val draw = if (held && !flash && (now == Stage.STRING || now == Stage.TEST)) (y-1.2f).coerceIn(0f,4.2f) else 0f
         pressure = if (held && !flash) draw else pressure * (1f-blend)
     }
@@ -135,10 +145,10 @@ internal class BowyerBoard {
     }
 
     private fun curve(at:Float):Float {
-        val t = (abs(at)/7.2f).coerceAtMost(1f)
+        val t = (abs(at)/radius).coerceAtMost(1f)
         val stiff = if (at < 0) left else right
         return -1.7f + pressure*.07f +
-            (.8f+lift*(2.1f-.5f*stiff)+pressure*.17f)*t*t
+            ((if (crossbow) lift*(2.9f-.5f*stiff) else .8f+lift*(2.1f-.5f*stiff))+pressure*.17f)*t*t
     }
 
     // Ease between pixel rows as the limb flexes, without snapping the tool.
@@ -198,6 +208,78 @@ internal class BowyerBoard {
         if (!active) bind(seat-5.5f*unit,turns)
     }
 
+    // The stock and the guides use the same local plane as the server strokes.
+    private fun assembly(p: Board, gold: Int, mint: Int, bob: Float) {
+        val part = Tiller.Fit.forStage(stage)
+        val dragging = held && !flash
+        val distance = if (part == null) 0f else when {
+            last < seatingUntil -> part.length*.1f
+            dragging -> part.travel((x*10).roundToInt(),(y*10).roundToInt()).coerceIn(0,part.length)*.1f
+            else -> 0f
+        }
+        val ready = canRelease || last < seatingUntil
+        val c = if (ready) mint else gold
+        val stockTop = -3.5f
+        // Plane off the two rough edges behind the knife.
+        if (stage == Stage.STOCK) {
+            val start = ((distance+.7f)/.56f).toInt()
+            for (row in start..15) {
+                val y0 = stockTop + (row+.5f)*.56f
+                p.rect(0f,y0,1.67f,.28f,.012f,0x39251D)
+                p.rect(0f,y0,1.44f,.28f,.019f,if (row%4 == 0) 0x905335 else 0xA66B3D)
+            }
+        }
+        p.use(stock)
+        p.rect(0f,stockTop+4.48f,4.48f,4.48f,.04f,0xFFFFFF)
+        p.use()
+        if (part != null) {
+            val sx = part.x*.1f
+            val sy = part.y*.1f
+            val tx = sx+part.dx*part.length*.1f
+            val ty = sy+part.dy*part.length*.1f
+            val dx = part.dx.toFloat()
+            val dy = part.dy.toFloat()
+            for (i in -1..1 step 2) {
+                val a = tx+i*dy*1.54f
+                val b = ty+i*dx*1.54f
+                p.rect(a,b,.31f,.32f,.26f,0x32251C)
+                p.rect(a,b,.18f,.20f,.29f,c)
+            }
+            if (!dragging && !ready) {
+                val along = part.length*.058f+bob
+                p.arrow(sx+dx*along,sy+dy*along,dx,dy,gold)
+            }
+        }
+        if (stage == Stage.STOCK) {
+            val blade = -2.6f + distance
+            if (dragging && !ready) for (i in 0..3) {
+                val f = (time*2.4f+i*.25f)%1f
+                p.rect((if (i%2==0) 1 else -1)*(1.22f+f*.95f),blade-f*1.35f,.15f,.11f,.6f,if (i<2) 0xC18649 else 0xE5AF67)
+            }
+            p.use(knife)
+            p.rect(0f,blade,1.95f,1.95f,.46f,0xFFFFFF)
+            p.use()
+            return
+        }
+        if (stage == Stage.MOUNT) {
+            p.use(prod)
+            p.rect(0f,-4.6f+distance,5.8f,.62f,.29f,0xFFFFFF)
+            p.use()
+            return
+        }
+        val secured = stage == Stage.STRING || stage == Stage.TEST || refit
+        if (stage == Stage.LOCK || stage == Stage.TRIGGER || secured) {
+            p.use(lock)
+            p.rect(if (stage == Stage.LOCK) -7.5f+distance else 0f,.8f,1.44f,1.44f,.18f,0xFFFFFF)
+            p.use()
+        }
+        if (stage == Stage.TRIGGER) {
+            p.use(trigger)
+            p.rect(5.5f-distance,3.2f,1.65f,1.65f,.135f,0xFFFFFF)
+            p.use()
+        }
+    }
+
     fun draw(pose: PoseStack.Pose, buffer: (ResourceLocation)->VertexConsumer) {
         val p = Board(pose,buffer)
         val bob = .10f*sin(time*5f)
@@ -208,16 +290,20 @@ internal class BowyerBoard {
             return
         }
 
-        val entry = ((time-.02f)/.55f).coerceIn(0f,1f)
+        if (crossbow) {
+            assembly(p,gold,mint,bob)
+            if (stage == Stage.STOCK || stage == Stage.MOUNT) return
+        }
+        val entry = if (crossbow) 1f else ((time-.02f)/.55f).coerceIn(0f,1f)
         val carry = 1f - entry*entry*(3f-2f*entry)
-        val tip = 7.2f - pressure*.16f
+        val tip = radius - pressure*.16f
         val drawing = stage == Stage.STRING || stage == Stage.TEST
         if (stage == Stage.BALANCE) {
             // Brass pins show how far each limb must bend to match its partner.
             for (end in listOf(-1,1)) {
-                val h = curve(end*7.2f)
+                val h = curve(end*radius)
                 val c = if (end == side) gold else mint
-                val peg = end*7.85f
+                val peg = end*(radius+.65f)
                 p.rect(peg,.34f,.32f,1.57f,.04f,0x402F26)
                 p.rect(peg,.34f,.16f,1.32f,.07f,0x805738)
                 p.rect(peg,1.2f,.38f,.21f,.09f,mint)
@@ -225,7 +311,7 @@ internal class BowyerBoard {
             }
             val n = max(left,right).roundToInt()
             for (i in 0 until n) {
-                val at = (i-(n-1)*.5f)*1.12f
+                val at = if (crossbow) side*(2.4f+i*.97f) else (i-(n-1)*.5f)*1.12f
                 p.rect(at,2.84f,.44f,.44f,.09f,0x3A3023)
                 p.rect(at,2.84f,.26f,.26f,.12f,gold)
             }
@@ -233,20 +319,20 @@ internal class BowyerBoard {
         // Sample each column as a unit. The end caps sit square on the pins,
         // even while the two limbs have different stiffness.
         val width = tip+carry*2.2f
-        val height = .12f+carry*2.3f+sin(entry*Math.PI.toFloat())*1.5f
-        p.use(limb)
+        val height = (if (crossbow) .15f else .12f)+carry*2.3f+sin(entry*Math.PI.toFloat())*1.5f
+        p.use(if (crossbow) prod else limb)
         for (i in 0..31) {
             val f = (i-15.5f)/16f
             val endCap = i < 2 || i > 29
             val at = (f/.90625f).coerceIn(-1f,1f)
-            val y0 = curve(at*7.2f) - carry*(4.8f-2.1f*at*at)
+            val y0 = curve(at*radius) - carry*(4.8f-2.1f*at*at)
             val y1 = if (endCap) y0 else lerpPixel(y0)
             val u = (i+.5f)/32f
-            val half = if (endCap) .57f else .69f
+            val half = if (crossbow) .62f else if (endCap) .57f else .69f
             p.strip((i-16)*width/16f,(i-15)*width/16f,y1,y1,half,height,0xFFFFFF,u,u)
         }
         p.use()
-        if (entry < .95f) return
+        if (entry < .95f || stage == Stage.LOCK || stage == Stage.TRIGGER) return
         if (drawing) {
             val center = 1.2f+pressure
             val goal = Tiller.drawGoal(stage)*.1f
@@ -269,22 +355,27 @@ internal class BowyerBoard {
                     p.strip(x0,x1,h,h,.22f,.16f,0x49382C)
                     p.strip(x0,x1,h-.06f,h-.06f,.13f,.19f,0xE3CEA1)
                 }
-                p.rect(end*1.27f,goal,.40f,.59f,.21f,0x35281F)
-                p.rect(end*1.27f,goal,.22f,.39f,.24f,mint)
+                p.rect(end*(if (crossbow) 1.62f else 1.27f),goal,.40f,.59f,.21f,0x35281F)
+                p.rect(end*(if (crossbow) 1.62f else 1.27f),goal,.22f,.39f,.24f,mint)
             }
             if (!held) p.arrow(0f,goal+bob,0f,1f,gold)
+            if (crossbow) {
+                p.rect(0f,center,.48f,.32f,.27f,0x362219)
+                p.rect(0f,center,.33f,.16f,.30f,color)
+                return
+            }
             p.rect(0f,center,.74f,.45f,.27f,0x362219)
             p.rect(0f,center,.48f,.24f,.30f,color)
             return
         }
         val sign = side.toFloat()
-        val contact = if (held && !flash) (x*sign).coerceIn(.6f,7f) else 1.25f
+        val contact = if (held && !flash) (x*sign).coerceIn(.6f,radius-.2f) else 1.25f
         val c = if (held && !flash && abs(y-curve(x))<=1f) mint else gold
         for (i in 0..1) {
-            val mark = sign*(3.25f + i*1.9f+bob)
+            val mark = sign*((if (crossbow) 2.7f+i*1.5f else 3.25f+i*1.9f)+bob)
             if (abs(mark)>contact+.60f) p.arrow(mark,curve(mark),sign,0f,c)
         }
-        if (held && !flash) p.mark(sign*6.78f,curve(sign*6.78f),if (canRelease) mint else gold)
+        if (held && !flash) p.mark(sign*(radius-.42f),curve(sign*(radius-.42f)),if (canRelease) mint else gold)
         val elapsed = (last-flakeStart).toFloat()
         if (elapsed in 0f.. .64f) for (i in 0..3) {
             val a = flakeSide*(2.2f+i*.98f+elapsed*1.3f)

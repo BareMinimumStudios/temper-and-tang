@@ -247,20 +247,24 @@ object CraftVerification {
             check(bench.state.getItem(shaft).count == 6 && bench.take().isEmpty)
             bench.press("work")
             fun value(key: String) = bench.state.getControl(key).toInt()
-            fun complete() {
-                repeat(10) {
+            fun complete(cross: Boolean = false) {
+                repeat(12) {
                     if (value("phase") == 0) return
                     val step = value("shavings")
                     val stage = Tiller.Stage.entries[value("phase")]
                     val side = value("side")
                     fun send(action: String, index: Int) {
                         val (x,y) = when (stage) {
+                            Tiller.Stage.STOCK -> 0 to -26 + 71*index/12
+                            Tiller.Stage.MOUNT -> 0 to -46 + 29*index/12
+                            Tiller.Stage.LOCK -> -75 + 75*index/12 to 8
+                            Tiller.Stage.TRIGGER -> 55 - 55*index/12 to 32
                             Tiller.Stage.STRING -> 0 to 12 + 14*index/12
                             Tiller.Stage.TEST -> 0 to 12 + 29*index/12
                             Tiller.Stage.POINT, Tiller.Stage.FEATHER -> side*(68-26*index/12) to 0
                             else -> {
-                                val pos = side*(12+54*index/12)
-                                pos to Tiller.edge(stage,pos,value("left"),value("right"))
+                                val pos = side*(12+(if (cross) 41 else 54)*index/12)
+                                pos to Tiller.edge(stage,pos,value("left"),value("right"),cross)
                             }
                         }
                         bench.press(action, true, CompoundTag().apply {
@@ -336,10 +340,37 @@ object CraftVerification {
             bench.put(shaft, crossbow)
             bench.press("work")
             check(value("left") + value("right") in 3..4)
-            complete()
+            check(value("phase")==Tiller.Stage.BALANCE.ordinal)
+            complete(true)
             val improved = bench.take()
             check(improved.item == Items.CROSSBOW && !BowCraft.canRefine(improved))
             check(kotlin.math.abs(improved.damageValue * 2 - improved.maxDamage) <= 2)
+            check(bench.take().isEmpty)
+            bench.put(shaft,ItemStack(Items.STICK,3))
+            bench.put(binding,ItemStack(Items.STRING,2))
+            bench.put(point,ItemStack(Items.IRON_INGOT))
+            bench.put(hook,ItemStack(Items.TRIPWIRE_HOOK))
+            bench.press("work")
+            check(value("phase") == Tiller.Stage.STOCK.ordinal)
+            fun dragStock(action: String, y: Int) = bench.press(action,true,CompoundTag().apply {
+                putInt("stage",Tiller.Stage.STOCK.ordinal)
+                putInt("step",0)
+                putInt("x",0)
+                putInt("y",y)
+            })
+            dragStock("grab",-26)
+            dragStock("move",45)
+            repeat(8) { bench.tick() }
+            dragStock("release",45)
+            check(value("phase")==Tiller.Stage.STOCK.ordinal && value("path_ready")==0)
+            check(value("quality") < 100 && bench.take().isEmpty)
+            bench.press("cancel")
+            check(bench.take().isEmpty && bench.state.getItem(hook).count == 1)
+            bench.press("work")
+            complete(true)
+            val built = bench.take()
+            check(built.item == Items.CROSSBOW && BowCraft.record(built) != null)
+            check(BowyerStation.inputs.all { bench.state.getItem(it).isEmpty })
             check(bench.take().isEmpty)
         } finally {
             bench.close()

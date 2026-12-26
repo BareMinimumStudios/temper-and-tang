@@ -175,7 +175,7 @@ internal object HandbookPages {
                     phrase("bowyer.shape"), phrase("bowyer.reward"), columns = 2))
                 add(BookPage("crossbow", ItemStack(Items.CROSSBOW),
                     listOf(sticks, BookInput(Items.IRON_INGOT), BookInput(listOf(Items.STRING), 2), BookInput(Items.TRIPWIRE_HOOK)),
-                    phrase("bowyer.shape"), phrase("bowyer.reward"), columns = 2))
+                    phrase("bowyer.stock"), phrase("bowyer.assemble"), columns = 2))
                 add(BookPage("refine", ItemStack(Items.LEATHER),
                     listOf(BookInput(listOf(Items.BOW, Items.CROSSBOW)), BookInput(Items.LEATHER), BookInput(Items.STRING), null),
                     phrase("bowyer.rework"), phrase("bowyer.once"), name = phrase("bowyer.refit"), columns = 2))

@@ -5,12 +5,32 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Board coordinates in tenths of a model pixel. X increases right, Y towards the player. */
-internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
-    enum class Stage { IDLE, SHAPE, BALANCE, STRING, TEST, POINT, FEATHER, DONE }
+internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossbow: Boolean = false, val refit: Boolean = false) {
+    enum class Stage { IDLE, SHAPE, BALANCE, STRING, TEST, POINT, FEATHER, DONE, STOCK, MOUNT, LOCK, TRIGGER }
+    // Travel and endpoint are shared by the jig, cursor feedback and server validation.
+    enum class Fit(val stage: Stage, val x: Int, val y: Int, val dx: Int, val dy: Int, val length: Int) {
+        STOCK(Stage.STOCK, 0, -26, 0, 1, 71),
+        MOUNT(Stage.MOUNT, 0, -46, 0, 1, 29),
+        LOCK(Stage.LOCK, -75, 8, 1, 0, 75),
+        TRIGGER(Stage.TRIGGER, 55, 32, -1, 0, 55);
+        fun travel(px: Int, py: Int) = (px-x)*dx + (py-y)*dy
+        fun offset(px: Int, py: Int) = abs((px-x)*dy - (py-y)*dx)
+        fun endpoint(px: Int, py: Int) = when {
+            offset(px,py) > 8 -> Hint.FOLLOW
+            abs(length-travel(px,py)) > 8 -> Hint.SHORT
+            else -> Hint.NONE
+        }
+        companion object { fun forStage(stage: Stage) = entries.firstOrNull { it.stage == stage } }
+    }
     enum class Hint { NONE, START, FOLLOW, SHORT, RUSHED, OVER, LIGHT, WRONG }
-    var stage = if (arrows) Stage.POINT else Stage.SHAPE
+    var stage = when {
+        arrows -> Stage.POINT
+        !crossbow -> Stage.SHAPE
+        refit -> Stage.BALANCE
+        else -> Stage.STOCK
+    }
         private set
-    var side = -1
+    var side = if (crossbow && refit) stiffSide else -1
         private set
     var left = if (stiffSide < 0) shavings else 0
         private set
@@ -42,6 +62,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
     private var visited = 0
     private var skipped = false
     private var error = 0
+    private val fit get() = Fit.forStage(stage)
     private val drawing get() = stage == Stage.STRING || stage == Stage.TEST
     private val fletching get() = stage == Stage.POINT || stage == Stage.FEATHER
 
@@ -56,21 +77,22 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
             y < drawGoal(stage) - 5 -> Hint.LIGHT
             else -> Hint.NONE
         }
-        fun endpointHint(stage: Stage, side: Int, x: Int, y: Int, left: Int, right: Int): Hint = when (stage) {
+        fun endpointHint(stage: Stage, side: Int, x: Int, y: Int, left: Int, right: Int, crossbow: Boolean = false): Hint = when (stage) {
+            Stage.STOCK, Stage.MOUNT, Stage.LOCK, Stage.TRIGGER -> Fit.forStage(stage)!!.endpoint(x,y)
             Stage.STRING, Stage.TEST -> drawHint(stage, x, y)
             Stage.POINT, Stage.FEATHER -> if (abs(x*side-42) <= 10 && abs(y) <= 7) Hint.NONE else Hint.SHORT
             Stage.SHAPE, Stage.BALANCE -> when {
-                x*side < 59 -> Hint.SHORT
-                abs(y-edge(stage,x,left,right)) > 13 -> Hint.FOLLOW
+                x*side < (if (crossbow) 47 else 59) -> Hint.SHORT
+                abs(y-edge(stage,x,left,right,crossbow)) > 13 -> Hint.FOLLOW
                 else -> Hint.NONE
             }
             else -> Hint.START
         }
-        fun edge(stage: Stage, x: Int, left: Int, right: Int): Int {
+        fun edge(stage: Stage, x: Int, left: Int, right: Int, crossbow: Boolean = false): Int {
             if (stage == Stage.POINT || stage == Stage.FEATHER) return 0
             val stiffness = if (x < 0) left else right
             val bend = if (stage == Stage.SHAPE) 8 else 29 - stiffness*5
-            val t = (abs(x)/72f).coerceAtMost(1f)
+            val t = (abs(x)/(if (crossbow) 58f else 72f)).coerceAtMost(1f)
             return -17 + (bend*t*t).roundToInt()
         }
     }
@@ -85,12 +107,14 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
 
     fun grab(px: Int, py: Int) {
         if (down || stage == Stage.DONE) return
+        val part = fit
         val valid = when {
+            part != null -> abs(part.travel(px,py)) <= 10 && part.offset(px,py) <= 10
             drawing -> abs(px) <= 14 && abs(py-REST) <= 8
             fletching -> abs(px*side-68) <= 14 && abs(py) <= 15
-            else -> px*side in -5..23 && abs(py-edge(stage, px, left, right)) <= 13
+            else -> px*side in -5..23 && abs(py-edge(stage, px, left, right, crossbow)) <= 13
         }
-        if (!valid) return miss(if (!drawing && !fletching && px*side < -6) Hint.WRONG else Hint.START)
+        if (!valid) return miss(if (part == null && !drawing && !fletching && px*side < -6) Hint.WRONG else Hint.START)
         down = true
         age = 0
         peak = 0
@@ -114,14 +138,18 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
     fun tick() {
         if (!down) return
         age++
+        val part = fit
         val travel = when {
+            part != null -> part.travel(x,y)
             drawing -> y - REST
             fletching -> 68 - x*side
             else -> x*side - 10
         }
         val distance = when {
+            part != null -> part.length
             drawing -> drawGoal(stage) - REST
             fletching -> 26
+            crossbow -> 43
             else -> 55
         }
         if (stage != Stage.TEST) backwards = max(backwards, peak - travel)
@@ -134,9 +162,10 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         val advancing = travel.coerceAtMost(distance) > peak
         peak = max(peak, travel)
         val offset = when {
+            part != null -> part.offset(x,y)
             drawing -> abs(x)
             fletching -> abs(y)
-            else -> abs(y - edge(stage,x,left,right))
+            else -> abs(y - edge(stage,x,left,right,crossbow))
         }
         if (advancing && travel > 2) {
             samples++
@@ -165,7 +194,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
     fun release(px: Int, py: Int) {
         if (!down) return
         down = false
-        val endpoint = endpointHint(stage, side, px, py, left, right)
+        val endpoint = endpointHint(stage, side, px, py, left, right, crossbow)
         if (drawing && endpoint != Hint.NONE) return miss(endpoint)
         val path = pathHint()
         if (path != Hint.NONE) return miss(path)
@@ -174,6 +203,13 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
         val penalty = ((error*2/samples) + (backwards-4).coerceAtLeast(0)).coerceAtMost(16)
         quality = (quality - penalty).coerceAtLeast(0)
         when (stage) {
+            Stage.STOCK -> stage = Stage.MOUNT
+            Stage.MOUNT -> {
+                side = if (left > right) -1 else 1
+                stage = Stage.BALANCE
+            }
+            Stage.LOCK -> stage = Stage.TRIGGER
+            Stage.TRIGGER -> stage = Stage.STRING
             Stage.SHAPE -> if (side == -1) side = 1 else {
                 stage = Stage.BALANCE
                 side = if (left > right) -1 else 1
@@ -182,7 +218,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int) {
                 if (side < 0) left-- else right--
                 if (left == right) {
                     balance = quality
-                    stage = Stage.STRING
+                    stage = if (crossbow && !refit) Stage.LOCK else Stage.STRING
                     side = 0
                 }
             }

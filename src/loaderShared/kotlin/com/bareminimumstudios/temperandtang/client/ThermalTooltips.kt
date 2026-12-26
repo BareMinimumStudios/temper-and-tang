@@ -35,12 +35,24 @@ object ThermalTooltips {
         if (tip.hasFinishes) lines.subList(1, lines.size).removeAll {
             (it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.") == true
         }
+        if (tip.bowyer) {
+            // Collapse the vanilla separators immediately before stat lines only.
+            for (i in lines.lastIndex - 1 downTo 1) {
+                if (lines[i] != Component.empty()) continue
+                val next = lines[i+1]
+                if ((listOf(next) + next.siblings).any { part ->
+                    val key = (part.contents as? TranslatableContents)?.key.orEmpty()
+                    key.startsWith("attribute.modifier.") || key.startsWith("item.modifiers.")
+                }) lines.removeAt(i)
+            }
+        }
         lines.addAll(1, tip.rows)
     }
 
     private class Tip(val details: Boolean) {
         val rows = mutableListOf<Component>()
         var hasFinishes = false
+        var bowyer = false
         private fun text(key: String, color: Int, vararg args: Any) =
             Component.translatable("temperandtang.$key", *args).tint(color)
         private fun line(key: String, color: Int = MUTED, vararg args: Any) {
@@ -151,10 +163,16 @@ object ThermalTooltips {
 
         fun equipment(stack: ItemStack) {
             BowCraft.record(stack)?.let { data ->
-                line("bowyer.grade", STAGE, data.intOrZero("quality"), data.intOrZero("level"))
-                line("jewel.maker", MUTED, data.stringOrEmpty("maker"))
-                if (details) line("bowyer.perks", BENEFIT, data.intOrZero("accuracy"), data.intOrZero("extra"))
-                expand()
+                bowyer = true
+                val quality = data.intOrZero("quality")
+                if (details) {
+                    line("bowyer.grade", STAGE, quality, data.intOrZero("level"))
+                    val maker = data.stringOrEmpty("maker")
+                    if (maker.isNotBlank()) line("jewel.maker", MUTED, Component.literal(maker).tint(QUANTITY))
+                    line("bowyer.perks", BENEFIT, data.intOrZero("accuracy"), data.intOrZero("extra"))
+                } else {
+                    line("bowyer.summary", STAGE, quality, Component.literal("[Shift]").tint(MUTED))
+                }
             }
             val level = Minecraft.getInstance().level ?: return
             val blank = ThermalState.blank(stack)

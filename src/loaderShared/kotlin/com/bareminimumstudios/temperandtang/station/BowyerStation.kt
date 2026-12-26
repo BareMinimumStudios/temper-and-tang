@@ -87,7 +87,7 @@ object BowyerStation {
         Diegesis.station(TemperAndTang.id("bowyers_bench")).block { TemperContent.block("bowyers_bench") }
             .anchor(WorkshopBlock::anchor).hidesBlocks(WorkshopBlock::span)
             .schema(schema.slots("finished", 1, SlotRules.DEFAULT.kept().maxStack(64).accepts { false })
-                .control("phase", ControlSpec.range(0f, 7f, 0f).locked())
+                .control("phase", ControlSpec.range(0f, Tiller.Stage.entries.lastIndex.toFloat(), 0f).locked())
                 .control("side", ControlSpec.range(-1f, 1f, 0f).locked())
                 .control("left", ControlSpec.range(0f, 5f, 0f).locked())
                 .control("right", ControlSpec.range(0f, 5f, 0f).locked())
@@ -175,7 +175,7 @@ object BowyerStation {
                 val crossbow = job.job == Job.CROSSBOW ||
                     (job.job == Job.REFINE && s.state().getItem(inputs.first()).item is CrossbowItem)
                 val steps = (if (crossbow) 3 else 2) + player.random.nextInt(2)
-                pass = Pass(player, job, Tiller(job.job == Job.ARROWS, side, steps))
+                pass = Pass(player, job, Tiller(job.job == Job.ARROWS, side, steps, crossbow, job.job == Job.REFINE))
                 sync(s)
                 return
             }
@@ -195,7 +195,12 @@ object BowyerStation {
             }
             if (b.stage == Tiller.Stage.DONE) return finish(s, active)
             if (b.cuts > before) {
-                val sound = if (b.stage == Tiller.Stage.TEST) SoundEvents.WOOL_PLACE else SoundEvents.WOOD_HIT
+                val sound = when (b.stage) {
+                    Tiller.Stage.TEST -> SoundEvents.WOOL_PLACE
+                    Tiller.Stage.TRIGGER -> SoundEvents.IRON_TRAPDOOR_CLOSE
+                    Tiller.Stage.STRING -> if (b.crossbow) SoundEvents.TRIPWIRE_ATTACH else SoundEvents.WOOD_HIT
+                    else -> SoundEvents.WOOD_HIT
+                }
                 s.level().playSound(null, s.pos(), sound, SoundSource.BLOCKS, .35f, 1f + b.cuts*.055f)
             }
             sync(s)
