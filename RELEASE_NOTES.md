@@ -1,26 +1,21 @@
-# Temper & Tang 0.10.0
+# Temper & Tang 0.10.1
 
 ### Added
 
-- Build a shortbow, longbow, recurve or arbalest at the Bowyer's Bench. Crossbows now have their own stock, limbs, lock and trigger sequence.
-- Earn Bowyer XP through skilled work and first bullseyes at three distances. Fit weapons from copper through netherite, refit loot once, restring worn gear and improve weak fittings.
-- See your maker's mark, score and next fitting on the weapon. Match material finishes across the draw, loaded arrow and firework poses. Vanilla crafting remains available.
-- Follow the beat, strike count and accuracy at the anvils. Watch pass quality at the wheel and progress at the hearth, trough and forges.
+- Forge silver tools and armor for a lighter, faster option below steel.
+- With Simply Swords installed, forge tin, bronze, silver and steel versions of supported iron weapons when a native tier is missing.
 
 ### Changed
 
-- Return to the Bowyer's Bench and press Space to continue from the last completed step with unchanged materials. Cancel during a run to start over.
-- Bronze shortens the actual pull. Heavy frames trade speed for impact. A better cut diamond adds the difference in accuracy even after netherite.
-- Workshop prompts account for server tick rate and measured network delay. Early, late and wrong-side feedback helps you adjust the next strike.
-- Turn on Detailed workshop feedback to see timing offsets and accuracy. On the wheel, prepare to lift at Steady and lift as the pointer crosses cyan.
-- Return to either anvil with the same materials to continue a paused job. Completed strikes and mistakes stay with the work.
-- Fletching rewards a straight pass and a centered finish. Four sets still make 16 arrows. At 90% quality they make 17. Advanced bows and crossbows reward a steady draw inside the marked band.
+- Press **X** at the Shaping Anvil to clear a pattern and recover loose inputs. Bring offhand tongs for hot metal and leave room in your inventory.
+- Quench unfinished gear, reheat it at the Charcoal Hearth, then press **R** on an empty Shaping Anvil to reforge it. Shift-clicking puts gear and Smithing Flux in their own slots.
+- Tin, bronze, silver and steel have distinct equipment finishes. The bronze helmet icon follows the worn helmet's nose guard and the silver axe has a continuous grip.
 
 ### Fixed
 
-- Refits preserve the weapon's name, enchantments and remaining durability percentage. Built-in fittings count once and a weaker rework cannot erase a stronger fitting.
-- Hot iron requires offhand tongs. Interrupted work, duplicate collection attempts and spectator access have additional checks.
-- The Bowyer’s Bench includes the current stroke in its quality estimate when you reach a valid release point. Waiting at the mark no longer improves a crooked pass.
+- Copper equipment from Vanilla Backport follows the same smithing rules at startup and after a reload.
+- Fixed a gap in the alloy forge fire animation when entering a station. Adjacent forges now flicker independently.
+- Simply Swords greathammer heads now show the forged metal while keeping the wooden handle.
 
 ### Installation
 
