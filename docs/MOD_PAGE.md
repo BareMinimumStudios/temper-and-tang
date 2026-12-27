@@ -2,13 +2,13 @@
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing and jewelry for Minecraft" width="100%">
 </p>
 
-<p align="center" style="text-align: center;">
-<a href="https://modrinth.com/mod/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/modrinth.png" width="126" alt="Modrinth" height="30"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/temper-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/curseforge.png" width="145" alt="CurseForge" height="30"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/guide.png" width="97" alt="Guide" height="30"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/source.png" width="108" alt="Source" height="30"></a>
-<a href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/community.png" width="144" alt="Community" height="30"></a>
-</p>
+<div align="center" style="display: block; width: 100%; text-align: center;">
+<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/modrinth.png" width="126" alt="Modrinth" height="30"></a>
+<a style="display: inline-block; float: none;" href="https://www.curseforge.com/minecraft/mc-mods/temper-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/curseforge.png" width="145" alt="CurseForge" height="30"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/guide.png" width="97" alt="Guide" height="30"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/source.png" width="108" alt="Source" height="30"></a>
+<a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/community.png" width="144" alt="Community" height="30"></a>
+</div>
 
 <p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
@@ -106,8 +106,8 @@ Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil*
 
 Your gear is ready to use after quenching. Bring it back to the **Finishing Anvil** with a hammer when you want to change how it handles. A sword can keep its honed edge when you temper it and fit a grip.
 
-<div align="center">
-<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<div align="center" style="display: block; width: 100%;">
+<table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">What you want</th><th width="367" align="center" style="width: 50%; text-align: center;">What to bring</th></tr>
 </thead>
@@ -156,8 +156,8 @@ A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a tech
 
 Press **G** at the Finishing Anvil to find a missing sheet. You can read the recipe before you learn it. Each rank still needs its own material, a suitable piece of gear and a successful round of hammering.
 
-<div align="center">
-<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<div align="center" style="display: block; width: 100%;">
+<table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Blueprint and location</th><th width="367" align="center" style="width: 50%; text-align: center;">What you learn</th></tr>
 </thead>
@@ -179,8 +179,8 @@ Press **G** at the Finishing Anvil to find a missing sheet. You can read the rec
 
 Each technique lists its blueprint location beside its name. Bring the listed material each time you apply it.
 
-<div align="center">
-<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<div align="center" style="display: block; width: 100%;">
+<table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Weapon geometry</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
 </thead>
@@ -192,8 +192,8 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 </table>
 </div>
 
-<div align="center">
-<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<div align="center" style="display: block; width: 100%;">
+<table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Armor treatments</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
 </thead>
@@ -206,8 +206,8 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 </table>
 </div>
 
-<div align="center">
-<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<div align="center" style="display: block; width: 100%;">
+<table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Armor fittings</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
 </thead>
@@ -324,8 +324,8 @@ The diamond above came out **4/5** with two precise passes. Land all four precis
 
 Use the ingredient listed next to the stone. For emerald, ender pearl and diamond, use the stone itself. The first percentage shows how long to stay on angle for a **clean** pass. The second is for a **precise** pass. You still need to release on time. The bonus shown is the most you can get from a single Masterwork piece.
 
-<div align="center">
-<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<div align="center" style="display: block; width: 100%;">
+<table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Stone and ingredient</th><th width="367" align="center" style="width: 50%; text-align: center;">Clean / Precise and best bonus</th></tr>
 </thead>
@@ -420,11 +420,11 @@ On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3,
 
 ## Links and support
 
-<p align="center" style="text-align: center;">
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/issues?q=is%3Aissue%20state%3Aopen"><img src="https://img.shields.io/github/issues/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Report an issue" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Forks" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Stars" height="28"></a>
-</p>
+<div align="center" style="display: block; width: 100%; text-align: center;">
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/temper-and-tang/issues?q=is%3Aissue%20state%3Aopen"><img src="https://img.shields.io/github/issues/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Report an issue" height="28"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/temper-and-tang/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Forks" height="28"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Stars" height="28"></a>
+</div>
 
 [Pack configuration](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md) · [Changelog](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/CHANGELOG.md) · [Ko-fi](https://ko-fi.com/pokesmells) · [Bare Minimum License v1.1](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/LICENSE)
 
