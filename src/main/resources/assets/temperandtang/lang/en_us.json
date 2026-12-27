@@ -534,7 +534,7 @@
   "temperandtang.craft.category_1": " \u2022 Weapons and tools",
   "temperandtang.craft.category_2": " \u2022 Armor",
   "temperandtang.thermal.action.mode": "Forge a pattern / reforge equipment (R)",
-  "temperandtang.short.clear_pattern": "[X] Clear inputs · Lose strike progress",
+  "temperandtang.short.clear_pattern_hint": "[X] Clear inputs · Lose strike progress",
   "temperandtang.craft.clear_space": "Free %s inventory slots to clear the anvil.",
   "temperandtang.craft.clear_mode": "Press X to clear the anvil before changing modes.",
   "temperandtang.thermal.insert_gear": "Quench unfinished work first. Reheat the finished gear at the hearth and add Smithing Flux.",

@@ -196,7 +196,7 @@ object WorkshopGuidance {
         if (action == "strike" && !help && (working && state.getControl("progress") == 0f ||
             !busy && (reforging || (0..8).any { !state.getItem(ThermalStations.grid(it)).isEmpty }))) {
             text.append(Component.literal("\n")).append(WorkshopText.style(
-                Component.translatable("temperandtang.short.clear_pattern"), WorkshopText.MUTED))
+                Component.translatable("temperandtang.short.clear_pattern_hint"), WorkshopText.MUTED))
         }
         if (working && detail && action == "finish" && step == null && edge == null) {
             val fixed = Maintenance.repair(input, state.getItem(FinishingStation.MATERIAL), 1.0)
