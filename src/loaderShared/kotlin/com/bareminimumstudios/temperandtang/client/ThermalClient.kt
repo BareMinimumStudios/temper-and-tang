@@ -115,6 +115,9 @@ object ThermalClient {
         }
         override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+            if (action == "strike" && keyCode == InputConstants.KEY_X && WorkshopHands.active(view)) {
+                WorkshopHands.releaseHammer(view)
+            }
             if (WorkshopHands.active(view)) {
                 if (action == "strike") WorkshopGuidance.aim(view, keyCode)
                 return true
@@ -141,6 +144,7 @@ object ThermalClient {
                 action=="strike" && keyCode==InputConstants.KEY_B -> "scribe"
                 action=="strike" && keyCode==InputConstants.KEY_TAB -> "category"
                 action=="strike" && keyCode==InputConstants.KEY_R -> "mode"
+                action=="strike" && keyCode==InputConstants.KEY_X -> "clear_pattern"
                 else -> return false
             }
             if (!view.isFocused) return false

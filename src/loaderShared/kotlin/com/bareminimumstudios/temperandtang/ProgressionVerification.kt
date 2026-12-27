@@ -124,14 +124,20 @@ object ProgressionVerification {
         check(diamondCraft.isEmpty()){ "Diamond crafting shortcut remains: ${diamondCraft.map {it.recipeId()}}" }
         val plans=WorkshopPlans.forming(level)
         check(plans.none {BuiltInRegistries.ITEM.getKey(it.recipe.workshopResult(registry).item).path.startsWith("diamond_")}) {"Diamond shaping shortcuts: "+plans.filter {BuiltInRegistries.ITEM.getKey(it.recipe.workshopResult(registry).item).path.startsWith("diamond_")}.map {it.id to it.recipe.workshopResult(registry)}}
-        for(part in listOf("sword","pickaxe","axe","shovel","hoe","helmet","chestplate","leggings","boots")) {
-            val item=TemperContent.item("tin_"+part);val stack=ItemStack(item)
-            check(GearSupport.supported(stack) && CraftMaterials.identify(stack)==ForgeMaterial.TIN)
-            check(plans.any {it.recipe.workshopResult(registry).item==item}) {"Missing tin shaping recipe: $part"}
-            val refined=Craftsmanship.apply(CraftMaterials.stamp(stack,ForgeMaterial.TIN),CraftRoll(CraftGrade.FINE,.8,.8,.5,10),"TinFixture","temperandtang:tin_"+part)
+        val shortcuts = manager.recipesOfType(RecipeType.CRAFTING).filter { holder ->
+            val stack = holder.value().workshopResult(registry)
+            val id = BuiltInRegistries.ITEM.getKey(stack.item)
+            id.namespace == "minecraft" && id.path.startsWith("copper_") && GearSupport.supported(stack)
+        }
+        check(shortcuts.isEmpty()) { "Copper crafting shortcut: ${shortcuts.map { it.recipeId() }}" }
+        for (metal in listOf(ForgeMaterial.TIN, ForgeMaterial.SILVER)) for(part in listOf("sword","pickaxe","axe","shovel","hoe","helmet","chestplate","leggings","boots")) {
+            val item=TemperContent.item(metal.key+"_"+part);val stack=ItemStack(item)
+            check(GearSupport.supported(stack) && CraftMaterials.identify(stack)==metal)
+            check(plans.any {it.recipe.workshopResult(registry).item==item}) {"Missing ${metal.key} shaping recipe: $part"}
+            val refined=Craftsmanship.apply(CraftMaterials.stamp(stack,metal),CraftRoll(CraftGrade.FINE,.8,.8,.5,10),"MetalFixture","temperandtang:${metal.key}_"+part)
             check(!refined.isEmpty && Craftsmanship.grade(refined)==CraftGrade.FINE)
             val restored=decodeStack(registry,refined.encodeStack(registry) as CompoundTag)
-            check(CraftMaterials.recorded(restored)==ForgeMaterial.TIN && restored.maxDamage==refined.maxDamage)
+            check(CraftMaterials.recorded(restored)==metal && restored.maxDamage==refined.maxDamage)
         }
         val tinPick=ItemStack(TemperContent.item("tin_pickaxe"))
         check(tinPick.isCorrectToolForDrops(TemperContent.block("tin_ore").defaultBlockState()))

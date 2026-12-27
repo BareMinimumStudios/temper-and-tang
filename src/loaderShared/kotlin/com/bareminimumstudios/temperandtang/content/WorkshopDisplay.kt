@@ -93,7 +93,7 @@ internal class WorkshopDisplay {
         if (hearth) fold = WorkshopSixBellows.REST
         split = be.stock.count > 1
         hotBars = hearth && glow && BuiltInRegistries.ITEM.getKey(be.stock.item).path.endsWith("_ingot")
-        charge.time = (level.gameTime % 2400 + partial) * .05f
+        charge.time = fireTime(level.gameTime, be.blockPos, partial)
         if (finishedBar) {
             charge.p = 1f
             charge.copper = be.stock.item == TemperContent.item("bronze_ingot")
@@ -306,6 +306,10 @@ internal class WorkshopDisplay {
 
     companion object {
         const val AFTERGLOW = .46f
+        // Give neighbors independent flicker, continuous across focused and world rendering.
+        fun fireTime(tick: Long, pos: net.minecraft.core.BlockPos, partial: Float): Float =
+            ((tick % 2400) + partial + ((pos.x * 13 + pos.z * 7) and 31)) * .05f
+
         fun lit(state: BlockState) = state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)
 
         val skin = ResourceLocation.fromNamespaceAndPath("temperandtang","textures/block/workshop_six/blacksmith_bellows.png")

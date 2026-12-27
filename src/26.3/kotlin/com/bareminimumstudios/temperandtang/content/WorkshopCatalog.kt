@@ -24,11 +24,13 @@ object WorkshopCatalog {
     private val bronze = ToolMaterial(
         TagKey.create(Registries.BLOCK, TemperAndTang.id("incorrect_for_bronze_tool")), 220, 5f, 1f, 14, repairTag("bronze")
     )
+    private val silver = ToolMaterial(ToolMaterial.IRON.incorrectBlocksForDrops(), 185, 7.5f, 1.5f, 14, repairTag("silver"))
     private val steel = ToolMaterial(ToolMaterial.IRON.incorrectBlocksForDrops(), 400, 7f, 2.5f, 14, repairTag("steel"))
     private val armorTypes = listOf(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS)
     private val armor = mapOf(
         "tin" to armor("tin", 7, listOf(1, 3, 2, 1), 0f),
         "bronze" to armor("bronze", 13, listOf(2, 5, 4, 2), 0f),
+        "silver" to armor("silver", 11, listOf(2, 6, 4, 2), 0f),
         "steel" to armor("steel", 20, listOf(3, 7, 5, 3), 1f)
     )
 
@@ -47,7 +49,7 @@ object WorkshopCatalog {
     }
 
     val items: Map<String, () -> Item> = buildMap {
-        for ((name, material) in mapOf("tin" to tin, "bronze" to bronze, "steel" to steel)) {
+        for ((name, material) in mapOf("tin" to tin, "bronze" to bronze, "silver" to silver, "steel" to steel)) {
             put("${name}_sword") { Item(itemProperties("${name}_sword").sword(material, 3f, -2.4f)) }
             put("${name}_pickaxe") { Item(itemProperties("${name}_pickaxe").pickaxe(material, 1f, -2.8f)) }
             put("${name}_axe") { Item(itemProperties("${name}_axe").axe(material, 6f, -3.1f)) }

@@ -215,7 +215,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             world.setBlock(worldPosition,blockState.setValue(BlockStateProperties.LIT,lit),Block.UPDATE_CLIENTS)
         if (lit) {
             val hearth = (blockState.block as SupplyWorkshopBlock).kind == "hearth"
-            val age = world.gameTime + worldPosition.asLong()
+            val age = world.gameTime + worldPosition.x * 3L + worldPosition.y + worldPosition.z * 5L
             if (age % (if (hearth || !heating.burning) 13L else 4L) == 0L) {
                 val d = blockState.getValue(WorkshopBlock.FACING)
                 val side = if (hearth) .18 else 0.0

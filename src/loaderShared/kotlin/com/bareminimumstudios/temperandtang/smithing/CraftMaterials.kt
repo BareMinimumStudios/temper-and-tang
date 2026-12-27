@@ -27,9 +27,18 @@ object CraftMaterials {
         val path=BuiltInRegistries.ITEM.getKey(stack.item).path
         return ForgeMaterial.entries.firstOrNull {it!=ForgeMaterial.NEUTRAL && (path.startsWith(it.key+"_") || it==ForgeMaterial.GOLD && path.startsWith("golden_"))}?:ForgeMaterial.NEUTRAL
     }
+    val swordMetals = setOf(ForgeMaterial.TIN, ForgeMaterial.BRONZE, ForgeMaterial.SILVER, ForgeMaterial.STEEL)
+    fun swordBase(stack: ItemStack): String? {
+        val id = BuiltInRegistries.ITEM.getKey(stack.item)
+        return if (id.namespace == "simplyswords" && id.path.startsWith("iron_")) id.path.removePrefix("iron_") else null
+    }
+
     fun choose(output:ItemStack,inputs:List<ItemStack>):ForgeMaterial {
         // An upgrade's actual finished tier wins over a carried lower-tier base item.
         val authored=identify(output)
+        if (swordBase(output) != null) {
+            recorded(output).takeIf { it in swordMetals }?.let { return it }
+        }
         // Native iron-family equipment can keep its item identity when forged from steel.
         if(authored==ForgeMaterial.IRON && GearSupport.steelCore(output) && (recorded(output)==ForgeMaterial.STEEL || inputs.any {identify(it)==ForgeMaterial.STEEL}))return ForgeMaterial.STEEL
         if(authored!=ForgeMaterial.NEUTRAL)return authored
@@ -38,6 +47,11 @@ object CraftMaterials {
     }
     fun stamp(input:ItemStack,material:ForgeMaterial):ItemStack {
         val result=input.copy();val all=result.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();val root=all.compoundOrEmpty("temperandtang")
+        if (material in swordMetals) swordBase(result)?.let { shape ->
+            val key = "temperandtang.weapon.${material.key}_$shape"
+            result.set(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.translatableWithFallback(
+                key, material.key.replaceFirstChar { it.uppercaseChar() } + " " + shape.replace('_', ' ').replaceFirstChar { it.uppercaseChar() }))
+        }
         root.putString("material",material.key);root.putDouble("material_power",TemperAndTang.config.materialPower.get());all.put("temperandtang",root);result.set(DataComponents.CUSTOM_DATA,CustomData.of(all))
         return result
     }

@@ -39,6 +39,13 @@ object WorkshopPlans {
     }
     data class Forming(val id:ResourceLocation,val recipe:Recipe<*>,val native:Boolean,val choices:List<List<ItemStack>>,val hits:Int,val polishing:Boolean=false) {
         val ghosts = choices.map { it.firstOrNull()?.copyWithCount(1) ?: ItemStack.EMPTY }
+        fun core(): ForgeMaterial? = if (id.namespace == "temperandtang" && "_core/" in id.path)
+            ForgeMaterial.parse(id.path.substringBefore("_core/")).takeIf { it in CraftMaterials.swordMetals } else null
+
+        fun preview(registry: RegistryAccess): ItemStack {
+            val result = recipe.workshopResult(registry)
+            return core()?.let { CraftMaterials.stamp(result, it) } ?: result
+        }
         fun bookIngredients() = choices.joinToString(" ", transform = ::bookSlot)
 
         val requiresBlueprint get()=GearSupport.blueprint(recipe.workshopResult(RegistryAccess.EMPTY))
@@ -72,7 +79,11 @@ object WorkshopPlans {
         fun required()=maxOf(hits,TemperAndTang.config.shapingStrikes.get()).coerceAtMost(40)
         fun output(grid:List<ItemStack>,level:Level,player:Player,clean:Int,accuracy:Double=clean.toDouble()/required()):ItemStack {
             if(recipe is PrecisionRefiningRecipe)return if(accuracy>=recipe.minimumAccuracy)assemble(grid,level) else recipe.failure.copy()
-            val gear=Craftsmanship.forge(assemble(grid,level),accuracy,player,id.toString(),grid)
+            val assembled = assemble(grid, level)
+            // Use the matched recipe for derived tiers. Auxiliary ingredients can be metal too.
+            val base = core()?.takeIf { CraftMaterials.swordBase(assembled) != null }
+                ?.let { CraftMaterials.stamp(assembled, it) } ?: assembled
+            val gear=Craftsmanship.forge(base,accuracy,player,id.toString(),grid)
             return if(gear.isEmpty)gear else ThermalState.unquenched(gear,level)
         }
     }
@@ -85,9 +96,10 @@ object WorkshopPlans {
             val choices=ingredientGrid(recipe.workshopIngredients(),recipe.width,recipe.height)?:continue
             if (choices.none { it.any(::metal) }) continue
             val stock = choices.map { it.firstOrNull() ?: ItemStack.EMPTY }
+            val pattern = Forming(holder.recipeId(), recipe, false, choices, 0, refining)
             val hits=TemperAndTang.config.shapingStrikes.get()+(if(GearSupport.armor(output))2 else 0)+
-                WorkshopRhythm.profile(output,stock).extraStrikes
-            result.add(Forming(holder.recipeId(),recipe,false,choices,(recipe as? PrecisionRefiningRecipe)?.strikes?:hits,refining))
+                WorkshopRhythm.profile(pattern.preview(level.registryAccess()),stock).extraStrikes
+            result.add(pattern.copy(hits = (recipe as? PrecisionRefiningRecipe)?.strikes ?: hits))
         }
         return result.sortedBy {it.id.toString()}
     }

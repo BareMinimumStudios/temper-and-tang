@@ -1,4 +1,5 @@
 package com.bareminimumstudios.temperandtang.platform
+import com.bareminimumstudios.temperandtang.client.SwordFinish
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable
 import com.bareminimumstudios.temperandtang.StationVerification
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -95,6 +96,10 @@ class TemperNeoForge(bus: IEventBus) {
         }
         bus.addListener { event: EntityRenderersEvent.RegisterRenderers ->
             event.registerBlockEntityRenderer(WorkshopSupply.TYPE, ::DisplayItems)
+        }
+        bus.addListener { event: RegisterColorHandlersEvent.Item ->
+            val bases = SwordFinish.bases()
+            if (bases.isNotEmpty()) event.register(SwordFinish::color, *bases)
         }
         bus.addListener { event: RegisterColorHandlersEvent.Block ->
             event.register({ _, level, pos, _ ->

@@ -16,6 +16,15 @@
     {
       "id": "#c:gems/silver",
       "required": false
-    }
+    },
+    "temperandtang:silver_sword",
+    "temperandtang:silver_pickaxe",
+    "temperandtang:silver_axe",
+    "temperandtang:silver_shovel",
+    "temperandtang:silver_hoe",
+    "temperandtang:silver_helmet",
+    "temperandtang:silver_chestplate",
+    "temperandtang:silver_leggings",
+    "temperandtang:silver_boots"
   ]
 }

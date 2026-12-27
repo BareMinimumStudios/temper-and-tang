@@ -1353,7 +1353,38 @@ object CraftVerification {
         check(WorkshopPlans.bookSlot(emptyList()) == "-")
         check(WorkshopPlans.bookSlot(listOf(ItemStack(Items.IRON_INGOT), ItemStack(Items.GOLD_INGOT))) ==
             "minecraft:iron_ingot|minecraft:gold_ingot")
-        val catalogPlayer=Fixture(source,"shaping_anvil").player
+        val bench = Fixture(source, "shaping_anvil")
+        val catalogPlayer = bench.player
+        if (TemperAndTang.config.thermalEnabled.get()) {
+            val flux = ItemStack(TemperContent.item("smithing_flux"), 2)
+            val sword = ThermalState.heated(ItemStack(Items.IRON_SWORD), source.level)
+            bench.press("mode")
+            fun move(index: Int, stack: ItemStack) {
+                catalogPlayer.inventory.setItem(index, stack.copy())
+                ActionHandler.apply(bench.context, bench.logic, catalogPlayer,
+                    StationAction.Click(StationAction.Target.Inventory(index), 0, StationAction.ClickKind.QUICK_MOVE))
+            }
+            move(9, flux)
+            move(10, sword)
+            check(bench.state.getItem(T.GEAR).item == sword.item && bench.state.getItem(T.FLUX).count == 2) {
+                "Quick move missed reforge slots"
+            }
+            check((0..8).all { bench.state.getItem(T.grid(it)).isEmpty })
+            bench.press("clear_pattern")
+            check(bench.state.getItem(T.GEAR).isEmpty && bench.state.getItem(T.FLUX).isEmpty)
+            bench.press("mode")
+            move(11, ItemStack(Items.STICK))
+            check((0..8).any { bench.state.getItem(T.grid(it)).item == Items.STICK })
+            bench.press("clear_pattern")
+            bench.press("clear_pattern")
+            check((0..8).all { bench.state.getItem(T.grid(it)).isEmpty })
+            val contents = (0 until 36).map { catalogPlayer.inventory.getItem(it) }
+            check(contents.filter { it.item == Items.STICK }.sumOf { it.count } == 1)
+            check(contents.filter { it.item == flux.item }.sumOf { it.count } == 2)
+            check(contents.count { it.item == sword.item } == 1)
+        }
+        val copper = mutableSetOf<String>()
+        val cores = mutableMapOf<ForgeMaterial, Int>()
         var patterns=0;var armor=0;var knights=0;var swords=0;var more=0
         for(plan in WorkshopPlans.forming(source.level).filterNot {it.polishing}) {
             val cells = plan.bookIngredients().split(' ')
@@ -1372,6 +1403,17 @@ object CraftVerification {
             check(quenched.item==result.item && Craftsmanship.grade(quenched)!=null && !ThermalState.pending(quenched)){"Quenching lost authored equipment: "+plan.id}
             val finished=WeaponFinishes.preview(quenched,Finish.TEMPERED)
             check(!finished.isEmpty && finished.item==result.item && CraftTraits.recorded(finished)==CraftTraits.recorded(quenched)){"Finishing lost equipment or trait: "+plan.id}
+            val resultId = BuiltInRegistries.ITEM.getKey(result.item)
+            if (resultId.namespace == "minecraft" && resultId.path.startsWith("copper_")) copper.add(resultId.path)
+            if (resultId.namespace == "simplyswords" && plan.core() != null) {
+                val metal = plan.core()!!
+                check(CraftMaterials.recorded(finished) == metal) { "Wrong tier for ${plan.id}: ${CraftMaterials.recorded(finished)}" }
+                val preview = plan.preview(source.registryAccess())
+                check(preview.get(DataComponents.ITEM_NAME) == finished.get(DataComponents.ITEM_NAME))
+                val reforged = Craftsmanship.forge(finished, .95, catalogPlayer, "reforge:$resultId")
+                check(CraftMaterials.recorded(reforged) == metal)
+                cores[metal] = cores.getOrDefault(metal, 0) + 1
+            }
             if(plan.id.namespace==TemperAndTang.MOD_ID && plan.id.path.startsWith("steel_core/")) {
                 check(CraftMaterials.recorded(finished)==ForgeMaterial.STEEL){"Native steel-core material lost: ${plan.id}"}
                 val reforged=Craftsmanship.forge(finished,.95,catalogPlayer,"reforge:"+BuiltInRegistries.ITEM.getKey(finished.item))
@@ -1386,6 +1428,7 @@ object CraftVerification {
         }
         SmithingProgress.get(source.server).forgetFixture(catalogPlayer.uuid)
         val routed=TemperAndTang.config.thermalEnabled.get() && TemperAndTang.config.recipeIntegration.get()
+        TemperAndTang.logger.info("Workshop routing: copper={}, Simply Swords cores={}", copper, cores)
         if(routed)check(patterns>0 && armor>0)
         else {
             check(source.server.recipeManager.recipeById(ResourceLocation.parse("minecraft:iron_sword")).orElseThrow().value().type==RecipeType.CRAFTING)

@@ -529,7 +529,7 @@ object ThermalStations {
             index=plans.indexOfFirst {it.id==previous}.takeIf {it>=0}?:plans.indexOfFirst {it.id==TemperAndTang.id("bronze_sword")}.takeIf {it>=0}?:0
             reset(s)
         }
-        private fun target(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && !committedTarget.isEmpty)committedTarget else if(!s.state().getItem(GEAR).isEmpty)s.state().getItem(GEAR) else plan()?.recipe?.workshopResult(s.level().registryAccess())?:ItemStack.EMPTY
+        private fun target(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && !committedTarget.isEmpty)committedTarget else if(!s.state().getItem(GEAR).isEmpty)s.state().getItem(GEAR) else if(reforgeMode)ItemStack.EMPTY else plan()?.preview(s.level().registryAccess())?:ItemStack.EMPTY
         private fun required(s: StationContext): Int {
             val state = s.state()
             if (!state.getItem(WORKPIECE).isEmpty && committedCost > 0) return committedCost
@@ -550,7 +550,7 @@ object ThermalStations {
                 if(!ThermalState.hot(gear,s.level()))return "hot_gear"
                 if(s.state().getItem(FLUX).item!=TemperContent.item("smithing_flux"))return "flux"
             } else {
-                val selected=plan()?:return "unsupported"
+                val selected=plan()?:return "pattern"
                 if(!selected.current(s.level()))return "reload"
                 val target=selected.recipe.workshopResult(s.level().registryAccess())
                 val smith = player(s) ?: return "pattern"
@@ -564,7 +564,20 @@ object ThermalStations {
             if(!FinishingStation.isHammer(hammer) || hammer.maxDamage-hammer.damageValue<required(s))return "hammer"
             return "work"
         }
-        override fun mayPlace(s:StationContext,player:Player,slot:SlotRef,stack:ItemStack)=refiningAttempt==null && !progress.reserved()
+        override fun mayPlace(s:StationContext,player:Player,slot:SlotRef,stack:ItemStack):Boolean {
+            if (refiningAttempt != null || progress.reserved() || !s.state().getItem(WORKPIECE).isEmpty) return false
+            // Diegesis quick-move also visits invisible slots. Apply the same rules to both paths.
+            val reforge = if (s.isClientSide) s.state().data().booleanOrFalse("reforging") else reforgeMode
+            return when (slot) {
+                in gridSlots -> !reforge && !FinishingStation.isHammer(stack) &&
+                    stack.item != TemperContent.item("smithing_flux") && !Blueprints.blank(stack) && !Blueprints.filled(stack)
+                GEAR -> reforge && GearSupport.supported(stack)
+                FLUX -> reforge && stack.item == TemperContent.item("smithing_flux")
+                BLUEPRINT -> !reforge
+                HAMMER -> FinishingStation.isHammer(stack)
+                else -> false
+            }
+        }
         override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null && !progress.reserved() &&
             HotMetalHandling.allowPickup(player, s.state().getItem(slot))
         override fun onClose(s:StationContext,player:Player) {
@@ -624,12 +637,12 @@ object ThermalStations {
                 if (!active() || !s.operatedBy(player) || reforgeMode) return
                 // Refresh resets hammer timing and settles partial refining attempts.
                 // Browsing during a job must leave both the attempt and its output alone.
-                val readOnly = work != null || !s.state().getItem(WORKPIECE).isEmpty
-                if (!readOnly) refresh(s)
+                val readOnly = (work?.hits ?: 0) > 0 || refiningAttempt != null || !s.state().getItem(WORKPIECE).isEmpty
+                if (!readOnly && (plans.isEmpty() || plan()?.current(s.level()) == false)) refresh(s)
                 val entries = ListTag()
                 val registries = s.level().registryAccess()
                 for (plan in plans.take(1024)) {
-                    val result = plan.recipe.workshopResult(registries)
+                    val result = plan.preview(registries)
                     if (result.isEmpty) continue
                     entries.add(CompoundTag().also {
                         it.putString("id", plan.id.toString())
@@ -648,21 +661,45 @@ object ThermalStations {
                 return
             }
             if(action=="select_pattern") {
-                if (s.isClientSide || !active() || player.isSpectator || reforgeMode || work != null ||
+                if (s.isClientSide || !active() || player.isSpectator || reforgeMode || (work?.hits ?: 0) > 0 ||
                     refiningAttempt != null || !s.state().getItem(WORKPIECE).isEmpty ||
                     !player.inventoryMenu.carried.isEmpty || !s.operatedBy(player)) return
                 val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
                 if(chosen<0 || !plans[chosen].current(s.level()))return
                 explicitPattern=true;index=chosen;category=0;reset(s);updateOutputs(s);return
             }
-            if(action in setOf("strike","next","previous","scribe","category","mode"))onButton(s,player,action)
+            if(action in setOf("strike","next","previous","scribe","category","mode","clear_pattern"))onButton(s,player,action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
             if(!progress.current(s) || progress.reserved() || !active() || !s.operatedBy(player) || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
+            if (control == "clear_pattern") {
+                if (s.isClientSide || player.isSpectator) return
+                val state = s.state()
+                val slots = gridSlots + listOf(BLUEPRINT, GEAR, FLUX)
+                val occupied = slots.filter { !state.getItem(it).isEmpty }
+                if (occupied.any { !HotMetalHandling.allowPickup(player, state.getItem(it)) }) return
+                val free = (0 until 36).filter { player.inventory.getItem(it).isEmpty }
+                if (free.size < occupied.size) {
+                    player.workshopMessage(Component.translatable("temperandtang.craft.clear_space", occupied.size), true)
+                    return
+                }
+                // Settle any committed refining loss before returning the remaining inputs.
+                reset(s)
+                explicitPattern = false
+                category = 0
+                for ((slot, dest) in slots.filter { !state.getItem(it).isEmpty }.zip(free)) {
+                    val stack = state.getItem(slot).copy()
+                    state.setItem(slot, ItemStack.EMPTY)
+                    player.inventory.setItem(dest, stack)
+                }
+                index = -1
+                updateOutputs(s)
+                return
+            }
             if(refiningAttempt!=null && control!="strike")return
             if(plans.isEmpty())refresh(s)
             if(control=="mode") {
-                if(stocks(s).any {!it.isEmpty} || !s.state().getItem(GEAR).isEmpty) {
+                if(stocks(s).any {!it.isEmpty} || listOf(GEAR, FLUX, BLUEPRINT).any { !s.state().getItem(it).isEmpty }) {
                     player.workshopMessage(Component.translatable("temperandtang.craft.clear_mode"),true);return
                 }
                 explicitPattern=false;reforgeMode=!reforgeMode;reset(s);updateOutputs(s);return
@@ -688,7 +725,7 @@ object ThermalStations {
                 if(mastery<TemperAndTang.config.blueprintMastery.get()) {
                     player.workshopMessage(Component.translatable("temperandtang.thermal.blueprint_mastery",TemperAndTang.config.blueprintMastery.get()),true);return
                 }
-                s.state().setItem(BLUEPRINT,Blueprints.make(selected.id.toString(),selected.recipe.workshopResult(s.level().registryAccess()).hoverName))
+                s.state().setItem(BLUEPRINT,Blueprints.make(selected.id.toString(),selected.preview(s.level().registryAccess()).hoverName))
                 sound(s,SoundEvents.BOOK_PAGE_TURN,0.6f,1f);reset(s);updateOutputs(s);return
             }
             if(control!="strike")return
@@ -777,12 +814,14 @@ object ThermalStations {
             state.setControl("window",job?.window?.toFloat()?:0f);state.setControl("phase",job?.phase(s.level().gameTime)?:0f)
             state.setControl("beat",if(job!=null && abs(s.level().gameTime-job.target)<=job.perfectWindow)1f else 0f)
             state.setControl("last_score",job?.lastScore?.toFloat()?:0f)
-            note(s,status,target,if(!state.getItem(GEAR).isEmpty || !actual.isEmpty)List(9){ItemStack.EMPTY}else plan()?.ghosts)
+            note(s,status,target,if(reforgeMode || !state.getItem(GEAR).isEmpty || !actual.isEmpty)List(9){ItemStack.EMPTY}else plan()?.ghosts)
             val data=state.data().copy();val before=data.copy()
             if (status == "study") {
                 player(s)?.let { data.putString("study", BlueprintStudies.missingPattern(it, plan()?.id.toString()).orEmpty()) }
             } else data.remove("study")
-            data.putInt("category",category);data.putString("pattern_id",plan()?.id.toString());data.putBoolean("reforging",reforgeMode)
+            data.putInt("category",category);data.putString("pattern_id",plan()?.id?.toString().orEmpty());data.putBoolean("reforging",reforgeMode)
+            val core = if (reforgeMode) null else plan()?.core()
+            if (core == null) data.remove("pattern_metal") else data.putString("pattern_metal", core.key)
             val refining = refining()
             data.putBoolean("precision_refining",refining!=null)
             data.putInt("refining_accuracy",((refining?.minimumAccuracy?:0.0)*100).toInt())

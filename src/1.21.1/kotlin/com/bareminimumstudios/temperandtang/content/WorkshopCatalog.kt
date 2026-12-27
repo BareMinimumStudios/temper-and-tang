@@ -18,6 +18,13 @@ object TinTier : Tier by Tiers.STONE {
     override fun getRepairIngredient():Ingredient=Ingredient.of(TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c","ingots/tin")))
 }
 
+object SilverTier : Tier by Tiers.IRON {
+    override fun getUses()=185
+    override fun getSpeed()=7.5f
+    override fun getAttackDamageBonus()=1.5f
+    override fun getRepairIngredient():Ingredient=Ingredient.of(TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c","ingots/silver")))
+}
+
 object SteelTier : Tier by Tiers.IRON {
     override fun getUses()=400
     override fun getSpeed()=7f
@@ -30,6 +37,7 @@ object WorkshopCatalog {
     val armorMaterials:Map<String,()->ArmorMaterial> = linkedMapOf(
         "tin" to {armor("tin",listOf(1,3,2,1),0f)},
         "bronze" to {armor("bronze",listOf(2,5,4,2),0f)},
+        "silver" to {armor("silver",listOf(2,6,4,2),0f)},
         "steel" to {armor("steel",listOf(3,7,5,3),1f)}
     )
     private fun armor(name:String,values:List<Int>,toughness:Float)=ArmorMaterial(
@@ -44,14 +52,14 @@ object WorkshopCatalog {
         else -> CreativeModeTabs.INGREDIENTS
     }
     val items:Map<String,()->Item> = buildMap {
-        for((name,tier) in listOf("tin" to TinTier,"bronze" to BronzeTier,"steel" to SteelTier)) {
+        for((name,tier) in listOf("tin" to TinTier,"bronze" to BronzeTier,"silver" to SilverTier,"steel" to SteelTier)) {
             put("${name}_sword") {SwordItem(tier,Item.Properties().attributes(SwordItem.createAttributes(tier,3,-2.4f)))}
             put("${name}_pickaxe") {PickaxeItem(tier,Item.Properties().attributes(PickaxeItem.createAttributes(tier,1f,-2.8f)))}
             put("${name}_axe") {AxeItem(tier,Item.Properties().attributes(AxeItem.createAttributes(tier,6f,-3.1f)))}
             put("${name}_shovel") {ShovelItem(tier,Item.Properties().attributes(ShovelItem.createAttributes(tier,1.5f,-3f)))}
             put("${name}_hoe") {HoeItem(tier,Item.Properties().attributes(HoeItem.createAttributes(tier,-tier.attackDamageBonus,-1f)))}
             for((part,type) in listOf("helmet" to ArmorItem.Type.HELMET,"chestplate" to ArmorItem.Type.CHESTPLATE,"leggings" to ArmorItem.Type.LEGGINGS,"boots" to ArmorItem.Type.BOOTS)) {
-                put("${name}_$part") {ArmorItem(material(name),type,Item.Properties().durability(type.getDurability(if(name=="tin")7 else if(name=="bronze")13 else 20)))}
+                put("${name}_$part") {ArmorItem(material(name),type,Item.Properties().durability(type.getDurability(if(name=="tin")7 else if(name=="silver")11 else if(name=="bronze")13 else 20)))}
             }
         }
     }

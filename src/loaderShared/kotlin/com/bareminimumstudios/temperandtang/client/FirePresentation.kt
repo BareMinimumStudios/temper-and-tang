@@ -152,10 +152,12 @@ class FirePresentation {
         }
         door(v,dt,forge,run,status=="fuel_paused")
         val ember = forge && !run && WorkshopDisplay.lit(v.level().getBlockState(v.pos()))
-        melt.flame = v.isBlockHidden && (status=="heating" || ember)
+        // The focused scene owns the fire even while the chunk is changing meshes.
+        // WorkshopDisplay skips focused stations independently of shell visibility.
+        melt.flame = status=="heating" || ember
         melt.hearth = !forge
         melt.vent = (1f - swing.ramp(.1f,.6f)) * if (ember) WorkshopDisplay.AFTERGLOW else 1f
-        melt.fireTime = (v.level().gameTime%2400 + workshopPartialTick())*.05f
+        melt.fireTime = WorkshopDisplay.fireTime(v.level().gameTime, v.pos(), workshopPartialTick())
         val focus = when {
             status != "heating" -> 0f
             forge -> 0f

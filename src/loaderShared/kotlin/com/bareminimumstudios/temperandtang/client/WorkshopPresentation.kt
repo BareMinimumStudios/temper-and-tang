@@ -324,7 +324,9 @@ class HammerPresentation(private val finishing:Boolean) {
                     ?: CraftMaterials.identify(input)
             }
             if(!existing) {
-                if(stock.isNotEmpty())workMaterial=CraftMaterials.choose(ItemStack(targetItem),stock)
+                val core = ForgeMaterial.parse(state.data().stringOrEmpty("pattern_metal"))
+                if(core != ForgeMaterial.NEUTRAL) workMaterial=core
+                else if(stock.isNotEmpty())workMaterial=CraftMaterials.choose(ItemStack(targetItem),stock)
                 else if(colorTarget!=id)workMaterial=CraftMaterials.identify(ItemStack(targetItem))
                 colorTarget=id
             }

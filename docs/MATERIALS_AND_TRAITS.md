@@ -16,6 +16,7 @@ These are the default additional workshop effects, separate from the original it
 | Gold | -12% | — | +6% | -2% | +0.2% |
 | Copper | -8% | — | +5% | -2% | +0.1% |
 | Tin | -10% | — | +3% | -3% | +0.1% |
+| Silver | -5% | -2% | +4.5% | — | +0.1% |
 | Diamond | +6% | — | -2% | — | -0.1% |
 | Netherite | +8% | — | -3% | +2% | -0.2% |
 

@@ -136,7 +136,7 @@ object WorkshopDisplays {
         for(plan in WorkshopPlans.forming(level)) {
             val result=plan.recipe.workshopResult(registry).copy()
             val steel=plan.id.path.startsWith("steel_core/")
-            val shown=if(steel)WorkshopVariants.steel(result)else result
+            val shown=plan.core()?.let { WorkshopVariants.core(result, it) } ?: result
             // Ordinary layouts can be shared on paper but never need a separate discovery recipe.
             if (plan.requiresBlueprint || plan.id == TemperAndTang.id("bronze_sword"))
                 out+=WorkshopDisplay(id("blueprint",plan.id),WorkshopCategory.BLUEPRINTS,listOf(list(TemperContent.item("blank_blueprint"))),Blueprints.make(plan.id.toString(),shown.hoverName),emptyList(),"Select a pattern and press B.","Smithing mastery "+TemperAndTang.config.blueprintMastery.get()+" required. Reusable.")

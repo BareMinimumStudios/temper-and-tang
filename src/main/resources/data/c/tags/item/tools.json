@@ -13,10 +13,15 @@
     "temperandtang:steel_hoe",
     "#c:tools/hammers",
     "#c:tools/tongs",
+    "temperandtang:silver_sword",
     "temperandtang:tin_sword",
+    "temperandtang:silver_pickaxe",
     "temperandtang:tin_pickaxe",
+    "temperandtang:silver_axe",
     "temperandtang:tin_axe",
+    "temperandtang:silver_shovel",
     "temperandtang:tin_shovel",
+    "temperandtang:silver_hoe",
     "temperandtang:tin_hoe"
   ]
 }

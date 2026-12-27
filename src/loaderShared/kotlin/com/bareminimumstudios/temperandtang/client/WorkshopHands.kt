@@ -90,6 +90,12 @@ internal object WorkshopHands {
         lift = 0f
         side = 0
     }
+    fun releaseHammer(v: StationView) {
+        if (on(v, Tool.HAMMER)) {
+            lift = 0f
+            cancel()
+        }
+    }
     fun active(v: StationView) = view === v && tool != null
     fun on(v:StationView, what:Tool) = view === v && tool == what
     fun height(v:StationView, working:Boolean): Float {

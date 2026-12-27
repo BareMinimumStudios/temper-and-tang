@@ -1,4 +1,5 @@
 package com.bareminimumstudios.temperandtang.platform
+import com.bareminimumstudios.temperandtang.client.SwordFinish
 import com.bareminimumstudios.temperandtang.client.TemperClient
 import com.bareminimumstudios.temperandtang.client.ThermalTooltips
 import com.bareminimumstudios.temperandtang.content.TemperContent
@@ -19,6 +20,8 @@ object TemperFabricClient : ClientModInitializer {
         }
         TemperClient.initialize()
         BlockEntityRendererRegistry.register(WorkshopSupply.TYPE, ::DisplayItems)
+        val bases = SwordFinish.bases()
+        if (bases.isNotEmpty()) ColorProviderRegistry.ITEM.register(SwordFinish::color, *bases)
         ColorProviderRegistry.BLOCK.register({ _, level, pos, _ ->
             if (level != null && pos != null) BiomeColors.getAverageWaterColor(level, pos) else 0x3F76E4
         }, TemperContent.block("quenching_trough"))

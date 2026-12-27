@@ -63,6 +63,6 @@ object WorkshopRecipes {
         }
         val id=ResourceLocation.tryParse(value)?:return false
         val stack=ItemStack(itemById(id))
-        return GearSupport.supported(stack) || WorkshopPlans.stock(stack) || id.toString() in setOf("minecraft:iron_ingot","minecraft:gold_ingot","minecraft:diamond","minecraft:netherite_ingot")
+        return GearSupport.supported(stack) || WorkshopPlans.stock(stack) || id.toString() in setOf("minecraft:copper_ingot","minecraft:iron_ingot","minecraft:gold_ingot","minecraft:diamond","minecraft:netherite_ingot")
     }
 }

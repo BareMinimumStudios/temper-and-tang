@@ -1,6 +1,6 @@
 # Metals and equipment
 
-The default survival order is **copper + tin → bronze → iron → steel → diamond → netherite**. Tin also supplies a soft equipment alternative below bronze. Silver is an optional iron-mining-tier side material used by compatible equipment mods, not a mandatory step in the main ladder. See [the workshop guide](THERMAL_WORKSHOP.md) for controls, heating, timing, quenching and finishing.
+The default survival order is **copper + tin → bronze → iron → steel → diamond → netherite**. Tin also supplies a soft equipment alternative below bronze. An iron pickaxe opens an optional silver branch. Silver tools mine quickly and the armor is light, but steel lasts longer and protects better. See [the workshop guide](THERMAL_WORKSHOP.md) for controls, heating, timing, quenching and finishing.
 
 ## Getting started
 

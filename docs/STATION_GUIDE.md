@@ -22,6 +22,12 @@ Use four netherite scraps and four gold ingots, plus fuel. Save a fifth scrap if
 
 ## Shaping Anvil
 
+Use the crafting table for wood and stone tools. For copper and other metal equipment, open the anvil book with **G**. With Simply Swords installed, search by metal and weapon name.
+
+Press **X** to clear a wrong pattern. This returns loose inputs and resets strike progress. Keep tongs in your offhand for hot stock and leave room in your inventory. A precision refining attempt already underway still pays its failure cost.
+
+To reforge, quench any unfinished workpiece first. Reheat the finished gear at the hearth. Press **R** at a clear anvil, then shift-click the hot gear and Smithing Flux into place. Fit the hammer, strike and quench again.
+
 Pin a pattern before heating the metal. Fit the hammer to its outline. Wait through the first beat if you need to get your bearings. Misses count after your first strike.
 
 1. Read the side. Tap **A** for left or **D** for right, then let go. You can prepare the side early.

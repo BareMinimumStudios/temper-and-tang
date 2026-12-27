@@ -19,7 +19,9 @@ Material/trait strengths are saved with forged items. Finishing and ordinary net
 
 ## Catalog and metallurgy
 
-The standalone catalog supplies tin, bronze and steel tools, swords and armor. Extra weapon forms are supplied by optional equipment mods. It uses native tool/armor behavior, repair tags, vanilla trim/enchantment tags and optional Better Combat profiles. Another smithing or weapon mod is not needed.
+With Simply Swords installed, search the Shaping Anvil book for a weapon such as **Bronze Longsword**. For a missing tin, bronze, silver or steel tier, the anvil uses the installed iron pattern with that metal’s ingots. The weapon keeps its original item ID and attacks. Its name, material stats and 1.21.1 model tint distinguish the forged variant. Only steel qualifies for the cut diamond upgrade. Runic and unique weapons keep their own acquisition rules.
+
+The standalone catalog supplies tin, bronze, silver and steel tools, swords and armor. Extra weapon forms are supplied by optional equipment mods. It uses native tool/armor behavior, repair tags, vanilla trim/enchantment tags and optional Better Combat profiles. Another smithing or weapon mod is not needed.
 
 Epic Knights common steel and nugget tags accept workshop materials. Both loader fixtures matched and assembled 77 native component recipes using those inputs. Its default fast iron-to-steel blast recipe is narrowly bridged into a carbon alloy; pack-authored alternatives and deleted recipes remain untouched. See the API for the explicit opt-out. Native steel armet gilding retains material, trait, workmanship, finish and wear even when the decorated output name does not identify steel.
 

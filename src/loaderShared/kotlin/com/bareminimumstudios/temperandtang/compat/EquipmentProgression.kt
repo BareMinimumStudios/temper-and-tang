@@ -20,12 +20,13 @@ object EquipmentProgression {
         it.add("result", output.deepCopy())
     }
     fun apply(recipes:MutableMap<ResourceLocation,JsonElement>) {
-        if(!TemperAndTang.config.diamondUpgrades.get())return
+        val upgrades = TemperAndTang.config.diamondUpgrades.get()
         for((id,raw) in recipes.toMap()) {
             val recipe=raw.takeIf {it.isJsonObject}?.asJsonObject?:continue
             if(recipe.get("type")?.asString !in listOf("minecraft:crafting_shaped","minecraft:crafting_shapeless","temperandtang:shaping","temperandtang:shaping_shapeless"))continue
             val output=recipe.get("result")?.takeIf {it.isJsonObject}?.asJsonObject?:continue
             val item=ResourceLocation.tryParse(output.get("id")?.asString?:continue)?:continue
+            if(!upgrades && (item.namespace!="simplyswords" || !item.path.startsWith("iron_")))continue
             if(item.toString()=="minecraft:netherite_ingot" && recipe.toString().contains("minecraft:netherite_scrap")) {recipes.remove(id);continue}
             if((output.get("count")?.asInt?:1)!=1)continue
             if(item.path.startsWith("netherite_") && supported(item) && enabled(item.namespace)) {
@@ -42,27 +43,37 @@ object EquipmentProgression {
                 if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(), output)
             }
             val vanillaSpear = item.toString() == "minecraft:iron_spear"
-            if((item.namespace!="minecraft" || vanillaSpear) && item.path.startsWith("iron_") && enabled(item.namespace) && supported(item) && !nativeSteel(item)) {
-                val copy=recipe.deepCopy();var replaced=false
-                fun steel(e:JsonElement):JsonElement {
-                    if(e.isJsonArray)return JsonArray().also {out->e.asJsonArray.forEach {out.add(steel(it))}}
-                    val o = e.takeIf(JsonElement::isJsonObject)?.asJsonObject
-                    val ingredient = e.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
-                    val ingredientItem=o?.get("item")?.asString ?: ingredient
-                    // The native spear uses an iron sword as its head instead of iron ingots.
-                    val epicFightSpearHead=id.toString()=="epicfight:iron_spear" &&
-                        item.toString()=="epicfight:iron_spear" && ingredientItem=="minecraft:iron_sword"
-                    return if(ingredientItem=="minecraft:iron_ingot" || o?.get("tag")?.asString=="c:ingots/iron" || ingredient in setOf("#c:ingots/iron","#minecraft:iron_tool_materials") || epicFightSpearHead) {
-                        replaced=true;JsonObject().also {it.addProperty("tag","c:ingots/steel")}
-                    } else e.deepCopy()
-                }
-                copy.getAsJsonObject("key")?.let {key->for((name,value) in key.entrySet().toList())key.add(name,steel(value))}
-                copy.getAsJsonArray("ingredients")?.let {copy.add("ingredients",steel(it))}
-                if(replaced) {
-                    copy.addProperty("type",if(recipe.has("key"))"temperandtang:shaping" else "temperandtang:shaping_shapeless")
-                    recipes[TemperAndTang.id("steel_core/"+id.namespace+"/"+id.path)]=copy
+            if((item.namespace!="minecraft" || vanillaSpear) && item.path.startsWith("iron_") && enabled(item.namespace) && supported(item)) {
+                val metals = if (item.namespace == "simplyswords") listOf("tin","bronze","silver","steel") else listOf("steel")
+                for (metal in metals) {
+                    val native = ResourceLocation.fromNamespaceAndPath(item.namespace, metal + "_" + item.path.removePrefix("iron_"))
+                    if (BuiltInRegistries.ITEM.containsKey(native)) continue
+                    addCore(id, item, recipe, metal, recipes)
                 }
             }
+        }
+    }
+
+    private fun addCore(id: ResourceLocation, item: ResourceLocation, recipe: JsonObject, metal: String,
+                        recipes: MutableMap<ResourceLocation, JsonElement>) {
+        val copy=recipe.deepCopy();var replaced=false
+        fun substitute(e:JsonElement):JsonElement {
+            if(e.isJsonArray)return JsonArray().also {out->e.asJsonArray.forEach {out.add(substitute(it))}}
+            val o = e.takeIf(JsonElement::isJsonObject)?.asJsonObject
+            val ingredient = e.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
+            val ingredientItem=o?.get("item")?.asString ?: ingredient
+            // The native spear uses an iron sword as its head instead of iron ingots.
+            val epicFightSpearHead=id.toString()=="epicfight:iron_spear" &&
+                item.toString()=="epicfight:iron_spear" && ingredientItem=="minecraft:iron_sword"
+            return if(ingredientItem=="minecraft:iron_ingot" || o?.get("tag")?.asString=="c:ingots/iron" || ingredient in setOf("#c:ingots/iron","#minecraft:iron_tool_materials") || epicFightSpearHead) {
+                replaced=true;JsonObject().also {it.addProperty("tag","c:ingots/$metal")}
+            } else e.deepCopy()
+        }
+        copy.getAsJsonObject("key")?.let {key->for((name,value) in key.entrySet().toList())key.add(name,substitute(value))}
+        copy.getAsJsonArray("ingredients")?.let {copy.add("ingredients",substitute(it))}
+        if(replaced) {
+            copy.addProperty("type",if(recipe.has("key"))"temperandtang:shaping" else "temperandtang:shaping_shapeless")
+            recipes.putIfAbsent(TemperAndTang.id("${metal}_core/"+id.namespace+"/"+id.path),copy)
         }
     }
     private fun supported(id:ResourceLocation)=GearSupport.supported(ItemStack(itemById(id)))

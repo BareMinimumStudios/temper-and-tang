@@ -86,7 +86,7 @@ A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/equipment-sets.webp" loading="lazy" decoding="async" alt="The nine tin, bronze and steel equipment sprites for each set, including all four armor pieces" style="width: min(100%, 736px);">
 </p>
 
-Tin, bronze and steel each give you a sword, four tools and a full armor set. Armor takes more strikes, then goes through the same trough. Keep your bronze pickaxe for iron ore. Tin is too soft. An iron pickaxe lets you mine silver for jewelry and compatible equipment.
+Tin, bronze, silver and steel each give you a sword, four tools and a full armor set. Choose silver for quick handling or steel for durability and protection. Armor takes more strikes, then goes through the same trough. Keep your bronze pickaxe for iron ore. Tin is too soft. An iron pickaxe lets you mine silver for jewelry and compatible equipment.
 
 Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. Check your specialties with `/temperandtang mastery`.
 
@@ -96,7 +96,7 @@ Hover over your gear to see its craftsmanship, material, trait and finish. Hold 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/reforging.webp" loading="lazy" decoding="async" alt="Placing flux, changing sides and reforging a netherite sword" style="width: min(100%, 736px);">
 </p>
 
-Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil**. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
+Quench an unfinished workpiece first. Reheat the finished gear at a **Charcoal Hearth**. Press **X** to clear a mistaken pattern at the **Shaping Anvil**, then **R** to switch to reforging. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
 
 ## Finishing and repairing gear
 

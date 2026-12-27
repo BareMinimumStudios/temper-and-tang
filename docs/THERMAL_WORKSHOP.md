@@ -211,7 +211,7 @@ Epic Knights armor needs its matching reusable blueprint. Ordinary standalone ti
 <img src="images/reforging.webp" loading="lazy" decoding="async" alt="Switching to reforging, placing Smithing Flux on the left and changing sides between strikes" width="736">
 </p>
 
-Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil**. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
+Quench an unfinished workpiece first. Reheat the finished gear at a **Charcoal Hearth**. Press **X** to clear a mistaken pattern at the **Shaping Anvil**, then **R** to switch to reforging. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
 
 ## Maker’s marks and mastery
 
@@ -241,7 +241,7 @@ For netherite, use a Netherite Upgrade Smithing Template, the upgraded diamond g
 
 Carrying a final rank of Tempered, Plated, Keen or Optimized into netherite? Study **Nether Forging** from a bastion first. Ordinary upgrades need no blueprint.
 
-Tin offers a softer, pale equipment set once the workshop is built. Silver is an optional side material mined with an iron-tier pickaxe. Common silver tags make its ingots usable by compatible silver equipment patterns.
+Tin is a soft, early alternative. Once you have an iron pickaxe, you can mine silver and shape it into tools, a sword or armor. Silver trades durability and protection for speed. Steel remains the route to diamond.
 
 Names, enchantments, wear, craftsmanship and finishes follow supported upgrades. An unquenched workpiece and a legacy alloy billet are different items: only the workpiece belongs to the current shaping-to-quenching loop. The old alloy billet remains solely for old-save recovery.
 

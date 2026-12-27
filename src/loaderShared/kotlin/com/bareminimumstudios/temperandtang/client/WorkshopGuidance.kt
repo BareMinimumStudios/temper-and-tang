@@ -79,7 +79,11 @@ object WorkshopGuidance {
             "quench"->state.getItem(ThermalStations.STOCK)
             "finish"->state.getItem(FinishingStation.WEAPON)
             "strike" -> state.getOutput("result").takeUnless { it.isEmpty }
-                ?: if (reforging) state.getItem(ThermalStations.GEAR) else item(data.stringOrEmpty("target"))
+                ?: if (reforging) state.getItem(ThermalStations.GEAR) else {
+                    val result = item(data.stringOrEmpty("target"))
+                    val core = ForgeMaterial.parse(data.stringOrEmpty("pattern_metal"))
+                    if (core == ForgeMaterial.NEUTRAL || result.isEmpty) result else CraftMaterials.stamp(result, core)
+                }
             else->item(data.stringOrEmpty("target"))
         }
         val stock=if(input.isEmpty)state.getOutput("result")else input
@@ -188,6 +192,11 @@ object WorkshopGuidance {
         if (action == "strike" && !busy && !help && !reforging && (0..8).all { state.getItem(ThermalStations.grid(it)).isEmpty }) {
             text.append(Component.literal("\n")).append(WorkshopText.style(
                 Component.translatable("temperandtang.short.reforge_key", key("R")), WorkshopText.MUTED))
+        }
+        if (action == "strike" && !help && (working && state.getControl("progress") == 0f ||
+            !busy && (reforging || (0..8).any { !state.getItem(ThermalStations.grid(it)).isEmpty }))) {
+            text.append(Component.literal("\n")).append(WorkshopText.style(
+                Component.translatable("temperandtang.short.clear_pattern"), WorkshopText.MUTED))
         }
         if (working && detail && action == "finish" && step == null && edge == null) {
             val fixed = Maintenance.repair(input, state.getItem(FinishingStation.MATERIAL), 1.0)

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "tag": "c:ingots/silver"
+    }
+  },
+  "result": {
+    "id": "temperandtang:silver_helmet",
+    "count": 1
+  }
+}

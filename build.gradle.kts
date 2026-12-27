@@ -256,7 +256,7 @@ if (modern) {
                     """{"model":{"type":"minecraft:model","model":"temperandtang:item/$id"}}""" + "\n"
                 )
             }
-            for (metal in listOf("tin", "bronze", "steel")) {
+            for (metal in listOf("tin", "bronze", "silver", "steel")) {
                 equipment.resolve("$metal.json").writeText(
                     """{"layers":{"humanoid":[{"texture":"temperandtang:$metal"}],"humanoid_leggings":[{"texture":"temperandtang:$metal"}]}}""" + "\n"
                 )
