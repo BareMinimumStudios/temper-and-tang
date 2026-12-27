@@ -87,6 +87,8 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
 
     // 0 is idle, -1 is ready, otherwise the tick when the paid quench completes.
     internal var quenchOpen = false
+    // Negative once the single lift attempt has been used, including on a miss.
+    internal var quenchSpan = 0
     internal var quenchUntil = 0L
         set(value) {
             if (field == value) return
@@ -95,6 +97,9 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         }
     internal var necklace = false
     internal var settingStyle = 0
+    internal var hammerPause: CompoundTag? = null
+        set(value) { if (field!=null || value!=null) { field=value; setChanged() } }
+    internal var hammerSession: Any? = null
     internal var bowPause: CompoundTag? = null
         set(value) {
             if (field != value) {
@@ -132,6 +137,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         val tag=saveWithoutMetadata(registries)
         tag.remove("batch")
         tag.remove("bowWork")
+        tag.remove("hammerWork")
         tag.putBoolean("fired",heating.burning)
         tag.putBoolean("working",heating.busy)
         tag.putLong("synced",level?.gameTime?:0L)
@@ -155,6 +161,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
                         settingStyle = 0
                     }
                     bowPause = null
+                    hammerPause = null
                     if(stack.isEmpty)bench.remove(key(slot)) else bench[key(slot)]=stack.copy()
                     publish()
                 }
@@ -243,8 +250,11 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
         beforeDrop = null
         settle?.invoke()
         if (quenchUntil > 0L) BarrelWater.finishDue(this)
+        com.bareminimumstudios.temperandtang.station.AnvilProgress.settleRefining(this)
+        hammerSession=null
         val items = listOf(supply, stock, additive)+bench.values.toList()
         bowPause = null
+        hammerPause = null
         bench.clear()
         supply = ItemStack.EMPTY
         stock = ItemStack.EMPTY
@@ -260,12 +270,14 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
+        quenchSpan = tag.getInt("quenchSpan")
         quenchUntil = tag.getLong("quenchUntil")
         supply = ItemStack.parseOptional(registries, tag.getCompound("supply"))
         stock = ItemStack.parseOptional(registries, tag.getCompound("stock"))
         additive = ItemStack.parseOptional(registries, tag.getCompound("additive"))
         heating.loadBatch(tag.getCompound("batch"))
         bowPause = null
+        hammerPause = null
         bench.clear()
         val stored=tag.getCompound("bench")
         for(key in stored.allKeys) {
@@ -273,6 +285,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             if(!item.isEmpty)bench[key]=item
         }
         bowPause = tag.getCompound("bowWork").takeUnless { it.isEmpty }
+        hammerPause = tag.getCompound("hammerWork").takeUnless { it.isEmpty }
         necklace = tag.getBoolean("necklace")
         settingStyle = tag.getInt("settingStyle")
         glow=tag.getBoolean("fired")
@@ -285,6 +298,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
+        if (quenchUntil > 0L) tag.putInt("quenchSpan",quenchSpan)
         if (quenchUntil != 0L) tag.putLong("quenchUntil", quenchUntil)
         if (necklace) tag.putBoolean("necklace", true)
         if (settingStyle != 0) tag.putInt("settingStyle", settingStyle)
@@ -295,6 +309,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
             for((key,item) in bench) if(!item.isEmpty)store.put(key,item.save(registries))
         })
         bowPause?.let { tag.put("bowWork",it.copy()) }
+        hammerPause?.let { tag.put("hammerWork",it.copy()) }
         val batch = heating.saveBatch()
         if (!batch.isEmpty) tag.put("batch", batch)
     }

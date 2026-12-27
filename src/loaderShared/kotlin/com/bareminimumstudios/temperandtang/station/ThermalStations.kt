@@ -489,7 +489,24 @@ object ThermalStations {
         private fun stocks(s: StationContext) = gridSlots.map { s.state().getItem(it) }
         private fun player(s:StationContext)=s.users().firstOrNull()
         private fun plan()=plans.getOrNull(index)
+        private val progress=AnvilProgress()
+        private fun pattern()=if(reforgeMode)"reforge" else plan()?.id.toString()
+        private fun penalty(s:StationContext):CompoundTag? {
+            val recipe=refining() ?: return null
+            val registry=s.level().registryAccess()
+            return CompoundTag().apply {
+                if(!recipe.failure.isEmpty)put("workpiece",recipe.failure.encodeStack(registry))
+                plan()!!.remainders(stocks(s)).forEachIndexed { i,stack ->
+                    if(!stack.isEmpty)put("grid"+i,stack.encodeStack(registry))
+                }
+            }
+        }
+        private fun watchRefining(s:StationContext) {
+            refiningAttempt=RefiningAttempt(plan()!!,stocks(s).map(ItemStack::copy))
+            removal.watch(s,"grid") { reset(s) }
+        }
         private fun reset(s:StationContext) {
+            progress.discard(s)
             removal.clear()
             val attempt=refiningAttempt
             refiningAttempt=null
@@ -519,10 +536,11 @@ object ThermalStations {
             work?.let { return it.requiredBlows }
             val gear = state.getItem(GEAR)
             if (gear.isEmpty) return plan()?.required() ?: 6
-            return CraftRules.reforgeStrikes(TemperAndTang.config.shapingStrikes.get(), GearSupport.armor(gear))
+            return (CraftRules.reforgeStrikes(TemperAndTang.config.shapingStrikes.get(), GearSupport.armor(gear)) +
+                WorkshopRhythm.profile(gear).extraStrikes).coerceAtMost(40)
         }
         private fun status(s:StationContext):String {
-            if(!active())return "disabled"
+            if(!active() || progress.reserved())return "disabled"
             if(!s.state().getItem(WORKPIECE).isEmpty)return "ready"
             val gear=s.state().getItem(GEAR)
             if(reforgeMode && gear.isEmpty)return "insert_gear"
@@ -546,20 +564,39 @@ object ThermalStations {
             if(!FinishingStation.isHammer(hammer) || hammer.maxDamage-hammer.damageValue<required(s))return "hammer"
             return "work"
         }
-        override fun mayPlace(s:StationContext,player:Player,slot:SlotRef,stack:ItemStack)=refiningAttempt==null
-        override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null &&
+        override fun mayPlace(s:StationContext,player:Player,slot:SlotRef,stack:ItemStack)=refiningAttempt==null && !progress.reserved()
+        override fun mayTake(s:StationContext,player:Player,slot:SlotRef)=refiningAttempt==null && !progress.reserved() &&
             HotMetalHandling.allowPickup(player, s.state().getItem(slot))
-        override fun onClose(s:StationContext,player:Player) {if(!s.isClientSide){reset(s);WorkshopRecovery.closed(s,player)}}
+        override fun onClose(s:StationContext,player:Player) {
+            if(s.isClientSide)return
+            if(progress.close(s,work)) {
+                removal.clear()
+                refiningAttempt=null
+            }
+            reset(s)
+            WorkshopRecovery.closed(s,player)
+        }
         override fun onOpen(s:StationContext,player:Player) {
             WorkshopRecovery.opened(s,player)
+            val savedPattern=progress.open(s,player)
             explicitPattern=false
             refresh(s)
+            if(savedPattern!=null) {
+                val choice=plans.indexOfFirst { it.id.toString()==savedPattern }
+                if(choice>=0) { index=choice; explicitPattern=true }
+            }
             val state=s.state()
             reforgeMode = !state.getItem(GEAR).isEmpty ||
                 (!state.getItem(FLUX).isEmpty && stocks(s).all { it.isEmpty } && state.getItem(BLUEPRINT).isEmpty)
             onSlotChanged(s,BLUEPRINT)
             timing.begin(s)
             updateOutputs(s)
+            if(savedPattern!=null) {
+                if(progress.restore(s,work,pattern(),target(s),if(work==null)null else penalty(s))) {
+                    if(refining()!=null)watchRefining(s)
+                } else work=null
+                updateOutputs(s)
+            }
         }
         override fun onSlotChanged(s:StationContext,slot:SlotRef) {
             if(slot==GEAR && !s.state().getItem(GEAR).isEmpty)reforgeMode=true
@@ -580,6 +617,7 @@ object ThermalStations {
             }
         }
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
+            if (!progress.current(s) || progress.reserved()) return
             if (WorkshopRhythm.aim(s, player, action, work, active())) return
             if(action=="timing_ack"){timing.acknowledge(s,player,data);return}
             if (action == "list_patterns") {
@@ -620,7 +658,7 @@ object ThermalStations {
             if(action in setOf("strike","next","previous","scribe","category","mode"))onButton(s,player,action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(!active() || !s.operatedBy(player) || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
+            if(!progress.current(s) || progress.reserved() || !active() || !s.operatedBy(player) || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
             if(refiningAttempt!=null && control!="strike")return
             if(plans.isEmpty())refresh(s)
             if(control=="mode") {
@@ -659,9 +697,9 @@ object ThermalStations {
             val job=work?:return
             val score=job.strike(WorkshopRhythm.evaluationTick(s.level().gameTime,player),TemperAndTang.config.strikeIntervalTicks.get(),s.level().gameTime)?:return
             if (refining() != null && refiningAttempt == null) {
-                refiningAttempt = RefiningAttempt(plan()!!, stocks(s).map(ItemStack::copy))
-                removal.watch(s, "grid") { reset(s) }
+                watchRefining(s)
             }
+            if(!job.ready)progress.save(s,job,pattern(),target(s),penalty(s))
             SmithingFeedback.strike(s,"grid_4",score,job)
             if(job.ready) {
                 val gear=s.state().getItem(GEAR)
@@ -673,6 +711,7 @@ object ThermalStations {
                     if(forged.isEmpty)forged else ThermalState.unquenched(forged,s.level())
                 } else plan()?.output(stocks(s),s.level(),player,job.perfect,job.accuracy)?:ItemStack.EMPTY
                 if(result.isEmpty || result.count !in 1..(if(refining() != null)8 else 1))return
+                progress.discard(s)
                 removal.clear()
                 refiningAttempt=null
                 if(reforging) {
@@ -701,7 +740,7 @@ object ThermalStations {
             updateOutputs(s)
         }
         override fun tick(s:StationContext) {
-            if(s.isClientSide)return
+            if(s.isClientSide || !progress.current(s) || progress.reserved())return
             if(plans.isNotEmpty() && s.level().gameTime%20L==0L && plan()?.current(s.level())==false)refresh(s)
             if(refiningAttempt!=null && gridSlots.any { slot ->
                 val stack = s.state().getItem(slot)
@@ -719,7 +758,7 @@ object ThermalStations {
             val cooled = ThermalState.normalize(result, s.level())
             if (cooled !== result) s.state().setItem(WORKPIECE, cooled)
             if (result.isEmpty && work != null && status(s) != "work") reset(s)
-            work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,player(s)))
+            if(work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,player(s)))==true)progress.save(s,work)
             updateOutputs(s)
         }
         override fun updateOutputs(s:StationContext) {
@@ -752,7 +791,7 @@ object ThermalStations {
             if(data!=before)state.setData(data)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
-            if(!s.operatedBy(player) || output!="result" || !active())return ItemStack.EMPTY
+            if(!progress.current(s) || !s.operatedBy(player) || output!="result" || !active())return ItemStack.EMPTY
             val result=s.state().getItem(WORKPIECE).copy()
             if (!HotMetalHandling.allowPickup(player, result)) return ItemStack.EMPTY
             if(result.isEmpty)return result
@@ -785,7 +824,9 @@ object ThermalStations {
                     completed = saved == -1L
                     if (!completed) {
                         end = saved
-                        start = (end - TemperAndTang.config.quenchingTicks.get()).coerceAtLeast(0L)
+                        val span = kotlin.math.abs(trough?.quenchSpan ?: 0).takeIf { it in 10..208 }
+                            ?: TemperAndTang.config.quenchingTicks.get()
+                        start = (end - span).coerceAtLeast(0L)
                     }
                 }
                 updateOutputs(s)
@@ -812,7 +853,29 @@ object ThermalStations {
                 s.state().setItem(STOCK,ThermalState.normalize(s.state().getItem(STOCK),s.level()))
             }
         }
-        override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) { if (action == "quench") onButton(s,player,action) }
+        override fun onCustomAction(s: StationContext, player: Player, action: String, data: CompoundTag) {
+            if (action=="quench") onButton(s,player,action)
+            if (action!="lift" || !current(s) || !active() || !s.operatedBy(player) ||
+                trough==null || trough.quenchSpan<=0 || start<0 || completed || trough.quenchUntil!=end ||
+                !snapshot(input,s.state().getItem(STOCK)) || !HotMetalHandling.requireTongs(player)) return
+            val now = s.level().gameTime
+            val elapsed = (now-start).toInt()
+            val window = timing(input).lift
+            if (window.isEmpty() || elapsed<4 || now>=end) return
+            // One attempt. Closing, reconnecting or spamming the action cannot reset it.
+            trough.quenchSpan = -trough.quenchSpan
+            trough.setChanged()
+            val adjusted = (WorkshopRhythm.evaluationTick(now,player)-start).toInt()
+            if ((elapsed in window || adjusted in window) && end-now>5L) {
+                end=now+5L
+                start=(end+trough.quenchSpan).coerceAtLeast(0L)
+                trough.quenchUntil=end
+                trough.publish()
+            }
+            updateOutputs(s)
+        }
+        private fun timing(stack:ItemStack)=QuenchTiming.forMetal(WorkshopRhythm.material(stack),
+            TemperAndTang.config.quenchingTicks.get(),TemperAndTang.config.materialDifficulty.get())
         override fun onButton(s: StationContext, player: Player, control: String) {
             if (!current(s) || !active() || !s.operatedBy(player) || control != "quench" || start>=0 || completed) return
             val stock = s.state().getItem(STOCK)
@@ -820,9 +883,12 @@ object ThermalStations {
             if (ThermalState.quenched(stock,s.level()).isEmpty) { note(s,"invalid"); return }
             if (!HotMetalHandling.requireTongs(player)) return
             if (!BarrelWater.spend(s.level(), s.pos())) return
-            input=stock.copy(); start=s.level().gameTime; end=start+TemperAndTang.config.quenchingTicks.get()
+            val duration=timing(stock).duration
+            input=stock.copy(); start=s.level().gameTime; end=start+duration
+            trough?.quenchSpan=duration
             trough?.quenchUntil = end
-            s.effect(TemperAndTang.id("quench_started"),"quench",CompoundTag().also {it.putInt("ticks",TemperAndTang.config.quenchingTicks.get())})
+            trough?.publish()
+            s.effect(TemperAndTang.id("quench_started"),"quench",CompoundTag().also {it.putInt("ticks",duration)})
             updateOutputs(s)
         }
         override fun tick(s: StationContext) {
@@ -873,6 +939,14 @@ object ThermalStations {
             val before = s.state().data()
             val data = before.copy()
             data.putInt("water_charges", charges)
+            val window=if(start>=0 && (trough?.quenchSpan ?: 0)>0)timing(input).lift else IntRange.EMPTY
+            val age=(s.level().gameTime-start).toInt()
+            data.putInt("lift_phase", when {
+                window.isEmpty() || age>window.last -> 0
+                age<window.first -> 1
+                else -> 2
+            })
+            data.putInt("lift_fill", if (window.isEmpty()) 0 else (age*100/window.first).coerceIn(0,100))
             if (start >= 0) data.putInt("quench_ticks", (end - start).toInt()) else data.remove("quench_ticks")
             if (data != before) s.state().setData(data)
             note(s,when { !active()->"disabled";ready->"ready";start>=0->"quenching";stock.isEmpty->"stock";!ThermalState.hot(stock,s.level())->"cold";charges == 0->"water";else->"idle" },stock)

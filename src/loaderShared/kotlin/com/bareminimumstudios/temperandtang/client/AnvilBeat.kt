@@ -16,6 +16,8 @@ internal class AnvilBeat {
     private var following = 0
     private var flash = 0f
     private var score = 0f
+    private var count = 0
+    private var hits = 0
     fun frame(v:StationView, show:Boolean, until:Float, pulse:Float, grade:Float) {
         val rail = v.node("timing_rail").orElse(null) ?: return
         rail.setVisible(v.isFocused && show)
@@ -24,6 +26,9 @@ internal class AnvilBeat {
         aligned = face != 0 && face == WorkshopHands.currentFace(v)
         val window=v.state().getControl("perfect_window").coerceAtLeast(1f)
         WorkshopSignals.forView(v).rhythm(until, face == 0 || aligned, window)
+        val signals = WorkshopSignals.forView(v)
+        count = signals.requiredHits
+        hits = signals.completedHits.coerceIn(0,count)
         ticks=until
         perfect=window
         gap=v.state().getControl("next_gap")
@@ -53,6 +58,19 @@ internal class AnvilBeat {
     }
     private fun paint(m:MetalSurface) {
         if (face != 0) faceKey(m)
+        // Set the strike inlays into the player-facing edge, clear of all moving notes.
+        if (count>0) {
+            val cells = count.coerceAtMost(16)
+            val span = minOf(10f, cells*1.22f)
+            val width = span/cells
+            m.box(0f,0f,-1.48f,span/2+.14f,.16f,.39f,0x201D22)
+            for (i in 0 until cells) {
+                val center = (cells-1-2*i)*width*.5f
+                val filled = (i+1)*count <= hits*cells
+                m.box(center,.175f,-1.48f,width*.43f,.045f,.27f,if (filled) 0xE2A655 else 0x574D46)
+                m.box(center,.225f,-1.30f,width*.43f,.025f,.069f,if (filled) 0xFFE2A1 else 0x8C7864)
+            }
+        }
         val speed=.43f
         val goal=3.55f
         val half=(perfect+.5f)*speed

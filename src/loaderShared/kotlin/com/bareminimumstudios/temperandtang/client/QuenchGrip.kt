@@ -80,6 +80,11 @@ internal class QuenchGrip {
         if (button != 0 || !captured) return false
         captured = false
         val view = station ?: return true
+        if (view.isFocused && view.state().data().stringOrEmpty("status")=="quenching") {
+            view.sendAction("lift",CompoundTag())
+            held=false
+            return true
+        }
         if (held && ready(view) && inWater(at(view, x, y, surface(view))) &&
             (at(view, x, y, 16.15f)?.x ?: originX) < originX - .45f) dip(view)
         held = false

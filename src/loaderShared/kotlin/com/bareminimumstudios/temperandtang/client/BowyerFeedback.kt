@@ -18,10 +18,13 @@ internal class BowyerFeedback {
     private var stage = Stage.IDLE
     private var total = 0
     private var done = 0
+    private var grain = 0
     private var rank = 0
     private var side = 0
     private var stroke = 0
     private var score = 0
+    private var projected = 0
+    val belowGoal get() = projected < need
     private var cross = false
     private var stiffness = 0
     private var need = 0
@@ -66,7 +69,14 @@ internal class BowyerFeedback {
             else -> stage.name.lowercase()
         }
         val text = label(name).append(difficulty(job))
-        if (need > 0) text.append(label("minimum",need).tint(WorkshopText.QUANTITY))
+        if (job?.job == com.bareminimumstudios.temperandtang.smithing.BowyerProgress.Work.ARROWS &&
+            job.costs.first() in 4..15) {
+            text.append(label("bonus",projected).tint(if(projected>=90) WorkshopText.QUANTITY else WorkshopText.STAGE))
+        }
+        if (need>0) {
+            val goal = if (detailedWorkshopFeedback) label("minimum",need) else label("goal",projected,need)
+            text.append(goal.tint(if (belowGoal) WorkshopText.COST else WorkshopText.QUANTITY))
+        }
         return text
     }
 
@@ -106,31 +116,42 @@ internal class BowyerFeedback {
         stiffness = read(if (side<0) "left" else "right")
         cross = state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.first()).item is net.minecraft.world.item.CrossbowItem ||
             !state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.last()).isEmpty
+        grain = read("grain")
         rank = read("fit_rank")
         total = read("actions")
         done = count
         stroke = read("stroke")
         score = quality
+        projected = read("projected")
         need = job?.need ?: 0
         steady = read("steady")
     }
 
     fun pointer(x:Int,y:Int,grab:Boolean,canRelease:Boolean) {
         held = grab
-        ready = canRelease
+        ready = canRelease && !belowGoal
         val pull = stage == Stage.STRING || stage == Stage.TEST
         val part = Tiller.Fit.forStage(stage)
         guide = when {
             !grab || hint != Hint.NONE -> ""
+            canRelease && belowGoal -> "retry"
             ready -> "release"
+            pull && rank>=2 && abs(x)>Tiller.centerRoom(rank) -> "center"
+            pull && rank>=2 && y>Tiller.drawGoal(stage,grain)+1 -> "ease"
+            pull && rank>=2 && y<Tiller.drawGoal(stage,grain)-1 -> "pull"
             pull && abs(x)>Tiller.lane(rank) -> "center"
-            pull && y>Tiller.drawGoal(stage)+Tiller.window(rank) -> "ease"
-            pull && y>=Tiller.drawGoal(stage)-Tiller.window(rank) -> "hold"
+            pull && y>Tiller.drawGoal(stage,grain)+Tiller.window(rank) -> "ease"
+            pull && y>=Tiller.drawGoal(stage,grain)-Tiller.window(rank) -> "hold"
             pull -> "pull"
             part!=null && part.offset(x,y)>8 -> "align"
-            (stage==Stage.POINT || stage==Stage.FEATHER) && abs(y)>7 -> "align"
+            stage==Stage.POINT || stage==Stage.FEATHER -> when {
+                abs(y)>1 -> "align"
+                x*side>Tiller.SEAM+1 -> "slide"
+                x*side<Tiller.SEAM-1 -> "back"
+                else -> "steady"
+            }
             (stage==Stage.BALANCE || stage==Stage.SHAPE) &&
-                abs(y-Tiller.edge(stage,x,stiffness,stiffness,cross))>Tiller.lane(rank) -> "align"
+                abs(y-Tiller.edge(stage,x,stiffness,stiffness,cross,grain))>Tiller.lane(rank) -> "align"
             stroke>=95 -> "steady"
             else -> ""
         }
@@ -147,12 +168,13 @@ internal class BowyerFeedback {
         val brass = WorkshopText.STAGE
         val red = WorkshopText.COST
         meter.left = if (active) label("step",done+1,total) else null
-        meter.right = if (active) label("quality",score) else null
+        meter.right = if (active) label("quality",projected) else null
         meter.total = total
         meter.done = done
         meter.partial = if (hint!=Hint.NONE) 0 else if (ready) 100 else stroke.coerceAtMost(95)
         meter.ready = ready
-        meter.warning = hint!=Hint.NONE || need>0 && score<need
+        meter.warning = hint!=Hint.NONE || belowGoal
+        meter.cueHeight = .216f
         meter.word = null
         meter.hold = 0
         if (result || active && guide.isNotEmpty()) {

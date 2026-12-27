@@ -67,6 +67,10 @@ object TemperClient {
             }
             if (WorkshopGuidance.aim(view, keyCode)) return true
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
+            if(keyCode==InputConstants.KEY_R && view.isFocused) {
+                view.sendAction("retry_finish", CompoundTag())
+                return true
+            }
             if (keyCode != InputConstants.KEY_SPACE || !view.isFocused) return false
             if (Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) {
                 view.showCaption(Component.translatable("temperandtang.station.empty_cursor"), 3f)
@@ -105,7 +109,7 @@ object TemperClient {
                 issue != null -> issue
                 blocked != null -> "edge_$blocked"
                 state.getItem(FinishingStation.HAMMER).isEmpty -> "insert_hammer"
-                !FinishingStation.hammerReady(state.getItem(FinishingStation.HAMMER)) -> "worn_hammer"
+                !FinishingStation.hammerReady(state.getItem(FinishingStation.HAMMER),state.getControl("required").toInt()) -> "worn_hammer"
                 !state.getOutput("result").isEmpty && (Minecraft.getInstance().player?.experienceLevel ?: 0) < TemperAndTang.config.finishCost()
                     && Minecraft.getInstance().player?.isCreative != true -> "need_experience"
                 !state.getOutput("result").isEmpty -> "take_result"

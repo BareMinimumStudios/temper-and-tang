@@ -19,17 +19,21 @@ internal object DopRules {
         "prismarine" to Stone(3, 82, 96, 3),
         "emerald" to Stone(3, 85, 97, 2),
         "ender_pearl" to Stone(4, 86, 97, 2),
-        "diamond" to Stone(4, 88, 98, 2)
+        "diamond" to Stone(4, 88, 97, 2)
     )
     fun stone(name: String) = stones.getValue(name)
     private fun hardness(c: Lapidary.Cut) = stone(c.stone).resistance
-    fun depth(c:Lapidary.Cut)=31+2*hardness(c)-c.step*2+(c.seed%3-1)*2
+    // More resistant cuts need room to track the change of direction.
+    // The longest pass still fits inside TOTAL with its lead-in and late margin.
+    fun depth(c:Lapidary.Cut)=31+3*hardness(c)-c.step*2+(c.seed%3-1)*2
     fun band(c: Lapidary.Cut) = (stone(c.stone).release - if (c.step >= 2) 1 else 0).coerceAtLeast(1)
-    fun percent(good:Int,count:Int)=good*100/count.coerceAtLeast(1)
+    // Score to the nearest displayed percent. One brief slip in 34 ticks
+    // is 97%, both here and on the gauge, instead of a hidden perfect-only gate.
+    fun percent(good:Int,count:Int)=if(count<=0) 0 else (good*100+count/2)/count
     fun goal(c:Lapidary.Cut,tick:Float):Float {
         val progress = (tick - LEAD) / depth(c)
         return DopMotion.goal(c.target, c.step, c.grain, hardness(c), progress)
     }
-    fun tolerance(c:Lapidary.Cut,level:Int)=6.0f-.68f*hardness(c)-.29f*c.step+(level.coerceIn(1,10)-1)*.075f
+    fun tolerance(c:Lapidary.Cut,level:Int)=6.0f-.28f*hardness(c)-.29f*c.step+(level.coerceIn(1,10)-1)*.075f
     fun aligned(c:Lapidary.Cut,tick:Float,value:Float,level:Int)=abs(value-goal(c,tick))<=tolerance(c,level)
 }

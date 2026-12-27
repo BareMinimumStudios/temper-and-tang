@@ -39,19 +39,29 @@ internal class WorkshopDisplay {
     private var ember = false
     val drawsMetal get() = casting || finishedBar || glow || ember
     val charge = MoltenCharge()
+    private var dipPitch = 0f
 
     fun sample(be: WorkshopSupply, partial: Float, emit: (ItemStack, Float, Float, Float, Float, Float, Boolean) -> Unit) {
         visible = false
         water = 0f
+        dipPitch = 0f
+        var remaining = 0f
         val level = be.level as? ClientLevel ?: return
         val b = be.blockState.block as? SupplyWorkshopBlock ?: return
         hearth = b.kind == "hearth"
         alloy = b.kind.endsWith("alloy_forge")
         if (b.kind == "trough") {
             val amount = be.blockState.getValue(BarrelWater.LEVEL)
+            // The charge is paid at the start. Show it until the blade leaves the bath.
+            if (be.quenchUntil > level.gameTime && be.bench["stock"]?.isEmpty == false)
+                remaining = be.quenchUntil - level.gameTime - partial
             val moving = level.gameTime - be.waterFrame in 0L..2L && DiegesisClient.station(be.blockPos).map { it.isInUse }.orElse(false)
             water = when {
                 moving -> be.waterY
+                remaining > 0f -> {
+                    val depth = (remaining / 5f).coerceAtMost(1f)
+                    if (amount == 0) 1.04f + 10.45f * depth else 11.49f + 2.5f * depth
+                }
                 amount == 2 -> 13.99f
                 amount == 1 -> 11.49f
                 else -> 0f
@@ -113,17 +123,17 @@ internal class WorkshopDisplay {
         }
         when(b.kind){
             "finishing"->{
-                show(items["weapon"]?:items["finished"],8.3f,13.30f,7.65f,9.7f,84f)
-                show(items["material"],13f,13.32f,10.5f,4.0f)
+                show(items["weapon"]?:items["finished"],8.3f,13.33f,7.55f,8.55f,84f)
+                show(items["material"],13.3f,13.32f,10.85f,3.8f)
                 hammer(2.65f, 13f)
             }
             "forge"->{
                 val work = items["workpiece"]?.takeUnless { it.isEmpty } ?: items["gear"]
-                if (work != null && !work.isEmpty) show(work,8f,13.30f,8f,9.7f,84f)
-                else for (i in 0..8) show(items["grid"+i],12f-4*(i%3),13.25f,12f-4*(i/3),4.2f)
+                if (work != null && !work.isEmpty) show(work,7.6f,13.33f,7.6f,8.25f,84f)
+                else for (i in 0..8) show(items["grid"+i],12f-3.55f*(i%3),13.30f,11.5f-3.5f*(i/3),3.75f)
                 hammer(1.85f, 0f)
                 show(items["blueprint"],15f,13.35f,9f,5.3f)
-                show(items["flux"],13.35f,13.32f,8f,3.1f)
+                show(items["flux"],12.25f,13.32f,10.85f,3.1f)
             }
             "bowyer" -> {
                 show(items["shaft"],27f,16.5f,9f,4f)
@@ -133,11 +143,18 @@ internal class WorkshopDisplay {
                 show(items["finished"],16f,16.85f,7f,8f)
             }
             "jeweler"->{
-                show(items["stone"],23f,18.82f,8f,6.6f)
-                show(items["metal"],11f,17.23f,12.75f,6f)
-                show(items["finished"],8.5f,17.1f,5f,8f)
+                show(items["stone"],23f,18.43f,8f,6.6f)
+                show(items["metal"],10.75f,16.68f,12.75f,5.55f)
+                show(items["finished"],8.5f,16.57f,5f,8f)
             }
-            "trough"-> show(items["stock"],12.5f,16.12f,8f,4.8f,180f)
+            "trough" -> {
+                // Lift clear of the hoop before sliding back onto the two wooden rests.
+                val overBath = (remaining / 4f).coerceIn(0f, 1f)
+                val immersed = ((remaining - 4f) / 5f).coerceIn(0f, 1f)
+                dipPitch = 51f * immersed
+                val y = 15.88f + .65f * overBath - (if (water > .8f) 1.88f else 3.65f) * immersed
+                show(items["stock"],12.75f - 4.15f * overBath,y,8f + .55f * immersed,4.8f,135f)
+            }
             "hearth" -> if (!hotBars) {
                 show(be.stock, 10.84f, 9.44f, if (split) 12.85f else 16f, if (split) 6.5f else 10.5f, 1f)
                 if (split) show(be.stock, 10.84f, 9.44f, 19.15f, 6.5f, -4f)
@@ -180,6 +197,10 @@ internal class WorkshopDisplay {
 
     fun itemPose(ps: PoseStack, x: Float, y: Float, z: Float, size: Float, twist: Float, hammer: Boolean) {
         ps.translate(x, y, z)
+        if (dipPitch != 0f) {
+            ps.rotateWorkshop(Axis.YP.rotationDegrees(-2f * dipPitch))
+            ps.rotateWorkshop(Axis.XP.rotationDegrees(dipPitch))
+        }
         ps.rotateWorkshop(Axis.YP.rotationDegrees(twist))
         if (hammer) {
             // Local Y=5 is the centre of the head, and the shaft already runs along Z.

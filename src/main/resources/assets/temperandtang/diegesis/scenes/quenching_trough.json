@@ -32,6 +32,7 @@
     {"id": "workshop_session", "pos": [0, 0, 0], "hidden": true, "children": [
     {
       "id": "stock",
+      "rotation": [0, -45, 0],
       "pos": [
         12.5,
         16.15,
@@ -97,6 +98,7 @@
     },
     {
       "id": "result",
+      "rotation": [0, -45, 0],
       "pos": [
         12.5,
         16.15,

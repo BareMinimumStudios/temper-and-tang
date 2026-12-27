@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Board coordinates in tenths of a model pixel. X increases right, Y towards the player. */
-internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossbow: Boolean = false, val refit: Boolean = false, val rank: Int = 0) {
+internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossbow: Boolean = false, val refit: Boolean = false, val rank: Int = 0, val grain:Int = 0) {
     enum class Stage { IDLE, SHAPE, BALANCE, STRING, TEST, POINT, FEATHER, DONE, STOCK, MOUNT, LOCK, TRIGGER }
     // Travel and endpoint are shared by the jig, cursor feedback and server validation.
     enum class Fit(val stage: Stage, val x: Int, val y: Int, val dx: Int, val dy: Int, val length: Int) {
@@ -87,33 +87,43 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
 
     companion object {
         const val REST = 12
+        const val SEAM = 42
+        fun centerRoom(rank:Int) = if(rank>=5) 1 else 2
+        fun centered(stage:Stage,side:Int,x:Int,y:Int,rank:Int,grain:Int) = when(stage) {
+            Stage.POINT, Stage.FEATHER -> abs(side*x-SEAM)<=1 && abs(y)<=1
+            Stage.STRING, Stage.TEST -> rank<2 || abs(x)<=centerRoom(rank) && abs(y-drawGoal(stage,grain))<=1
+            else -> true
+        }
         const val SEAT = 26
         const val FULL = 41
-        fun drawGoal(stage: Stage) = if (stage == Stage.STRING) SEAT else FULL
+        // Stiffer stock flexes less with each pass. The marked test draw is
+        // shorter on those limbs. Keep one calibration for the whole job.
+        fun drawGoal(stage: Stage, grain:Int = 0) = if (stage == Stage.STRING) SEAT - grain/2 else FULL - grain
+        fun spring(grain:Int) = 5f + grain*.25f
         fun window(rank: Int) = 5 - rank/2
         fun settle(rank: Int) = (rank - 3).coerceAtLeast(0)*2
         fun lane(rank: Int) = 13 - rank
-        fun drawHint(stage: Stage, x: Int, y: Int, rank: Int = 0): Hint = when {
+        fun drawHint(stage: Stage, x: Int, y: Int, rank: Int = 0, grain:Int = 0): Hint = when {
             abs(x) > lane(rank) -> Hint.FOLLOW
-            y > drawGoal(stage) + window(rank) -> Hint.OVER
-            y < drawGoal(stage) - window(rank) -> Hint.LIGHT
+            y > drawGoal(stage,grain) + window(rank) -> Hint.OVER
+            y < drawGoal(stage,grain) - window(rank) -> Hint.LIGHT
             else -> Hint.NONE
         }
-        fun endpointHint(stage: Stage, side: Int, x: Int, y: Int, left: Int, right: Int, crossbow: Boolean = false, rank: Int = 0): Hint = when (stage) {
+        fun endpointHint(stage: Stage, side: Int, x: Int, y: Int, left: Int, right: Int, crossbow: Boolean = false, rank: Int = 0, grain:Int = 0): Hint = when (stage) {
             Stage.STOCK, Stage.MOUNT, Stage.LOCK, Stage.TRIGGER -> Fit.forStage(stage)!!.endpoint(x,y)
-            Stage.STRING, Stage.TEST -> drawHint(stage, x, y, rank)
-            Stage.POINT, Stage.FEATHER -> if (abs(x*side-42) <= 10 && abs(y) <= 7) Hint.NONE else Hint.SHORT
+            Stage.STRING, Stage.TEST -> drawHint(stage, x, y, rank,grain)
+            Stage.POINT, Stage.FEATHER -> if (abs(x*side-SEAM) <= 10 && abs(y) <= 7) Hint.NONE else Hint.SHORT
             Stage.SHAPE, Stage.BALANCE -> when {
                 x*side < (if (crossbow) 47 else 59) -> Hint.SHORT
-                abs(y-edge(stage,x,left,right,crossbow)) > lane(rank) -> Hint.FOLLOW
+                abs(y-edge(stage,x,left,right,crossbow,grain)) > lane(rank) -> Hint.FOLLOW
                 else -> Hint.NONE
             }
             else -> Hint.START
         }
-        fun edge(stage: Stage, x: Int, left: Int, right: Int, crossbow: Boolean = false): Int {
+        fun edge(stage: Stage, x: Int, left: Int, right: Int, crossbow: Boolean = false, grain:Int = 0): Int {
             if (stage == Stage.POINT || stage == Stage.FEATHER) return 0
             val stiffness = if (x < 0) left else right
-            val bend = if (stage == Stage.SHAPE) 8 else 29 - stiffness*5
+            val bend = if (stage == Stage.SHAPE) 8f else 29f - stiffness*spring(grain)
             val t = (abs(x)/(if (crossbow) 58f else 72f)).coerceAtMost(1f)
             return -17 + (bend*t*t).roundToInt()
         }
@@ -194,7 +204,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
             part != null -> abs(part.travel(px,py)) <= 10 && part.offset(px,py) <= 10
             drawing -> abs(px) <= 14 && abs(py-REST) <= 8
             fletching -> abs(px*side-68) <= 14 && abs(py) <= 15
-            else -> px*side in -5..23 && abs(py-edge(stage, px, left, right, crossbow)) <= 13
+            else -> px*side in -5..23 && abs(py-edge(stage, px, left, right, crossbow,grain)) <= 13
         }
         if (!valid) return miss(if (part == null && !drawing && !fletching && px*side < -6) Hint.WRONG else Hint.START)
         down = true
@@ -230,7 +240,7 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
         }
         val distance = when {
             part != null -> part.length
-            drawing -> drawGoal(stage) - REST
+            drawing -> drawGoal(stage,grain) - REST
             fletching -> 26
             crossbow -> 43
             else -> 55
@@ -248,25 +258,30 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
             part != null -> part.offset(x,y)
             drawing -> abs(x)
             fletching -> abs(y)
-            else -> abs(y - edge(stage,x,left,right,crossbow))
+            else -> abs(y - edge(stage,x,left,right,crossbow,grain))
         }
         if (advancing && travel > 2) {
             samples++
             // An endpoint click followed by a long hold is not a stroke.
             visited = visited or (1 shl (travel * 6 / distance).coerceIn(0,5))
-            error += (offset-3).coerceAtLeast(0)
+            val allowance = when {
+                fletching -> 1
+                rank >= 4 -> 2
+                else -> 3
+            }
+            error += (offset-allowance).coerceAtLeast(0)
             if (offset > lane(rank)) deviations++
         }
         stroke = (travel * 100 / distance).coerceIn(0,100)
         if (drawing) pressure = travel.coerceIn(0,42)
-        if (drawing) steady = if (drawHint(stage,x,y,rank) == Hint.NONE)
+        if (drawing) steady = if (drawHint(stage,x,y,rank,grain) == Hint.NONE)
             (steady+1).coerceAtMost(settle(rank)) else 0
         if (age > 400) miss(Hint.START)
     }
 
     // The client can predict the endpoint, but only the server has a history of the stroke.
     private fun pathHint(): Hint {
-        if (drawing && peak * 3 < (drawGoal(stage) - REST) * 2) return Hint.RUSHED
+        if (drawing && peak * 3 < (drawGoal(stage,grain) - REST) * 2) return Hint.RUSHED
         val coverage = (if (drawing || fletching) 3 else 4) + if (rank >= 3) 1 else 0
         if (skipped || age < (if (fletching) 3 else 5) || visited.countOneBits() < coverage) return Hint.RUSHED
         if (drawing && steady < settle(rank)) return Hint.STEADY
@@ -277,17 +292,46 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
 
     val pathReady get() = down && pathHint() == Hint.NONE
 
+    // Only project a valid endpoint. Invalid strokes still use the original
+    // retry rules. Neither hovering nor pausing commits the projected score.
+    val projectedQuality: Int get() {
+        if (!pathReady || endpointHint(stage,side,x,y,left,right,crossbow,rank,grain)!=Hint.NONE) return quality
+        val test = if (stage == Stage.TEST) abs(y-drawGoal(stage,grain))*3 else 0
+        return (quality-loss(x,y)-test).coerceAtLeast(0)
+    }
+
+    private fun loss(px: Int, py: Int): Int {
+        // Score the working stroke separately from the final seating. Holding
+        // at the mark cannot dilute crooked travel or erase an overshoot.
+        val travelLoss = when {
+            fletching -> (error*3+samples/2)/samples
+            rank >= 6 -> (error*3+samples/2)/samples
+            rank == 4 && fit!=null -> (error+samples/2)/samples
+            rank == 4 -> (error*3+samples)/(samples*2)
+            rank >= 2 -> (error*2+samples/2)/samples
+            else -> error*2/samples
+        }
+        val seat = when {
+            fletching -> (abs(px*side-SEAM)-1).coerceAtLeast(0) +
+                (abs(py)-1).coerceAtLeast(0) + (peak-27).coerceAtLeast(0)
+            drawing && rank>=2 -> (abs(px)-centerRoom(rank)).coerceAtLeast(0) +
+                (peak-(drawGoal(stage,grain)-REST)-window(rank)).coerceAtLeast(0)
+            else -> 0
+        }
+        return (travelLoss+seat+(backwards-4).coerceAtLeast(0)).coerceAtMost(16)
+    }
+
     fun release(px: Int, py: Int) {
         if (!down) return
         down = false
-        val endpoint = endpointHint(stage, side, px, py, left, right, crossbow,rank)
+        val endpoint = endpointHint(stage, side, px, py, left, right, crossbow,rank,grain)
         if (drawing && endpoint != Hint.NONE) return miss(endpoint)
         val path = pathHint()
         if (path != Hint.NONE) return miss(path)
         if (endpoint != Hint.NONE) return miss(endpoint)
         steady = 0
         cuts++
-        val penalty = ((error*2/samples) + (backwards-4).coerceAtLeast(0)).coerceAtMost(16)
+        val penalty = loss(px,py)
         quality = (quality - penalty).coerceAtLeast(0)
         when (stage) {
             Stage.STOCK -> stage = Stage.MOUNT
@@ -310,11 +354,11 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
                 }
             }
             Stage.STRING -> {
-                tension = (100-abs(py-SEAT)*9-penalty).coerceAtLeast(0)
+                tension = (100-abs(py-drawGoal(stage,grain))*9-penalty).coerceAtLeast(0)
                 stage = Stage.TEST
             }
             Stage.TEST -> {
-                quality = (quality-abs(py-FULL)*3).coerceAtLeast(0)
+                quality = (quality-abs(py-drawGoal(stage,grain))*3).coerceAtLeast(0)
                 stage = Stage.DONE
             }
             Stage.POINT -> { stage = Stage.FEATHER; side = 1 }

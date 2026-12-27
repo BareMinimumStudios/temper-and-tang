@@ -30,6 +30,8 @@ internal class BowyerBoard {
     private var left = 0f
     private var right = 0f
     private var lift = 0f
+    private var grain = 0
+    var belowGoal = false
     private var rank = 0
     private var steady = 0
     private var pressure = 0f
@@ -41,6 +43,8 @@ internal class BowyerBoard {
     private var time = 0f
     private var flash = false
     private var cuts = 0
+    private var actions = 0
+    private var stroke = 0
     private var flakeStart = -10.0
     private var flakeSide = 0
     var canRelease = false
@@ -70,6 +74,7 @@ internal class BowyerBoard {
     }
     fun update(v: StationView, now: Stage, px: Int, py: Int, grab: Boolean) {
         val state = v.state()
+        grain = state.getControl("grain").toInt()
         rank = state.getControl("fit_rank").toInt()
         steady = state.getControl("steady").toInt()
         val shaft = state.getItem(com.bareminimumstudios.temperandtang.station.BowyerStation.inputs.first())
@@ -90,6 +95,8 @@ internal class BowyerBoard {
         }
         last = t
         cuts = n
+        actions = state.getControl("actions").toInt()
+        stroke = state.getControl("stroke").toInt().coerceIn(0,95)
         time = (t-phaseStart).toFloat()
         if (stage != now) {
             bindingStart = t
@@ -110,7 +117,8 @@ internal class BowyerBoard {
         flash = state.getControl("hint") > 0f
         canRelease = held && !flash && state.getControl("path_ready") > 0f &&
             Tiller.endpointHint(stage, side, px, py, state.getControl("left").toInt(),
-                state.getControl("right").toInt(),crossbow,rank) == Tiller.Hint.NONE
+                state.getControl("right").toInt(),crossbow,rank,grain) == Tiller.Hint.NONE &&
+            Tiller.centered(stage,side,px,py,rank,grain)
         val draw = if (held && !flash && (now == Stage.STRING || now == Stage.TEST)) (y-1.2f).coerceIn(0f,4.2f) else 0f
         pressure = if (held && !flash) draw else pressure * (1f-blend)
     }
@@ -153,7 +161,7 @@ internal class BowyerBoard {
         val t = (abs(at)/radius).coerceAtMost(1f)
         val stiff = if (at < 0) left else right
         return -1.7f + pressure*.07f +
-            ((if (crossbow) lift*(2.9f-.5f*stiff) else .8f+lift*(2.1f-.5f*stiff))+pressure*.17f)*t*t
+            ((if (crossbow) lift*(2.9f-Tiller.spring(grain)*.1f*stiff) else .8f+lift*(2.1f-Tiller.spring(grain)*.1f*stiff))+pressure*.17f)*t*t
     }
 
     // Ease between pixel rows as the limb flexes, without snapping the tool.
@@ -164,17 +172,17 @@ internal class BowyerBoard {
 
     private fun drawArrow(p: Board, gold: Int, mint: Int) {
         val unit = .22f
-        val seat = 4.2f
+        val seat = Tiller.SEAM*.1f
         val active = stage != Stage.DONE
         val dragging = active && held && !flash
         val now = System.nanoTime()*1e-9
         val ready = !flash && (now < seatingUntil || canRelease)
         val along = when {
             !active || ready -> seat
-            dragging -> (x*side).coerceIn(seat,7.2f)
+            dragging -> (x*side).coerceIn(seat-.8f,7.2f)
             else -> 6.8f
         }
-        val dy = if (dragging && !ready && abs(y) > .7f) y.coerceIn(-2.5f,2.5f) else 0f
+        val dy = if (dragging && !ready && abs(y) > .1f) y.coerceIn(-2.5f,2.5f) else 0f
         if (active && now >= seatingUntil) {
             val c = if (canRelease) mint else gold
             p.rect(side*seat,1.1f,.45f,.24f,.1f,0x3D2E24)
@@ -285,11 +293,36 @@ internal class BowyerBoard {
         }
     }
 
+    // Jig origin is (16,17,7). This strip sits on the recessed face of the wooden rule.
+    private fun rule(p:Board, gold:Int, mint:Int) {
+        if (actions<=0 || stage==Stage.IDLE || stage==Stage.DONE) return
+        val span = 9.36f
+        val step = span / actions
+        val y = -6.45f
+        for (i in 0 until actions) {
+            val x = -span/2+step*(i+.5f)
+            val half = step*.43f
+            val fraction = when {
+                i<cuts -> 1f
+                i!=cuts || flash -> 0f
+                canRelease -> 1f
+                held -> stroke*.01f
+                else -> 0f
+            }
+            p.rect(x,y,half,.32f,-.16f,0x503825)
+            if (fraction>0f) {
+                val color = if (i<cuts) 0xDCAB67 else if (canRelease) mint else gold
+                p.rect(x-half*(1f-fraction),y,half*fraction,.22f,-.13f,color)
+            }
+        }
+    }
+
     fun draw(pose: PoseStack.Pose, buffer: (ResourceLocation)->VertexConsumer) {
         val p = Board(pose,buffer)
         val bob = .10f*sin(time*5f)
         val gold = if (flash) 0xF48B5E else 0xF5C16D
         val mint = 0x96DC9E
+        rule(p,gold,mint)
         if (stage == Stage.POINT || stage == Stage.FEATHER || stage == Stage.DONE) {
             drawArrow(p, gold, mint)
             return
@@ -340,8 +373,8 @@ internal class BowyerBoard {
         if (entry < .95f || stage == Stage.LOCK || stage == Stage.TRIGGER) return
         if (drawing) {
             val center = 1.2f+pressure
-            val goal = Tiller.drawGoal(stage)*.1f
-            val color = if (!held || flash) gold else when (Tiller.drawHint(stage, (x*10).roundToInt(), (y*10).roundToInt(),rank)) {
+            val goal = Tiller.drawGoal(stage,grain)*.1f
+            val color = if (!held || flash) gold else if (canRelease && belowGoal) 0xF37552 else when (Tiller.drawHint(stage, (x*10).roundToInt(), (y*10).roundToInt(),rank,grain)) {
                 Tiller.Hint.NONE -> if (canRelease) mint else gold
                 Tiller.Hint.LIGHT -> gold
                 else -> 0xF37552
@@ -363,7 +396,7 @@ internal class BowyerBoard {
                 val span = Tiller.window(rank)*.1f
                 val pin = end*((if (crossbow) 1.62f else 1.27f)-rank*.062f)
                 p.rect(pin,goal,.35f,span+.13f,.21f,0x35281F)
-                p.rect(pin,goal,.21f,span,.24f,if (Tiller.settle(rank)==0 || canRelease) mint else gold)
+                p.rect(pin,goal,.21f,span,.24f,if (canRelease && belowGoal) 0xF37552 else if (rank<2 || canRelease) mint else gold)
                 for (i in 0 until Tiller.settle(rank)/2) {
                     val dot = pin + end*(.62f+i*.45f)
                     p.rect(dot,goal,.23f,.22f,.21f,0x35281F)

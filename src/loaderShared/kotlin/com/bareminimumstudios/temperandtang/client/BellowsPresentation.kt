@@ -14,6 +14,7 @@ class BellowsPresentation {
     fun toggle() = fire.toggle()
     fun open(v:StationView)=fire.open(v)
     private var opening=3f
+    private var returnStroke=0f
     private var board=WorkshopSixBellows.REST
     private var gust=0f
     private var blast=0f
@@ -31,7 +32,15 @@ class BellowsPresentation {
         val boosted = heating && view.state().data().booleanOrFalse("boosted")
         if (view.isFocused) WorkshopSignals.forView(view).bellows(boosted)
         val previousOpening=opening
-        val target = WorkshopSixBellows.REST - 14.5f * WorkshopHands.compression(view)
+        // The server marks a 12 tick draft followed by 12 ticks of recovery.
+        // Use its state for the release pose. Never delay the next input locally.
+        val recovering = heating && view.state().data().booleanOrFalse("recovering")
+        returnStroke = when {
+            !recovering -> 0f
+            boosted -> .66f
+            else -> (returnStroke-dt*view.level().tickRateManager().tickrate()*.055f).coerceAtLeast(.06f)
+        }
+        val target = WorkshopSixBellows.REST - 14.5f * maxOf(returnStroke, WorkshopHands.compression(view))
         board+=(target-board)*(1f-exp(-dt*31f))
         val angle=if(view.isFocused) board else WorkshopSixBellows.REST
         opening=2f+(angle-8f)/4.2f

@@ -2,6 +2,38 @@ package com.bareminimumstudios.temperandtang.smithing
 import java.util.Random
 import kotlin.test.*
 class CraftRulesTest {
+    @Test fun interruptedBurstPreservesScorePenaltiesSidesAndBothCooldowns() {
+        fun start(now:Long,count:Int=8)=HammerWork(count,24,4,3){0}.withFaces(true)
+            .configureRhythm(100,100,10,2,8).also { it.arm(now) }
+        val first=start(100)
+        first.aimAt(first.face)
+        val hit=first.target
+        assertEquals(1.0,first.strike(hit,8,hit+2))
+        val saved=first.pause(hit+3)
+        val second=start(900)
+        assertTrue(second.resume(saved,900))
+        assertEquals(saved,second.pause(904))
+        assertEquals(2,second.phraseStep)
+        assertEquals(3,second.phraseSize)
+        assertNull(second.strike(911,8,915))
+        assertNull(second.strike(916,8,920))
+        assertNull(second.strike(917,8,918))
+        second.aimAt(-second.face)
+        assertEquals(.25,second.strike(second.target))
+        assertTrue(second.tick(second.target+18))
+        val late=second.pause(second.target+4)
+        assertTrue(late.misses>0)
+        val third=start(1500)
+        assertTrue(third.resume(late,1500))
+        assertEquals(late,third.pause(1512))
+        assertEquals(second.accuracy,third.accuracy)
+        assertEquals(1508L,third.target)
+        assertFalse(third.resume(saved,1500))
+        assertFalse(start(0,9).resume(saved,0))
+        assertFalse(start(0).resume(saved.copy(points=Double.NaN),0))
+        assertFalse(start(0).resume(saved.copy(index=3),0))
+    }
+
     @Test fun `quality is randomized but accuracy and mastery dominate its distribution`() {
         val rng=Random(144L)
         var poor=0.0;var good=0.0;var master=0.0;var masterworks=0

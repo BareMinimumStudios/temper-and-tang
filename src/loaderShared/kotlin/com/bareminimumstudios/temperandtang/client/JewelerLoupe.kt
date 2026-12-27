@@ -87,6 +87,10 @@ internal class JewelerLoupe {
         }
         title.append("\n").append(Component.literal(detail).tint(
             if (cut != null && !cut.done && face == cut.target) WorkshopText.BENEFIT else WorkshopText.QUANTITY))
+        if (cut!=null && !cut.done) {
+            val stone = DopRules.stone(cut.stone)
+            title.append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise).tint(WorkshopText.MUTED))
+        }
         return title.append("\n").append(Component.translatable("temperandtang.jewel.rotate").tint(WorkshopText.TEXT))
     }
 

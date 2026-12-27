@@ -98,11 +98,11 @@ import net.minecraft.world.phys.Vec3
 
 /** Explicit isolated diagnostics: no connected player's inventory, mastery, blocks or clock are changed. */
 object CraftVerification {
-    internal class Fixture(val source:CommandSourceStack,name:String, private val stationPos: BlockPos? = null) {
+    internal class Fixture(val source:CommandSourceStack,name:String, private val stationPos: BlockPos? = null, smithId:UUID=UUID.randomUUID()) {
         val type=Diegesis.stationType(TemperAndTang.id(name)).orElseThrow()
         val state=StationState(type.schema())
         var creativeMode = false
-        val player=object:WorkshopFixturePlayer(source.level,BlockPos.ZERO,GameProfile(UUID.randomUUID(),"SmithFixture")) {
+        val player=object:WorkshopFixturePlayer(source.level,BlockPos.ZERO,GameProfile(smithId,"SmithFixture")) {
             override fun isSpectator()=false
             override fun isCreative()=creativeMode
         }.also {
@@ -167,6 +167,71 @@ object CraftVerification {
         }
     }
     fun stop(server:MinecraftServer) {jobs.filterKeys {it.first===server}.values.forEach(::clean);jobs.keys.removeIf {it.first===server}}
+    private fun verifyAnvilResume(source:CommandSourceStack) {
+        val level=source.level
+        val pos=BlockPos.containing(source.position).above(8)
+        val hammer=TemperContent.item("smithing_hammer")
+        for (name in listOf("shaping_anvil","finishing_anvil")) {
+            val block=TemperContent.block(name)
+            check(level.getBlockState(pos).isAir && level.setBlockAndUpdate(pos,block.defaultBlockState()))
+            val owner=UUID.randomUUID()
+            val guest=UUID.randomUUID()
+            fun open(id:UUID=owner)=Fixture(source,name,pos,id)
+            try {
+                val first=open()
+                val slot=if(name=="shaping_anvil")T.HAMMER else F.HAMMER
+                if(name=="shaping_anvil") {
+                    val plan=WorkshopPlans.forming(level).first {it.recipe.workshopResult(level.registryAccess()).item==TemperContent.item("bronze_pickaxe")}
+                    first.press("select_pattern",data=CompoundTag().also {it.putString("pattern",plan.id.toString())})
+                    plan.ghosts.forEachIndexed {i,it->first.put(T.grid(i),if(WorkshopPlans.metal(it))ThermalState.heated(it,level)else it)}
+                } else {
+                    BlueprintStudies.study(first.player,BlueprintStudies.sheet("temperandtang:advanced_tempering"))
+                    first.put(F.WEAPON,ItemStack(Items.IRON_CHESTPLATE))
+                    first.put(F.MATERIAL,ItemStack(TemperContent.item("tempering_compound"),2))
+                }
+                first.put(slot,ItemStack(hammer))
+                first.press("strike")
+                check(first.state.getControl("progress")==1f) { "$name failed setup" }
+                val score=first.state.getControl("accuracy")
+                val supply=level.getBlockEntity(pos) as WorkshopSupply
+                first.close()
+                val pause=checkNotNull(supply.hammerPause).copy()
+                check(supply.saveWithoutMetadata(level.registryAccess()).compoundOrEmpty("hammerWork")==pause)
+                check(supply.getUpdateTag(level.registryAccess()).compoundOrEmpty("hammerWork").isEmpty)
+                val visitor=open(guest)
+                check(visitor.state.getControl("progress")==0f)
+                visitor.close()
+                check(pause==supply.hammerPause)
+                repeat(3) {
+                    val next=open()
+                    check(next.state.getControl("progress")==1f && next.state.getControl("accuracy")==score) { "$name lost score" }
+                    next.press("strike")
+                    check(next.state.getControl("progress")==1f && next.take().isEmpty)
+                    check(next.state.getItem(slot).damageValue==0)
+                    next.close()
+                    check(pause==supply.hammerPause) { "$name changed beat on repeat exit" }
+                }
+                val edit=open()
+                edit.put(slot,ItemStack(hammer).also {it.damageValue=1})
+                edit.close()
+                check(supply.hammerPause==null)
+                val fresh=open()
+                check(fresh.state.getControl("progress")==0f)
+                fresh.press("strike")
+                check(fresh.state.getControl("progress")==1f)
+                check(supply.hammerPause!=null)
+                val drops=supply.drainForRemoval()
+                fresh.close()
+                check(drops.count {it.item==hammer}==1 && supply.drainForRemoval().all {it.isEmpty} && supply.hammerPause==null)
+                TemperAndTang.logger.info("ANVIL_RESUME_PASSED {}",name)
+            } finally {
+                (level.getBlockEntity(pos) as? WorkshopSupply)?.drainForRemoval()
+                level.removeBlock(pos,false)
+                for(id in listOf(owner,guest))SmithingProgress.get(source.server).forgetFixture(id)
+            }
+        }
+    }
+
     private fun verifyBowyer(source: CommandSourceStack) {
         if (!TemperAndTang.config.bowyerEnabled.get()) return
         // Reject jumping directly to a tip, even if the button stays down.
@@ -271,6 +336,24 @@ object CraftVerification {
             check(com.bareminimumstudios.temperandtang.station.BowyerStation.arrowCount(sets,89)==sets*4)
             check(com.bareminimumstudios.temperandtang.station.BowyerStation.arrowCount(sets,90)==minOf(64,sets*4+sets/4))
         }
+        // The same visible release point must also be the best-scoring one.
+        for(grain in -4..4) for(rank in listOf(0, 3, 6)) {
+            val trial=Tiller(false,1,2,false,true,rank,grain)
+            trial.startService(true)
+            repeat(2) {
+                val y=Tiller.drawGoal(trial.stage,grain)
+                trial.grab(0,Tiller.REST)
+                for(i in 1..14) {
+                    trial.move(0,Tiller.REST+(y-Tiller.REST)*i/14)
+                    trial.tick()
+                }
+                repeat(Tiller.settle(rank)) { trial.tick() }
+                check(trial.pathReady)
+                trial.release(0,y)
+            }
+            check(trial.stage==Tiller.Stage.DONE && trial.tension==100 && trial.quality==100)
+        }
+        TemperAndTang.logger.info("BOW_DRAW_TARGETS_PASSED")
         val bench = Fixture(source, "bowyers_bench")
         val guest = Fixture(source, "bowyers_bench")
         val shaft = SlotRef.of("shaft")
@@ -317,12 +400,11 @@ object CraftVerification {
                             Tiller.Stage.MOUNT -> 0 to -46 + 29*index/12
                             Tiller.Stage.LOCK -> -75 + 75*index/12 to 8
                             Tiller.Stage.TRIGGER -> 55 - 55*index/12 to 32
-                            Tiller.Stage.STRING -> 0 to 12 + 14*index/12
-                            Tiller.Stage.TEST -> 0 to 12 + 29*index/12
+                            Tiller.Stage.STRING,Tiller.Stage.TEST -> 0 to 12 + (Tiller.drawGoal(stage,value("grain"))-12)*index/12
                             Tiller.Stage.POINT, Tiller.Stage.FEATHER -> side*(68-26*index/12) to 0
                             else -> {
                                 val pos = side*(12+(if (cross) 41 else 54)*index/12)
-                                pos to Tiller.edge(stage,pos,value("left"),value("right"),cross)
+                                pos to Tiller.edge(stage,pos,value("left"),value("right"),cross,value("grain"))
                             }
                         }
                         bench.press(action, true, CompoundTag().apply {
@@ -1221,6 +1303,9 @@ object CraftVerification {
                 var cut = raw
                 repeat(4) {
                     val band = DopRules.band(cut)
+                    // An unattended wheel must run past even the latest valid lift.
+                    check(DopRules.LEAD+DopRules.depth(cut)+band < DopRules.TOTAL)
+                    check(DopRules.percent(33,34)==97 && DopRules.percent(32,34)<97)
                     for (sign in listOf(-1,1)) {
                         check(cut.succeeds(cut.assess(100,sign*band)))
                         check(!cut.succeeds(cut.assess(100,sign*(band+1))))
@@ -1245,6 +1330,7 @@ object CraftVerification {
                 check(runCatching { repaired.finishPass(100, 0) }.isFailure)
             }
         }
+        verifyAnvilResume(source)
         verifyJewelry(source)
         verifyBowyer(source)
         if (System.getenv("TT_PREVIEW_RANGE") == "yes") rangeTest(source)
@@ -1763,6 +1849,17 @@ object CraftVerification {
                     check(progress < 100f && trough.state.getControl("progress") == progress)
                     check(trough.state.data().intOrZero("quench_ticks") == TemperAndTang.config.quenchingTicks.get())
                     check(trough.take().isEmpty && BarrelWater.charges(level, barrelPos) == 1)
+                    if(TemperAndTang.config.quenchingTicks.get()==40) {
+                        check(trough.state.data().intOrZero("lift_phase")==2)
+                        val barrel=level.getBlockEntity(barrelPos) as WorkshopSupply
+                        trough.logic.onCustomAction(trough.context,shaper.player,"lift",CompoundTag())
+                        check(barrel.quenchSpan>0)
+                        repeat(3) { trough.press("lift") }
+                        check(barrel.quenchUntil==level.gameTime+5L && barrel.quenchSpan<0)
+                        reopenTrough()
+                        check(trough.state.data().intOrZero("lift_phase")==0 && trough.take().isEmpty)
+                        TemperAndTang.logger.info("LIFT_WINDOW_PASSED")
+                    }
                     phase=31
                 }
                 31->if(!trough.state.getOutput("result").isEmpty) {

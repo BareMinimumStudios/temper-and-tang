@@ -84,8 +84,9 @@ object WorkshopPlans {
             if(!GearSupport.supported(output) && !refining)continue
             val choices=ingredientGrid(recipe.workshopIngredients(),recipe.width,recipe.height)?:continue
             if (choices.none { it.any(::metal) }) continue
-            val id=BuiltInRegistries.ITEM.getKey(output.item).path
-            val hits=TemperAndTang.config.shapingStrikes.get()+(if(GearSupport.armor(output))2 else 0)+(if("netherite" in id || "diamond" in id)2 else 0)
+            val stock = choices.map { it.firstOrNull() ?: ItemStack.EMPTY }
+            val hits=TemperAndTang.config.shapingStrikes.get()+(if(GearSupport.armor(output))2 else 0)+
+                WorkshopRhythm.profile(output,stock).extraStrikes
             result.add(Forming(holder.recipeId(),recipe,false,choices,(recipe as? PrecisionRefiningRecipe)?.strikes?:hits,refining))
         }
         return result.sortedBy {it.id.toString()}

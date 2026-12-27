@@ -187,7 +187,7 @@ class FirePresentation {
             val ingot=id.endsWith("_ingot")
             val smelt = if (ingot) 0f else p.ramp(.32f, .60f)
             val spread = if (ingot) p.ramp(0f, .10f) else smelt
-            val size = if (run) spread * (1f - p.ramp(.96f, 1f)) else 0f
+            val size = if (run) spread else 0f
             val pulse = pressure
             val base=when {
                 id.contains("gold")->0xFFCA54

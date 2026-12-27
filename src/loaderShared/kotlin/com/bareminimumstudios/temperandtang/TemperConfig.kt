@@ -39,6 +39,11 @@ class TemperConfig : Config(TemperAndTang.id("config")) {
     var minimalWorkshopHud = ValidatedBoolean(false)
 
     @NonSync
+    @Translatable.Name("Detailed workshop feedback")
+    @Translatable.Desc("Show exact timing offsets, progress and accuracy for practice.")
+    var detailedWorkshopHud = ValidatedBoolean(false)
+
+    @NonSync
     @Translatable.Name("High contrast strike cues")
     @Translatable.Desc("Use blue timing bands and extra marks when the hammer is lined up.")
     var distinctCues = ValidatedBoolean(false)

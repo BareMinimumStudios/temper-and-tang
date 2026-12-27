@@ -287,6 +287,7 @@ internal class BowyerView : StationBehavior {
         view.node("jig").ifPresent { it.setVisible(busy) }
         Bench.names.forEach { name -> view.node(name).ifPresent { it.setVisible(!busy) } }
         if (working) {
+            board.belowGoal = feedback.belowGoal
             board.update(view,stage,x,y,held)
             feedback.pointer(x,y,held,board.canRelease)
         }

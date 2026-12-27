@@ -27,6 +27,8 @@ object FinishingStation {
     fun isHammer(stack:ItemStack)=!stack.isEmpty && stack.isDamageableItem && stack.`is`(hammerTag)
     fun hammerReady(stack: ItemStack, blows: Int = TemperAndTang.config.requiredStrikes.get()) =
         isHammer(stack) && stack.maxDamage - stack.damageValue >= blows
+    fun blows(gear:ItemStack) = (TemperAndTang.config.requiredStrikes.get() +
+        WorkshopRhythm.profile(gear).extraStrikes).coerceAtMost(40)
     fun acceptsMaterial(stack: ItemStack) = WeaponFinishes.ingredient(stack) != null || MiningEdge.accepts(stack) || Maintenance.accepts(stack)
 
     fun register() {
@@ -37,6 +39,7 @@ object FinishingStation {
                 .slots("material",1,SlotRules.DEFAULT.kept().accepts(::acceptsMaterial))
                 .slots("hammer",1,SlotRules.DEFAULT.kept().maxStack(1).accepts(::isHammer))
                 .slots("finished",1,SlotRules.DEFAULT.kept().maxStack(1).accepts {false})
+                .control("required",ControlSpec.range(0f,40f,0f).locked())
                 .control("strike",ControlSpec.button()).control("progress",ControlSpec.range(0f,40f,0f).locked())
                 .control("weapon_level", ControlSpec.range(0f, 20f, 0f).locked())
                 .control("armor_level", ControlSpec.range(0f, 20f, 0f).locked())
@@ -57,6 +60,7 @@ object FinishingStation {
     fun levelKey(gear: ItemStack) = trades.getValue(Specialty.forGear(gear))
 
     private class Logic:StationLogic {
+        private val progress=AnvilProgress()
         private val timing=WorkshopRhythm.Measurement()
         override fun onOpen(s:StationContext,player:Player) {
             WorkshopRecovery.opened(s,player)
@@ -64,6 +68,11 @@ object FinishingStation {
             if (!s.isClientSide) {
                 coolEquipment(s)
                 syncLevels(s, player)
+                if(progress.open(s,player)!=null) {
+                    updateOutputs(s)
+                    progress.restore(s,work,"finish")
+                    updateOutputs(s)
+                }
             }
         }
 
@@ -108,13 +117,14 @@ object FinishingStation {
             return BlueprintStudies.missing(player, MiningEdge.next(gear, material), step, gear) == null
         }
         override fun onClose(s: StationContext, player: Player) {
+            progress.close(s,work)
             work = null
             WorkshopRecovery.closed(s, player)
         }
         private var work:HammerWork?=null
         private fun valid(s:StationContext):Boolean {
             val state = s.state()
-            if (!hammerReady(state.getItem(HAMMER), work?.requiredBlows ?: TemperAndTang.config.requiredStrikes.get())) return false
+            if (!hammerReady(state.getItem(HAMMER), work?.requiredBlows ?: blows(state.getItem(WEAPON)))) return false
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
             if (gear.isEmpty || material.isEmpty || ThermalState.pending(gear)) return false
@@ -146,24 +156,40 @@ object FinishingStation {
             if(s.state().getItem(FINISHED).isEmpty) {work=null;s.state().setControl("progress",0f)}
         }
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
+            if (action=="retry_finish") {
+                val job=work ?: return
+                if(!progress.current(s) || !s.operatedBy(player) || !player.inventoryMenu.carried.isEmpty ||
+                    !TemperAndTang.config.enabled.get() || !valid(s) || !s.state().getItem(FINISHED).isEmpty ||
+                    job.ready || job.hits==0) return
+                val gear=s.state().getItem(WEAPON)
+                val stock=s.state().getItem(MATERIAL)
+                val target=WeaponFinishes.ingredient(stock)?.let { WeaponFinishes.step(gear,it)?.accuracy }
+                    ?: MiningEdge.next(gear,stock)?.accuracy ?: return
+                if(job.bestPossible>=target/100.0) return
+                progress.discard(s)
+                work=null
+                updateOutputs(s)
+                return
+            }
             if (WorkshopRhythm.aim(s, player, action, work)) return
             if (action == "timing_ack") timing.acknowledge(s, player, data)
             else if (action == "strike") onButton(s, player, action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(control!="strike" || !s.operatedBy(player) || !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() || !s.state().getItem(FINISHED).isEmpty)return
+            if(!progress.current(s) || control!="strike" || !s.operatedBy(player) || !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() || !s.state().getItem(FINISHED).isEmpty)return
             updateOutputs(s)
             if(!valid(s))return
             val job=work?:return
             if(job.ready) {commit(s,player);updateOutputs(s);return}
             val score=job.strike(WorkshopRhythm.evaluationTick(s.level().gameTime,player),TemperAndTang.config.strikeIntervalTicks.get(),s.level().gameTime)?:return
             val failed = job.ready && !commit(s,player)
+            if(work===job && s.state().getItem(FINISHED).isEmpty)progress.save(s,job,"finish")
             SmithingFeedback.strike(s,"weapon",score,job,failed)
             updateOutputs(s)
         }
         private fun commit(s:StationContext,player:Player):Boolean {
             val state=s.state();val job=work?:return false
-            if (!player.isAlive || !player.inventoryMenu.carried.isEmpty ||
+            if (!progress.current(s) || !player.isAlive || !player.inventoryMenu.carried.isEmpty ||
                 !state.getItem(FINISHED).isEmpty || !job.ready || !valid(s)) return false
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
@@ -171,6 +197,7 @@ object FinishingStation {
             val edge = if (step == null) MiningEdge.next(gear, material) else null
             val target = step?.accuracy ?: edge?.accuracy ?: 0
             if (job.accuracy < target / 100.0) {
+                progress.discard(s)
                 work = null
                 player.workshopMessage(Component.translatable("temperandtang.edge.retry", target), true)
                 return false
@@ -181,10 +208,12 @@ object FinishingStation {
             }
             val result = result(s, player, job.accuracy)
             if (result.isEmpty) {
+                progress.discard(s)
                 work = null
                 player.workshopMessage(Component.translatable("temperandtang.short.finish_repair"), true)
                 return false
             }
+            progress.discard(s)
             if(!player.isCreative)player.giveExperienceLevels(-config.finishCost())
             state.setItem(WEAPON,ItemStack.EMPTY);state.setItem(MATERIAL,state.getItem(MATERIAL).copy().also {it.shrink(1)})
             val hammer=state.getItem(HAMMER).copy().also {it.damageValue+=job.requiredBlows}
@@ -204,11 +233,12 @@ object FinishingStation {
             return true
         }
         override fun tick(s:StationContext) {
-            if(s.isClientSide)return
+            if(s.isClientSide || !progress.current(s))return
             if (work == null) coolEquipment(s)
             if (s.level().gameTime % 20L == 0L) s.users().firstOrNull()?.let { syncStudies(s, it) }
-            if(!valid(s) && s.state().getItem(FINISHED).isEmpty)work=null
-            work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,s.users().firstOrNull()));updateOutputs(s)
+            if(!valid(s) && s.state().getItem(FINISHED).isEmpty) {progress.discard(s);work=null}
+            if(work?.tick(WorkshopRhythm.evaluationTick(s.level().gameTime,s.users().firstOrNull()))==true)progress.save(s,work)
+            updateOutputs(s)
         }
         override fun updateOutputs(s:StationContext) {
             val state=s.state();val actual=state.getItem(FINISHED)
@@ -217,10 +247,11 @@ object FinishingStation {
                 val material = state.getItem(MATERIAL)
                 val advanced = MiningEdge.accepts(material) ||
                     (WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it)?.level } ?: 0) >= 2
-                work = WorkshopRhythm.create(TemperAndTang.config.requiredStrikes.get(),
+                work = WorkshopRhythm.create(blows(gear),
                     WorkshopRhythm.profile(gear), s.level().gameTime, advanced)
             }
             val job=work
+            state.setControl("required",(job?.requiredBlows ?: blows(state.getItem(WEAPON))).toFloat())
             WorkshopRhythm.sync(state,job,WorkshopRhythm.profile(state.getItem(WEAPON)))
             val smith = s.users().firstOrNull()
             state.setOutput("result", when {
@@ -235,6 +266,7 @@ object FinishingStation {
             state.setControl("beat",if(job!=null && abs(s.level().gameTime-job.target)<=job.perfectWindow)1f else 0f)
         }
         override fun takeOutput(s:StationContext,player:Player,output:String):ItemStack {
+            if (!progress.current(s)) return ItemStack.EMPTY
             if(output!="result" || !s.operatedBy(player) || !TemperAndTang.config.enabled.get())return ItemStack.EMPTY
             if (s.state().getItem(FINISHED).isEmpty && !commit(s, player)) return ItemStack.EMPTY
             val result=s.state().getItem(FINISHED).copy()

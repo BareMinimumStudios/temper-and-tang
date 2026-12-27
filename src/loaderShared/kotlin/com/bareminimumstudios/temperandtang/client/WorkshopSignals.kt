@@ -50,12 +50,12 @@ internal class WorkshopSignals private constructor() {
         val key = when {
             wrong -> "side"
             score>=1f -> "wham"
-            score>=.75f -> "clang"
+            score>=.75f && meter.detailed -> "clang"
             offset<0 -> "early"
             else -> "late"
         }
         pulse(key, if (score>=1f) WorkshopText.BENEFIT else if(score>=.4f) WorkshopText.STAGE else WorkshopText.COST)
-        if (!wrong && score<1f) event = label(if (offset<0) "before" else "after", com.bareminimumstudios.temperandtang.smithing.RhythmLatency.millis(kotlin.math.abs(offset),rate))
+        if (meter.detailed && !wrong && score<1f) event = label(if (offset<0) "before" else "after", com.bareminimumstudios.temperandtang.smithing.RhythmLatency.millis(kotlin.math.abs(offset),rate))
     }
 
     private fun hitMeter(count:Int) {
@@ -66,6 +66,11 @@ internal class WorkshopSignals private constructor() {
         meter.right = if (displayed>0) label("accuracy",displayedScore) else label("start")
     }
     private var pass: Lapidary.Cut? = null
+    val completedHits get() = displayed
+    val requiredHits get() = if (striking) meter.total.coerceAtLeast(0) else 0
+    private var keyboard = true
+    private var eventSide = 0
+    private var cutting = false
     private var compressed = false
     private var event: Component? = null
     private var at = 0L
@@ -75,12 +80,16 @@ internal class WorkshopSignals private constructor() {
     private fun label(key:String,vararg args:Any) = Component.translatable("temperandtang.meter."+key,*args)
 
     fun pulse(key:String, ink:Int=WorkshopText.BENEFIT) {
+        eventSide = if (key=="whoosh") -2 else 0
         event = label(key)
         at = System.nanoTime()
         color = ink
     }
 
     private fun begin() {
+        meter.gauge = false
+        meter.hold = 0
+        cutting = false
         meter.smooth = false
         urgent = false
         meter.left = null
@@ -108,6 +117,8 @@ internal class WorkshopSignals private constructor() {
         guide = when {
             !aligned -> label("flip")
             meter.ready -> label("strike")
+            until > 0f && until <= 5f -> label("prepare")
+            keyboard && displayed==0 && !meter.detailed -> label("key_hint")
             else -> null
         }
     }
@@ -121,8 +132,14 @@ internal class WorkshopSignals private constructor() {
         val complete = status=="ready" || status=="ready_cold" || result
         val old = previous
         previous = if (complete) "complete" else status
+        keyboard = !WorkshopHands.on(v, WorkshopHands.Tool.HAMMER)
         val wasStriking = striking
-        meter.cueHeight = if (working) .25f else .30f
+        meter.cueHeight = when {
+            working -> .255f
+            action=="quench" -> .30f
+            process=="alloy" -> .655f
+            else -> .422f
+        }
         striking = working && !complete && required>0
         begin()
         when {
@@ -155,7 +172,13 @@ internal class WorkshopSignals private constructor() {
             status=="heating" || status=="fuel_paused" || status=="quenching" -> {
                 val quench = status=="quenching"
                 val paused = status=="fuel_paused"
+                if (quench && data.intOrZero("lift_phase")>0) {
+                    meter.ready = data.intOrZero("lift_phase")==2
+                    guide = label(if(meter.ready)"lift_now" else "soak")
+                    meter.hold = data.intOrZero("lift_fill")
+                }
                 meter.left = label(if (quench) "quench" else process,progress)
+                meter.gauge = !quench && process!="alloy"
                 meter.smooth = !paused
                 meter.partial = progress
                 meter.warning = paused
@@ -167,7 +190,7 @@ internal class WorkshopSignals private constructor() {
                     else -> label("seconds",data.intOrZero("seconds_left"))
                 }
                 if (old.isNotEmpty() && old!=status) {
-                    if (!quench && !paused && old!="fuel_paused") pulse("ignite",WorkshopText.STAGE)
+                    if (meter.detailed && !quench && !paused && old!="fuel_paused") pulse("ignite",WorkshopText.STAGE)
                 }
             }
             action=="quench" && QuenchGrip.current?.held==true -> {
@@ -209,6 +232,8 @@ internal class WorkshopSignals private constructor() {
             if (prior!=null && !prior.done && prior.stone==cut.stone && prior.succeeds(prior.assess(score,error))) meter.finish(true)
             return
         }
+        cutting = true
+        meter.cueHeight = if (meter.detailed) .24f else .825f
         val goal = DopRules.depth(cut)
         val band = DopRules.band(cut)
         val delta = depth-DopRules.LEAD-goal
@@ -228,14 +253,20 @@ internal class WorkshopSignals private constructor() {
         guide = when {
             meter.ready -> label("release")
             meter.warning -> label("late")
+            delta >= -5 -> label("steady_lift")
             else -> null
         }
     }
 
     private fun paint(g:WorkshopGraphics, headerEnd:Int) {
         val age = (System.nanoTime()-at)*1e-9
-        val show = event!=null && age < (if (striking) .36 else .65) && !meter.ready && !urgent
+        val show = (guide==null || !meter.warning) && event!=null && age < (if (striking) .36 else .65) && !meter.ready && !urgent
         meter.word = if (show) event else guide
+        meter.direction = when {
+            cutting -> 2
+            show -> eventSide
+            else -> 0
+        }
         meter.age = age
         meter.duration = if (!show) 0.0 else if (striking) .36 else .65
         meter.ink = when {

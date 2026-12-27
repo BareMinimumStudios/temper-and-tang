@@ -82,6 +82,7 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
     val nextGap get()=if(noteIndex+1<notes.size)(notes[noteIndex+1]-target).toInt()else 0
     val tempo get()=if(noteIndex>0)spacing else period.coerceIn(12,80)
     private var directional = false
+    private var repeatSide = false
     var face = 0
         private set
     var aim = 0
@@ -106,7 +107,16 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
     fun arm(now:Long) {if(!armed && !ready){armed=true;newPhrase(now)}}
     private fun newPhrase(now:Long) {
         // A burst works one face throughout. Change the requested side only between phrases.
-        if (directional) face = if (face == 0) (if (random(2) == 0) -1 else 1) else -face
+        val previous = face
+        if (directional) {
+            // Keep a burst on one side. A single may repeat once, then it must switch.
+            face = when {
+                previous == 0 -> if (random(2)==0) -1 else 1
+                !repeatSide && notes.size == 1 && random(100) >= 65 -> previous
+                else -> -previous
+            }
+            repeatSide = previous == face
+        }
         val remaining=(requiredBlows-hits).coerceAtLeast(1)
         val recover = notes.size > 1
         val size=if(!recover && remaining>=2 && phraseChance>0 && random(100)<phraseChance) {if(remaining>=3 && tripleChance>0 && random(100)<tripleChance)3 else 2}else 1
@@ -118,13 +128,14 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
         val interval = period.coerceIn(12, 80)
         val lead = if (recover) maxOf(interval + 3, spacing + 5) + variation.coerceAtLeast(0)
             else (interval + variation).coerceAtLeast(maxOf(12, minimumGap + perfectWindow * 2))
-        notes=LongArray(size){now+lead+it*spacing};noteIndex=0;target=notes[0]
+        val reaction = if (directional && face!=aim) 16 else 12
+        notes=LongArray(size){now+maxOf(lead,reaction)+it*spacing};noteIndex=0;target=notes[0]
     }
     private fun advance(now:Long) {
         if(noteIndex+1<notes.size){noteIndex++;target=notes[noteIndex]}else newPhrase(now)
     }
     fun tick(now:Long):Boolean {
-        if(!armed || ready)return false
+        if(!armed || ready || now<resumeAt)return false
         var changed=false
         // At most one short phrase can expire before a fresh, readable lead-in is scheduled.
         repeat(4) {
@@ -136,7 +147,7 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
         return changed
     }
     @JvmOverloads fun strike(now:Long,minGap:Int=8,arrivalTick:Long=now):Double? {
-        if(!armed || ready || now<0 || lastHit!=Long.MIN_VALUE && (now<lastHit || now-lastHit<minGap.coerceAtLeast(1)))return null
+        if(!armed || ready || now<resumeAt || lastHit!=Long.MIN_VALUE && (now<lastHit || now-lastHit<minGap.coerceAtLeast(1)))return null
         if(arrivalTick<0 || lastArrival!=Long.MIN_VALUE && (arrivalTick<lastArrival || arrivalTick-lastArrival<minGap.coerceAtLeast(1)))return null
         tick(now)
         val delta=abs(now-target)
@@ -163,6 +174,42 @@ class HammerWork(private val required:Int,private val period:Int,private val bas
             }
         }
         return score
+    }
+    // Only relative times survive a pause. Preserve even a late note and both
+    // cooldowns so closing the view cannot roll a better beat or erase a miss.
+    data class Pause(
+        val rules:String, val hits:Int, val misses:Int, val perfect:Int, val combo:Int,
+        val points:Double, val score:Double, val offset:Int, val wrong:Boolean,
+        val remaining:Long, val window:Int, val size:Int, val index:Int, val spacing:Int,
+        val face:Int, val aim:Int, val hitAge:Long, val arrivalAge:Long, val repeated:Boolean
+    )
+    private var resumeAt = 0L
+    private fun rules() = listOf(requiredBlows, period, baseWindow, jitter, precision, minimumGap,
+        phraseChance, tripleChance, burstGap, directional).joinToString("/")
+    fun pause(now:Long):Pause {
+        check(armed && hits > 0)
+        val clock = maxOf(now, resumeAt)
+        return Pause(rules(), hits, misses, perfect, combo, points, lastScore, lastOffset, lastWrongFace,
+            (target-clock).coerceAtLeast(-120L), window, notes.size, noteIndex, spacing, face, aim,
+            (clock-lastHit).coerceIn(0L,120L), (clock-lastArrival).coerceIn(0L,120L),repeatSide)
+    }
+    fun resume(p:Pause, now:Long):Boolean {
+        if (!armed || hits != 0 || p.rules != rules() || p.hits !in 1..requiredBlows ||
+            p.misses !in 0..10000 || p.perfect !in 0..p.hits || p.combo !in 0..p.hits ||
+            p.points !in p.perfect.toDouble()..p.hits.toDouble() || p.score !in 0.0..1.0 ||
+            p.offset !in -120..120 || p.remaining !in -120L..120L || p.window !in 1..8 ||
+            p.size !in 1..3 || p.index !in 0 until p.size || p.spacing !in 1..80 ||
+            p.aim !in -1..1 || p.face !in -1..1 || directional != (p.face != 0) ||
+            p.hitAge !in 0L..120L || p.arrivalAge !in 0L..120L) return false
+        // Let the camera settle. Repeated closes during this lead-in add no time.
+        resumeAt = now + 12L
+        hits=p.hits; misses=p.misses; perfect=p.perfect; combo=p.combo
+        points=p.points; lastScore=p.score; lastOffset=p.offset; lastWrongFace=p.wrong
+        target=resumeAt+p.remaining; window=p.window; noteIndex=p.index; spacing=p.spacing
+        notes=LongArray(p.size) { target + (it-noteIndex)*spacing }
+        face=p.face; aim=p.aim; repeatSide=p.repeated
+        lastHit=resumeAt-p.hitAge; lastArrival=resumeAt-p.arrivalAge
+        return true
     }
     fun phase(now:Long):Float=((now-target).toFloat()/tempo+.5f).coerceIn(0f,1f)
 }

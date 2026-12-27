@@ -269,7 +269,7 @@ class HammerPresentation(private val finishing:Boolean) {
             val id=if(existing && !input.isEmpty)BuiltInRegistries.ITEM.getKey(input.item).toString() else if(finishing)cachedItem else if(shaping && ready && draw.heldTarget.isNotEmpty())draw.heldTarget else state.data().stringOrEmpty("target")
             if(id.isNotEmpty())cachedItem=id
             val targetItem=ResourceLocation.tryParse(id)?.let {itemById(it)}?:Items.AIR
-            val required=if(finishing)TemperAndTang.config.requiredStrikes.get()else if(shaping && ready)draw.heldCount else state.getControl("required").toInt().coerceAtLeast(1)
+            val required=if(shaping && ready)draw.heldCount else state.getControl("required").toInt().coerceAtLeast(1)
             if(shaping && working) {
                 draw.heldCount=required
                 draw.heldProgress=visibleHits

@@ -158,8 +158,10 @@ object BowyerStation {
                 .control("stroke", ControlSpec.range(0f, 100f, 0f).locked())
                 .control("path_ready", ControlSpec.range(0f, 1f, 0f).locked())
                 .control("pressure", ControlSpec.range(0f, 45f, 0f).locked())
+                .control("grain", ControlSpec.range(-4f,4f,0f).locked())
                 .control("fit_rank", ControlSpec.range(0f, 6f, 0f).locked())
                 .control("steady", ControlSpec.range(0f, 6f, 0f).locked())
+                .control("projected", ControlSpec.range(0f, 100f, 0f).locked())
                 .control("quality", ControlSpec.range(0f, 100f, 0f).locked())
                 .control("xp", ControlSpec.range(0f, BowyerProgress.MAX_XP.toFloat(), 0f).locked())
                 .control("level", ControlSpec.range(0f, 10f, 0f).locked())
@@ -179,15 +181,18 @@ object BowyerStation {
         putString("owner",owner.toString())
         putString("recipe",listOf(plan.job.name,plan.frame?.key,plan.upgrade?.name,plan.grade,plan.care.name,plan.prior,plan.costs).joinToString("/"))
         putInt("initial",b.initial)
+        if(b.grain!=0)putInt("grain",b.grain)
         b.snapshot().forEachIndexed { i,v -> putInt("step$i",v) }
     }
 
     internal fun resume(tag:CompoundTag, owner:java.util.UUID, plan:Plan, crossbow:Boolean):Tiller? {
         if (tag.intOrZero("version")!=1 || tag.stringOrEmpty("owner")!=owner.toString()) return null
         val initial=tag.intOrZero("initial")
+        val grain=tag.intOrZero("grain")
+        if(grain !in -4..4)return null
         val base=(if(crossbow) 3 else 2)+(if(plan.level>=5) 1 else 0)
         if (initial !in base..base+1 || (0..8).any { !tag.contains("step$it") }) return null
-        val board=Tiller(plan.job==Job.ARROWS,1,initial,crossbow,plan.job==Job.REFINE,(plan.target?.ordinal ?: -1)+1)
+        val board=Tiller(plan.job==Job.ARROWS,1,initial,crossbow,plan.job==Job.REFINE,(plan.target?.ordinal ?: -1)+1,grain)
         if (plan.care!=Care.NONE) board.startService(plan.care==Care.RESTRING)
         if (!board.restore(List(9) { tag.intOrZero("step$it") }) || board.quality<plan.need) return null
         return board.takeIf { checkpoint(owner,plan,it)==tag }
@@ -205,6 +210,7 @@ object BowyerStation {
                 val v = (value ?: 0).toFloat()
                 if (s.state().getControl(key) != v) s.state().setControl(key, v)
             }
+            set("grain", b?.grain)
             set("fit_rank", b?.rank)
             set("steady", b?.steady)
             set("phase", b?.stage?.ordinal)
@@ -215,6 +221,7 @@ object BowyerStation {
             set("path_ready", if (b?.pathReady == true) 1 else 0)
             set("pressure", b?.pressure)
             set("hint", b?.hint?.ordinal)
+            set("projected", b?.projectedQuality)
             set("quality", b?.quality)
             set("actions", b?.actionCount)
             set("shavings", b?.cuts)
@@ -309,7 +316,8 @@ object BowyerStation {
                     (job.job == Job.REFINE && s.state().getItem(inputs.first()).item is CrossbowItem)
                 val steps = (if (crossbow) 3 else 2) + player.random.nextInt(2) +
                     if (job.level >= 5) 1 else 0
-                val board = Tiller(job.job == Job.ARROWS, side, steps, crossbow, job.job == Job.REFINE, (job.target?.ordinal ?: -1)+1)
+                val board = Tiller(job.job == Job.ARROWS, side, steps, crossbow, job.job == Job.REFINE, (job.target?.ordinal ?: -1)+1,
+                    if(job.job==Job.ARROWS)0 else player.random.nextInt(9)-4)
                 if (job.care != Care.NONE) board.startService(job.care == Care.RESTRING)
                 pass = Pass(player, job, board)
                 sync(s)

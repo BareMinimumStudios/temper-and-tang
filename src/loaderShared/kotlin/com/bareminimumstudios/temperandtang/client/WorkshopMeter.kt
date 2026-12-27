@@ -7,8 +7,15 @@ import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import kotlin.math.roundToInt
 
+internal val detailedWorkshopFeedback: Boolean
+    get() = com.bareminimumstudios.temperandtang.TemperAndTang.config.run {
+        detailedWorkshopHud.get()
+    }
+
 /** Draw all workshop feedback on one GUI pixel grid, independent of world perspective. */
 internal class WorkshopMeter {
+    val detailed get() = detailedWorkshopFeedback
+    var gauge = false
     var left: Component? = null
     var right: Component? = null
     var total = 1
@@ -107,7 +114,7 @@ internal class WorkshopMeter {
         val title = (left ?: empty)?.let { if (config.minimalWorkshopHud.get() && !warning) Component.empty() else it }
         val value = right ?: empty
         var ceiling = headerEnd+4
-        if (title!=null && value!=null && total>0) {
+        if ((detailed || gauge) && title!=null && value!=null && total>0) {
             var top = height
             for (slot in 0 until 36) {
                 val center = FocusScreen.slotCenter(slot)
@@ -115,21 +122,24 @@ internal class WorkshopMeter {
             }
             // Keep the axis stationary when the count, time or quality changes.
             val padding = maxOf(72,font.width(title),font.width(value))+15
-            val span = minOf(84,width-padding*2)
-            val stack = span<48
+            val span = if (detailed) minOf(84,width-padding*2) else minOf(64,width-24)
+            val stack = detailed && span<48
             val bar = if (stack) minOf(width-24,84) else span
             val x = (width-bar)/2
-            val lower = minOf((height*.86f).roundToInt(),top-9)
+            // Diegesis can still show the carried slot with the inventory collapsed.
+            val lower = minOf((height*.86f).roundToInt(),height-44,top-9)
             val upper = lower < height*.74f
             val y = if (upper) headerEnd+10+(if (stack) 11 else 0) else lower
             val ty = y-4-(if (stack) 11 else 0)
             if (upper) ceiling = y+10
             if (bar>=16 && y+6<top) {
                 track(g,x,y,bar)
-                val a = if (stack) (width-font.width(title)-font.width(value)-12)/2 else x-10-font.width(title)
-                val b = if (stack) a+font.width(title)+12 else x+bar+10
-                lettering(g,font,title,a,ty,0xFFF0D6)
-                lettering(g,font,value,b,ty,if (warning) WorkshopText.COST else 0xDEE1CE)
+                if (detailed) {
+                    val a = if (stack) (width-font.width(title)-font.width(value)-12)/2 else x-10-font.width(title)
+                    val b = if (stack) a+font.width(title)+12 else x+bar+10
+                    lettering(g,font,title,a,ty,0xFFF0D6)
+                    lettering(g,font,value,b,ty,if (warning) WorkshopText.COST else 0xDEE1CE)
+                }
             }
         }
         val message = word ?: return

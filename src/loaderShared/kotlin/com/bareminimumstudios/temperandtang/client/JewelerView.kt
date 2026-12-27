@@ -369,24 +369,29 @@ internal class JewelerView : StationBehavior {
         } else if(cut!=null && !cut.done && !ready) {
             val stage = when (cut.step) { 0 -> "chip"; 3 -> "polish_pass"; 4 -> "correct"; else -> "facet" }
             val stone = DopRules.stone(cut.stone)
-            val primary = if (contact) "track" else "cut"
+            val detail = detailedWorkshopFeedback
+            val primary = when {
+                !contact -> "cut"
+                detail -> "track"
+                else -> "steer"
+            }
             Component.translatable("temperandtang.jewel.$stage").tint(WorkshopText.STAGE)
                 .append("  ").append(Component.translatable("temperandtang.jewel.$primary").tint(WorkshopText.TEXT))
 
                 .apply {
-                    if (!contact) append(Component.literal("  ${angle().roundToInt()}°").tint(WorkshopText.MUTED))
+                    if (detail && !contact) append(Component.literal("  ${angle().roundToInt()}°").tint(WorkshopText.MUTED))
                 }
                 .apply {
                     if (!contact && now < shortPassUntil) {
                         append("\n").append(Component.translatable("temperandtang.jewel.short_pass").tint(WorkshopText.EMBER))
-                    } else if (contact && !cut.correcting) {
+                    } else if (detail && contact && !cut.correcting) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target",stone.clean,stone.precise).tint(WorkshopText.MUTED))
                     } else if (cut.correcting) {
                         append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).tint(WorkshopText.EMBER))
-                    } else if (!contact && cut.step == 0) {
+                    } else if (detail && !contact && cut.step == 0) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)
                             .tint(WorkshopText.MUTED))
-                    } else if (!contact && cut.step > 0 && score >= 0) {
+                    } else if (detail && !contact && cut.step > 0 && score >= 0) {
                         append("\n").append(Component.translatable("temperandtang.meter.last",score).tint(WorkshopText.MUTED))
                     }
                 }

@@ -134,6 +134,7 @@ object ThermalClient {
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             if (action == "quench" && quench.dragging && keyCode == InputConstants.KEY_SPACE) return true
             val command=when {
+                action=="quench" && keyCode==InputConstants.KEY_SPACE && view.state().data().stringOrEmpty("status")=="quenching" -> "lift"
                 keyCode==InputConstants.KEY_SPACE -> action
                 action=="strike" && keyCode==InputConstants.KEY_LEFT -> "previous"
                 action=="strike" && keyCode==InputConstants.KEY_RIGHT -> "next"
