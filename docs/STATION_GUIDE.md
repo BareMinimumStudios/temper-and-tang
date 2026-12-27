@@ -1,0 +1,90 @@
+# Learning the workshop
+
+Start with a bronze pickaxe, a plain bow and a piece of lapis. Each teaches a different skill. Listen for the impact, watch where the tool meets the work, and change one thing on your next attempt.
+
+For practice, enable **Detailed workshop feedback** in the mod settings. A timing offset tells you how far you were from the beat. For a quieter display, turn detailed feedback off and enable **Compact workshop feedback**. Both settings leave the timing windows and scoring unchanged.
+
+## Charcoal Hearth
+
+Lay the metal on the grate and add fuel through the lower hatch. The hearth heats on its own. To speed it up, squeeze the bellows once, let them open fully, then squeeze again. Repeated clicks while they are down waste effort. Watch the heat indicator and put tongs in your offhand before lifting the metal.
+
+You can step away while the area stays active. A fuel shortage pauses the batch. Add more fuel to continue. If the piece cools, reheat it here.
+
+## Alloy Forge
+
+Open the hatch. Try three copper ingots in the main slot, one tin ingot in the additive slot and fuel in the fuel slot. Press **Space** to cast four bronze ingots. For steel, put iron in the main slot and coal or charcoal in the additive slot. Supply fuel separately.
+
+Wait for the pour to finish before trying to take the bar. The mold fills as casting progresses. If the fire stalls, check fuel first. While the area is active, you can leave and return for the finished batch.
+
+## Nether Alloy Forge
+
+Use four netherite scraps and four gold ingots, plus fuel. Save a fifth scrap if you still need to build the forge. The same hatch, pour and collection rules apply here. You can also make bronze and steel in this forge.
+
+## Shaping Anvil
+
+Pin a pattern before heating the metal. Fit the hammer to its outline. Wait through the first beat if you need to get your bearings. Misses count after your first strike.
+
+1. Read the side. Tap **A** for left or **D** for right, then let go. You can prepare the side early.
+2. Use **Ready** to prepare. When the marker reaches green, tap **Space** or swing the held hammer down. Lift the hammer between blows.
+3. Stay on the same side during a double or triple. A single beat follows a burst. Check the letter again before changing sides. You can get the same side twice in a row. Read the next cue before you flip.
+
+### How the metal feels
+
+These are the default settings at 20 ticks per second. The interval is a baseline for single beats. Each sequence varies. At default settings a change of side gets at least 0.8 seconds of lead time. A burst keeps the same side and can put hits half a second apart.
+
+| Material | Base interval | Perfect timing | Extra blows on standard jobs |
+| --- | ---: | ---: | ---: |
+| Copper, tin, silver, gold | 1.10 s | ±100 ms | 0 |
+| Bronze | 1.05 s | ±100 ms | 0 |
+| Iron | 0.90 s | ±50 ms | 0 |
+| Steel | 0.80 s | ±50 ms | 1 |
+| Diamond, netherite | 0.70 s | ±50 ms | 2 |
+
+Read the actual count on the station. Armor takes two extra shaping blows. Custom refining recipes can set their own counts. The tighter window is for a perfect hit. A good hit still scores 75%. A glancing hit scores 40%, and a badly timed hit scores 10%. The wrong side caps that hit at 25%.
+
+**Coming back.** Leave the hammer and inputs where they are. Reopen the same anvil with the same character. The score, misses, side and remaining beat come back after a brief camera transition. Changing the setup starts a new attempt. Heat still runs out. If the metal goes cold before the last blow, reheat it and restart. For precision refining, the first hit commits your materials. Letting that job expire or breaking the anvil can turn the inputs into scrap.
+
+## Quenching Trough
+
+Fill the trough with a wooden pail or water bucket. Put tongs in your offhand. Set a hot unquenched workpiece on the rim, grab it and drag it into the water. Crossing the rim starts the dip and spends one charge. Hold through **Soak**, then release on **Lift!** You can instead tap **Space** to dip and tap it again on **Lift!**
+
+The small line under **Soak** fills toward the lift cue. Softer metals come out sooner. Steel and the highest tiers stay in longer. A well-timed lift saves time. If you miss, wait for the automatic lift. The grade and water cost stay the same. Leaving during the dip also lets it finish automatically.
+
+| Metal | Full dip | Lift cue after immersion |
+| --- | ---: | ---: |
+| Copper, tin, silver, gold | 1.80 s | 0.70–1.25 s |
+| Bronze, iron | 2.00 s | 0.90–1.40 s |
+| Steel | 2.20 s | 1.10–1.55 s |
+| Diamond, netherite | 2.40 s | 1.30–1.70 s |
+
+A completed workpiece that cooled on the way to the trough keeps its grade. Heat it again before dipping.
+
+## Finishing Anvil
+
+Press **G** to check the technique, material, trade level and target. Place the equipment, treatment and hammer on their outlines. The same side and timing rules apply here. Check the recipe before the first strike. Honed Edge I lets you practice without a score threshold. Honed Edge II needs a Serviceable or better weapon, Weapons level 2 and 65% accuracy.
+
+If you see **Best 86% / Need 95%**, even perfect remaining hits cannot save the attempt. Press **R** to retry. This only works once the target is unreachable. A retry clears the attempt and leaves the supplies in place. If the target is still reachable, keep going. Leaving and returning keeps your score and mistakes.
+
+A missed target costs no finishing material. If you finished the strikes but lack experience, come back with the required levels and collect the result. For routine maintenance use damaged equipment and a compatible repair material.
+
+## Jeweler’s Bench
+
+**Inspect.** Start with lapis. Press **I** for the loupe. Turn with **A** or **D** to inspect the facets, then press **I** to return.
+
+**Cut and polish.** Press **Space**. Line up the dop stick, hold the left mouse button and steer sideways along the green mark. You can also tap **C** to start and again to lift. Harder stones change pace more sharply. Watch the lower pointer. **Steady** means it is approaching the cyan band. Lift as the pointer crosses the band. Waiting until you read **Release!** to start reacting can put you past the mark. The last two passes leave less room for error.
+
+Finish the current pass before leaving. Closing during contact scores the interrupted pass. Between passes, press **R** to take the stone with its progress. Use the correction pass if offered.
+
+**Set the stone.** Add an ingot to the tray. Use **R** for a ring or **N** for a necklace and **T** for the setting. Drag the cut stone to the leather pad. Wait for the cloth to lift before collecting. Masterwork settings need Jewelry level 10 and a cut of at least 4/5 for a bonus.
+
+## Bowyer’s Bench
+
+**Bow.** Load three sticks and three strings on the left. Press **Space**. Trace the knife from the grip out to the tip. Follow the curve, then shave the stiffer limb until the tips line up. The pegs show which limb needs work. A jump straight to the tip does not count.
+
+**String and test.** Pull from the center along the marked lane. The stop moves with the stiffness of this piece. Slow down near the pins. On demanding fittings, wait for the small hold marks to fill. When the guide turns green, check the score before releasing. If it falls below the target, try easing back toward the center. The test draw reaches farther than the stringing pass.
+
+**Crossbow.** Start with three sticks and two strings on the left, iron on the back right and a tripwire hook on the front right. Follow the guides for the stock and limb mount. Balance the limbs, slide the lock and trigger into place, then string and test it.
+
+**Arrows.** Use a stick, feather and flint. Guide the point onto one end and the feathers onto the other. Slide straight and stop at the seam. At 90% quality, four sets make 17 arrows instead of 16. A full stack still caps at 64.
+
+Leave the supplies in place if you stop. Press **Space** when you return to resume the last completed step. Repeat the unfinished stroke. Pressing **Space** during an active run cancels it.

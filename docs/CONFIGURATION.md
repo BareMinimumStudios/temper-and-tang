@@ -5,6 +5,8 @@ Settings live in `config/temperandtang/config.json5`. Use the supplied configura
 | Setting group | What you can change |
 | --- | --- |
 | Reduced workstation motion | Local camera preference. Suppresses automatic close-ups. Setting Minecraft FOV effects to zero also turns them off. |
+| Compact workshop feedback | Hides the left meter label while keeping timing, accuracy and warnings. |
+| Detailed workshop feedback | Shows timing offsets and progress for practice. Leave this off for fewer numbers. |
 | Heating | Working heat, reheating and hot-metal contact |
 | Striking | Strike count, timing windows, material difficulty and rhythm phrases |
 | Craftsmanship | Accuracy, mastery and luck contributions, and overall quality strength |

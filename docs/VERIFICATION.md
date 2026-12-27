@@ -2,6 +2,22 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## 0.10.0 release candidate • c982f25
+
+Each Minecraft target passed 50 unit tests. The four clean builds passed resource, model, artifact, progression, metallurgy, workshop, anvil resume, thermal and recipe reload checks. We compared the JARs loaded by the multiplayer clients and servers against the staged builds. The 1.21.1 servers also loaded Epic Knights and Simply Swords. We tested the 26.3 builds with required libraries.
+
+| Minecraft | Loader | Survival completion tick | Collections | Two clients and restart | 0.9.3 and 0.9.7 saves |
+| --- | --- | ---: | ---: | --- | --- |
+| 1.21.1 | Fabric | 118,391 | 18 | Pass | Pass |
+| 1.21.1 | NeoForge | 121,398 | 18 | Pass | Pass |
+| 26.3 | Fabric | 119,220 | 18 | Pass | Pass |
+| 26.3 | NeoForge | 123,818 | 18 | Pass | Pass |
+
+- **Survival.** Separate copies included a test driver. Each began with empty inventory in a new Peaceful world on seed 0. Accelerated ticks and scripted navigation covered the route below through a netherite ingot. All 72 immediate repeat collection attempts returned empty. The driver is absent from the release builds.
+- **Multiplayer.** Two hidden clients per build used a 20 FPS cap with roughly 100 ms added round-trip delay at a requested 16 ticks per second. Checks included concurrent use, refusing another player's active bench, disconnect recovery, item counts and a stored sword after restart. The 1.21.1 checks also verified a learned blueprint after reconnecting. These were orderly saves and restarts.
+- **Upgrade.** For each loader and Minecraft version we created disposable worlds on 0.9.3 and 0.9.7, saved them, swapped the mod and loaded them again. We checked a hearth, shaping anvil, jeweler's bench and a chest with a hammer, seven bronze ingots and three steel ingots. This is a focused migration check, not coverage of every old world or modpack.
+- **Controls.** Scripted runs used imperfect steering and delayed corrections. They do not measure human success rates. For hands-on validation, compare four arrow sets with rough then controlled strokes, the last two diamond lifts and the 92% netherite fitting with a mouse.
+
 ## Empty-inventory Survival route
 
 Run each loader and Minecraft version in a new game directory with a fresh Overworld, a new player and default progression. Leave the bonus chest off. Check that the inventory is empty and the game mode is Survival before harvesting anything. Count fuel separately from alloy ingredients.
@@ -37,7 +53,7 @@ A second run on each build started empty on the same seed. Gather 43 iron instea
 All four runs reached a diamond pickaxe with a 5/5 cut, Superior grade, the original maker and the original steel pickaxe pattern. The end ticks were 88,814 and 89,091 on 1.21.1 and 88,127 and 95,687 on 26.3, in Fabric and NeoForge order.
 
 
-### Nether Alloy Forge from mined debris
+### Earlier Nether Alloy Forge route from mined debris
 
 Repeat the route through the diamond upgrade in another fresh world. Reserve seven more clay balls, coal and a flint and steel. Check that the upgrade recipe rejects an uncut diamond before using the cut stone.
 

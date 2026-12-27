@@ -1,5 +1,7 @@
 # Your first day at the forge
 
+[Station guide](STATION_GUIDE.md) · Learn what to watch for, when to act and how to recover from a missed cue.
+
 ## The Smith's Handbook
 
 <p align="center">
@@ -121,7 +123,7 @@ At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterw
 <img src="images/quenching-trough.webp" alt="Pouring water from a bucket and lowering the hot blade into the trough with wooden tongs" width="736" loading="lazy" decoding="async">
 </p>
 
-Equip tongs in your offhand before lifting the hot workpiece. Open the trough and drag a filled container over the center. Set the workpiece on the left rim, then drag it into the water to start the dip. Let go outside the water to cancel. You can also press **Space** with the workpiece on the rim.
+Equip tongs in your offhand before lifting the hot workpiece. Open the trough and drag a filled container over the center. Set the workpiece on the left rim, then drag it into the water to start the dip. Let go outside the water to cancel. You can also press **Space** with the workpiece on the rim. Hold through **Soak** and release or tap **Space** on **Lift!** for a quicker finish. Missing the cue lets the dip finish automatically at the same grade.
 
 A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket fills an empty or half-full trough to two charges. You get the empty bucket back and any excess water spills out. A full trough leaves your bucket or pail untouched. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
 
@@ -135,7 +137,9 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 
 Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.
 
-**Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
+**Taking a break.** Both anvils remember your strikes and misses if you leave the setup in place. Heat still runs out. When a finishing target becomes impossible, press **R** to retry with the same supplies.
+
+**Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. Check the next cue before flipping. A side can repeat. Steel takes one more blow on standard jobs, diamond and netherite take two. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
@@ -243,7 +247,7 @@ Names, enchantments, wear, craftsmanship and finishes follow supported upgrades.
 
 ## Reading the workshop
 
-![The hearth, alloy mold, water trough and emerald cutting wheel in use](images/workshop-feedback.webp)
+![The hearth, alloy mold, water trough and diamond cutting wheel in use](images/workshop-feedback.webp)
 
 Wait for the bellows to rise before the next pump. At the forge, wait for the bar to set. At the trough, lift in the marked band. At the wheel, keep the angle in the upper band and release when the lower pointer reaches cyan. A pass and a whole job have separate indicators.
 
@@ -261,6 +265,8 @@ Face the green cloth. Pin a recipe with **G** and cycle the outlines with **H**.
 | Recurve | 8 | 3 | 3 | 2 steel ingots | — | 16 ticks |
 
 Press **Space**, shape the limbs, balance the tips, then pull and release in the marked band. For a crossbow, shape the stock and seat the lock and trigger too.
+
+Each stave bends a little differently. Read the stop on this draw and wait for any hold marks to fill before releasing.
 
 Leaving mid-job keeps the materials and the last completed step. Return to the same bench with the same supplies and press **Space** to resume. Repeat the unfinished stroke. Pressing **Space** during a run cancels it. Changing the supplies clears the saved work.
 
@@ -284,7 +290,7 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 <img src="images/diamond-cutting.webp" alt="Four passes on the wheel followed by a closer look at a 4/5 cut under the lens" width="736" loading="lazy" decoding="async">
 </p>
 
-Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Follow the moving guide and release in the cyan band. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
+Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 
@@ -313,7 +319,7 @@ The percentages below measure time on angle. For the full effect, use a 5/5 ston
 | Prismarine | 82% | 96% | +0.05 water movement efficiency |
 | Emerald | 85% | 97% | +0.5 luck |
 | Ender pearl | 86% | 97% | +0.5 safe fall distance |
-| Diamond | 88% | 98% | +0.5 armor |
+| Diamond | 88% | 97% | +0.5 armor |
 
 ### Pressed oil
 

@@ -15,10 +15,14 @@
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/workshop-preview.webp" decoding="async" alt="Heating, shaping, quenching, finishing, cutting an emerald and making a bow and crossbow" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/workshop-preview.webp" decoding="async" alt="Heating, shaping, quenching, finishing, cutting a diamond and working at the Bowyer’s Bench" width="736">
 </p>
 
 In **Temper & Tang**, you make your own tools, weapons, armor and jewelry. The way you swing the hammer and hold a stone against the wheel makes a difference long after you leave the workshop.
+
+[Station guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/STATION_GUIDE.md) · Learn what to watch for, when to act and how to recover from a missed cue.
+
+If the beats are hard to read, turn on **Detailed workshop feedback** in the mod settings. Try one bronze piece and watch whether you hit early or late. Change sides before the next beat, then strike when the marks meet.
 
 ## Finding a recipe
 
@@ -35,7 +39,7 @@ At the shaping anvil, press **F** to search. **Pin** the pattern before you ligh
 ## Getting to iron without an iron bucket
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/charcoal-hearth.webp" loading="lazy" decoding="async" alt="The fuel hatch opens and the bellows feed the fire under a bronze ingot" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/charcoal-hearth.webp" loading="lazy" decoding="async" alt="Pumping the bellows between strokes as the iron heats on the grate" width="736">
 </p>
 
 Surround coal or charcoal with **eight clay balls** to make an **Alloy Forge**. Make **Wooden Tongs** from three sticks before you start.
@@ -59,7 +63,7 @@ The hearth and both forges keep working while the area stays loaded and ticking.
 ## Getting the swing right
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Laying out a steel sword and striking on alternating sides" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Laying out a steel sword and striking on the indicated side" width="736">
 </p>
 
 Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. If a letter appears, tap **A** for left or **D** for right. Once the side is ready, tap **Space** on the beat or swing down. You can switch sides while holding the hammer.
@@ -69,10 +73,10 @@ Let the first beat pass if you need a moment. After a burst, use the slower sing
 ## Quenching your first piece
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" loading="lazy" decoding="async" alt="Water pours into the trough and wooden tongs lower a hot blade into it" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" loading="lazy" decoding="async" alt="Dipping a hot sword with wooden tongs and lifting it out of the water" width="736">
 </p>
 
-That **Unquenched Workpiece** is the piece you just shaped. Fill the trough and equip tongs in your offhand. Rest the workpiece on the left rim, then drag it into the water. The dip starts as you cross the rim. Let go before you reach the water to cancel. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
+That **Unquenched Workpiece** is the piece you just shaped. Fill the trough and equip tongs in your offhand. Rest the workpiece on the left rim, then drag it into the water. The dip starts as you cross the rim. Hold through **Soak** and release or tap **Space** on **Lift!** for a quicker finish. Missing the cue lets the dip finish automatically at the same grade. Let go before you reach the water to cancel. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
 
 A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket fills the trough to **two quenches**, even if it is half full. Any extra water spills out. Spare pails can carry milk or powder snow too.
 
@@ -113,7 +117,9 @@ Your gear is ready to use after quenching. Bring it back to the **Finishing Anvi
 
 Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
 
-**Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md).
+**Taking a break.** Both anvils remember your strikes and misses if you leave the setup in place. Heat still runs out. When a finishing target becomes impossible, press **R** to retry with the same supplies.
+
+**Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. Check the next cue before flipping. A side can repeat. Steel takes one more blow on standard jobs, diamond and netherite take two. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md).
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
@@ -191,6 +197,8 @@ For a **crossbow**, use three sticks and two strings on the left, an iron ingot 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-crossbow.webp" loading="lazy" decoding="async" alt="Carving the stock, fitting the lock and testing a crossbow" width="736">
 </p>
 
+Each stave bends a little differently. Read the stop on this draw and wait for any hold marks to fill. Once the pull is valid, the score includes the current stroke. Ease into the center before releasing. On later fittings, pulling past the band costs quality even if you correct it.
+
 Leaving mid-job keeps the materials and the last completed step. Return to the same bench with the same supplies and press **Space** to resume. Repeat the unfinished stroke. Pressing **Space** during a run cancels it. Changing the supplies clears the saved work.
 
 ### Which frame should I build?
@@ -216,7 +224,7 @@ Try a bullseye on a target block from **12, 24 and 36 blocks** away for one-time
 ### Refitting a favorite weapon
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-refit.webp" loading="lazy" decoding="async" alt="Refitting a worn, enchanted pillager crossbow with string and leather" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-refit.webp" loading="lazy" decoding="async" alt="Refitting a worn crossbow with string and leather" width="736">
 </p>
 
 A skeleton’s bow or pillager’s crossbow works straight away. To earn Bowyer bonuses, put the unloaded weapon on the back left, **one string** on the front left and **one leather** on the back right. A crossbow refit starts at limb balancing. A refit earns 75% of the bonuses of an equally well-made new weapon, rounded to whole points. The weapon keeps its name, enchantments and roughly the same percentage of durability. You can refit it once. Bench-made weapons already have their bonuses.
@@ -237,7 +245,7 @@ Use just string to replace a worn string and recover durability. Add leather to 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-arrows.webp" loading="lazy" decoding="async" alt="Fitting points and feathers to make 17 arrows in one batch" width="736">
 </p>
 
-Put a **stick** on the back left, a **feather** on the front left and **flint** on the back right. Slide the point onto the shaft, then fit the feathers at the other end. Each set makes four arrows. Load up to 16 sets. At 90% quality or better, every four sets earn one extra arrow up to a stack of 64.
+Put a **stick** on the back left, a **feather** on the front left and **flint** on the back right. Slide the point onto the shaft, then fit the feathers at the other end. Keep both passes straight and slow down just before the seam. Waiting at the end won’t undo a crooked stroke. Each set makes four arrows. Load up to 16 sets. At 90% quality or better, every four sets earn one extra arrow up to a stack of 64.
 
 ## Looking through the loupe
 
@@ -252,10 +260,10 @@ Try **lapis lazuli** for your first cut. It gives you the most time to lift the 
 ## Cutting and polishing a gem
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering the dop stick against the wheel and checking the finished 4/5 diamond" width="736">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering a diamond on the wheel and lifting at the cyan mark" width="736">
 </p>
 
-Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Expect a quick change of pace, then a steady target as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
+Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Harder gems change pace more sharply. Watch for the target to settle as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
 
 Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
 
@@ -280,7 +288,7 @@ Use the ordinary items you find on your travels. The percentages show how much o
 | Coral | Dead fire coral | 84% / 97% | +0.05 underwater mining speed |
 | Emerald | Emerald | 85% / 97% | +0.5 luck |
 | Ender pearl | Ender pearl | 86% / 97% | +0.5 safe fall distance |
-| Diamond | Diamond | 88% / 98% | +0.5 armor |
+| Diamond | Diamond | 88% / 97% | +0.5 armor |
 
 Let fire coral dry out first. Use the coral itself, as a fan or block won't fit. Amber is available on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`.
 

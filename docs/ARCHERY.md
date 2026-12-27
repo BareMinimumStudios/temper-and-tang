@@ -1,5 +1,7 @@
 # From sticks to a fitted bow
 
+[Station guide](STATION_GUIDE.md) · Learn what to watch for, when to act and how to recover from a missed cue.
+
 Face the green cloth. Press **G** to pin a recipe and **H** to cycle the outlines. Sticks go on the **back left** and string on the **front left**. Leave unused pads empty. Vanilla crafting still works.
 
 | Frame | Bowyer level | Sticks | String | Back right | Front right | Draw or load |
@@ -18,6 +20,8 @@ The times above include the metal built into the frame, before additional haste.
 Press **Space**. Drag the knife from the grip toward the indicated tip. Compare the bend on each side and take a little more wood off the stiff limb. Draw the string toward you and release inside the marked band. The test draw needs a longer pull. Watch the step count and quality after each pass.
 
 For a crossbow, shape the stock first and seat the limbs. After balancing, slide the lock and trigger home before stringing and testing.
+
+Each stave bends a little differently. Read the stop on this draw and wait for any hold marks to fill. Once the pull is valid, the score includes the current stroke. Ease into the center before releasing. On later fittings, pulling past the band costs quality even if you correct it.
 
 Leaving mid-job keeps the materials and the last completed step. Return to the same bench with the same supplies and press **Space** to resume. Repeat the unfinished stroke. Pressing **Space** during a run cancels it. Changing the supplies clears the saved work.
 
@@ -49,7 +53,7 @@ On this bow, six 100% fitting scores raised base damage from 6 to 8. Bronze cut 
 
 ## Arrows and practice
 
-Use a stick on the back left, a feather on the front left and flint on the back right. Slide on the point and attach the feathers. Each set makes four arrows. At **90%**, each group of four sets earns one more arrow, up to 64 total. Try four sets for 17 arrows.
+Use a stick on the back left, a feather on the front left and flint on the back right. Slide on the point and attach the feathers. Keep both passes straight and slow down just before the seam. Waiting at the end won’t undo a crooked stroke. Each set makes four arrows. At **90%**, each group of four sets earns one more arrow, up to 64 total. Try four sets for 17 arrows.
 
 Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 10. Your level when you craft a weapon determines how much of its potential you can bring out. Balance tightens the spread, string tension adds velocity, and overall quality improves draw speed and durability.
 
