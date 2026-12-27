@@ -1,8 +1,8 @@
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing and jewelry for Minecraft" width="1080">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing and jewelry for Minecraft" width="100%">
 </p>
 
-<p align="center">
+<p align="center" style="text-align: center;">
 <a href="https://modrinth.com/mod/temper-and-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/modrinth.png" width="126" alt="Modrinth" height="30"></a>
 <a href="https://www.curseforge.com/minecraft/mc-mods/temper-tang"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/curseforge.png" width="145" alt="CurseForge" height="30"></a>
 <a href="https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/THERMAL_WORKSHOP.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/guide.png" width="97" alt="Guide" height="30"></a>
@@ -10,12 +10,12 @@
 <a href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/community.png" width="144" alt="Community" height="30"></a>
 </p>
 
-<p align="center"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
 
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/workshop-preview.webp" decoding="async" alt="Heating, shaping, quenching, finishing, cutting a diamond and working at the Bowyer’s Bench" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/workshop-preview.webp" decoding="async" alt="Heating, shaping, quenching, finishing, cutting a diamond and working at the Bowyer’s Bench" style="width: min(100%, 736px);">
 </p>
 
 In **Temper & Tang**, you make your own tools, weapons, armor and jewelry. The way you swing the hammer and hold a stone against the wheel makes a difference long after you leave the workshop.
@@ -26,8 +26,8 @@ If the beats are hard to read, turn on **Detailed workshop feedback** in the mod
 
 ## Finding a recipe
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="The floating Smith's Handbook opens to the steel sword pattern" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="The floating Smith's Handbook opens to the steel sword pattern" style="width: min(100%, 736px);">
 </p>
 
 Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls reveal the alloy forge, and sticks reveal wooden tongs. Once you have a workstation, look for the hammer in **Advancements** to follow your progress.
@@ -38,8 +38,8 @@ At the shaping anvil, press **F** to search. **Pin** the pattern before you ligh
 
 ## Getting to iron without an iron bucket
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/charcoal-hearth.webp" loading="lazy" decoding="async" alt="Pumping the bellows between strokes as the iron heats on the grate" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/charcoal-hearth.webp" loading="lazy" decoding="async" alt="Pumping the bellows between strokes as the iron heats on the grate" style="width: min(100%, 736px);">
 </p>
 
 Surround coal or charcoal with **eight clay balls** to make an **Alloy Forge**. Make **Wooden Tongs** from three sticks before you start.
@@ -52,8 +52,8 @@ Save two wooden slabs and a plank for a **Wooden Pail**. Fill it at a water sour
 
 ## Casting steel
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forge.webp" loading="lazy" decoding="async" alt="Steel pours from the crucible and cools into bars in the mold" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/alloy-forge.webp" loading="lazy" decoding="async" alt="Steel pours from the crucible and cools into bars in the mold" style="width: min(100%, 736px);">
 </p>
 
 Your bronze pickaxe can mine iron. Put **one iron ingot** and **one coal or charcoal** into the Alloy Forge for each steel ingot. You'll need two for the sword below. Feed the fire separately. Planks work if you want to save your coal for the steel.
@@ -62,8 +62,8 @@ The hearth and both forges keep working while the area stays loaded and ticking.
 
 ## Getting the swing right
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Laying out a steel sword and striking on the indicated side" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Laying out a steel sword and striking on the indicated side" style="width: min(100%, 736px);">
 </p>
 
 Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. If a letter appears, tap **A** for left or **D** for right. Once the side is ready, tap **Space** on the beat or swing down. You can switch sides while holding the hammer.
@@ -72,8 +72,8 @@ Let the first beat pass if you need a moment. After a burst, use the slower sing
 
 ## Quenching your first piece
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" loading="lazy" decoding="async" alt="Dipping a hot sword with wooden tongs and lifting it out of the water" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/quenching-trough.webp" loading="lazy" decoding="async" alt="Dipping a hot sword with wooden tongs and lifting it out of the water" style="width: min(100%, 736px);">
 </p>
 
 That **Unquenched Workpiece** is the piece you just shaped. Fill the trough and equip tongs in your offhand. Rest the workpiece on the left rim, then drag it into the water. The dip starts as you cross the rim. Hold through **Soak** and release or tap **Space** on **Lift!** for a quicker finish. Missing the cue lets the dip finish automatically at the same grade. Let go before you reach the water to cancel. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
@@ -82,8 +82,8 @@ A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket
 
 ## What to make next
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/equipment-sets.webp" loading="lazy" decoding="async" alt="The nine tin, bronze and steel equipment sprites for each set, including all four armor pieces" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/equipment-sets.webp" loading="lazy" decoding="async" alt="The nine tin, bronze and steel equipment sprites for each set, including all four armor pieces" style="width: min(100%, 736px);">
 </p>
 
 Tin, bronze and steel each give you a sword, four tools and a full armor set. Armor takes more strikes, then goes through the same trough. Keep your bronze pickaxe for iron ore. Tin is too soft. An iron pickaxe lets you mine silver for jewelry and compatible equipment.
@@ -92,28 +92,39 @@ Hover over your gear to see its craftsmanship, material, trait and finish. Hold 
 
 ### Reforging a piece
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/reforging.webp" loading="lazy" decoding="async" alt="Placing flux, changing sides and reforging a netherite sword" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/reforging.webp" loading="lazy" decoding="async" alt="Placing flux, changing sides and reforging a netherite sword" style="width: min(100%, 736px);">
 </p>
 
 Heat the gear you want to improve, then press **R** at an empty **Shaping Anvil**. Put **Smithing Flux** in the gold corners on the left, the hot gear in the middle and your hammer on the right. Strike on the beat, then quench the piece again. Each attempt costs flux and hammer durability. The grade can change, but the original maker's name stays.
 
 ## Finishing and repairing gear
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/finishing-anvil.webp" loading="lazy" decoding="async" alt="Honing a steel sword on the finishing anvil" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/finishing-anvil.webp" loading="lazy" decoding="async" alt="Honing a steel sword on the finishing anvil" style="width: min(100%, 736px);">
 </p>
 
 Your gear is ready to use after quenching. Bring it back to the **Finishing Anvil** with a hammer when you want to change how it handles. A sword can keep its honed edge when you temper it and fit a grip.
 
-| What you want | What to bring |
-| --- | --- |
-| A sharper blade | Honing compound from flint and sand. More damage costs some durability. |
-| Longer wear | Tempering compound from clay and coal or charcoal. Pressed oil from Root & Remedy works in place of clay. |
-| A heavier blow | A balance weight from two iron nuggets adds knockback but slows your swing. |
-| A lighter grip | Leather and string for quicker attacks or faster movement in armor. |
-| Tougher armor | A steel nugget for plating instead of tempering. |
-| Safer landings | Leather for cushioned soles on boots. |
+<div align="center">
+<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<thead>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">What you want</th><th width="367" align="center" style="width: 50%; text-align: center;">What to bring</th></tr>
+</thead>
+<tbody>
+<tr><td align="center" style="text-align: center;">A sharper blade</td><td align="center" style="text-align: center;"><strong>Honing compound</strong> · Flint and sand</td></tr>
+<tr><td align="center" style="text-align: center;">Longer wear</td><td align="center" style="text-align: center;"><strong>Tempering compound</strong> · Clay and coal or charcoal</td></tr>
+<tr><td align="center" style="text-align: center;">A heavier blow</td><td align="center" style="text-align: center;"><strong>Balance weight</strong> · Two iron nuggets</td></tr>
+<tr><td align="center" style="text-align: center;">A lighter grip</td><td align="center" style="text-align: center;"><strong>Lightweight grip</strong> · Leather and string</td></tr>
+<tr><td align="center" style="text-align: center;">Tougher armor</td><td align="center" style="text-align: center;"><strong>Plating</strong> · One steel nugget</td></tr>
+<tr><td align="center" style="text-align: center;">Safer landings</td><td align="center" style="text-align: center;"><strong>Cushioned soles</strong> · Leather for boots</td></tr>
+</tbody>
+</table>
+</div>
+
+Honing adds damage at the cost of durability. A balance weight adds knockback but slows your swing. A lightweight grip speeds up attacks or helps you move faster in armor.
+
+Choose plating or tempering for armor. If you have Root & Remedy, you can use pressed oil instead of clay in tempering compound.
 
 Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
 
@@ -131,60 +142,96 @@ Place the damaged item, a smithing hammer and one matching repair material on th
 
 A blade or mining tool missing at most **one-sixth** of its durability can take flint instead. Each pass restores **5–12.5%**. Both methods use one supply and wear the hammer. They keep the maker, grade, traits and finishes. No Maintenance perk, blueprint or minimum score is required.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/maintenance.webp" loading="lazy" decoding="async" alt="Repairing a lightly worn netherite sword with flint on the Finishing Anvil" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/maintenance.webp" loading="lazy" decoding="async" alt="Repairing a lightly worn netherite sword with flint on the Finishing Anvil" style="width: min(100%, 736px);">
 </p>
 
 ## Learning a technique
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Reading the level, accuracy and structure hints for four techniques in the floating book" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Reading the level, accuracy and structure hints for four techniques in the floating book" style="width: min(100%, 736px);">
 </p>
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
 Press **G** at the Finishing Anvil to find a missing sheet. You can read the recipe before you learn it. Each rank still needs its own material, a suitable piece of gear and a successful round of hammering.
 
-| Blueprint | What it teaches | Look in |
-| --- | --- | --- |
-| Advanced Tempering | Reinforced Temper I–III with tempering compound | Village smithies |
-| Precision Cutting | Extra drops with cut quartz I–III | Mineshafts |
-| Delicate Extraction | Intact blocks with cut amethyst | Ancient cities |
-| Reinforced Plate | Reinforced Plating I–IV with steel nuggets | Strongholds |
-| Nether Forging | Final ranks on netherite | Bastions |
-| Honing | Honed Edge I–V with honing compound | Village weaponsmiths |
-| Balancing | Weighted Head I–II with balance weights | Pillager outposts |
-| Optimization | Optimized Geometry I–V with cut lapis | Abandoned mineshafts |
-| Cushioning | Cushioned Soles I–IV with leather | Village tanneries |
+<div align="center">
+<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<thead>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">Blueprint and location</th><th width="367" align="center" style="width: 50%; text-align: center;">What you learn</th></tr>
+</thead>
+<tbody>
+<tr><td align="center" style="text-align: center;"><strong>Advanced Tempering</strong> · Village smithies</td><td align="center" style="text-align: center;"><strong>Reinforced Temper I&#8288;–&#8288;III</strong> · Tempering compound</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Precision Cutting</strong> · Mineshafts</td><td align="center" style="text-align: center;"><strong>Extra drops I&#8288;–&#8288;III</strong> · Cut quartz</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Delicate Extraction</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Intact blocks</strong> · Cut amethyst</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Reinforced Plate</strong> · Strongholds</td><td align="center" style="text-align: center;"><strong>Reinforced Plating I&#8288;–&#8288;IV</strong> · Steel nuggets</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Nether Forging</strong> · Bastions</td><td align="center" style="text-align: center;">Final ranks on netherite</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Honing</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Honed Edge I&#8288;–&#8288;V</strong> · Honing compound</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Balancing</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Weighted Head I&#8288;–&#8288;II</strong> · Balance weights</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Optimization</strong> · Abandoned mineshafts</td><td align="center" style="text-align: center;"><strong>Optimized Geometry I&#8288;–&#8288;V</strong> · Cut lapis</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Cushioning</strong> · Village tanneries</td><td align="center" style="text-align: center;"><strong>Cushioned Soles I&#8288;–&#8288;IV</strong> · Leather</td></tr>
+</tbody>
+</table>
+</div>
 
 ### Which finish fits my gear?
 
-| Technique | Gear | Bring each time | What changes | Look in |
-| --- | --- | --- | --- | --- |
-| Precision Dressing I–III | Melee weapon | Cut emerald | More drops from slain mobs | Woodland mansions |
-| Beveled Edge I–III | Sword | Prismarine shard | Stronger sweeping attacks | Village weaponsmiths |
-| Hardened Point I–IV | Melee weapon | Netherite scrap | Bypass part of enemy armor | Trial chamber vaults |
-| Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage | Nether fortresses |
-| Shock Padding I–IV | Armor | White wool | Reduces explosion damage | Desert pyramids |
-| Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage | Pillager outposts |
-| Spiked Plating I–III | Armor | Iron nugget | Can injure attackers at a cost to armor | Woodland mansions |
-| Diving Apparatus I–III | Helmet | Cut nacre | Holds air longer underwater | Shipwreck supply chests |
-| Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
-| Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
-| Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
+Each technique lists its blueprint location beside its name. Bring the listed material each time you apply it.
+
+<div align="center">
+<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<thead>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">Weapon geometry</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
+</thead>
+<tbody>
+<tr><td align="center" style="text-align: center;"><strong>Precision Dressing I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Melee weapon + cut emerald</strong><br>More drops from slain mobs</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Beveled Edge I&#8288;–&#8288;III</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Sword + prismarine shard</strong><br>Stronger sweeping attacks</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Hardened Point I&#8288;–&#8288;IV</strong> · Trial chamber vaults</td><td align="center" style="text-align: center;"><strong>Melee weapon + netherite scrap</strong><br>Bypass part of enemy armor</td></tr>
+</tbody>
+</table>
+</div>
+
+<div align="center">
+<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<thead>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">Armor treatments</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
+</thead>
+<tbody>
+<tr><td align="center" style="text-align: center;"><strong>Refractory Lining I&#8288;–&#8288;IV</strong> · Nether fortresses</td><td align="center" style="text-align: center;"><strong>Armor + magma cream</strong><br>Reduces fire damage</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Shock Padding I&#8288;–&#8288;IV</strong> · Desert pyramids</td><td align="center" style="text-align: center;"><strong>Armor + white wool</strong><br>Reduces explosion damage</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Angled Plating I&#8288;–&#8288;IV</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Armor + iron bars</strong><br>Reduces projectile damage</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Spiked Plating I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Armor + iron nugget</strong><br>Can injure attackers at a cost to armor</td></tr>
+</tbody>
+</table>
+</div>
+
+<div align="center">
+<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<thead>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">Armor fittings</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
+</thead>
+<tbody>
+<tr><td align="center" style="text-align: center;"><strong>Diving Apparatus I&#8288;–&#8288;III</strong> · Shipwreck supply chests</td><td align="center" style="text-align: center;"><strong>Helmet + cut nacre</strong><br>Holds air longer underwater</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Diver's Visor</strong> · Ocean ruins</td><td align="center" style="text-align: center;"><strong>Helmet + cut coral</strong><br>Faster underwater mining</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Hydrodynamic Fins I&#8288;–&#8288;III</strong> · Buried treasure</td><td align="center" style="text-align: center;"><strong>Boots + cut prismarine</strong><br>Faster movement in water</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Silent Stitching I&#8288;–&#8288;III</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Leggings + rabbit hide</strong><br>Faster movement while sneaking</td></tr>
+</tbody>
+</table>
+</div>
 
 **Planning a dive?** Cut a nautilus shell into nacre for a helmet that helps you hold your breath. Take cut prismarine for your boots. If you want to mine underwater, fit a second helmet with a coral visor. The two helmet fittings share a slot.
 
-A piece can have one **geometry**, one **treatment** and one **fitting**. The three weapon techniques above change geometry. The four armor protections use the treatment slot. The last four are fittings. Choose carefully because replacing a different finish in the same slot is off by default.
+A piece can have one **geometry**, one **treatment** and one **fitting**. Choose carefully because replacing a different finish in the same slot is off by default.
 
-Three-rank techniques in this table need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
+Three-rank techniques above need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
 
 **Playing without structures?** All 20 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Making a bow
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyers-bench.webp" loading="lazy" decoding="async" alt="Shaping a bow, balancing its limbs and testing the draw at the Bowyer's Bench" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyers-bench.webp" loading="lazy" decoding="async" alt="Shaping a bow, balancing its limbs and testing the draw at the Bowyer's Bench" style="width: min(100%, 736px);">
 </p>
 
 You can still craft bows, crossbows and arrows at a crafting table. At the **Bowyer’s Bench**, the way you shape the limbs and tension the string affects how the weapon shoots.
@@ -193,8 +240,8 @@ Start with **three sticks** on the back left and **three strings** on the front 
 
 For a **crossbow**, use three sticks and two strings on the left, an iron ingot on the back right and a tripwire hook on the front right. Carve the stock and fit the limbs. Balance them, slide in the lock and trigger, then string the crossbow and test the draw. Press **G** to pin a recipe or **H** to cycle the outlines.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-crossbow.webp" loading="lazy" decoding="async" alt="Carving the stock, fitting the lock and testing a crossbow" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-crossbow.webp" loading="lazy" decoding="async" alt="Carving the stock, fitting the lock and testing a crossbow" style="width: min(100%, 736px);">
 </p>
 
 Each stave bends a little differently. Read the stop on this draw and wait for any hold marks to fill. Once the pull is valid, the score includes the current stroke. Ease into the center before releasing. On later fittings, pulling past the band costs quality even if you correct it.
@@ -205,8 +252,8 @@ Leaving mid-job keeps the materials and the last completed step. Return to the s
 
 Try the **Shortbow** at level 3 for a quick follow-up shot. At level 5, trade speed for a harder hit with a **Longbow**. The **Arbalest** at level 7 hits hardest and takes longest to reload. The **Recurve** at level 8 pairs a fast draw with a flatter flight.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-arbalest.webp" loading="lazy" decoding="async" alt="Fitting the steel limbs and lock on an arbalest" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-arbalest.webp" loading="lazy" decoding="async" alt="Fitting the steel limbs and lock on an arbalest" style="width: min(100%, 736px);">
 </p>
 
 [See all six recipes, draw times and fitting bonuses](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/ARCHERY.md).
@@ -223,16 +270,16 @@ Try a bullseye on a target block from **12, 24 and 36 blocks** away for one-time
 
 ### Refitting a favorite weapon
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-refit.webp" loading="lazy" decoding="async" alt="Refitting a worn crossbow with string and leather" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-refit.webp" loading="lazy" decoding="async" alt="Refitting a worn crossbow with string and leather" style="width: min(100%, 736px);">
 </p>
 
 A skeleton’s bow or pillager’s crossbow works straight away. To earn Bowyer bonuses, put the unloaded weapon on the back left, **one string** on the front left and **one leather** on the back right. A crossbow refit starts at limb balancing. A refit earns 75% of the bonuses of an equally well-made new weapon, rounded to whole points. The weapon keeps its name, enchantments and roughly the same percentage of durability. You can refit it once. Bench-made weapons already have their bonuses.
 
 ### Fittings and repairs
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-fittings.webp" loading="lazy" decoding="async" alt="The same bow after copper, bronze, iron, steel, cut diamond and netherite fittings" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-fittings.webp" loading="lazy" decoding="async" alt="The same bow after copper, bronze, iron, steel, cut diamond and netherite fittings" style="width: min(100%, 736px);">
 </p>
 
 Put your worked bow or unloaded crossbow back on the left with **one string**. Add the next material on the back right. Start with **copper**, then work through **bronze, iron, steel, cut diamond and netherite**. The tooltip shows the next step. A longbow already has bronze, and a recurve or arbalest already has steel.
@@ -241,16 +288,16 @@ Use just string to replace a worn string and recover durability. Add leather to 
 
 ### Fletching arrows
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-arrows.webp" loading="lazy" decoding="async" alt="Fitting points and feathers to make 17 arrows in one batch" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/bowyer-arrows.webp" loading="lazy" decoding="async" alt="Fitting points and feathers to make 17 arrows in one batch" style="width: min(100%, 736px);">
 </p>
 
 Put a **stick** on the back left, a **feather** on the front left and **flint** on the back right. Slide the point onto the shaft, then fit the feathers at the other end. Keep both passes straight and slow down just before the seam. Waiting at the end won’t undo a crooked stroke. Each set makes four arrows. Load up to 16 sets. At 90% quality or better, every four sets earn one extra arrow up to a stack of 64.
 
 ## Looking through the loupe
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/loupe-preview.webp" loading="lazy" decoding="async" alt="Turning a diamond under the loupe to read the grain on the third facet" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/loupe-preview.webp" loading="lazy" decoding="async" alt="Turning a diamond under the loupe to read the grain on the third facet" style="width: min(100%, 736px);">
 </p>
 
 To build the bench, lay three smooth stone slabs across the top, put a crafting table between two planks and add a plank under each side.
@@ -259,8 +306,8 @@ Try **lapis lazuli** for your first cut. It gives you the most time to lift the 
 
 ## Cutting and polishing a gem
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering a diamond on the wheel and lifting at the cyan mark" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering a diamond on the wheel and lifting at the cyan mark" style="width: min(100%, 736px);">
 </p>
 
 Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Harder gems change pace more sharply. Watch for the target to settle as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
@@ -271,24 +318,31 @@ The diamond above came out **4/5** with two precise passes. Land all four precis
 
 ## Which stone should I cut?
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/jewelry-collection.webp" loading="lazy" decoding="async" alt="All ten cut stones beside rings and necklaces in Solitaire, Inlaid and Masterwork settings" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/jewelry-collection.webp" loading="lazy" decoding="async" alt="All ten cut stones beside rings and necklaces in Solitaire, Inlaid and Masterwork settings" style="width: min(100%, 736px);">
 </p>
 
-Use the ordinary items you find on your travels. The percentages show how much of each pass you need to spend on angle for a **clean** or **precise** cut. You still have to release on time. The last column shows the strongest bonus a single Masterwork piece can give.
+Use the ingredient listed next to the stone. For emerald, ender pearl and diamond, use the stone itself. The first percentage shows how long to stay on angle for a **clean** pass. The second is for a **precise** pass. You still need to release on time. The bonus shown is the most you can get from a single Masterwork piece.
 
-| Stone | Put on the wheel | Clean / Precise | Best bonus |
-| --- | --- | --- | --- |
-| Lapis | Lapis lazuli | 76% / 94% | +0.5 mining efficiency |
-| Amber | Resin clump | 78% / 95% | +1% movement speed |
-| Quartz | Nether quartz | 79% / 95% | +1.5% attack speed |
-| Amethyst | Amethyst shard | 80% / 96% | +0.025 knockback resistance |
-| Nacre | Nautilus shell | 81% / 96% | +0.25 oxygen bonus |
-| Prismarine | Prismarine shard | 82% / 96% | +0.05 water movement efficiency |
-| Coral | Dead fire coral | 84% / 97% | +0.05 underwater mining speed |
-| Emerald | Emerald | 85% / 97% | +0.5 luck |
-| Ender pearl | Ender pearl | 86% / 97% | +0.5 safe fall distance |
-| Diamond | Diamond | 88% / 97% | +0.5 armor |
+<div align="center">
+<table align="center" style="width: min(100%, 736px); margin-left: auto; margin-right: auto;">
+<thead>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">Stone and ingredient</th><th width="367" align="center" style="width: 50%; text-align: center;">Clean / Precise and best bonus</th></tr>
+</thead>
+<tbody>
+<tr><td align="center" style="text-align: center;"><strong>Lapis</strong> · Lapis lazuli</td><td align="center" style="text-align: center;"><strong>76% / 94%</strong> · +0.5 mining efficiency</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Amber</strong> · Resin clump</td><td align="center" style="text-align: center;"><strong>78% / 95%</strong> · +1% movement speed</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Quartz</strong> · Nether quartz</td><td align="center" style="text-align: center;"><strong>79% / 95%</strong> · +1.5% attack speed</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Amethyst</strong> · Amethyst shard</td><td align="center" style="text-align: center;"><strong>80% / 96%</strong> · +0.025 knockback resistance</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Nacre</strong> · Nautilus shell</td><td align="center" style="text-align: center;"><strong>81% / 96%</strong> · +0.25 oxygen bonus</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Prismarine</strong> · Prismarine shard</td><td align="center" style="text-align: center;"><strong>82% / 96%</strong> · +0.05 water movement efficiency</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Coral</strong> · Dead fire coral</td><td align="center" style="text-align: center;"><strong>84% / 97%</strong> · +0.05 underwater mining speed</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Emerald</strong></td><td align="center" style="text-align: center;"><strong>85% / 97%</strong> · +0.5 luck</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Ender pearl</strong></td><td align="center" style="text-align: center;"><strong>86% / 97%</strong> · +0.5 safe fall distance</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Diamond</strong></td><td align="center" style="text-align: center;"><strong>88% / 97%</strong> · +0.5 armor</td></tr>
+</tbody>
+</table>
+</div>
 
 Let fire coral dry out first. Use the coral itself, as a fan or block won't fit. Amber is available on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`.
 
@@ -296,14 +350,14 @@ For an ocean monument, try nacre for air and prismarine for movement. Swap one f
 
 ## Setting a ring or necklace
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/ring-preview.webp" loading="lazy" decoding="async" alt="Tweezers carry a diamond to a gold Masterwork ring before the prongs close and the cloth sweeps across" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/ring-preview.webp" loading="lazy" decoding="async" alt="Tweezers carry a diamond to a gold Masterwork ring before the prongs close and the cloth sweeps across" style="width: min(100%, 736px);">
 </p>
 
 Put a **bronze, gold, silver, iron or netherite ingot** in the tray. Press **R** for a ring or **N** for a necklace. Use **T** to choose the setting. Grab the cut stone on the wheel and drag it onto the leather pad. The tweezers follow your hand.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/necklace-preview.webp" loading="lazy" decoding="async" alt="Burnishing the gold bezel around a diamond on an Inlaid necklace" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/necklace-preview.webp" loading="lazy" decoding="async" alt="Burnishing the gold bezel around a diamond on an Inlaid necklace" style="width: min(100%, 736px);">
 </p>
 
 Watch the gold around the stone. The **Masterwork ring** has prongs that close over the diamond. On the **Inlaid necklace**, the jeweler smooths the bezel around its edge. Once the cloth lifts, pick up your piece from the pad. It bears the jeweler's name.
@@ -326,8 +380,8 @@ Save quartz and amethyst for tools without Fortune or Silk Touch. You still need
 
 ## From steel to diamond
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/upgrade-preview.webp" loading="lazy" decoding="async" alt="A smithing table upgrades a steel sword with a cut diamond, then carries its grade into netherite" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/upgrade-preview.webp" loading="lazy" decoding="async" alt="A smithing table upgrades a steel sword with a cut diamond, then carries its grade into netherite" style="width: min(100%, 736px);">
 </p>
 
 Find a **Diamond Upgrade Smithing Template** in a structure chest. Try desert pyramids or ancient cities. At the smithing table, put the template on the left, steel gear in the middle and a **Cut Diamond** on the right.
@@ -336,8 +390,8 @@ Check the cut before you spend that template. **3/5** gives standard stats. A **
 
 ## Pouring netherite
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/nether-alloy-forge.webp" loading="lazy" decoding="async" alt="Molten netherite fills the mold and cools into an ingot at the Nether Alloy Forge" width="736">
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/nether-alloy-forge.webp" loading="lazy" decoding="async" alt="Molten netherite fills the mold and cools into an ingot at the Nether Alloy Forge" style="width: min(100%, 736px);">
 </p>
 
 Bring **five scraps** for your first ingot. One goes into building the Nether Alloy Forge. Melt the other four with four gold ingots and separate fuel. The same forge still casts bronze and steel.
@@ -366,7 +420,7 @@ On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3,
 
 ## Links and support
 
-<p align="center">
+<p align="center" style="text-align: center;">
 <a href="https://github.com/BareMinimumStudios/temper-and-tang/issues?q=is%3Aissue%20state%3Aopen"><img src="https://img.shields.io/github/issues/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Report an issue" height="28"></a>
 <a href="https://github.com/BareMinimumStudios/temper-and-tang/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Forks" height="28"></a>
 <a href="https://github.com/BareMinimumStudios/temper-and-tang/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/temper-and-tang?style=for-the-badge&amp;labelColor=211D1A&amp;color=854D32" alt="Stars" height="28"></a>
@@ -377,7 +431,7 @@ On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3,
 ## Sponsor
 
 <p align="center" style="text-align: center;">
-<a href="https://bisecthosting.com/bareminimum"><img src="https://www.bisecthosting.com/partners/custom-banners/db76a74a-a111-4660-98b7-5a75c15a5951.png" alt="BisectHosting sponsor banner" width="1080"></a>
+<a href="https://bisecthosting.com/bareminimum"><img src="https://www.bisecthosting.com/partners/custom-banners/db76a74a-a111-4660-98b7-5a75c15a5951.png" alt="BisectHosting sponsor banner" width="100%"></a>
 </p>
 
 <p align="center" style="text-align: center;">Use code <strong><code>bareminimum</code></strong> to get <strong>25% off your first month</strong>!</p>
