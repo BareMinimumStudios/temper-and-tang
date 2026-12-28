@@ -7,6 +7,7 @@ import com.bareminimumstudios.temperandtang.client.WorkshopText.EMBER
 import com.bareminimumstudios.temperandtang.client.WorkshopText.MUTED
 import com.bareminimumstudios.temperandtang.client.WorkshopText.QUANTITY
 import com.bareminimumstudios.temperandtang.client.WorkshopText.STAGE
+import com.bareminimumstudios.temperandtang.smithing.TraitTier
 import com.bareminimumstudios.temperandtang.content.*
 import com.bareminimumstudios.temperandtang.platform.*
 import com.bareminimumstudios.temperandtang.smithing.*
@@ -172,6 +173,17 @@ object ThermalTooltips {
                 } else {
                     line(if (refit) "meter.refit" else "bowyer.summary", STAGE, quality, Component.literal("[Shift]").tint(MUTED))
                 }
+                val tier = TraitTier.entries.firstOrNull { it.key == data.stringOrEmpty("trait") }
+                if (tier != null && tier != TraitTier.STANDARD) {
+                    line("short.trait", MUTED, text("trait.band", tier.color,
+                        text("tier." + tier.key, tier.color), text("bowtrait." + tier.key, tier.color)))
+                    if (details) {
+                        val haste = data.intOrZero("trait_haste")
+                        val velocity = data.intOrZero("trait_velocity")
+                        if (haste > 0) line("bowtrait.haste", BENEFIT, haste)
+                        if (velocity > 0) line("bowtrait.velocity", BENEFIT, velocity)
+                    }
+                }
                 if (fitted != null && data.contains("fit_score")) {
                     line("bowyer.fit_line", STAGE, fitted.label, data.intOrZero("fit_score"))
                 }
@@ -228,7 +240,12 @@ object ThermalTooltips {
             }
             if (grade != null) rows.add(WorkshopText.craftsmanship(grade))
             val metal = if (material != ForgeMaterial.NEUTRAL) text("material.name." + material.key, QUANTITY) else null
-            val quality = if (trait != ForgeTrait.NONE) text("trait." + trait.key, STAGE) else null
+            val quality = when {
+                trait == ForgeTrait.NONE -> null
+                trait.tier == TraitTier.STANDARD -> text("trait." + trait.key, STAGE)
+                else -> text("trait.band", trait.tier.color, text("tier." + trait.tier.key, trait.tier.color),
+                    text("trait." + trait.key, trait.tier.color))
+            }
             if (!details && metal != null && quality != null) line("tooltip.pair", MUTED, metal, quality)
             else {
                 if (metal != null) {

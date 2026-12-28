@@ -90,6 +90,10 @@ Tin, bronze, silver and steel each give you a sword, four tools and a full armor
 
 Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. Use `/temperandtang mastery` to check all eight skills, or add a skill name such as `tools` to see its level and XP to the next level.
 
+**Getting better at the anvil.** Your strikes train Smithing and the relevant trade together. From trade level 5 you need 50% accuracy for XP. At trade level 10 you need 70%. From level 5 onward, qualifying work below 90% earns three quarters of its usual XP, rounded down. Aim for 90% for full credit. Reforging stops giving XP at trade level 5. Repairs and swapping the same fittings back and forth give none.
+
+**Watch for a colored trait.** A new roll can be **Uncommon** at 75% accuracy (8%), **Rare** at 90% (2%) or **Exceptional** at 95% (1 in 400). Bows use build quality. Each qualifying piece gets one roll. A Peerless sword hits harder and faster, an Earthshaper pick mines faster and an Adamant chestplate adds protection. A paid anvil reforge can replace your trait, so check what you have first.
+
 **Trying things in Creative?** Open the hammer tab for finished bows, graded jewelry and a piece of gear with each technique at its highest rank. To try a lower rank, hold a fresh iron pickaxe, run `/temperandtang creative grade masterwork`, then `/temperandtang technique precision 2`.
 
 ### Reforging a piece
@@ -241,7 +245,13 @@ Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 
 
 In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
 
-A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
+- **Bowyer 1–4** · New bows and crossbows earn 1 XP at 60% quality or 2 at 85%. A crossbow at 95% earns 3.
+- **Bowyer 5–6** · Aim for 85%. A basic frame earns 1 XP. A shortbow or another named frame earns 2.
+- **Bowyer 7–9** · Build a longbow, arbalest or recurve. Earn 1 XP at 85% or 2 at 95%. Basic bows, crossbows and shortbows stop giving build XP.
+
+**Check your new weapon’s tooltip.** A fresh bow or crossbow can roll Trueflight, Quickdraw or Windstring. Hold **Shift** to read its bonuses. Refits, fittings and repairs never roll another trait.
+
+Successful fittings give 1 XP at the required level or one above. Score 95% at the required level for 2 XP.
 
 Try a bullseye on a target block from **12, 24 and 36 blocks** away for one-time Bowyer XP.
 
@@ -287,9 +297,11 @@ Try **lapis lazuli** for your first cut. It gives you the most time to lift the 
 <img src="docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Starting a lapis cut with four empty markers and lifting in the cyan band" width="736">
 </p>
 
-Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Harder gems change pace more sharply. Watch for the target to settle as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
+Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Harder gems change pace more sharply. Watch for the target to settle as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. Aim for the middle of cyan. Lapis gives you the most room. The band narrows on the last two passes unless it’s already at its smallest. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
 
 The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass. Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
+
+**Building your Cutting skill.** Start with a 2/5 or better stone. At Cutting 5, move on from lapis and amber and aim for 3/5 or better. At Cutting 8, use amethyst, coral, prismarine, emerald, ender pearl or diamond and finish at 4/5 or better. A qualifying cut earns 1 XP, a 5/5 earns 2, and a 5/5 on prismarine, emerald, ender pearl or diamond earns 3. Check your next goal with `/temperandtang mastery cutting`.
 
 Once grinding starts, closing the bench counts as lifting the stone. An early or late release can’t be repaired.
 
@@ -337,6 +349,12 @@ Put a **bronze, gold, silver, iron or netherite ingot** in the tray. Press **R**
 Watch the gold around the stone. The **Masterwork ring** has prongs that close over the diamond. On the **Inlaid necklace**, the jeweler smooths the bezel around its edge. Once the cloth lifts, pick up your piece from the pad. It bears the jeweler's name.
 
 Wear a ring and a necklace together. **Solitaire** and **Inlaid** (Jewelry 5) are decorative. **Masterwork** (Jewelry 10) needs a cut of **4/5 or better** to give a bonus. The diamond ring adds armor. For the full effect, use a 5/5 stone finished by a level 10 cutter. Choose the metal for its color.
+
+**How to reach Masterwork.** Cutting and Jewelry level separately. Setting a stone trains Jewelry. Every 10 XP earns a level.
+
+- **Jewelry 1–4** · Set a 2/5 or better stone. Earn 1 XP, or 2 for a 5/5.
+- **Jewelry 5–7** · Switch to **Inlaid** with **T**. Use a 3/5 or better stone for the same rewards. Solitaire stops giving XP.
+- **Jewelry 8–9** · Set **ten Inlaid rings and ten Inlaid necklaces** with 4/5 or better stones. Each earns 1 XP toward its own ten. Check both counts with `/temperandtang mastery jewelry`. Completing both unlocks **Masterwork** at level 10. Existing levels carry over.
 
 If your pack adds extra slots, only the strongest ring and strongest necklace for each bonus count. Wear a diamond ring and an emerald ring together for both armor and luck.
 

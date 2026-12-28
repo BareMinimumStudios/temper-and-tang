@@ -770,7 +770,10 @@ object ThermalStations {
                         refining() != null -> Specialty.METALLURGY
                         else -> Specialty.forGear(resultTarget)
                     }
-                    SmithingProgress.get(it).award(player.uuid, CraftRules.earnedXp(job.accuracy, reforging), trade)
+                    val progress = SmithingProgress.get(it)
+                    val level = progress.specialties.level(player.uuid, trade)
+                    val gain = CraftRules.trainingXp(CraftRules.earnedXp(job.accuracy, reforging), job.accuracy, level, reforging)
+                    if (gain > 0) progress.award(player.uuid, gain, trade)
                 }
 
             }

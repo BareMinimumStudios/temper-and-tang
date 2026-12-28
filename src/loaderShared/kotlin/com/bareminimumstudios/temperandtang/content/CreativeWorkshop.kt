@@ -8,12 +8,6 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 
-internal fun Player.workshopPoints(skill: String): Int {
-    val prefix = "temperandtang.$skill."
-    return jewelryTags().firstOrNull { it.startsWith(prefix) }
-        ?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0,90) ?: 0
-}
-
 /** Produce the same item records as the workshop without consuming ingredients or awarding progress. */
 internal object CreativeWorkshop {
     fun techniques() = buildMap {

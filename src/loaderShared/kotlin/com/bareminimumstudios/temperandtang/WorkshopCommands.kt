@@ -96,11 +96,43 @@ internal object WorkshopCommands {
         }
         show("smithing", data.xp(player.uuid), data.level(player.uuid))
         for (trade in Specialty.entries) {
-            show(trade.name.lowercase(), data.specialties.xp(player.uuid, trade), data.specialties.level(player.uuid, trade))
+            val level = data.specialties.level(player.uuid, trade)
+            show(trade.name.lowercase(), data.specialties.xp(player.uuid, trade), level)
+            if (selected == trade.name.lowercase() && level in 5..19) {
+                source.sendSuccess({ Component.translatable("temperandtang.train.trade", if (level >= 10) 70 else 50) }, false)
+            }
         }
         for ((name, key) in benchSkills) {
             val xp = player.workshopPoints(key)
             show(name, xp.toLong(), if (name == "bowyer") BowyerProgress.level(xp) else 1 + xp / 10, 10)
+        }
+        if (selected != null) {
+            val hint = when (selected) {
+                "jewelry" -> player.jewelryTraining().let {
+                    when (it.level) {
+                        in 1..4 -> "first"
+                        in 5..7 -> "inlay"
+                        in 8..9 -> "pair"
+                        else -> null
+                    }
+                }
+                "cutting" -> when (player.workshopPoints("cutting")) {
+                    in 0..39 -> "cut_first"
+                    in 40..69 -> "cut_mid"
+                    in 70..89 -> "cut_late"
+                    else -> null
+                }
+                "bowyer" -> when (player.workshopPoints("bowyer")) {
+                    in 0..59 -> "bow"
+                    in 60..89 -> "frames"
+                    else -> null
+                }
+                else -> null
+            }
+            if (hint != null) {
+                val training = player.jewelryTraining()
+                source.sendSuccess({ Component.translatable("temperandtang.train.$hint", training.rings, training.necklaces) }, false)
+            }
         }
         return 1
     }

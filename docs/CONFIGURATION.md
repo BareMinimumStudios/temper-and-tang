@@ -51,7 +51,11 @@ Merge these fields into the existing file. A chest entry replaces that sheet's d
 
 The server adds a random adjustment and a training adjustment to shaping accuracy, then limits the result to 0–100%. By default, `qualityLuck` of 0.20 gives a spread of ±10 percentage points. With `qualityMastery` of 0.10, the training adjustment ranges from −8 points for a beginner to +2 at full mastery. Set either value to zero to remove its contribution. With both at zero, a perfect run always produces Masterwork.
 
-A score of 100% can produce Masterwork only when the original accuracy reaches 92%. Raw accuracy of 95% guarantees at least Superior regardless of settings. The grade affects new work. It does not reroll items already in the world. A perfect new piece grants 30 smithing XP and a perfect reforge grants 5.
+A score of 100% can produce Masterwork only when the original accuracy reaches 92%. Raw accuracy of 95% guarantees at least Superior regardless of settings. The grade affects new work. It does not reroll items already in the world. A perfect new piece grants 30 smithing XP and a perfect reforge grants 5 until trade level 5.
+
+**Getting better at the anvil.** Your strikes train Smithing and the relevant trade together. From trade level 5 you need 50% accuracy for XP. At level 10 you need 70%. From trade level 5, qualifying work below 90% gives three quarters of the usual XP, rounded down. Aim for 90% for full credit. Reforging stops giving XP at trade level 5. Repairs and swapping the same fittings back and forth give none.
+
+`traitPower` scales newly rolled traits, including Bowyer traits. The default is 1. Set it to 0 to turn off new rolls. Bowyer bonuses round to whole percentage points. Existing items keep their values. See [trait odds and bonuses](MATERIALS_AND_TRAITS.md).
 
 At the station, H opens help. Shift shows the expanded equipment tooltip. [API and datapack reference](API.md) documents the stable tags and recipe types.
 

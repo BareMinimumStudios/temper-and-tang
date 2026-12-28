@@ -4,11 +4,34 @@ import com.bareminimumstudios.temperandtang.content.DopRules
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import com.bareminimumstudios.temperandtang.content.jewelryTraining
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.component.CustomData
 
 internal fun verifyLoupe(source: CommandSourceStack) {
+    fun setting(before: String, style: Int, ring: Boolean, after: String) {
+        val bench = CraftVerification.Fixture(source, "lapidary_bench")
+        check(bench.player.addTag("temperandtang.setting.$before"))
+        bench.put(JewelerStation.stone, Lapidary.finished("diamond", 5).stack())
+        bench.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
+        bench.state.setControl("kind", if (ring) 0f else 1f)
+        bench.state.setControl("style", style.toFloat())
+        bench.press("work")
+        check(bench.state.getItem(JewelerStation.stone).isEmpty)
+        val actual = bench.player.jewelryTraining().encoded
+        check(actual == after) { "Jewelry training $before -> $actual, expected $after" }
+        bench.close()
+    }
+    setting("39", 0, true, "40")
+    setting("40", 0, true, "40")
+    setting("70", 1, true, "71.1")
+    setting("80.10", 1, true, "80.10")
+    setting("80.10", 1, false, "81.10")
+    setting("89.10", 1, false, "90")
+    TemperAndTang.logger.info("TRAINING_VERIFY_PASSED: basic cap, both setting types, final Masterwork unlock")
     for (stone in Lapidary.names) for (seed in 0..7) {
         val precise = DopRules.stone(stone).precise
         val raw = Lapidary.Cut(stone, seed)

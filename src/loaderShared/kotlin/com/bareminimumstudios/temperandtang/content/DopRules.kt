@@ -10,22 +10,24 @@ internal object DopRules {
     // Resistance moves the guide. Fragility determines how steady the contact must be.
     data class Stone(val resistance: Int, val clean: Int, val precise: Int, val release: Int)
     private val stones = mapOf(
-        "lapis" to Stone(0, 76, 94, 4),
-        "amber" to Stone(0, 78, 95, 3),
-        "quartz" to Stone(1, 79, 95, 3),
-        "nacre" to Stone(1, 81, 96, 2),
-        "amethyst" to Stone(2, 80, 96, 3),
-        "coral" to Stone(2, 84, 97, 2),
-        "prismarine" to Stone(3, 82, 96, 3),
-        "emerald" to Stone(3, 85, 97, 2),
-        "ender_pearl" to Stone(4, 86, 97, 2),
-        "diamond" to Stone(4, 88, 97, 2)
+        "lapis" to Stone(0, 76, 94, 3),
+        "amber" to Stone(0, 78, 95, 2),
+        "quartz" to Stone(1, 79, 95, 2),
+        "nacre" to Stone(1, 81, 96, 1),
+        "amethyst" to Stone(2, 80, 96, 2),
+        "coral" to Stone(2, 84, 97, 1),
+        "prismarine" to Stone(3, 82, 96, 2),
+        "emerald" to Stone(3, 85, 97, 1),
+        "ender_pearl" to Stone(4, 86, 97, 1),
+        "diamond" to Stone(4, 88, 97, 1)
     )
     fun stone(name: String) = stones.getValue(name)
     private fun hardness(c: Lapidary.Cut) = stone(c.stone).resistance
     // More resistant cuts need room to track the change of direction.
     // The longest pass still fits inside TOTAL with its lead-in and late margin.
     fun depth(c:Lapidary.Cut)=31+3*hardness(c)-c.step*2+(c.seed%3-1)*2
+    // The wheel, release prompt and server share this inclusive, whole-tick margin.
+    // Never require a single-tick lift, even during a repair.
     fun band(c: Lapidary.Cut) = (stone(c.stone).release - if (c.step >= 2) 1 else 0).coerceAtLeast(1)
     // Score to the nearest displayed percent. One brief slip in 34 ticks
     // is 97%, both here and on the gauge, instead of a hidden perfect-only gate.

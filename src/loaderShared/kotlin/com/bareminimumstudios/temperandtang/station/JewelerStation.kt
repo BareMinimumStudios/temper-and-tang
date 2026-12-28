@@ -7,7 +7,10 @@ import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.content.bindWorkshopItems
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.content.TemperContent
-import com.bareminimumstudios.temperandtang.content.jewelryTags
+import com.bareminimumstudios.temperandtang.content.workshopPoints
+import com.bareminimumstudios.temperandtang.content.jewelryTraining
+import com.bareminimumstudios.temperandtang.content.storePractice
+import com.bareminimumstudios.temperandtang.smithing.JewelryTraining
 import com.pockyl.diegesis.api.Diegesis
 import com.pockyl.diegesis.api.state.*
 import com.pockyl.diegesis.api.station.*
@@ -35,6 +38,8 @@ object JewelerStation {
                 .slots("finished", 1, SlotRules.DEFAULT.kept().maxStack(1).accepts { false })
                 .control("cutting", ControlSpec.range(1f,10f,1f).locked())
                 .control("setting", ControlSpec.range(1f,10f,1f).locked())
+                .control("setting_xp", ControlSpec.range(0f,90f,0f).locked())
+                .control("ring_xp", ControlSpec.range(0f,10f,0f).locked())
                 .control("style", ControlSpec.range(0f,2f,0f).locked())
                 .control("kind", ControlSpec.range(0f,1f,0f).locked())
                 .control("lead",ControlSpec.range(0f,12f,0f).locked())
@@ -126,19 +131,23 @@ object JewelerStation {
             if (next.done) {
                 WorkshopMilestone.CUT.award(player)
                 if (next.grade == 5) WorkshopMilestone.PERFECT.award(player)
-                state.setControl("cutting",mastery(player, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
+                val xp = player.workshopPoints("cutting")
+                val gain = JewelryTraining.cuttingGain(xp, next.grade, DopRules.stone(next.stone).resistance)
+                if (gain > 0) player.storePractice("cutting", (xp + gain).toString())
+                else if (!player.isCreative && xp < 90) {
+                    val hint = if (xp < 40) "cut_first" else if (xp < 70) "cut_mid" else "cut_late"
+                    player.workshopMessage(Component.translatable("temperandtang.train.$hint"), true)
+                }
+                state.setControl("cutting", cuttingLevel(player).toFloat())
             }
         }
-        private fun mastery(player: Player, skill: String, gain: Int = 0): Int {
-            val prefix = "temperandtang.$skill."
-            val tag = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
-            val points = tag?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0,90) ?: 0
-            val next = if (player.isCreative) points else (points + gain).coerceAtMost(90)
-            if (next != points) {
-                if (tag != null) player.removeTag(tag)
-                player.addTag(prefix + next)
-            }
-            return 1 + next / 10
+        private fun cuttingLevel(player: Player) = 1 + player.workshopPoints("cutting") / 10
+
+        private fun syncTraining(s: StationContext, player: Player) {
+            val training = player.jewelryTraining()
+            s.state().setControl("setting", training.level.toFloat())
+            s.state().setControl("setting_xp", training.xp.toFloat())
+            s.state().setControl("ring_xp", training.rings.toFloat())
         }
         private fun maxStyle(level: Int) = when {
             level >= 10 -> 2
@@ -155,11 +164,11 @@ object JewelerStation {
             release(s)
             timing.begin(s)
             s.state().setControl("score", -1f)
-            val level = mastery(player, "setting")
+            val level = player.jewelryTraining().level
             val saved = if (Lapidary.read(s.state().getItem(stone))?.done == true) bench(s) else null
             val style = saved?.settingStyle?.takeIf { it in 0..maxStyle(level) } ?: 0
-            s.state().setControl("cutting", mastery(player, "cutting").toFloat())
-            s.state().setControl("setting", level.toFloat())
+            s.state().setControl("cutting", cuttingLevel(player).toFloat())
+            syncTraining(s, player)
             s.state().setControl("style", style.toFloat())
             s.state().setControl("kind", if (saved?.necklace == true) 1f else 0f)
         }
@@ -214,7 +223,7 @@ object JewelerStation {
                         val selected = cut.select(data.intOrZero("face") - 1) ?: return
                         state.setItem(stone, selected.stack())
                     }
-                    "accept_cut" -> completeCut(s, player, cut.accept() ?: return, mastery(player, "cutting"))
+                    "accept_cut" -> completeCut(s, player, cut.accept() ?: return, cuttingLevel(player))
                     else -> return
                 }
                 state.setControl("score", -1f)
@@ -227,7 +236,7 @@ object JewelerStation {
             var sound = SoundEvents.AMETHYST_BLOCK_HIT
             val pitch = 1.2f
             if (cut?.done == true) {
-                val level = mastery(player, "setting")
+                val level = player.jewelryTraining().level
                 val max = maxStyle(level)
                 val style = state.getControl("style").toInt().coerceIn(0,max)
                 when (action) {
@@ -253,7 +262,10 @@ object JewelerStation {
                         state.setItem(finished, result)
                         WorkshopMilestone.SET.award(player)
                         if (style == 2 && cut.grade >= 4) WorkshopMilestone.MASTERWORK.award(player)
-                        state.setControl("setting", mastery(player, "setting", cut.grade + style).toFloat())
+                        val training = player.jewelryTraining()
+                        val earned = training.set(cut.grade, style, kind == "ring")
+                        if (earned != training) player.storePractice("setting", earned.encoded)
+                        syncTraining(s, player)
                         updateOutputs(s)
                         sound = SoundEvents.ANVIL_USE
                     }
@@ -267,7 +279,7 @@ object JewelerStation {
                     val index = listOf("1","2","3","4").indexOf(action)
                     if(index!=cut.target || !data.contains("step") || !data.contains("tilt") || data.intOrZero("step")!=cut.step)return
                     val angle=(data.intOrZero("tilt")*.1f).coerceIn(-DopRules.LIMIT,DopRules.LIMIT)
-                    val started = Contact(player, cut, angle, time, mastery(player, "cutting"))
+                    val started = Contact(player, cut, angle, time, cuttingLevel(player))
                     state.setControl("lead",com.bareminimumstudios.temperandtang.smithing.WorkshopRhythm.steeringLead(player).toFloat())
                     contact = started
                     removal.watch(s, "stone") {

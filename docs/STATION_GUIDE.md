@@ -8,6 +8,10 @@ For practice, enable **Detailed workshop feedback** in the mod settings. A timin
 
 Anyone can use `/temperandtang mastery`. Add `smithing`, `weapons`, `armor`, `tools`, `metallurgy`, `cutting`, `jewelry` or `bowyer` to check one skill. Jewelry measures setting. Cutting has its own level. Smithing and the four trades go up to 20. The three bench skills go up to 10.
 
+**Getting better at the anvil.** Your strikes train Smithing and the relevant trade together. From trade level 5 you need 50% accuracy for XP. At trade level 10 you need 70%. From level 5 onward, qualifying work below 90% earns three quarters of its usual XP, rounded down. Aim for 90% for full credit. Reforging stops giving XP at trade level 5. Repairs and swapping the same fittings back and forth give none.
+
+**Watch for a colored trait.** A new roll can be **Uncommon** at 75% accuracy (8%), **Rare** at 90% (2%) or **Exceptional** at 95% (1 in 400). Bows use build quality. Each qualifying piece gets one roll. A Peerless sword hits harder and faster, an Earthshaper pick mines faster and an Adamant chestplate adds protection. A paid anvil reforge can replace your trait, so check what you have first. [All trait effects](MATERIALS_AND_TRAITS.md)
+
 In Creative, open the **Temper & Tang** tab with the hammer icon. Take a finished example of each technique, any of the six bow and crossbow designs, or a ring or necklace already set with a 5/5 gem. Only Masterwork jewelry grants bonuses. Each loose gemstone is also available at all five cut grades.
 
 Creative players and operators can use the commands below. Hold one item in your main hand. Use **Tab** to see the available choices. These commands give no mastery XP and teach no blueprints.
@@ -97,7 +101,11 @@ A missed target costs no finishing material. If you finished the strikes but lac
 
 **Inspect.** Start with lapis. Press **I** for the loupe. Turn with **A** or **D** to inspect the facets, then press **I** to return.
 
-**Cut and polish.** Press **Space**. Line up the dop stick, hold the left mouse button and steer sideways along the green mark. You can also tap **C** to start and again to lift. Harder stones change pace more sharply. Watch the lower pointer. **Steady** means it is approaching the cyan band. Lift as the pointer crosses the band. Waiting until you read **Release!** to start reacting can put you past the mark. The last two passes leave less room for error.
+**Cut and polish.** Press **Space**. Line up the dop stick, hold the left mouse button and steer sideways along the green mark. You can also tap **C** to start and again to lift. Harder stones change pace more sharply. Watch the lower pointer. **Steady** means it is approaching the cyan band. Lift as the pointer crosses the band. Waiting until you read **Release!** to start reacting can put you past the mark. Aim for the middle of cyan. Lapis gives you the most room. The band narrows on the last two passes unless it’s already at its smallest.
+
+**Cyan timing.** At 20 ticks per second, lapis gives you 7 valid ticks on the first two passes and 5 on the last two. Amber, quartz, amethyst and prismarine give 5 then 3. Nacre, coral, emerald, ender pearl and diamond give 3 throughout. A corrective polish uses the final window and still needs Precise steering.
+
+**Building your Cutting skill.** Start with a 2/5 or better stone. At Cutting 5, move on from lapis and amber and aim for 3/5 or better. At Cutting 8, use amethyst, coral, prismarine, emerald, ender pearl or diamond and finish at 4/5 or better. A qualifying cut earns 1 XP, a 5/5 earns 2, and a 5/5 on prismarine, emerald, ender pearl or diamond earns 3. Check your next goal with `/temperandtang mastery cutting`.
 
 Finish the current pass before leaving. Closing during contact scores the interrupted pass. Between passes, press **R** to take the stone with its progress. The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass.
 
@@ -107,7 +115,25 @@ If you see **Attempt used**, that face stays cloudy even if you reopen the bench
 
 **Set the stone.** Add an ingot to the tray. Use **R** for a ring or **N** for a necklace and **T** for the setting. Drag the cut stone to the leather pad. Wait for the cloth to lift before collecting. Masterwork settings need Jewelry level 10 and a cut of at least 4/5 for a bonus.
 
+**How to reach Masterwork.** Cutting and Jewelry level separately. Setting a stone trains Jewelry. Every 10 XP earns a level.
+
+- **Jewelry 1–4** · Set a 2/5 or better stone. Earn 1 XP, or 2 for a 5/5.
+- **Jewelry 5–7** · Switch to **Inlaid** with **T**. Use a 3/5 or better stone for the same rewards. Solitaire stops giving XP.
+- **Jewelry 8–9** · Set **ten Inlaid rings and ten Inlaid necklaces** with 4/5 or better stones. Each earns 1 XP toward its own ten. Check both counts with `/temperandtang mastery jewelry`. Completing both unlocks **Masterwork** at level 10. Existing levels carry over.
+
+From scratch, even a perfect run takes **55 settings**. Start with 20 Solitaire pieces, make 15 Inlaid pieces and then train both shapes. You can keep making simpler designs for friends at any level.
+
+**Returning jewelers** keep their level. If your old save has Jewelry XP above 70, the bench divides that progress between rings and necklaces. An odd point goes to necklaces. Extra XP never carries over a training threshold.
+
 ## Bowyer’s Bench
+
+- **Bowyer 1–4** · New bows and crossbows earn 1 XP at 60% quality or 2 at 85%. A crossbow at 95% earns 3.
+- **Bowyer 5–6** · Aim for 85%. A basic frame earns 1 XP. A shortbow or another named frame earns 2.
+- **Bowyer 7–9** · Build a longbow, arbalest or recurve. Earn 1 XP at 85% or 2 at 95%. Basic bows, crossbows and shortbows stop giving build XP.
+
+**Check your new weapon’s tooltip.** A fresh bow or crossbow can roll Trueflight, Quickdraw or Windstring. Hold **Shift** to read its bonuses. Refits, fittings and repairs never roll another trait.
+
+[See fitting XP, target practice and trait bonuses](ARCHERY.md).
 
 **Bow.** Load three sticks and three strings on the left. Press **Space**. Trace the knife from the grip out to the tip. Follow the curve, then shave the stiffer limb until the tips line up. The pegs show which limb needs work. A jump straight to the tip does not count.
 

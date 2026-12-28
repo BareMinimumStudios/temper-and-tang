@@ -1,5 +1,11 @@
 # Temper & Tang 0.10.3
 
+### Practice and equipment traits
+
+- Keep your levels. Train each trade with accurate work, move on to advanced bow frames and earn Masterwork settings by making both rings and necklaces.
+- Lift inside a narrower cyan band and move on to harder stones as Cutting improves. Use `/temperandtang mastery` followed by `jewelry`, `cutting` or `bowyer` to check the next goal.
+- Discover 15 new traits across weapons, mining tools, armor, shields and Bowyer builds. Exceptional rolls require at least 95% accuracy or build quality and have a 1 in 400 chance.
+
 ### Creative and mastery
 
 - The hammer tab includes six finished archery designs, graded jewelry and a top-rank example of each available technique.

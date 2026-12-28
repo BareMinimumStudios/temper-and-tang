@@ -226,7 +226,12 @@ object FinishingStation {
             if (!player.isCreative && advances) {
                 val trade = if (edge != null) Specialty.TOOLS else Specialty.forGear(gear)
                 val gain = 4 + target / 5 + (job.accuracy * 6).toInt()
-                player.workshopServer()?.let { SmithingProgress.get(it).award(player.uuid, gain, trade) }
+                player.workshopServer()?.let {
+                    val progress = SmithingProgress.get(it)
+                    val earned = com.bareminimumstudios.temperandtang.smithing.CraftRules.trainingXp(
+                        gain, job.accuracy, progress.specialties.level(player.uuid, trade))
+                    if (earned > 0) progress.award(player.uuid, earned, trade)
+                }
                 syncLevels(s, player)
             }
 

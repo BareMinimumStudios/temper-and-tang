@@ -192,20 +192,37 @@ internal object BowCraft {
         }
     }
 
-    fun finish(stack: ItemStack, board: Tiller, level: Int, maker: String, frame: BowPattern? = null) {
+    fun finish(stack: ItemStack, board: Tiller, level: Int, maker: String,
+               frame: BowPattern? = null, traitRoll: Double? = null) {
         check(record(stack) == null)
         val integrated = frame?.builtIn
         require(integrated == null || board.quality >= integrated.skill)
         // A hand-fitted lock improves the opening shot. Leave third-party crossbows alone.
         val lock = if (stack.item == Items.CROSSBOW) 100 else 0
         if (frame != null || lock != 0) adjustDamage(stack, lock + (frame?.damageDelta ?: 0))
+        // Only fresh builds roll. Refitting, maintenance and later upgrades preserve the original roll.
+        val power = TemperAndTang.config.traitPower.get()
+        val tier = if (board.refit || power <= 0 || traitRoll == null) TraitTier.STANDARD
+            else ForgeTraitRules.tier(board.quality / 100.0, traitRoll)
+        val flex = when (tier) {
+            TraitTier.RARE -> 3
+            TraitTier.EXCEPTIONAL -> 4
+            else -> 0
+        }
+        val flight = when (tier) {
+            TraitTier.UNCOMMON -> 2
+            TraitTier.EXCEPTIONAL -> 3
+            else -> 0
+        }
+        val bonusHaste = (flex * power).roundToInt()
+        val bonusVelocity = (flight * power).roundToInt()
         val scale = BowyerProgress.power(level, board.refit)
         val quality = board.quality * scale
         val accuracy = (board.balance * scale * .22).roundToInt() + (frame?.spread ?: 0)
-        val velocity = (board.tension * scale * .12).roundToInt() + (frame?.velocity ?: 0)
+        val velocity = (board.tension * scale * .12).roundToInt() + (frame?.velocity ?: 0) + bonusVelocity
         // The frame sets the physical draw duration. Craft quality can only speed it up.
         // Negative haste can turn into a speed boost in some Ranged Weapon API versions.
-        val haste = (quality * .08).roundToInt()
+        val haste = (quality * .08).roundToInt() + bonusHaste
         val originalMax = stack.maxDamage
         val extra = (originalMax * .0008 * quality).roundToInt().coerceIn(0, minOf(512, Int.MAX_VALUE - originalMax))
         val old = stack.workshopModifiers()
@@ -230,6 +247,11 @@ internal object BowCraft {
             putString("maker", maker.take(64))
             putInt("level", level)
             putInt("quality", board.quality)
+            if (bonusHaste + bonusVelocity > 0) {
+                putString("trait", tier.key)
+                putInt("trait_haste", bonusHaste)
+                putInt("trait_velocity", bonusVelocity)
+            }
             if (board.refit) putInt("refit", 1)
             if (frame != null) putString("frame", frame.key)
             putInt("accuracy", accuracy.coerceIn(0, 27))

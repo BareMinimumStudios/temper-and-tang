@@ -113,6 +113,10 @@ Hold the hammer and swing down as the marker crosses green. Lift between blows w
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
 
+**Getting better at the anvil.** Your strikes train Smithing and the relevant trade together. From trade level 5 you need 50% accuracy for XP. At trade level 10 you need 70%. From level 5 onward, qualifying work below 90% earns three quarters of its usual XP, rounded down. Aim for 90% for full credit. Reforging stops giving XP at trade level 5. Repairs and swapping the same fittings back and forth give none.
+
+**Watch for a colored trait.** A new roll can be **Uncommon** at 75% accuracy (8%), **Rare** at 90% (2%) or **Exceptional** at 95% (1 in 400). Bows use build quality. Each qualifying piece gets one roll. A Peerless sword hits harder and faster, an Earthshaper pick mines faster and an Adamant chestplate adds protection. A paid anvil reforge can replace your trait, so check what you have first.
+
 The anvil calls out the last blow next to your overall accuracy. The first beat can pass while you get ready. After the first hit, missed beats count against the average. A perfect hit scores 100%, a good one 75%, a glancing one 40% and an off-beat swing 10%.
 
 At 80% accuracy you get at least Fine. At 95% you get at least Superior. Masterwork requires at least 92% and a favorable roll. With the default settings, a perfect run has a 10% chance of Masterwork for a new smith and a 60% chance at full mastery. A miss on a six-blow pattern leaves you at most 6/7, about 86%.
@@ -223,7 +227,7 @@ Choose one path per tool. Tools with Fortune or Silk Touch cannot take either ed
 
 Search for the helmet, chestplate, leggings or boots you want at the shaping anvil. Check the ingredients before heating the metal. Armor takes extra shaping strikes, then returns an unquenched workpiece just like a weapon. Quench it before wearing or finishing it.
 
-Craftsmanship affects durability, armor protection and existing toughness. Armor traits can favor durability, protection or movement, with a trade-off. Hold Shift over the finished piece to read its effects.
+Craftsmanship affects durability, armor protection and existing toughness. Armor traits can favor durability, protection or movement. [Compare the trait bonuses](MATERIALS_AND_TRAITS.md). Hold Shift over the finished piece to read its effects.
 
 Choose between tempering for durability and plating for protection. On boots, choose between movement speed and safer falls. Finishing preserves the original craftsmanship.
 
@@ -298,7 +302,11 @@ Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 
 
 In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
 
-A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
+- **Bowyer 1–4** · New bows and crossbows earn 1 XP at 60% quality or 2 at 85%. A crossbow at 95% earns 3.
+- **Bowyer 5–6** · Aim for 85%. A basic frame earns 1 XP. A shortbow or another named frame earns 2.
+- **Bowyer 7–9** · Build a longbow, arbalest or recurve. Earn 1 XP at 85% or 2 at 95%. Basic bows, crossbows and shortbows stop giving build XP.
+
+**Check your new weapon’s tooltip.** A fresh bow or crossbow can roll Trueflight, Quickdraw or Windstring. Hold **Shift** to read its bonuses. Refits, fittings and repairs never roll another trait.
 
 [See fittings, refits, repairs, fletching and target practice](ARCHERY.md).
 
@@ -310,7 +318,9 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 <img src="images/diamond-cutting.webp" alt="Cutting a diamond through four passes with a separate progress marker for each pass" width="736" loading="lazy" decoding="async">
 </p>
 
-Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3. On 1.20.1 and 1.21.1, cutting amber needs a mod that provides `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. The last two releases are tighter. The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
+Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3. On 1.20.1 and 1.21.1, cutting amber needs a mod that provides `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. Aim for the middle of cyan. Lapis gives you the most room. The band narrows on the last two passes unless it’s already at its smallest. The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
+
+**Building your Cutting skill.** Start with a 2/5 or better stone. At Cutting 5, move on from lapis and amber and aim for 3/5 or better. At Cutting 8, use amethyst, coral, prismarine, emerald, ender pearl or diamond and finish at 4/5 or better. A qualifying cut earns 1 XP, a 5/5 earns 2, and a 5/5 on prismarine, emerald, ender pearl or diamond earns 3. Check your next goal with `/temperandtang mastery cutting`.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. Inspection never counts as a pass.
 
@@ -333,6 +343,12 @@ After cutting, put a bronze, gold, silver, iron or netherite ingot in the tray. 
 </p>
 
 Wear a ring and a necklace together in their accessory slots. Each new piece records its jeweler. Solitaire and Inlaid (Jewelry 5) are decorative. Masterwork (Jewelry 10) grants a small effect with a cut of at least 4/5. Metal changes the look. Older pieces keep their names, and the workshop leaves an unknown maker blank.
+
+**How to reach Masterwork.** Cutting and Jewelry level separately. Setting a stone trains Jewelry. Every 10 XP earns a level.
+
+- **Jewelry 1–4** · Set a 2/5 or better stone. Earn 1 XP, or 2 for a 5/5.
+- **Jewelry 5–7** · Switch to **Inlaid** with **T**. Use a 3/5 or better stone for the same rewards. Solitaire stops giving XP.
+- **Jewelry 8–9** · Set **ten Inlaid rings and ten Inlaid necklaces** with 4/5 or better stones. Each earns 1 XP toward its own ten. Check both counts with `/temperandtang mastery jewelry`. Completing both unlocks **Masterwork** at level 10. Existing levels carry over.
 
 The percentages below measure time on angle. For the full effect, use a 5/5 stone finished by a level 10 cutter. A grade 4 stone gives 75% of the effect. Without the master cut, multiply by 0.95.
 

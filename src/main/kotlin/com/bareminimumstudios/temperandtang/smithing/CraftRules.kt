@@ -45,6 +45,15 @@ object CraftRules {
     }
     fun level(xp:Long,maxLevel:Int=20)=sqrt(xp.coerceAtLeast(0).toDouble()/25.0).toInt().coerceIn(0,maxLevel.coerceAtLeast(1))
     fun nextLevelXp(level:Int)=25L*(level.coerceAtLeast(0)+1)*(level.coerceAtLeast(0)+1)
+    // Keep the original level thresholds and full credit for accurate work.
+    fun trainingXp(base: Int, accuracy: Double, level: Int, reforge: Boolean = false): Int {
+        if (level < 5) return base
+        if (reforge) return 0
+        val floor = if (level >= 10) .70 else .50
+        if (!accuracy.isFinite() || accuracy < floor) return 0
+        return if (accuracy >= .90) base else base * 3 / 4
+    }
+
     fun earnedXp(accuracy: Double, reforge: Boolean): Int {
         val skill = fraction(accuracy)
         val maximum = if (reforge) 5 else 30

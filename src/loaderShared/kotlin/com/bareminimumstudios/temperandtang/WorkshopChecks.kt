@@ -2,6 +2,8 @@ package com.bareminimumstudios.temperandtang
 
 import com.bareminimumstudios.temperandtang.content.*
 import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
+import com.bareminimumstudios.temperandtang.station.Tiller
 import com.bareminimumstudios.temperandtang.smithing.*
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.world.item.ItemStack
@@ -13,6 +15,24 @@ internal object WorkshopChecks {
         WorkshopTab.populate(source.registryAccess()) { tab.add(it) }
         val bows = tab.filter { BowCraft.record(it) != null && FinishProfile.read(Craftsmanship.root(it)).isEmpty() }
         check(bows.size == 6)
+        // The tab must not consume random rolls or change when it is rebuilt.
+        check(bows.none { requireNotNull(BowCraft.record(it)).contains("trait") })
+        if (TemperAndTang.config.traitPower.get() == 1.0) {
+            for (crossbow in listOf(false, true)) for ((roll, tier) in listOf(
+                .001 to TraitTier.EXCEPTIONAL, .01 to TraitTier.RARE, .05 to TraitTier.UNCOMMON
+            )) {
+                val piece = ItemStack(if (crossbow) Items.CROSSBOW else Items.BOW)
+                BowCraft.finish(piece, Tiller.sample(crossbow), 10, "Trial", traitRoll = roll)
+                val fitted = CreativeWorkshop.fit(piece, BowFitting.NETHERITE)
+                for (item in listOf(piece, fitted)) {
+                    val record = requireNotNull(BowCraft.record(item))
+                    check(record.stringOrEmpty("trait") == tier.key)
+                    check(record.intOrZero("trait_haste") + record.intOrZero("trait_velocity") ==
+                        when (tier) { TraitTier.EXCEPTIONAL -> 7; TraitTier.RARE -> 3; else -> 2 })
+                }
+            }
+            TemperAndTang.logger.info("BOW_TRAITS_PASSED: three bands retained through netherite on both frames")
+        }
         for (bow in bows) {
             val full = CreativeWorkshop.fit(bow, BowFitting.NETHERITE)
             check(!full.isEmpty && BowCraft.next(full) == null && BowCraft.next(bow) != null)

@@ -17,8 +17,11 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.CrossbowItem
-import com.bareminimumstudios.temperandtang.content.jewelryTags
+import com.bareminimumstudios.temperandtang.content.storePractice
+import com.bareminimumstudios.temperandtang.platform.workshopMessage
+import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.smithing.BowCraft
+import com.bareminimumstudios.temperandtang.smithing.ForgeRandom
 import com.bareminimumstudios.temperandtang.smithing.BowPattern
 import com.bareminimumstudios.temperandtang.smithing.BowFitting
 import com.bareminimumstudios.temperandtang.smithing.DiamondCut
@@ -231,7 +234,6 @@ object BowyerStation {
             pass = null
             sync(s)
         }
-        private val prefix = "temperandtang.bowyer."
         private fun experience(player: Player) = player.workshopPoints("bowyer")
 
         private fun showProgress(s: StationContext, xp: Int) {
@@ -245,10 +247,15 @@ object BowyerStation {
             val gain = p.plan.upgrade?.let {
                 BowyerProgress.fittingAward(it.level, p.board.quality, xp, p.owner.isCreative)
             } ?: BowyerProgress.award(p.plan.job,
-                p.board.quality, xp, p.plan.costs.first(), p.owner.isCreative)
-            if (gain == 0) return
-            p.owner.jewelryTags().firstOrNull { it.startsWith(prefix) }?.let { p.owner.removeTag(it) }
-            p.owner.addTag(prefix + (xp + gain))
+                p.board.quality, xp, p.plan.costs.first(), p.owner.isCreative, p.plan.level)
+            if (gain == 0) {
+                if (!p.owner.isCreative && xp < 90) {
+                    val hint = if (xp >= 60) "frames" else "bow"
+                    p.owner.workshopMessage(Component.translatable("temperandtang.train.$hint"), true)
+                }
+                return
+            }
+            p.owner.storePractice("bowyer", (xp + gain).toString())
             showProgress(s, experience(p.owner))
         }
 
@@ -388,7 +395,10 @@ object BowyerStation {
                     Care.RECUT -> if (!BowCraft.resetDiamond(result,job.grade)) return retry(s)
                     Care.NONE -> if (job.upgrade != null) {
                         BowCraft.upgrade(result, job.upgrade, job.grade, p.board.quality)
-                    } else BowCraft.finish(result, p.board, level, p.owner.scoreboardName, job.frame)
+                    } else {
+                        val roll = if (job.job == Job.REFINE) null else ForgeRandom.nextDouble()
+                        BowCraft.finish(result, p.board, level, p.owner.scoreboardName, job.frame, roll)
+                    }
                 }
             }
             reset(s)

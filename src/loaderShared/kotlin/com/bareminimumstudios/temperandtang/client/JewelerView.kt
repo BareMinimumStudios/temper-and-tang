@@ -419,7 +419,12 @@ internal class JewelerView : StationBehavior {
                 Component.translatable("temperandtang.jewel.$style"))).tint(WorkshopText.STAGE)
             .append("\n").append(Component.translatable("temperandtang.jewel.$hint").tint(WorkshopText.TEXT))
         if (placing==null && !busy && !ready && cut != null && cut.done && metal != null) {
+            val points = state.getControl("setting_xp").toInt()
+            val rings = state.getControl("ring_xp").toInt()
             val message = when {
+                points in 40..69 -> Component.translatable("temperandtang.train.inlay")
+                points in 70..89 -> Component.translatable("temperandtang.train.pair", rings, points - 70 - rings)
+                points < 40 && cut.grade < 2 -> Component.translatable("temperandtang.train.first")
                 style != "masterwork" -> Component.translatable("temperandtang.jewel.decorative")
                 cut.grade < 4 -> Component.translatable("temperandtang.jewel.low_cut")
                 else -> Component.translatable("temperandtang.book.gem." + cut.stone)

@@ -4,7 +4,15 @@ Tests use separate copies for each Minecraft version and loader.
 
 ## 0.10.3 • Workshop, Creative and loupe
 
-Each Minecraft target passed 51 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
+Each Minecraft target passed 56 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
+
+### Progression and special traits
+
+The training tests cover basic ring repetition, final ring and necklace credits, recovery of existing XP, grade and stone thresholds, advanced bow builds and trade accuracy. The fastest new Jewelry path takes 20 perfect basic settings, 15 perfect Inlaid settings, then 10 qualifying Inlaid rings and 10 qualifying Inlaid necklaces. The server fixture checks the threshold transitions using gold and cut diamonds. It verifies that a capped ring still consumes materials and gives no extra credit.
+
+The trait test samples 10,000 evenly spaced roll values per family at perfect accuracy. Exactly 800 yield Uncommon, 200 Rare and 25 Exceptional, within 8,000 total traits. Tests cover eligibility immediately below and at each accuracy threshold. Each server also checks that Creative examples remain stable and that all three special rolls on a fresh bow and crossbow survive fitting changes through netherite.
+
+A separate timing simulation used 4,000 stones per profile and stone type, level 5 steering tolerance and four passes per stone. The middle profile used a 140 ms tracking delay, 13% steering overshoot and 65 ms release jitter around a 12 ms late bias. Its 5/5 rate changed from 61.0% to 54.7% on lapis, 35.8% to 20.5% on amethyst and 7.3% to 4.5% on diamond. These estimates describe the input model. They do not measure real player success or network latency.
 
 ### Hearth break and pickup
 

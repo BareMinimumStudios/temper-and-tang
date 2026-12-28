@@ -6,24 +6,22 @@ object BowyerProgress {
     enum class Work { BOW, CROSSBOW, ARROWS, REFINE }
     fun level(xp: Int) = 1 + xp.coerceIn(0, MAX_XP) / 10
 
-    fun award(work: Work, quality: Int, xp: Int, sets: Int, creative: Boolean): Int {
+    fun award(work: Work, quality: Int, xp: Int, sets: Int, creative: Boolean, frameLevel: Int = 1): Int {
         if (creative || quality < 60 || xp !in 0 until MAX_XP) return 0
         val precise = quality >= 85
         val gain = when (work) {
             Work.ARROWS -> if (sets >= 4 && precise && xp < 20) 1 else 0
             Work.REFINE -> if (precise && xp < 40) 1 else 0
-            Work.BOW -> when {
-                xp >= 40 -> if (precise) 1 else 0
-                precise -> 3
-                else -> 1
-            }
-            Work.CROSSBOW -> when {
-                xp >= 60 -> if (precise) 2 else 0
-                precise -> 4
+            Work.BOW, Work.CROSSBOW -> when {
+                xp >= 60 -> if (frameLevel >= 5 && precise) (if (quality >= 95) 2 else 1) else 0
+                xp >= 40 -> if (precise) (if (frameLevel >= 3) 2 else 1) else 0
+                !precise -> 1
+                work == Work.CROSSBOW && quality >= 95 -> 3
                 else -> 2
             }
         }
-        return minOf(gain, MAX_XP - xp)
+        val cap = if (xp < 40) 40 else if (xp < 60) 60 else MAX_XP
+        return minOf(gain, cap - xp)
     }
 
     // Only called after the station has accepted the score and consumed the fitting.

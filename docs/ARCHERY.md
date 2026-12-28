@@ -59,7 +59,15 @@ Watch the gold counter at the bench. Every **10 XP** earns a level, up to level 
 
 In Survival, aim for **85% quality**. Fletching at least 16 arrows in one batch earns 1 XP until level 3. A refit earns 1 XP until level 5. Both require 85% or better.
 
-A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, only 85% or better earns XP, at 1 per bow. A new crossbow earns 4 XP at 85% or 2 XP at 60–84%. From level 7 onward, only 85% or better earns XP, at 2 per crossbow. Creative mode gives no XP.
+- **Bowyer 1–4** · New bows and crossbows earn 1 XP at 60% quality or 2 at 85%. A crossbow at 95% earns 3.
+- **Bowyer 5–6** · Aim for 85%. A basic frame earns 1 XP. A shortbow or another named frame earns 2.
+- **Bowyer 7–9** · Build a longbow, arbalest or recurve. Earn 1 XP at 85% or 2 at 95%. Basic bows, crossbows and shortbows stop giving build XP.
+
+**Check your new weapon’s tooltip.** A fresh bow or crossbow can roll Trueflight, Quickdraw or Windstring. Hold **Shift** to read its bonuses. Refits, fittings and repairs never roll another trait.
+
+The odds use your build quality before mastery scales the weapon. From 75%, **Trueflight** has an 8% chance and adds 2% projectile velocity. From 90%, **Quickdraw** has a 2% chance and adds 3% draw speed. From 95%, **Windstring** has a 0.25% chance and adds 3% velocity and 4% draw speed. These are separate outcomes on one roll. You can get any unlocked outcome or none. A perfect roll never replaces a frame or fitting requirement.
+
+[All equipment traits and default bonuses](MATERIALS_AND_TRAITS.md)
 
 A successful fitting can earn XP at its required level or one above. A 95% pass at its required level earns two points. Try a bullseye on a target block from 12, 24 and 36 blocks away for one-time awards of 1, 2 and 3 XP. Distance is horizontal.
 
