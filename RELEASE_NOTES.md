@@ -1,21 +1,19 @@
-# Temper & Tang 0.10.1
+# Temper & Tang 0.10.2
 
 ### Added
 
-- Forge silver tools and armor for a lighter, faster option below steel.
-- With Simply Swords installed, forge tin, bronze, silver and steel versions of supported iron weapons when a native tier is missing.
+- Find four new blueprints in structures. Look for Insulated Soles in snowy village houses, Reinforced Treads in bastion bridges, Rebound Head in ominous trial vaults and Ratchet Lock in pillager outposts.
+- Fit boots with packed ice to freeze water underfoot or with soul soil to move faster on soul blocks. Fit a mace with a wind charge to bounce after a falling smash. Fit an unloaded Bowyer crossbow with a tripwire hook to shorten charge time by 12%, 24% or 36%.
 
 ### Changed
 
-- Press **X** at the Shaping Anvil to clear a pattern and recover loose inputs. Bring offhand tongs for hot metal and leave room in your inventory.
-- Quench unfinished gear, reheat it at the Charcoal Hearth, then press **R** on an empty Shaping Anvil to reforge it. Shift-clicking puts gear and Smithing Flux in their own slots.
-- Tin, bronze, silver and steel have distinct equipment finishes. The bronze helmet icon follows the worn helmet's nose guard and the silver axe has a continuous grip.
+- The Finishing Anvil book shows which gear fits, what the finish does and the next rank requirements even before you learn a blueprint. Hover over a locked recipe for its source or search by equipment, material or effect.
+- The workshop and blueprint guides now explain all 24 discoveries and the trade-offs between finishes.
 
 ### Fixed
 
-- Copper equipment from Vanilla Backport follows the same smithing rules at startup and after a reload.
-- Fixed a gap in the alloy forge fire animation when entering a station. Adjacent forges now flicker independently.
-- Simply Swords greathammer heads now show the forged metal while keeping the wooden handle.
+- Fixed the floating recipe book going dark under directional lighting, including on the Shaping Anvil.
+- The Shaping Anvil now shows the clear-pattern shortcut separately from the reforge warning.
 
 ### Installation
 

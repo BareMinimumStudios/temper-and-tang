@@ -5,7 +5,7 @@
 ## The Smith's Handbook
 
 <p align="center">
-<img src="images/smiths-handbook.webp" alt="Turning pages in the floating handbook and finding the steel sword pattern" width="736" loading="lazy" decoding="async">
+<img src="images/smiths-handbook.webp" alt="Searching for a steel sword in the floating handbook and selecting its pattern" width="736" loading="lazy" decoding="async">
 </p>
 
 Press **G** at any station to see what you can make there. Hover over an ingredient to check how many you have. **Pin** saves a page for your next visit. Drag the spine to move the book.

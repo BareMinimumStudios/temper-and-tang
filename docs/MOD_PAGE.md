@@ -27,7 +27,7 @@ If the beats are hard to read, turn on **Detailed workshop feedback** in the mod
 ## Finding a recipe
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="The floating Smith's Handbook opens to the steel sword pattern" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="Searching for a steel sword in the Smith's Handbook and selecting the pattern" style="width: min(100%, 736px);">
 </p>
 
 Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls reveal the alloy forge, and sticks reveal wooden tongs. Once you have a workstation, look for the hammer in **Advancements** to follow your progress.
@@ -149,7 +149,7 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 ## Learning a technique
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Reading the level, accuracy and structure hints for four techniques in the floating book" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Checking effects, rank requirements and blueprint locations for Insulated Soles, Reinforced Treads, Rebound Head and Ratchet Lock" style="width: min(100%, 736px);">
 </p>
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.

@@ -27,7 +27,7 @@ If the beats are hard to read, turn on **Detailed workshop feedback** in the mod
 ## Finding a recipe
 
 <p align="center">
-<img src="docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="The floating Smith's Handbook opens to the steel sword pattern" width="736">
+<img src="docs/images/smiths-handbook.webp" loading="lazy" decoding="async" alt="Searching for a steel sword in the Smith's Handbook and selecting the pattern" width="736">
 </p>
 
 Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls reveal the alloy forge, and sticks reveal wooden tongs. Once you have a workstation, look for the hammer in **Advancements** to follow your progress.
@@ -138,7 +138,7 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 ## Learning a technique
 
 <p align="center">
-<img src="docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Reading the level, accuracy and structure hints for four techniques in the floating book" width="736">
+<img src="docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Checking effects, rank requirements and blueprint locations for Insulated Soles, Reinforced Treads, Rebound Head and Ratchet Lock" width="736">
 </p>
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
@@ -386,7 +386,7 @@ Use the [installation guide](docs/INSTALLATION.md) to find matching dependency v
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.10.1.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.10.2.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 
