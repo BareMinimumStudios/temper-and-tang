@@ -81,9 +81,9 @@ A missed target costs no finishing material. If you finished the strikes but lac
 
 Finish the current pass before leaving. Closing during contact scores the interrupted pass. Between passes, press **R** to take the stone with its progress. The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass.
 
-**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get one attempt per cloudy face. A missed repair leaves that face cloudy.
+**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get **one attempt per cloudy face**. A Precise polish clears that face and can restore quality. A miss leaves it cloudy and costs one grade, down to **1/5**. You can finish without trying a repair and keep your current grade.
 
-If another face needs work, inspect it the same way. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
+If you see **Attempt used**, that face stays cloudy even if you reopen the bench. You can still try another cloudy face. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
 
 **Set the stone.** Add an ingot to the tray. Use **R** for a ring or **N** for a necklace and **T** for the setting. Drag the cut stone to the leather pad. Wait for the cloth to lift before collecting. Masterwork settings need Jewelry level 10 and a cut of at least 4/5 for a bonus.
 

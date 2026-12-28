@@ -11,7 +11,19 @@ import net.minecraft.world.item.component.CustomData
 internal fun verifyLoupe(source: CommandSourceStack) {
     for (stone in Lapidary.names) for (seed in 0..7) {
         val precise = DopRules.stone(stone).precise
-        var cut = Lapidary.Cut(stone, seed)
+        val raw = Lapidary.Cut(stone, seed)
+        val single = raw.finishPass(0, 0).finishPass(100, 0).finishPass(100, 0).finishPass(100, 0)
+        check(single.grade == 3 && checkNotNull(single.accept()).grade == 3)
+        val polish = checkNotNull(single.select(raw.target))
+        val band = DopRules.band(polish)
+        for (failed in listOf(polish.finishPass(precise - 1, 0), polish.finishPass(0, 0),
+            polish.finishPass(100, -band - 1), polish.finishPass(100, band + 1))) {
+            check(failed.done && failed.grade == 2 && failed.flaws == 1)
+            val saved = checkNotNull(Lapidary.read(failed.stack()))
+            check(saved.done && saved.grade == 2 && saved.select(raw.target) == null)
+        }
+        check(polish.finishPass(precise, 0).grade == 4)
+        var cut = raw
         repeat(4) {
             check(!cut.reviewing && cut.select(cut.target) == null)
             cut = cut.finishPass(0, 0)
@@ -24,6 +36,15 @@ internal fun verifyLoupe(source: CommandSourceStack) {
             check(selected.select(face) == null && selected.accept() == null)
             val missed = selected.finishPass(precise - 1, 0)
             check(missed.cloudy(face) && !missed.canSelect(face))
+            check(missed.grade == (cut.grade - 1).coerceAtLeast(1))
+            if (cut.availableFaces == 15) {
+                // Missing at the grade floor must not create a hidden penalty.
+                var recover = missed
+                for (other in 0..3) if (other != face) {
+                    recover = checkNotNull(recover.select(other)).finishPass(100, 0)
+                }
+                check(recover.done && recover.grade == 3 && recover.flaws == 1)
+            }
             if (!missed.done) check(Lapidary.read(missed.stack()) == missed)
             cut = selected.finishPass(precise, 0)
             check(!cut.cloudy(face) && !cut.canSelect(face))
@@ -63,6 +84,22 @@ internal fun verifyLoupe(source: CommandSourceStack) {
     bench.close()
     check((0 until 36).any { Lapidary.read(bench.player.inventory.getItem(it)) == pair.select(2) })
     val failed = checkNotNull(pair.select(2)).finishPass(0, 0)
+    check(pair.grade == 2 && failed.grade == 1)
+    val resumed = checkNotNull(Lapidary.read(failed.stack()))
+    check(resumed == failed && resumed.select(2) == null)
+    val mixed = checkNotNull(resumed.select(0)).finishPass(100, 0)
+    check(mixed.done && mixed.flaws == 1 && mixed.grade == 2)
+    check(checkNotNull(resumed.select(0)).finishPass(0, 0).grade == 1)
+    // An older in-progress stone has a spent face but no recorded penalty.
+    val previous = failed.stack()
+    val tag = checkNotNull(previous.get(DataComponents.CUSTOM_DATA)).copyTag()
+    tag.remove("repairPenalty")
+    previous.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
+    val prior = checkNotNull(Lapidary.read(previous))
+    check(prior.grade == 2 && prior.select(2) == null)
+    tag.putInt("repairPenalty", -1)
+    previous.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
+    check(Lapidary.read(previous) == null)
     val next = CraftVerification.Fixture(source, "lapidary_bench")
     next.put(JewelerStation.stone, failed.stack())
     next.press("select_facet", data = CompoundTag().apply { putInt("face", 3) })
@@ -72,5 +109,5 @@ internal fun verifyLoupe(source: CommandSourceStack) {
     val result = checkNotNull(Lapidary.read(next.state.getItem(JewelerStation.stone)))
     check(result.done && result.flaws == 2 && result.grade == failed.grade)
     next.close()
-    TemperAndTang.logger.info("LOUPE_VERIFY_PASSED: 10 stones, 8 paths, selection, individual attempts and finalization")
+    TemperAndTang.logger.info("LOUPE_VERIFY_PASSED: 10 stones, 8 paths, grade loss, floor, recovery, individual attempts and finalization")
 }

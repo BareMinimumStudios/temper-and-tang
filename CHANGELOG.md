@@ -12,7 +12,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Four empty markers on the wheel fill as you complete each pass. Your grade appears separately after the first pass.
 - Cloudy facets now need inspection after the fourth pass. Press **I**, turn with **A/D** and press **Space** on a cloudy face to select it. Return to the wheel and earn **Precise** on that face.
-- Each cloudy face gets one attempt. Press **Enter** at the review prompt to finish as is, or **R** to save the stone for later. Only four original Precise passes earn **5/5**.
+- Each cloudy face gets one attempt. A successful polish clears that face and can restore quality. A miss leaves it cloudy and costs one grade, down to 1/5. Press **Enter** at the review prompt to finish as is, or **R** to save the stone for later. Only four original Precise passes earn **5/5**.
 - Unfinished stones remember selected and spent facets across sessions. Finished gems keep their grade and stacking rules.
 
 ## [0.10.2]

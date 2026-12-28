@@ -318,9 +318,9 @@ Press **I** between passes or before setting to slide it under the magnifying gl
 <img src="images/diamond-loupe.webp" alt="Selecting cloudy facet 2, missing the Precise threshold and seeing Attempt used under the loupe" width="736" loading="lazy" decoding="async">
 </p>
 
-**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn one facet at a time with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get one attempt per cloudy face. A missed repair leaves that face cloudy. In the diamond clip, the repair scored 82% against a 97% target. The loupe marks facet 2 as **Attempt used**. Facet 4 still has its own attempt.
+**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn one facet at a time with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get **one attempt per cloudy face**. A Precise polish clears that face and can restore quality. A miss leaves it cloudy and costs one grade, down to **1/5**. You can finish without trying a repair and keep your current grade. In the diamond clip, the repair scored 48% against a 97% target. The grade fell from **2/5 to 1/5**. The loupe marks facet 2 as **Attempt used**. Facet 4 still has its own attempt.
 
-If another face needs work, inspect it the same way. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
+If you see **Attempt used**, that face stays cloudy even if you reopen the bench. You can still try another cloudy face. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
 
 <p align="center">
 <img src="images/diamond-ring.webp" alt="Tweezers carry a cut diamond to the pad before the jeweler closes the prongs on a Masterwork ring" width="736" loading="lazy" decoding="async">

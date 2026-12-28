@@ -226,7 +226,12 @@ internal class WorkshopSignals private constructor() {
         if (prior!=null && prior.stone==cut.stone && !prior.done && (prior.step<cut.step || prior.correcting && !cut.correcting) && score>=0) {
             val rating = prior.assess(score,error)
             if (prior.succeeds(rating)) pulse(if (prior.step==0) "chip" else if (cut.done) "polished" else "clean")
-            else pulse(if (prior.correcting && rating==Lapidary.Cut.Pass.CLEAN) "short" else rating.name.lowercase(),WorkshopText.COST)
+            else {
+                pulse(if (prior.correcting && rating==Lapidary.Cut.Pass.CLEAN) "short" else rating.name.lowercase(),WorkshopText.COST)
+                if (prior.correcting && cut.grade < prior.grade) {
+                    event = label("grade_loss", event ?: Component.empty())
+                }
+            }
         }
         if (cut.reviewing) return
         if (cut.done) {

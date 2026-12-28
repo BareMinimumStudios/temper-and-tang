@@ -291,9 +291,9 @@ The four diamonds on the wheel start empty. Each completed pass fills one, even 
 
 Once grinding starts, closing the bench counts as lifting the stone. An early or late release can’t be repaired.
 
-**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get one attempt per cloudy face. A missed repair leaves that face cloudy.
+**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get **one attempt per cloudy face**. A Precise polish clears that face and can restore quality. A miss leaves it cloudy and costs one grade, down to **1/5**. You can finish without trying a repair and keep your current grade.
 
-If another face needs work, inspect it the same way. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
+If you see **Attempt used**, that face stays cloudy even if you reopen the bench. You can still try another cloudy face. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
 
 ## Which stone should I cut?
 
@@ -338,7 +338,7 @@ Wear a ring and a necklace together. **Solitaire** and **Inlaid** (Jewelry 5) ar
 
 If your pack adds extra slots, only the strongest ring and strongest necklace for each bonus count. Wear a diamond ring and an emerald ring together for both armor and luck.
 
-Watch the [repair attempt](docs/images/diamond-loupe.webp), [cut](docs/images/diamond-cutting.webp), [ring](docs/images/diamond-ring.webp) or [necklace](docs/images/diamond-necklace.webp) at the bench.
+Watch the [missed diamond repair](docs/images/diamond-loupe.webp), [cut](docs/images/diamond-cutting.webp), [ring](docs/images/diamond-ring.webp) or [necklace](docs/images/diamond-necklace.webp) at the bench.
 
 ## Saving a cut stone for your pickaxe
 

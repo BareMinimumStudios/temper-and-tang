@@ -83,6 +83,7 @@ internal class JewelerLoupe {
         if (cut?.reviewing == true) {
             val selectable = cut.canSelect(face)
             val key = when {
+                selectable && cut.grade == 1 -> "select_floor"
                 selectable -> "select"
                 cut.cloudy(face) -> "spent"
                 else -> "clear"
