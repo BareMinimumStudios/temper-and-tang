@@ -2,13 +2,13 @@
 
 Match the loader to your Minecraft version. Put the build for your Minecraft version and loader in `mods` on the server and each client.
 
-- Minecraft 1.20.1 uses Java 17 with Fabric or Forge (local backport).
+- Minecraft 1.20.1 uses Java 17 with Fabric or Forge.
 - Minecraft 1.21.1 uses Java 21 with Fabric or NeoForge.
 - Minecraft 26.3 uses Java 25 with Fabric or NeoForge.
 
 ### Minecraft 1.20.1 dependencies
 
-The [backport](BACKPORT-1.20.1.md) is in local testing. Start a separate instance and a fresh world. Never open a newer save in 1.20.1.
+Start a fresh world if you switch from a newer Minecraft version. Opening a newer save in 1.20.1 can damage it.
 
 | Install on | Tested libraries |
 | --- | --- |

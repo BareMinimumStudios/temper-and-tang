@@ -12,7 +12,7 @@ Prepare release files locally with `scripts/prepare_release.py`. Publishing and 
 
 ## Minecraft 1.20.1
 
-For the [local backport](docs/BACKPORT-1.20.1.md), run `./gradlew -PminecraftTarget=1.20.1 clean assemble test` with Java 21 and a Java 17 toolchain. Fabric and Forge jars go to `build/libs`. The 1.20.1 dependency pins and resource conversions are in `legacy.gradle.kts`. Edit the source files rather than the generated copies in `build`.
+For [Minecraft 1.20.1](docs/BACKPORT-1.20.1.md), run `./gradlew -PminecraftTarget=1.20.1 clean assemble test` with Java 21 and a Java 17 toolchain. Fabric and Forge jars go to `build/libs`. The 1.20.1 dependency pins and resource conversions are in `legacy.gradle.kts`. Edit the source files rather than the generated copies in `build`.
 
 ## Minecraft 26.3
 

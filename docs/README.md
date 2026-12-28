@@ -1,6 +1,6 @@
 # Temper & Tang guides
 
-Minecraft **1.21.1** and **26.3** use Fabric or NeoForge. The [local **1.20.1** backport](BACKPORT-1.20.1.md) uses Fabric or Forge.
+Minecraft **1.20.1** uses Fabric or Forge. Minecraft **1.21.1** and **26.3** use Fabric or NeoForge.
 
 - [Start at the workshop](THERMAL_WORKSHOP.md)
 - [Bowyer recipes, fittings and maintenance](ARCHERY.md)

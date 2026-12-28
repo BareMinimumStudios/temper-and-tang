@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/community.png" width="144" alt="Community" height="30"></a>
 </div>
 
-<p align="center" style="text-align: center;"><strong>1.21.1 &amp; 26.3 · Fabric + NeoForge<br>1.20.1 backport · Fabric + Forge · Local testing</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1, 1.21.1 &amp; 26.3 · Fabric, Forge &amp; NeoForge · Client &amp; Server</strong></p>
 
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
@@ -430,9 +430,9 @@ Use a Netherite Upgrade Smithing Template with your diamond gear and the ingot. 
 
 Install the same build and libraries on every client and the server.
 
+- **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.35
 - **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.32
 - **26.3** · Fabric or NeoForge · Java 25 · Diegesis beta.31
-- **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.35 · [Local backport](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BACKPORT-1.20.1.md)
 
 Every build needs [Diegesis](https://modrinth.com/mod/diegesis-api), Fzzy Config and [Ranged Weapon API](https://modrinth.com/mod/ranged-weapon-api). Check the [installation guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/INSTALLATION.md) for the exact versions.
 

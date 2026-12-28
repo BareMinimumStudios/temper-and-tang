@@ -60,7 +60,7 @@ Extend `temperandtang:materials/<material>` additively for iron, bronze, steel, 
 
 The reserved custom-data root additionally stores `material`, `material_power`, `trait`, `trait_power` and `trait_version`. Material and trait keys are stable lowercase identifiers; invalid identifiers read as neutral/none. Powers are captured when stamped. These are persistence records, not an invitation to bypass the server's costs or RNG. Attribute IDs beginning with `temperandtang:craft_` or `temperandtang:finish_` are owned by this mod and are rebuilt from the original baseline.
 
-Metal tiered tools are supported even without positive attack-damage modifiers. Mining bonuses use the block break speed attribute in the main hand. The backport supplies this attribute on 1.20.1. Custom ability/projectile damage systems outside the normal equipment attributes still require specific integration.
+Metal tiered tools are supported even without positive attack-damage modifiers. Mining bonuses use the block break speed attribute in the main hand. Temper & Tang supplies this attribute on 1.20.1. Custom ability/projectile damage systems outside the normal equipment attributes still require specific integration.
 
 ## Alloy Forge recipes
 

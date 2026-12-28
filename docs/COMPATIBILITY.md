@@ -2,7 +2,7 @@
 
 Temper & Tang requires Diegesis, Fzzy Config, Ranged Weapon API and the Kotlin runtime for your loader. Fabric needs Fabric API and either Trinkets (1.20.1 and 1.21.1) or Trinkets Updated (26.3). Forge (1.20.1) and NeoForge (1.21.1 and 26.3) use Curios API. Install the matching dependencies on both client and server. See [Installation](INSTALLATION.md) for tested versions.
 
-The [1.20.1 backport](BACKPORT-1.20.1.md) was tested with required dependencies. Optional mod combinations below still need separate checks on that version.
+The [1.20.1 tests](BACKPORT-1.20.1.md#verification) used the required dependencies. Optional mod combinations below still need separate checks on that version.
 
 Supported damageable, non-stackable metal equipment includes weapons, tools, shields and armor. Simply Swords, Simply More and Epic Knights are detected by registry namespace without linking their classes. Each integration has a server configuration switch. Wooden/stone gear, leather and animal armor are excluded by default. Datapack inclusion and exclusion tags and deterministic predicates allow other authors to extend support.
 

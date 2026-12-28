@@ -2,7 +2,7 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
-## 0.10.2 • Minecraft 1.20.1 backport
+## 0.10.2 • Minecraft 1.20.1
 
 Fabric and Forge both completed the [scripted Survival route](BACKPORT-1.20.1.md#survival-verification) from an empty inventory through the first netherite ingot. The newer versions below use Fabric and NeoForge.
 

@@ -1,6 +1,6 @@
 # Prepare a release
 
-These packaging and publishing steps cover 1.21.1 and 26.3. The [1.20.1 Fabric and Forge backport](BACKPORT-1.20.1.md) currently builds locally only. It is outside the publication workflow.
+These packaging and publishing steps cover 1.21.1 and 26.3. Build [1.20.1 for Fabric and Forge](BACKPORT-1.20.1.md) separately. The publication workflow does not include this target.
 
 1. Review the version and release notes.
 2. Run `scripts/build.ps1 -Minecraft 1.21.1` or `scripts/build.sh -PminecraftTarget=1.21.1` with Java 21. For 26.3, use `-Minecraft 26.3` or `-PminecraftTarget=26.3` with Java 25.

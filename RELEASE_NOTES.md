@@ -1,8 +1,8 @@
 # Temper & Tang 0.10.2
 
-### Minecraft 1.20.1 backport
+### Minecraft 1.20.1
 
-The Fabric and Forge backport is in local testing. It uses Java 17 and includes 23 blueprints. Look for Hardened Point in stronghold libraries and bastion treasure chests. Rebound Head needs a mace and is available only on 1.21.1 and 26.3.
+The Fabric and Forge builds use Java 17 and include 23 blueprints. Look for Hardened Point in stronghold libraries and bastion treasure chests. Rebound Head needs a mace and is available only on 1.21.1 and 26.3.
 
 ### Added on 1.21.1 and 26.3
 
@@ -21,4 +21,4 @@ The Fabric and Forge backport is in local testing. It uses Java 17 and includes 
 
 ### Installation
 
-- Install Ranged Weapon API on the client and server. Use 2.3.4 for the local 1.20.1 backport, 3.0.0 for 1.21.1 or 4.0.0 for 26.3. Match your loader.
+- Install Ranged Weapon API on the client and server. Use 2.3.4 for 1.20.1, 3.0.0 for 1.21.1 or 4.0.0 for 26.3. Match your loader.

@@ -1,6 +1,6 @@
-# Minecraft 1.20.1 backport
+# Minecraft 1.20.1
 
-This is a local development target for Temper & Tang 0.10.2. The existing 1.21.1 and 26.3 build paths stay separate.
+Temper & Tang for Minecraft 1.20.1 runs on Fabric and Forge with Java 17.
 
 ## Build
 
