@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.mixin
 
+import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Rarity
@@ -11,6 +12,11 @@ import com.bareminimumstudios.temperandtang.legacy.*
 
 @Mixin(ItemStack::class)
 abstract class LegacyStackMixin {
+    @Inject(method = ["isCorrectToolForDrops"], at = [At("HEAD")], cancellable = true)
+    private fun workshopHarvest(state: BlockState, ci: CallbackInfoReturnable<Boolean>) {
+        if (LegacyHarvest.excluded(this as Any as ItemStack, state)) ci.returnValue = false
+    }
+
     @Inject(method=["getMaxDamage"],at=[At("HEAD")],cancellable=true)
     private fun workshopMaxDamage(ci:CallbackInfoReturnable<Int>) {
         val max=(this as Any as ItemStack).tag?.getInt("temperandtang:max_damage") ?: return

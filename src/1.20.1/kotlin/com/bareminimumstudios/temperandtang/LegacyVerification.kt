@@ -10,12 +10,42 @@ import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.station.JewelerStation
 import com.bareminimumstudios.temperandtang.platform.jewelryModifiers
 import com.bareminimumstudios.temperandtang.platform.storageItems
+import com.bareminimumstudios.temperandtang.content.TemperContent
+import net.minecraft.core.BlockPos
+import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 
 internal object LegacyVerification {
     fun run(source: CommandSourceStack) {
+        // Check loaded loot tables. A correct mining tier alone doesn't guarantee a raw drop.
+        val stone = ItemStack(Items.STONE_PICKAXE)
+        val tin = ItemStack(TemperContent.item("tin_pickaxe"))
+        val bronze = ItemStack(TemperContent.item("bronze_pickaxe"))
+        val pick = ItemStack(Items.IRON_PICKAXE)
+        for (ore in listOf(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE)) {
+            val state = ore.defaultBlockState()
+            check(!stone.isCorrectToolForDrops(state) && !tin.isCorrectToolForDrops(state))
+            check(bronze.isCorrectToolForDrops(state) && pick.isCorrectToolForDrops(state))
+        }
+        check(!bronze.isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()))
+        val silk = pick.copy().apply { enchant(Enchantments.SILK_TOUCH, 1) }
+        for (metal in listOf("tin", "silver")) {
+            for (prefix in listOf("", "deepslate_")) {
+                val ore = TemperContent.block(prefix + metal + "_ore")
+                val state = ore.defaultBlockState()
+                check(stone.isCorrectToolForDrops(state) == (metal == "tin"))
+                check(bronze.isCorrectToolForDrops(state) == (metal == "tin"))
+                check(pick.isCorrectToolForDrops(state))
+                fun drop(tool: ItemStack) =
+                    Block.getDrops(state, source.level, BlockPos.ZERO, null, null, tool).single().item
+                check(drop(pick) == TemperContent.item("raw_" + metal)) { "Missing raw drop for $ore" }
+                check(drop(silk) == ore.asItem()) { "Incorrect Silk Touch drop for $ore" }
+            }
+        }
         for (stone in Lapidary.names) {
             val gem = Lapidary.finished(stone, 5)
             for (kind in listOf("ring", "necklace")) {

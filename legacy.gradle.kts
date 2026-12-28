@@ -242,9 +242,35 @@ val legacyAssets = tasks.register<Sync>("legacyAssets") {
     legacyPaths()
     doLast {
         destinationDir.resolve("pack.mcmeta").writeText("""{"pack":{"pack_format":15,"description":"Temper & Tang"}}""")
+        // Trial chambers don't exist in 1.20.1. Match the legacy loot destinations.
+        val language = destinationDir.resolve("assets/temperandtang/lang/en_us.json")
+        @Suppress("UNCHECKED_CAST")
+        val labels = JsonSlurper().parseText(language.readText()) as MutableMap<String,Any>
+        labels["blueprint.temperandtang.hardened_point.source"] = "Stronghold libraries and bastion treasure chests"
+        language.writeText(JsonOutput.toJson(labels))
         destinationDir.resolve("data").walkTopDown().filter { it.extension == "json" }.forEach { file ->
             val location = file.relativeTo(destinationDir).invariantSeparatorsPath
-            if ("/loot_tables/" in location || "/forge/" in location) {
+            if ("/loot_tables/blocks/" in location && file.name.endsWith("_ore.json")) {
+                // 1.20 ignores component predicates, making an untranslated Silk Touch check always pass.
+                val loot = JsonSlurper().parseText(file.readText())
+                fun convertTool(value: Any?) {
+                    when (value) {
+                        is List<*> -> value.forEach(::convertTool)
+                        is Map<*, *> -> if (value["condition"] == "minecraft:match_tool") {
+                            @Suppress("UNCHECKED_CAST")
+                            val tool = value["predicate"] as MutableMap<String, Any>
+                            val predicates = tool.remove("predicates") as Map<*, *>
+                            val enchants = predicates["minecraft:enchantments"] as List<*>
+                            tool["enchantments"] = enchants.map {
+                                val entry = it as Map<*, *>
+                                mapOf("enchantment" to (entry["enchantments"] as String), "levels" to entry["levels"])
+                            }
+                        } else value.values.forEach(::convertTool)
+                    }
+                }
+                convertTool(loot)
+                file.writeText(JsonOutput.toJson(loot))
+            } else if ("/loot_tables/" in location || "/forge/" in location) {
                 file.writeText(file.readText().replace("neoforge:add_features", "forge:add_features")
                     .replace("minecraft:set_custom_data","minecraft:set_nbt")
                     .replace("{temperandtang_study:", "{'temperandtang:data':{temperandtang_study:")
