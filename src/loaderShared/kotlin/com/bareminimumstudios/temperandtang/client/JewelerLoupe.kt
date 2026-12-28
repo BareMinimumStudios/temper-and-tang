@@ -54,16 +54,25 @@ internal class JewelerLoupe {
         yaw = 0f
     }
 
-    fun key(key: Int): Boolean {
+    private val face get() = (yaw / 90f).roundToInt().mod(4)
+
+    fun key(key: Int, cut: Lapidary.Cut?, select: (Int) -> Unit): Boolean {
         if (key == InputConstants.KEY_I) {
             inspecting = !inspecting
             return true
         }
         if (!active) return false
+        val increment = if (cut?.reviewing == true) 90f else 45f
         when (key) {
-            InputConstants.KEY_A, InputConstants.KEY_LEFT -> turn -= 45f
-            InputConstants.KEY_D, InputConstants.KEY_RIGHT -> turn += 45f
-            InputConstants.KEY_SPACE -> inspecting = false
+            InputConstants.KEY_A, InputConstants.KEY_LEFT -> turn -= increment
+            InputConstants.KEY_D, InputConstants.KEY_RIGHT -> turn += increment
+            InputConstants.KEY_SPACE -> {
+                if (cut?.reviewing == true) {
+                    if (!inspecting || !cut.canSelect(face)) return true
+                    select(face)
+                }
+                inspecting = false
+            }
         }
         return true
     }
@@ -71,18 +80,28 @@ internal class JewelerLoupe {
     fun caption(stone: String, cut: Lapidary.Cut?): Component {
         val name = Component.translatable("temperandtang.gem.$stone")
         val title = Component.translatable("temperandtang.jewel.loupe", name).tint(WorkshopText.STAGE)
-        if (cut?.done == true) title.append(Component.literal("  ${cut.grade}/5").tint(WorkshopText.QUANTITY))
-        // A quarter turn brings the next indexed facet into the light.
-        val face = (yaw / 90f).roundToInt().mod(4)
+        if (cut?.reviewing == true) {
+            val selectable = cut.canSelect(face)
+            val key = when {
+                selectable -> "select"
+                cut.cloudy(face) -> "spent"
+                else -> "clear"
+            }
+            return title.append(Component.literal("  ${cut.grade}/5").tint(WorkshopText.QUANTITY))
+                .append("\n").append(Component.translatable("temperandtang.loupe.$key", face + 1)
+                    .tint(if (selectable) WorkshopText.EMBER else WorkshopText.TEXT))
+                .append("\n").append(Component.translatable("temperandtang.jewel.rotate").tint(WorkshopText.TEXT))
+        }
         val detail = when {
             cut == null -> phrase("loupe.raw")
             cut.done -> phrase(if (cut.masterCut) "loupe.master" else "loupe.grade", cut.grade, cut.flaws)
+            cut.correcting && face != cut.target -> phrase("loupe.find", face + 1, cut.target + 1)
             face == cut.target -> {
                 val start = DopRules.goal(cut, DopRules.LEAD.toFloat()).roundToInt()
                 val end = DopRules.goal(cut, (DopRules.LEAD + DopRules.depth(cut)).toFloat()).roundToInt()
                 phrase(if (cut.correcting) "loupe.polish" else "loupe.sweep", start, end)
             }
-            face == cut.cloudyFace -> phrase("loupe.cloud")
+            cut.cloudy(face) -> phrase("loupe.cloud")
             else -> phrase("loupe.find", face + 1, cut.target + 1)
         }
         title.append("\n").append(Component.literal(detail).tint(

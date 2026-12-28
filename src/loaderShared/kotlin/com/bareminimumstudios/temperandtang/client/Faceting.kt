@@ -39,15 +39,19 @@ internal class Faceting {
             hit=-1
             return
         }
-        if (before == null || before.done || before.stone != stone.stone ||
-            !stone.done && (stone.step <= before.step || before.seed != stone.seed)) {
-            entry=now
-            angle=0f;bank=0f
-            hit=-1;success=false
-        } else {
-            hit=stone.step-1
-            // Two different releases can give the same grade. Use the actual pass.
+        val sameCut = before != null && !before.done && before.stone == stone.stone && (stone.done || before.seed == stone.seed)
+        if (sameCut && (stone.step > before.step || before.correcting && !stone.correcting)) {
+            hit = stone.step - 1
             success = score >= 0 && before.succeeds(before.assess(score, depthError))
+        } else {
+            // Choosing a face keeps the dop mounted without replaying the entry animation.
+            if (!sameCut || !stone.correcting) {
+                entry = now
+                angle = 0f
+                bank = 0f
+            }
+            hit = -1
+            success = false
         }
         clock=now
         done=stone.done

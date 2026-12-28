@@ -79,7 +79,11 @@ A missed target costs no finishing material. If you finished the strikes but lac
 
 **Cut and polish.** Press **Space**. Line up the dop stick, hold the left mouse button and steer sideways along the green mark. You can also tap **C** to start and again to lift. Harder stones change pace more sharply. Watch the lower pointer. **Steady** means it is approaching the cyan band. Lift as the pointer crosses the band. Waiting until you read **Release!** to start reacting can put you past the mark. The last two passes leave less room for error.
 
-Finish the current pass before leaving. Closing during contact scores the interrupted pass. Between passes, press **R** to take the stone with its progress. Use the correction pass if offered.
+Finish the current pass before leaving. Closing during contact scores the interrupted pass. Between passes, press **R** to take the stone with its progress. The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass.
+
+**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get one attempt per cloudy face. A missed repair leaves that face cloudy.
+
+If another face needs work, inspect it the same way. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
 
 **Set the stone.** Add an ingot to the tray. Use **R** for a ring or **N** for a necklace and **T** for the setting. Drag the cut stone to the leather pad. Wait for the cloth to lift before collecting. Masterwork settings need Jewelry level 10 and a cut of at least 4/5 for a bonus.
 

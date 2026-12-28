@@ -62,6 +62,7 @@ internal object LegacyVerification {
             }
         }
         // Use independent sessions and inventories, even when both players are cutting the same gem.
+        verifyLoupe(source)
         val first = CraftVerification.Fixture(source, "lapidary_bench")
         val second = CraftVerification.Fixture(source, "lapidary_bench")
         val cut = Lapidary.Cut("diamond", 2, grain = 1468)

@@ -223,13 +223,14 @@ internal class WorkshopSignals private constructor() {
             meter.partial = assembly.coerceIn(0,99)
             return
         }
-        if (prior!=null && prior.stone==cut.stone && !prior.done && (prior.step<cut.step || cut.done) && score>=0) {
+        if (prior!=null && prior.stone==cut.stone && !prior.done && (prior.step<cut.step || prior.correcting && !cut.correcting) && score>=0) {
             val rating = prior.assess(score,error)
             if (prior.succeeds(rating)) pulse(if (prior.step==0) "chip" else if (cut.done) "polished" else "clean")
             else pulse(if (prior.correcting && rating==Lapidary.Cut.Pass.CLEAN) "short" else rating.name.lowercase(),WorkshopText.COST)
         }
+        if (cut.reviewing) return
         if (cut.done) {
-            if (prior!=null && !prior.done && prior.stone==cut.stone && prior.succeeds(prior.assess(score,error))) meter.finish(true)
+            if (score >= 0 && prior!=null && !prior.done && prior.stone==cut.stone && prior.succeeds(prior.assess(score,error))) meter.finish(true)
             return
         }
         cutting = true
@@ -237,14 +238,14 @@ internal class WorkshopSignals private constructor() {
         val goal = DopRules.depth(cut)
         val band = DopRules.band(cut)
         val delta = depth-DopRules.LEAD-goal
-        meter.left = if (cut.correcting) label("repair") else label("passes",cut.step+1,4)
+        meter.left = if (cut.correcting) label("repair") else label("passes",cut.step,4)
         val samples = measured-DopRules.LEAD
         val stone = DopRules.stone(cut.stone)
         val target = if (cut.correcting) stone.precise else stone.clean
         val accuracy = DopRules.percent(steady,samples).coerceIn(0,100)
         meter.right = if (samples>0) label("tracking",accuracy).tint(
             if (accuracy>=target) WorkshopText.BENEFIT else WorkshopText.COST
-        ) else label("grade",cut.grade)
+        ) else if (cut.step == 0) Component.empty() else label("grade",cut.grade)
         meter.total = if (cut.correcting) 1 else 4
         meter.done = if (cut.correcting) 0 else cut.step
         meter.partial = (100*(depth-DopRules.LEAD)/goal).coerceIn(0,100)

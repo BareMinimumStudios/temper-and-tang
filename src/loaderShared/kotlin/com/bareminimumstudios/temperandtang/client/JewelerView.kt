@@ -170,6 +170,7 @@ internal class JewelerView : StationBehavior {
         }
         waitingForStone = false
         if(cut.done)return false
+        if (cut.reviewing) return true
         if (v.state().getControl("pass") == 0f && held == null) {
             held=cut
             shortPassUntil = Double.NEGATIVE_INFINITY
@@ -215,6 +216,7 @@ internal class JewelerView : StationBehavior {
 
     private fun tilt(c:Lapidary.Cut, value:Int)=CompoundTag().also {
         it.putInt("step",c.step)
+        if (c.correcting) it.putInt("face", c.repairFace + 1)
         it.putInt("tilt",value)
     }
     private var mountUntil = 0.0
@@ -236,9 +238,15 @@ internal class JewelerView : StationBehavior {
         val input = state.getItem(JewelerStation.stone)
         val cut = Lapidary.read(input)
         if (held == null && state.getControl("pass") == 0f &&
-            (cut != null || Lapidary.raw(input) != null) && loupe.key(keyCode)) return true
+            (cut != null || Lapidary.raw(input) != null) && loupe.key(keyCode, cut) { face ->
+                view.sendAction("select_facet", CompoundTag().apply { putInt("face", face + 1) })
+            }) return true
         if (cut != null && !cut.done && !loupe.active) {
             when (keyCode) {
+                InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> if (cut.reviewing) {
+                    view.sendAction("accept_cut", CompoundTag())
+                    return true
+                }
                 InputConstants.KEY_R -> {
                     if (held == null && state.getControl("pass") == 0f) view.sendAction("retrieve", CompoundTag())
                     return true
@@ -366,6 +374,10 @@ internal class JewelerView : StationBehavior {
         val caption = if (gem != null && cut?.done != true && !ready &&
             Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty == false) {
             Component.translatable("temperandtang.station.empty_cursor").tint(WorkshopText.QUANTITY)
+        } else if (cut?.reviewing == true && !ready) {
+            Component.translatable("temperandtang.jewel.review", cut.grade, cut.availableFaces.countOneBits())
+                .tint(WorkshopText.STAGE).append("\n")
+                .append(Component.translatable("temperandtang.jewel.decide").tint(WorkshopText.TEXT))
         } else if(cut!=null && !cut.done && !ready) {
             val stage = when (cut.step) { 0 -> "chip"; 3 -> "polish_pass"; 4 -> "correct"; else -> "facet" }
             val stone = DopRules.stone(cut.stone)
@@ -379,6 +391,10 @@ internal class JewelerView : StationBehavior {
                 .append("  ").append(Component.translatable("temperandtang.jewel.$primary").tint(WorkshopText.TEXT))
 
                 .apply {
+                    if (!detail && !contact && cut.step > 0) {
+                        append("  ").append(Component.translatable("temperandtang.meter.grade", cut.grade)
+                            .tint(WorkshopText.QUANTITY))
+                    }
                     if (detail && !contact) append(Component.literal("  ${angle().roundToInt()}°").tint(WorkshopText.MUTED))
                 }
                 .apply {
@@ -387,7 +403,7 @@ internal class JewelerView : StationBehavior {
                     } else if (detail && contact && !cut.correcting) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target",stone.clean,stone.precise).tint(WorkshopText.MUTED))
                     } else if (cut.correcting) {
-                        append("\n").append(Component.translatable("temperandtang.jewel.correction", stone.precise).tint(WorkshopText.EMBER))
+                        append("\n").append(Component.translatable("temperandtang.jewel.correction", cut.repairFace + 1, stone.precise).tint(WorkshopText.EMBER))
                     } else if (detail && !contact && cut.step == 0) {
                         append("\n").append(Component.translatable("temperandtang.jewel.target", stone.clean, stone.precise)
                             .tint(WorkshopText.MUTED))

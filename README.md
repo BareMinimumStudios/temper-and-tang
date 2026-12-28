@@ -272,24 +272,28 @@ Put a **stick** on the back left, a **feather** on the front left and **flint** 
 ## Looking through the loupe
 
 <p align="center">
-<img src="docs/images/loupe-preview.webp" loading="lazy" decoding="async" alt="Turning a diamond under the loupe to read the grain on the third facet" width="736">
+<img src="docs/images/loupe-preview.webp" loading="lazy" decoding="async" alt="Rotating lapis to select cloudy facet 2 under the loupe" width="736">
 </p>
 
 To build the bench, lay three smooth stone slabs across the top, put a crafting table between two planks and add a plank under each side.
 
-Try **lapis lazuli** for your first cut. It gives you the most time to lift the stone. Press **I** to slide it under the loupe, then turn it with **A** or **D**. On the diamond above, turn to **facet 3** to see which way to sweep. Press **I** again to return to the wheel.
+Try **lapis lazuli** for your first cut. It gives you the most time to lift the stone. Press **I** to slide it under the loupe, then turn it with **A** or **D**. During cutting, find the indicated face to see the starting angle and which way to sweep. After polishing, the loupe lets you select a cloudy face for repair. Press **I** again to return to the wheel.
 
 ## Cutting and polishing a gem
 
 <p align="center">
-<img src="docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Steering a diamond on the wheel and lifting at the cyan mark" width="736">
+<img src="docs/images/cutting-preview.webp" loading="lazy" decoding="async" alt="Starting a lapis cut with four empty markers and lifting in the cyan band" width="736">
 </p>
 
 Press **Space** to begin. Line up the dop stick before you hold the left mouse button. Follow the green mark with your mouse. Harder gems change pace more sharply. Watch for the target to settle as you lift. Lift off when the lower pointer reaches the **cyan band**. Chip the stone, cut two facets and polish it. The last two passes have a tighter release. You can also tap **C** to start a pass and tap it again to lift. Between passes, press **R** to take the unfinished stone with its progress intact.
 
-Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
+The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass. Check the tooltip for cloudy facets. Cut gems stack up to 64 when the stone, grade, cloudiness and master-cut status match.
 
-The diamond above came out **4/5** with two precise passes. Land all four precisely for **5/5**. If a facet goes cloudy, inspect it and try one corrective polish on that face. Once grinding starts, closing the bench counts as lifting the stone. An early or late release sticks, so take your time lining up the next pass.
+Once grinding starts, closing the bench counts as lifting the stone. An early or late release can’t be repaired.
+
+**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get one attempt per cloudy face. A missed repair leaves that face cloudy.
+
+If another face needs work, inspect it the same way. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
 
 ## Which stone should I cut?
 
@@ -334,7 +338,7 @@ Wear a ring and a necklace together. **Solitaire** and **Inlaid** (Jewelry 5) ar
 
 If your pack adds extra slots, only the strongest ring and strongest necklace for each bonus count. Wear a diamond ring and an emerald ring together for both armor and luck.
 
-Watch the full [inspection](docs/images/diamond-loupe.webp), [cut](docs/images/diamond-cutting.webp), [ring](docs/images/diamond-ring.webp) or [necklace](docs/images/diamond-necklace.webp) at the bench.
+Watch the [repair attempt](docs/images/diamond-loupe.webp), [cut](docs/images/diamond-cutting.webp), [ring](docs/images/diamond-ring.webp) or [necklace](docs/images/diamond-necklace.webp) at the bench.
 
 ## Saving a cut stone for your pickaxe
 
@@ -389,7 +393,7 @@ EMI and JEI show workshop recipes on 1.21.1. On 26.3, the custom JEI categories 
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.10.2.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.10.3.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

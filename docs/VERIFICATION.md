@@ -2,6 +2,14 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.3 • Loupe and cutting progress
+
+Each Minecraft target passed 51 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
+
+The loupe checks exercise ten stone definitions and eight cutting paths. They cover out-of-order repairs, rejected clear and spent faces, the Precise threshold, selection saved on exit, legacy unfinished gems and accepting the current grade. Previously saved unfinished stones recorded only the first cloudy face. Any additional cloudy faces are assigned consistently from the original cutting path. Finished stones retain their saved grades.
+
+A scripted Fabric 1.21.1 client started with mounted lapis in a separate workshop world. Four passes produced cloudy faces 2 and 4 at grade 2/5. Selecting face 2 under the loupe and polishing at 100% raised the grade to 3/5. A second inspection showed face 2 clear. Enter finalized the gem with one remaining flaw. A second client run with diamond scored 82% against the 97% repair threshold. The loupe showed “Attempt used” on face 2, leaving face 4 available.
+
 ## 0.10.2 • Build and release checks
 
 Clean PowerShell builds and Bash staging passed for Fabric and Forge on 1.20.1 and for Fabric and NeoForge on 1.21.1 and 26.3. The Gradle test reports contained 51 passing tests per Minecraft target. All six jars passed metadata, resource, Java version and checksum checks. Local dry runs accepted the nine valid loader selections, including `all` on each version, and rejected the three incompatible pairs. All three workflows passed actionlint. This check did not dispatch GitHub Actions or upload releases.

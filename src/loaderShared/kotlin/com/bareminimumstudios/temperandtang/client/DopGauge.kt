@@ -105,10 +105,8 @@ internal class DopGauge {
         )
         val empty=intArrayOf(0,DARK,0x4A372B,0x574138,0xB18B5F)
         val filled=intArrayOf(0,DARK,0x2296B7,0x49DAEE,0xCCF5EF)
-        val cloudy=intArrayOf(0,DARK,0xAF682B,0xEBA44E,0xFFDD87)
-        val lost=intArrayOf(0,DARK,0x823B2C,0xBB5942,0xFC986A)
-        val xPos=intArrayOf(-30,-33,-34,-33,-30)
-        val yPos=intArrayOf(-17,-9,0,9,17)
+        val xPos=intArrayOf(-31,-34,-34,-31)
+        val yPos=intArrayOf(-15,-5,5,15)
         // A single pixel grid for the tracks. Retain subpixel travel on the two sliding markers.
         val rows=buildList {
             val radius=5*DENSITY
@@ -138,7 +136,7 @@ internal class DopGauge {
 
     private fun draw(c:Lapidary.Cut,m:Ink) {
         val stop=DopRules.depth(c)
-        if(arc && !c.done) {
+        if(arc && !c.done && !c.reviewing) {
             val goal=DopRules.goal(c,ticks)
             val tol=DopRules.tolerance(c,level)
             val aligned=abs(tilt-goal)<=tol
@@ -182,22 +180,17 @@ internal class DopGauge {
             m.marker(tilt*DopMotion.SCALE,aligned)
             m.marker(cursor,true)
         }
-        for(i in 0..4) {
-            val palette=when {
-                i<c.grade->filled
-                i<c.grade+c.flaws->cloudy
-                i<=c.step->lost
-                else->empty
-            }
-            m.stamp(xPos[i]*.1f,yPos[i]*.1f,stone,palette)
+        for (i in xPos.indices) {
+            m.stamp(xPos[i]*.1f, yPos[i]*.1f, stone, if (i < c.step) filled else empty)
         }
         // Dull, stepped patches at the edge of the gem clear as the last polish advances.
         if(c.flaws>0) {
             val fade=if(c.correcting)(steady/stop).coerceIn(0f,1f) else 0f
-            for(i in 0 until c.flaws) {
+            for (i in 0..3) {
+                if (!c.cloudy(i)) continue
                 val side=if(i%2==0)1 else -1
                 val h=if(i<2)-.35f else .22f
-                val t=if(i==0)1f-fade else 1f
+                val t=if (i == c.repairFace) 1f-fade else 1f
                 if(t>.03f) {
                     m.bar(.48f*side,h,.58f*t,.31f*t,1.79f,0x595557,-.42f*side)
                     m.bar(.46f*side,h+.046f,.46f*t,.23f*t,1.84f,0xB9B4A2,-.42f*side)

@@ -41,11 +41,21 @@ internal object Lapidary {
     private val stages = listOf("chip", "facet", "facet", "polish")
 
     data class Cut(val stone: String, val seed: Int, val step: Int = 0, val misses: Int = 0,
-        val grain:Int=0, val flaws:Int=0, val perfect:Int=0, val repaired:Boolean=false,
-        val cloudyFace: Int = -1, val masterCut: Boolean = false, private val finalGrade: Int? = null) {
-        val correcting get() = step==stages.size && flaws>0 && !repaired
-        val done get() = step==stages.size && !correcting
-        val target get() = if (correcting && cloudyFace >= 0) cloudyFace else (seed + step * (if (seed < 4) 1 else 3)) % 4
+        val grain: Int = 0, val cloudyFaces: Int = 0, val perfect: Int = 0,
+        val spentFaces: Int = 0, val repairFace: Int = -1,
+        val masterCut: Boolean = false, private val finalGrade: Int? = null) {
+        // One bit per physical face, independent of the order in which it was cut.
+        val flaws get() = cloudyFaces.countOneBits()
+        val availableFaces get() = cloudyFaces and spentFaces.inv()
+        val correcting get() = repairFace >= 0
+        val reviewing get() = step == stages.size && availableFaces != 0 && !correcting
+        val done get() = step == stages.size && availableFaces == 0
+        val target get() = if (correcting) repairFace else faceAt(seed, step)
+        fun cloudy(face: Int) = face in 0..3 && cloudyFaces and (1 shl face) != 0
+        fun canSelect(face: Int) = reviewing && face in 0..3 && availableFaces and (1 shl face) != 0
+        fun select(face: Int) = if (canSelect(face)) copy(repairFace = face) else null
+        fun accept() = if (reviewing) copy(spentFaces = cloudyFaces) else null
+
         // A cloudy facet costs one grade until polished. Only four precise passes earn five.
         val grade get() = finalGrade ?: when {
             perfect == 4 -> 5
@@ -71,20 +81,21 @@ internal object Lapidary {
         fun finishPass(percent: Int, delta: Int) = finishPass(assess(percent, delta))
 
         fun finishPass(pass: Pass): Cut {
-            require(!done)
+            require(!done && !reviewing)
             if (correcting) {
-                val recover = if (succeeds(pass)) 1 else 0
-                return copy(misses=misses-recover,flaws=flaws-recover,repaired=true, cloudyFace = if (recover == flaws) -1 else cloudyFace)
+                val bit = 1 shl repairFace
+                return if (succeeds(pass)) copy(misses = misses - 1,
+                    cloudyFaces = cloudyFaces and bit.inv(), repairFace = -1)
+                else copy(spentFaces = spentFaces or bit, repairFace = -1)
             }
-            val cloudy = pass == Pass.CLOUDY
             return copy(step = step + 1, misses = misses + if (succeeds(pass)) 0 else 1,
-                flaws = flaws + if (cloudy) 1 else 0,
-                cloudyFace = if (cloudy && cloudyFace < 0) target else cloudyFace,
+                cloudyFaces = if (pass == Pass.CLOUDY) cloudyFaces or (1 shl target) else cloudyFaces,
                 perfect = perfect + if (pass == Pass.PRECISE) 1 else 0)
         }
 
         fun description(): Component {
             val name = Component.translatable("temperandtang.gem.$stone")
+            if (reviewing) return Component.translatable("temperandtang.gem.review", name)
             if (correcting) return Component.translatable("temperandtang.gem.correct", name)
             return if (done) Component.translatable("temperandtang.gem.finished", name, grade)
             else Component.translatable("temperandtang.gem.${stages[step]}", name)
@@ -112,17 +123,21 @@ internal object Lapidary {
                 putInt("grain",grain)
                 putInt("flaws",flaws)
                 putInt("perfect",perfect)
-                putInt("repaired",if(repaired)1 else 0)
-                if (cloudyFace >= 0) putInt("cloudyFace", cloudyFace + 1)
+                putInt("cloudyFaces", cloudyFaces)
+                putInt("spentFaces", spentFaces)
+                if (correcting) putInt("repairFace", repairFace + 1)
             }))
             result.set(DataComponents.ITEM_NAME, description())
             return result
         }
     }
 
+    private fun faceAt(seed: Int, step: Int) = (seed + step * (if (seed < 4) 1 else 3)) % 4
+
     fun finished(stone: String, grade: Int, flaws: Int = 0, master: Boolean = false): Cut {
         require(stone in names && grade in 1..5 && flaws in 0..4)
-        return Cut(stone, 0, step = stages.size, flaws = flaws, repaired = flaws > 0,
+        val mask = (1 shl flaws) - 1
+        return Cut(stone, 0, step = stages.size, cloudyFaces = mask, spentFaces = mask,
             masterCut = master, finalGrade = grade)
     }
 
@@ -137,17 +152,35 @@ internal object Lapidary {
             if (stack.item != TemperContent.item("cut_$stone") && stack.item != TemperContent.item("cut_gem")) return null
             return finished(stone, grade, flaws, data.intOrZero("masterCut") == 1)
         }
-        val cut = Cut(data.stringOrEmpty("stone"), data.intOrZero("path"),
-            data.intOrZero("step"), data.intOrZero("misses"),data.intOrZero("grain"),
-            data.intOrZero("flaws"),// Older stones had no precision counter. Preserve their successful passes.
-            if (data.contains("perfect")) data.intOrZero("perfect") else data.intOrZero("step") - data.intOrZero("misses"),
-            data.intOrZero("repaired") == 1, data.intOrZero("cloudyFace") - 1,
-            data.intOrZero("masterCut") == 1)
-        return cut.takeIf { it.stone in names && it.seed in 0..7 &&
-            it.step in 0..stages.size && it.misses in 0..it.step &&
-            it.cloudyFace in -1..3 && (it.cloudyFace == -1 || it.flaws > 0) &&
-            (!it.masterCut || it.done) && it.flaws in 0..it.misses && it.perfect in 0..(it.step-it.misses) &&
-            it.grain in 0..32767 && (!it.repaired || it.step==4) &&
+        val seed = data.intOrZero("path")
+        val step = data.intOrZero("step")
+        val misses = data.intOrZero("misses")
+        val flaws = data.intOrZero("flaws")
+        if (seed !in 0..7 || step !in 0..stages.size || misses !in 0..step || flaws !in 0..misses) return null
+        val visited = (0 until step).fold(0) { mask, i -> mask or (1 shl faceAt(seed, i)) }
+        val legacy = !data.contains("cloudyFaces")
+        val cloudy = if (legacy) {
+            // Older unfinished stones saved just the first cloudy face. Assign any
+            // unrecorded ones deterministically along the original cutting route.
+            val first = data.intOrZero("cloudyFace") - 1
+            if (first !in -1..3) return null
+            var mask = if (first < 0) 0 else 1 shl first
+            for (i in 0 until step) {
+                if (mask.countOneBits() >= flaws) break
+                mask = mask or (1 shl faceAt(seed, i))
+            }
+            mask
+        } else data.intOrZero("cloudyFaces")
+        val spent = if (legacy && data.intOrZero("repaired") == 1) cloudy else data.intOrZero("spentFaces")
+        val face = data.intOrZero("repairFace") - 1
+        if (cloudy.countOneBits() != flaws || cloudy and visited != cloudy || spent and cloudy != spent ||
+            (spent != 0 && step != stages.size) || face !in -1..3) return null
+        val base = Cut(data.stringOrEmpty("stone"), seed, step, misses, data.intOrZero("grain"), cloudy,
+            if (data.contains("perfect")) data.intOrZero("perfect") else step - misses,
+            spent, masterCut = data.intOrZero("masterCut") == 1)
+        val cut = if (face == -1) base else base.select(face) ?: return null
+        return cut.takeIf { it.stone in names && (!it.masterCut || it.done) &&
+            it.perfect in 0..(step - misses) && it.grain in 0..32767 &&
             (stack.item == TemperContent.item(if (it.done) "cut_${it.stone}" else "rough_${it.stone}") ||
                 !it.done && stack.item == TemperContent.item("rough_gem") ||
                 it.done && stack.item == TemperContent.item("cut_gem")) }
@@ -208,7 +241,7 @@ internal object Lapidary {
             val data = stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: return stack
             if (!data.contains("path")) return stack
             val cut = read(stack)?.takeIf { it.done } ?: return stack
-            for (key in listOf("path", "step", "grain", "misses", "cloudyFace", "perfect", "repaired")) data.remove(key)
+            for (key in listOf("path", "step", "grain", "misses", "cloudyFace", "perfect", "repaired", "cloudyFaces", "spentFaces", "repairFace")) data.remove(key)
             cut.writeResult(data)
             return stack.copy().apply { set(DataComponents.CUSTOM_DATA, CustomData.of(data)) }
         }

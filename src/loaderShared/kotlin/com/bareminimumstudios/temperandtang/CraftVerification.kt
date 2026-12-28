@@ -771,8 +771,9 @@ object CraftVerification {
         var cloudy = cut.finishPass(100, 0)
         val face = cloudy.target
         cloudy = cloudy.finishPass(70, 0).finishPass(100, 0).finishPass(100, 0)
-        check(cloudy.correcting && Lapidary.read(cloudy.stack())?.target == face)
-        check(cloudy.finishPass(100, 0).cloudyFace == -1)
+        check(cloudy.reviewing && Lapidary.read(cloudy.stack())?.canSelect(face) == true)
+        check(checkNotNull(cloudy.select(face)).finishPass(100, 0).flaws == 0)
+        verifyLoupe(source)
         val bench = Fixture(source, "lapidary_bench")
         bench.put(JewelerStation.stone, saved)
         bench.put(JewelerStation.ingot, ItemStack(Items.GOLD_INGOT))
@@ -1413,6 +1414,8 @@ object CraftVerification {
                     }
                     cut = cut.finishPass(if (it == 0) 74 else 100, 0)
                 }
+                check(cut.reviewing && Lapidary.read(cut.stack()) == cut)
+                cut = checkNotNull(cut.select(raw.target))
                 check(cut.correcting && Lapidary.read(cut.stack()) == cut)
                 check(!cut.succeeds(cut.assess(rules.precise - 1, 0)) && cut.succeeds(cut.assess(rules.precise, 0)))
                 val missed = cut.finishPass(rules.precise - 1, 0)

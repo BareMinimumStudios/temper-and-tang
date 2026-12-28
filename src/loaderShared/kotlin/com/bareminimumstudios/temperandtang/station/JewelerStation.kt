@@ -106,22 +106,28 @@ object JewelerStation {
         private fun settle(s: StationContext, job: Contact) {
             val state = s.state()
             val count=job.tick-DopRules.LEAD
-            if(count<=1){release(s);return}
+            // Once the wheel touches a selected face, even an immediate lift spends the attempt.
+            if (count <= 0 || (count == 1 && !job.cut.correcting)) { release(s); return }
             val delta=count-DopRules.depth(job.cut)
             val percent=DopRules.percent(job.clean,count)
             val rating = job.cut.assess(percent, delta)
             val pass = job.cut.finishPass(rating)
-            val next = if (pass.done && job.level == 10) pass.copy(masterCut = true) else pass
             release(s)
-            state.setItem(stone,next.stack())
+            completeCut(s, job.owner, pass, job.level)
             state.setControl("depth_error",delta.toFloat())
             state.setControl("score",percent.toFloat())
-            if (next.done) {
-                WorkshopMilestone.CUT.award(job.owner)
-                if (next.grade == 5) WorkshopMilestone.PERFECT.award(job.owner)
-                state.setControl("cutting",mastery(job.owner, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
-            }
             s.level().playSound(null,s.pos(),SoundEvents.AMETHYST_BLOCK_HIT,SoundSource.BLOCKS,.5f,if (job.cut.succeeds(rating)) 1.5f else .62f)
+        }
+
+        private fun completeCut(s: StationContext, player: Player, pass: Lapidary.Cut, level: Int) {
+            val state = s.state()
+            val next = if (pass.done && level == 10) pass.copy(masterCut = true) else pass
+            state.setItem(stone, next.stack())
+            if (next.done) {
+                WorkshopMilestone.CUT.award(player)
+                if (next.grade == 5) WorkshopMilestone.PERFECT.award(player)
+                state.setControl("cutting",mastery(player, "cutting", next.grade + if (next.grade >= 4) DopRules.stone(next.stone).resistance else 0).toFloat())
+            }
         }
         private fun mastery(player: Player, skill: String, gain: Int = 0): Int {
             val prefix = "temperandtang.$skill."
@@ -182,6 +188,7 @@ object JewelerStation {
             if(job!=null) {
                 if (job.released || job.owner !== player || job.cut != cut ||
                     !data.contains("step") || data.intOrZero("step") != job.cut.step) return
+                if (job.cut.correcting && data.intOrZero("face") != job.cut.repairFace + 1) return
                 if ((action == "angle" || action == "lift") && data.contains("tilt")) {
                     job.angle = (data.intOrZero("tilt") * .1f).coerceIn(-DopRules.LIMIT, DopRules.LIMIT)
                 }
@@ -199,6 +206,18 @@ object JewelerStation {
                 val saved = stack.copy()
                 state.setItem(stone, ItemStack.EMPTY)
                 player.inventory.setItem(slot, saved)
+                return
+            }
+            if (cut?.reviewing == true) {
+                when (action) {
+                    "select_facet" -> {
+                        val selected = cut.select(data.intOrZero("face") - 1) ?: return
+                        state.setItem(stone, selected.stack())
+                    }
+                    "accept_cut" -> completeCut(s, player, cut.accept() ?: return, mastery(player, "cutting"))
+                    else -> return
+                }
+                state.setControl("score", -1f)
                 return
             }
             if (cut == null || cut.done) {

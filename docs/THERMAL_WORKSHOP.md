@@ -304,19 +304,23 @@ A new bow earns 3 XP at 85% quality or 1 XP at 60–84%. From level 5 onward, on
 
 ## Jeweler’s Bench
 
-<p align="center">
-<img src="images/diamond-loupe.webp" alt="Checking the grain before cutting and inspecting the finished diamond under the loupe" width="736" loading="lazy" decoding="async">
-</p>
-
 Place three smooth stone slabs across the top of the crafting grid. Put a crafting table between two planks in the middle row and a plank beneath each leg.
 
 <p align="center">
-<img src="images/diamond-cutting.webp" alt="Four passes on the wheel followed by a closer look at a 4/5 cut under the lens" width="736" loading="lazy" decoding="async">
+<img src="images/diamond-cutting.webp" alt="Cutting a diamond through four passes with a separate progress marker for each pass" width="736" loading="lazy" decoding="async">
 </p>
 
-Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3. On 1.20.1 and 1.21.1, cutting amber needs a mod that provides `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
+Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3. On 1.20.1 and 1.21.1, cutting amber needs a mod that provides `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. The last two releases are tighter. The four diamonds on the wheel start empty. Each completed pass fills one, even if you miss. Your grade appears separately after the first pass. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
 
-Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
+Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. Inspection never counts as a pass.
+
+<p align="center">
+<img src="images/diamond-loupe.webp" alt="Selecting cloudy facet 2, missing the Precise threshold and seeing Attempt used under the loupe" width="736" loading="lazy" decoding="async">
+</p>
+
+**Cloudy facets.** After the fourth pass, press **I** to inspect the stone. Turn one facet at a time with **A/D** until you see **Cloudy**, then press **Space** to select that face. Back at the wheel, follow the green mark and lift in the cyan band with **Precise** accuracy. You get one attempt per cloudy face. A missed repair leaves that face cloudy. In the diamond clip, the repair scored 82% against a 97% target. The loupe marks facet 2 as **Attempt used**. Facet 4 still has its own attempt.
+
+If another face needs work, inspect it the same way. At the review prompt, **Enter** finishes the stone as is and **R** saves it for later. A finished gem can’t be reopened for repairs. Only four original **Precise** passes earn **5/5**.
 
 <p align="center">
 <img src="images/diamond-ring.webp" alt="Tweezers carry a cut diamond to the pad before the jeweler closes the prongs on a Masterwork ring" width="736" loading="lazy" decoding="async">
