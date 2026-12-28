@@ -118,6 +118,7 @@ object WorkshopGuidance {
             release -> Component.translatable("temperandtang.short.release_quench")
             step != null && status == "mastery" -> Component.translatable("temperandtang.short.finish_mastery",
                 Component.translatable("temperandtang.trade." + FinishingStation.levelKey(input)), step.level)
+            step != null && status == "lock_quality" -> Component.translatable("temperandtang.short.lock_quality", step.bowQuality)
             step != null && status == "quality" -> Component.translatable("temperandtang.short.finish_quality",
                 Component.translatable("temperandtang.quality." + step.quality?.key))
             step != null && status == "lapis" -> Component.translatable("temperandtang.short.finish_lapis", step.gemGrade)

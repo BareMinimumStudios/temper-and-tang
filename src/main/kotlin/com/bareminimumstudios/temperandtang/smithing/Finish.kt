@@ -24,7 +24,11 @@ enum class Finish(val key: String, val slot: FinishSlot, val supply: String, val
     DIVING_APPARATUS("diving_apparatus", FinishSlot.FITTINGS, "cut_nacre", 3),
     DIVERS_VISOR("divers_visor", FinishSlot.FITTINGS, "cut_coral", 1),
     HYDRODYNAMIC_FINS("hydrodynamic_fins", FinishSlot.FITTINGS, "cut_prismarine", 3),
-    SILENT_STITCHING("silent_stitching", FinishSlot.FITTINGS, "rabbit_hide", 3);
+    SILENT_STITCHING("silent_stitching", FinishSlot.FITTINGS, "rabbit_hide", 3),
+    INSULATED_SOLES("insulated_soles", FinishSlot.FITTINGS, "packed_ice", 2),
+    REINFORCED_TREADS("reinforced_treads", FinishSlot.FITTINGS, "soul_soil", 3),
+    REBOUND_HEAD("rebound_head", FinishSlot.FITTINGS, "wind_charge", 3),
+    RATCHET_LOCK("ratchet_lock", FinishSlot.FITTINGS, "tripwire_hook", 3);
 
     val specialized get() = this !in basicFinishes && this != OPTIMIZED && this != PLATED && this != CUSHIONED
     val basic get() = this in basicFinishes
@@ -38,6 +42,7 @@ data class FinishStep(val finish: Finish, val rank: Int) {
     init { require(rank in 1..finish.ranks) }
     val numeral get() = if (finish.ranks == 1) "" else listOf("", " I", " II", " III", " IV", " V")[rank]
     // Shorter tracks reach their final technique at a comparable skill level.
+    val bowQuality get() = if (finish == Finish.RATCHET_LOCK) 45 + 15 * rank else 0
     val gemGrade get() = when {
         finish == Finish.OPTIMIZED -> rank
         finish == Finish.DIVERS_VISOR -> 4
@@ -46,6 +51,7 @@ data class FinishStep(val finish: Finish, val rank: Int) {
     }
     private val difficulty get() = if (finish.specialized) when (finish.ranks) {
         1 -> 2
+        2 -> rank * 2
         3 -> when (rank) { 1 -> 1; 2 -> 2; else -> 4 }
         else -> rank
     } else when (finish.ranks) {

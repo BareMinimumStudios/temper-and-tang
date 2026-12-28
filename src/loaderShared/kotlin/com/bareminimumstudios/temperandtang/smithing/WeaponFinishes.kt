@@ -22,7 +22,12 @@ import net.minecraft.world.item.component.ItemLore
 
 object WeaponFinishes {
     private const val ROOT = "temperandtang"
-    fun accepts(stack:ItemStack)=GearSupport.supported(stack)
+    // A wooden crossbow can take a lock, but must not enter the metal forging pipeline.
+    private fun lockTarget(stack: ItemStack) = stack.item is net.minecraft.world.item.CrossbowItem &&
+        (stack.item == Items.CROSSBOW || GearSupport.ranged(stack) || BowCraft.record(stack) != null) &&
+        !stack.`is`(GearSupport.EXCLUDED) && !stack.`is`(TemperAndTangApi.EXCLUDED_WEAPONS)
+    fun accepts(stack: ItemStack) = GearSupport.supported(stack) ||
+        (lockTarget(stack) && stack.count == 1 && stack.isDamageableItem && stack.damageValue < stack.maxDamage)
     private val metalwork by lazy {
         mapOf(
             Items.PRISMARINE_SHARD to Finish.BEVELED_EDGE,
@@ -31,7 +36,11 @@ object WeaponFinishes {
             itemById(ResourceLocation.fromNamespaceAndPath("minecraft", "white_wool")) to Finish.SHOCK_PADDING,
             Items.IRON_BARS to Finish.ANGLED_PLATING,
             Items.IRON_NUGGET to Finish.SPIKED_PLATING,
-            Items.RABBIT_HIDE to Finish.SILENT_STITCHING
+            Items.RABBIT_HIDE to Finish.SILENT_STITCHING,
+            Items.PACKED_ICE to Finish.INSULATED_SOLES,
+            Items.SOUL_SOIL to Finish.REINFORCED_TREADS,
+            Items.WIND_CHARGE to Finish.REBOUND_HEAD,
+            Items.TRIPWIRE_HOOK to Finish.RATCHET_LOCK
         )
     }
     private val gemWork = Finish.entries.filter { it.supply.startsWith("cut_") }.associateBy { it.supply.removePrefix("cut_") }
@@ -60,6 +69,9 @@ object WeaponFinishes {
     }
 
     internal fun fits(gear: ItemStack, finish: Finish) = when (finish) {
+        Finish.RATCHET_LOCK -> lockTarget(gear)
+        Finish.REBOUND_HEAD -> gear.item == Items.MACE
+        Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS -> gear.armorSlot() == EquipmentSlot.FEET
         Finish.KEEN, Finish.WEIGHTED -> GearSupport.weapon(gear)
         Finish.LIGHTENED -> GearSupport.weapon(gear) || GearSupport.armor(gear)
         Finish.OPTIMIZED -> gear.isMiningTool()
@@ -71,7 +83,7 @@ object WeaponFinishes {
         Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> gear.armorSlot() == EquipmentSlot.HEAD
         Finish.HYDRODYNAMIC_FINS -> gear.armorSlot() == EquipmentSlot.FEET
         Finish.SILENT_STITCHING -> gear.armorSlot() == EquipmentSlot.LEGS
-        Finish.TEMPERED -> true
+        Finish.TEMPERED -> GearSupport.supported(gear)
     }
 
     fun problem(gear: ItemStack, supply: ItemStack, step: FinishStep, level: Int): String? {
@@ -82,7 +94,15 @@ object WeaponFinishes {
         if (finish.slot == FinishSlot.GEOMETRY && MiningEdge.read(gear) != null) return "occupied"
         if (current != null && current.finish != finish && !TemperAndTang.config.allowRefinishing.get()) return "occupied"
         if (step != step(gear, finish)) return "occupied"
-        val grade = step.quality
+        val bowyerLock = finish == Finish.RATCHET_LOCK && BowCraft.serviceable(gear)
+        if (finish == Finish.RATCHET_LOCK) {
+            if (gear.get(DataComponents.CHARGED_PROJECTILES)?.isEmpty == false) return "loaded"
+            if (bowyerLock) {
+                val quality = requireNotNull(BowCraft.record(gear)).intOrZero("quality")
+                if (quality < step.bowQuality) return "lock_quality"
+            } else if (Craftsmanship.grade(gear) == null) return "refit"
+        }
+        val grade = step.quality.takeUnless { bowyerLock }
         if (grade != null && (Craftsmanship.grade(gear)?.ordinal ?: -1) < grade.ordinal) return "quality"
         if (level < step.level) return "mastery"
         if (step.gemGrade > 0 && (Lapidary.read(supply)?.grade ?: 0) < step.gemGrade) return "lapis"
@@ -110,7 +130,8 @@ object WeaponFinishes {
         FinishProfile.write(mark, AppliedFinish(finish, precision.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0, rank))
         mark.putInt("origin_durability",base);mark.putInt("base_durability",base);mark.putInt("version",3)
         custom.put(ROOT,mark);result.set(DataComponents.CUSTOM_DATA,CustomData.of(custom))
-        val rebuilt=GearStats.rebuild(result)
+        // Bowyer owns durability, velocity and tension, including subsequent fitting upgrades.
+        val rebuilt = if (finish == Finish.RATCHET_LOCK && !GearSupport.supported(input)) result else GearStats.rebuild(result)
         if(rebuilt.isEmpty)return rebuilt
         val lore = input.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().filterNot {
             (it.contents as? TranslatableContents)?.key?.startsWith("temperandtang.finish.") == true

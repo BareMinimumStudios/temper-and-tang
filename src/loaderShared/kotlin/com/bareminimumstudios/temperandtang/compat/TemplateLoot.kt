@@ -44,7 +44,11 @@ object TemplateLoot {
         Discovery("divers_visor", "underwater_ruin_big", 0.40f),
         Discovery("divers_visor", "underwater_ruin_small", 0.20f),
         Discovery("hydrodynamic_fins", "buried_treasure", 0.40f),
-        Discovery("silent_stitching", "ancient_city", 0.24f)
+        Discovery("silent_stitching", "ancient_city", 0.24f),
+        Discovery("insulated_soles", "village/village_snowy_house", 0.22f),
+        Discovery("reinforced_treads", "bastion_bridge", 0.35f),
+        Discovery("rebound_head", "trial_chambers/reward_ominous", 0.35f),
+        Discovery("ratchet_lock", "pillager_outpost", 0.35f)
     )
     val techniques = discoveries.map { TemperAndTang.id(it.sheet).toString() }.distinct()
     private data class Overrides(val modes: String, val locations: String) {

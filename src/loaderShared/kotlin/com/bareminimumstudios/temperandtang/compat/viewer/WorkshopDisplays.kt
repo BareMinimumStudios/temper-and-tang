@@ -93,11 +93,13 @@ object WorkshopDisplays {
                     Finish.CUSHIONED -> Items.IRON_BOOTS
                     Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> Items.IRON_CHESTPLATE
                     Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> Items.IRON_HELMET
-                    Finish.HYDRODYNAMIC_FINS -> Items.IRON_BOOTS
+                    Finish.HYDRODYNAMIC_FINS, Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS -> Items.IRON_BOOTS
+                    Finish.REBOUND_HEAD -> Items.MACE
+                    Finish.RATCHET_LOCK -> Items.CROSSBOW
                     Finish.SILENT_STITCHING -> Items.IRON_LEGGINGS
                     else -> if (nether) Items.NETHERITE_SWORD else Items.IRON_SWORD
                 }
-                var base = sample(item)
+                var base = if (finish == Finish.RATCHET_LOCK) ItemStack(item) else sample(item)
                 for (rank in 1..finish.ranks) {
                     val result = WeaponFinishes.preview(base, finish, 1.0, rank)
                     if (rank == finish.ranks || !nether) {
@@ -108,7 +110,8 @@ object WorkshopDisplays {
                             else WeaponFinishes.supply(finish)
                         page("${finish.key}_$rank$suffix", base, supply, result, required,
                             "${Component.translatable("temperandtang.finish_name." + finish.key).string}${step.numeral} / Lv. ${step.level} / ${step.accuracy}%",
-                            if (required.isEmpty()) Component.translatable("temperandtang.study.unlocked").string
+                            if (finish == Finish.RATCHET_LOCK) "Bowyer quality ${step.bowQuality}% or better."
+                            else if (required.isEmpty()) Component.translatable("temperandtang.study.unlocked").string
                             else "Study " + required.joinToString(" and ") { BlueprintStudies.title(it).string } + ".")
                     }
                     base = result

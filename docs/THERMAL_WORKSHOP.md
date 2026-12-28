@@ -169,8 +169,12 @@ Each item can hold one technique in each slot. For example, a sword can keep its
 | Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
 | Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
 | Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
+| Insulated Soles I–II | Boots | Packed ice | Freeze water underfoot and walk on magma | Snowy village houses |
+| Reinforced Treads I–III | Boots | Soul soil | Run faster on soul sand and soul soil | Bastion bridges |
+| Rebound Head I–III | Mace | Wind charge | Launch upward after a successful smash | Ominous trial vaults |
+| Ratchet Lock I–III | Crossbow | Tripwire hook | Shorten reload time by 12% per rank | Pillager outposts |
 
-The three weapon techniques use geometry. Armor linings, padding and plating use treatment. The visor, breathing apparatus, fins and stitching use fittings. See [every blueprint and rank](BLUEPRINTS.md) before spending a rare material. A lightweight grip needs no study.
+Precision Dressing, Beveled Edge and Hardened Point use geometry. Armor linings, padding and plating use treatment. The visor, breathing apparatus, fins, stitching and all four new techniques use fittings. See [every blueprint and rank](BLUEPRINTS.md) before spending a rare material. A lightweight grip needs no study.
 
 For repairs, use the matching material to recover 20–40% of maximum durability, depending on accuracy. Flint restores 5–12.5% on a melee weapon or mining tool that has lost at most one sixth of its durability. Repeat with fresh material until fully repaired. No blueprint or minimum score is required. Repairs preserve the smith’s signature, craftsmanship and finishes.
 

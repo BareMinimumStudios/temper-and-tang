@@ -17,6 +17,7 @@ import com.bareminimumstudios.temperandtang.smithing.Finish
 import com.bareminimumstudios.temperandtang.smithing.Maintenance
 import com.bareminimumstudios.temperandtang.smithing.ForgeMaterial
 import com.bareminimumstudios.temperandtang.smithing.FinishStep
+import com.bareminimumstudios.temperandtang.smithing.GearSupport
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.station.FinishingStation
@@ -153,6 +154,9 @@ internal object HandbookPages {
                         next == null -> phrase("short.finish_maxed")
                         !gear.isEmpty && !WeaponFinishes.fits(gear, finish) -> phrase("book.unsuitable")
                         lock.isNotEmpty() -> phrase("book.rank", step.level, step.accuracy)
+                        step.bowQuality > 0 && (gear.isEmpty || !GearSupport.ranged(gear) || BowCraft.record(gear) != null) ->
+                            listOfNotNull(level ?: slot, phrase("book.rank", step.level, step.accuracy),
+                                phrase("book.lock_quality", step.bowQuality)).joinToString("\n")
                         grade == null -> listOfNotNull(slot, level).joinToString("\n")
                         else -> listOfNotNull(level ?: slot, phrase("book.rank", step.level, step.accuracy),
                             phrase("book.grade." + grade.key)).joinToString("\n")

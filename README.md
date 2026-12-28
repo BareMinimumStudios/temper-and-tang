@@ -172,14 +172,22 @@ Press **G** at the Finishing Anvil to find a missing sheet. You can read the rec
 | Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
 | Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
 | Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
+| Insulated Soles I–II | Boots | Packed ice | Freeze water underfoot and walk on magma | Snowy village houses |
+| Reinforced Treads I–III | Boots | Soul soil | Run faster on soul sand and soul soil | Bastion bridges |
+| Rebound Head I–III | Mace | Wind charge | Launch upward after a successful smash | Ominous trial vaults |
+| Ratchet Lock I–III | Crossbow | Tripwire hook | Shorten reload time by 12% per rank | Pillager outposts |
 
 **Planning a dive?** Cut a nautilus shell into nacre for a helmet that helps you hold your breath. Take cut prismarine for your boots. If you want to mine underwater, fit a second helmet with a coral visor. The two helmet fittings share a slot.
 
-A piece can have one **geometry**, one **treatment** and one **fitting**. The three weapon techniques above change geometry. The four armor protections use the treatment slot. The last four are fittings. Choose carefully because replacing a different finish in the same slot is off by default.
+A piece can have one **geometry**, one **treatment** and one **fitting**. Precision Dressing, Beveled Edge and Hardened Point change geometry. Armor protections use the treatment slot. The boot, helmet, leggings, mace and crossbow upgrades use fittings. Choose carefully because replacing a different finish in the same slot is off by default.
 
 Three-rank techniques in this table need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
 
-**Playing without structures?** All 20 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
+**Choose one boot fitting.** Insulated Soles need level **5** and **80%** on Fine boots, then level **10** and **95%** on Superior boots. Reinforced Treads trade boot durability for speed on soul blocks.
+
+**For Rebound Head**, reforge and quench a mace first. Land a falling smash to launch yourself. **For Ratchet Lock**, bring an unloaded crossbow built or refitted at the Bowyer's Bench. Its Bowyer quality must reach **60%, 75% or 90%** for each rank in place of a smithing grade.
+
+**Playing without structures?** All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Making a bow
 

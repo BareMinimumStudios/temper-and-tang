@@ -40,7 +40,7 @@ abstract class TechniqueEffectsMixin {
         )
         private fun treatedArmor(original: Any?, stack: ItemStack, slot: EquipmentSlot,
                                  wearer: LivingEntity): Any? =
-            WorkshopEnchantments.armorEffects(original as ItemEnchantments?, stack, wearer)
+            WorkshopEnchantments.equipmentEffects(original as ItemEnchantments?, stack, slot, wearer)
 
         // NeoForge replaces the component read with its own merged effect list.
         @JvmStatic
@@ -51,6 +51,6 @@ abstract class TechniqueEffectsMixin {
         )
         private fun mergedArmor(original: ItemEnchantments?, stack: ItemStack, slot: EquipmentSlot,
                                 wearer: LivingEntity): ItemEnchantments? =
-            WorkshopEnchantments.armorEffects(original, stack, wearer)
+            WorkshopEnchantments.equipmentEffects(original, stack, slot, wearer)
     }
 }

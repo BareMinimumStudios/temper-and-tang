@@ -19,7 +19,7 @@ abstract class WorkshopEnchantingMixin {
     private fun workshopChoices(choices: List<EnchantmentInstance>, registry: RegistryAccess,
                                 gear: ItemStack, slot: Int, cost: Int): List<EnchantmentInstance> {
         if (!WorkshopEnchantments.applies(gear)) return choices
-        return choices.filterNot { WorkshopEnchantments.reserved(it.enchantment) }
+        return choices.filterNot { WorkshopEnchantments.reservedFor(gear, it.enchantment) }
     }
 
     @Inject(method = ["slotsChanged"], at = [At("RETURN")])

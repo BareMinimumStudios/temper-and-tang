@@ -31,6 +31,16 @@ Press **G** at the anvil to see the next step. Finding the recipe in the book or
 | Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
 | Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
 | Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
+| Insulated Soles I–II | Boots | Packed ice | Freeze water underfoot and walk on magma | Snowy village houses |
+| Reinforced Treads I–III | Boots | Soul soil | Run faster on soul sand and soul soil | Bastion bridges |
+| Rebound Head I–III | Mace | Wind charge | Launch upward after a successful smash | Ominous trial vaults |
+| Ratchet Lock I–III | Crossbow | Tripwire hook | Shorten reload time by 12% per rank | Pillager outposts |
+
+All four of these upgrades use the fitting slot. On boots, pick one of Insulated Soles, Reinforced Treads, Hydrodynamic Fins or Cushioned Soles. Insulated Soles also conflict with an existing Depth Strider enchantment. Reinforced Treads wear out gradually on soul blocks.
+
+Craft a mace with a Heavy Core above a Breeze Rod. Reheat it, reforge it with smithing flux and quench it before fitting a Rebound Head. Land a falling smash to bounce back up. Ordinary hits do not launch you.
+
+Unload your crossbow first. Build or refit it at the Bowyer's Bench, then take it to the Finishing Anvil. Each Ratchet Lock rank cuts another 12% from the original loading time, up to 36%. A metal crossbow that only has a smithing grade uses the usual three-rank grade requirements.
 
 ## Planning each pass
 
@@ -46,6 +56,8 @@ The matching sheet covers every rank. Start with rank I and spend one material p
 | Optimized Geometry | 1 / 2 / 5 / 8 / 10 | 55 / 65 / 75 / 85 / 95% | Rough / Serviceable / Fine / Superior / Superior |
 | Reinforced Plating and Cushioned Soles | 1 / 2 / 5 / 10 | 55 / 65 / 75 / 95% | Rough / Serviceable / Fine / Superior |
 | Diver's Visor | 5 | 80% | Fine |
+| Insulated Soles | 5 / 10 | 80 / 95% | Fine / Superior |
+| Ratchet Lock on a Bowyer crossbow | 2 / 5 / 10 | 65 / 80 / 95% | 60 / 75 / 90% Bowyer quality |
 | Other three-rank specializations | 2 / 5 / 10 | 65 / 80 / 95% | Serviceable / Fine / Superior |
 | Four-rank specializations | 2 / 5 / 8 / 10 | 65 / 80 / 85 / 95% | Serviceable / Fine / Superior / Superior |
 
@@ -81,10 +93,14 @@ Structure loot is the default. See [source settings](CONFIGURATION.md#blueprint-
 | `divers_visor` | `underwater_ruin_big` 40%, `underwater_ruin_small` 20% | dead fire coral + glass |
 | `hydrodynamic_fins` | `buried_treasure` 40% | prismarine shard + kelp |
 | `silent_stitching` | `ancient_city` 24% | rabbit hide + sculk |
+| `insulated_soles` | `village/village_snowy_house` 22% | packed ice + leather |
+| `reinforced_treads` | `bastion_bridge` 35% | soul soil + iron bars |
+| `rebound_head` | `trial_chambers/reward_ominous` 35% | wind charge + breeze rod |
+| `ratchet_lock` | `pillager_outpost` 35% | tripwire hook + iron ingot |
 
 ## Worlds without structures
 
-Open the **Temper & Tang** Creative tab to give out any of the 20 sheets. Operators can substitute any ID above in this command.
+Open the **Temper & Tang** Creative tab to give out any of the 24 sheets. Operators can substitute any ID above in this command.
 
 ```mcfunction
 /loot give @s loot temperandtang:blueprints/hydrodynamic_fins
@@ -109,7 +125,7 @@ Distribute the sheet with a quest, a loot table or this command.
 /give @s temperandtang:smithing_blueprint[minecraft:custom_data={temperandtang_study:"example:swordsmith"}]
 ```
 
-All 20 built-ins appear in Creative. Server-only additions use the same item and artwork. Supply a unique ID for each study. Reusing an ID preserves knowledge across reloads and updates, even if a pack is temporarily removed.
+All 24 built-ins appear in Creative. Server-only additions use the same item and artwork. Supply a unique ID for each study. Reusing an ID preserves knowledge across reloads and updates, even if a pack is temporarily removed.
 
 | Field | Meaning |
 | --- | --- |

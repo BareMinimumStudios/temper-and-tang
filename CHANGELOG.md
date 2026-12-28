@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Four Finishing Anvil blueprints for Insulated Soles, Reinforced Treads, Rebound Head and Ratchet Lock. Find them in snowy villages, bastion bridges, ominous trial vaults and pillager outposts respectively. They follow the existing blueprint settings.
+
 ## [0.10.1]
 
 ### Added

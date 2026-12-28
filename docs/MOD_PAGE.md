@@ -216,6 +216,10 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 <tr><td align="center" style="text-align: center;"><strong>Diver's Visor</strong> · Ocean ruins</td><td align="center" style="text-align: center;"><strong>Helmet + cut coral</strong><br>Faster underwater mining</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Hydrodynamic Fins I&#8288;–&#8288;III</strong> · Buried treasure</td><td align="center" style="text-align: center;"><strong>Boots + cut prismarine</strong><br>Faster movement in water</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Silent Stitching I&#8288;–&#8288;III</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Leggings + rabbit hide</strong><br>Faster movement while sneaking</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Insulated Soles I&#8288;–&#8288;II</strong> · Snowy village houses</td><td align="center" style="text-align: center;"><strong>Boots + packed ice</strong><br>Freeze water underfoot and walk on magma</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Reinforced Treads I&#8288;–&#8288;III</strong> · Bastion bridges</td><td align="center" style="text-align: center;"><strong>Boots + soul soil</strong><br>Run faster on soul sand and soul soil</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Rebound Head I&#8288;–&#8288;III</strong> · Ominous trial vaults</td><td align="center" style="text-align: center;"><strong>Mace + wind charge</strong><br>Launch upward after a successful smash</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Ratchet Lock I&#8288;–&#8288;III</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Crossbow + tripwire hook</strong><br>Shorten reload time by 12% per rank</td></tr>
 </tbody>
 </table>
 </div>
@@ -226,7 +230,11 @@ A piece can have one **geometry**, one **treatment** and one **fitting**. Choose
 
 Three-rank techniques above need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
 
-**Playing without structures?** All 20 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
+**Choose one boot fitting.** Insulated Soles need level **5** and **80%** on Fine boots, then level **10** and **95%** on Superior boots. Reinforced Treads trade boot durability for speed on soul blocks.
+
+**For Rebound Head**, reforge and quench a mace first. Land a falling smash to launch yourself. **For Ratchet Lock**, bring an unloaded crossbow built or refitted at the Bowyer's Bench. Its Bowyer quality must reach **60%, 75% or 90%** for each rank in place of a smithing grade.
+
+**Playing without structures?** All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Making a bow
 

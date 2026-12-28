@@ -139,7 +139,7 @@ def artifacts():
             assert not any(n.startswith(("com/pockyl/", "net/minecraft/", "net/sweenus/")) and n.endswith(".class") for n in files)
             assert "com/bareminimumstudios/temperandtang/client/TemperClient.class" in files
             studies = {path.stem for path in (ROOT / "src/main/resources/data/temperandtang/smithing_blueprint").glob("*.json")}
-            assert len(studies) == 20
+            assert len(studies) == 24
             for study in studies:
                 recipe = json.loads(z.read(f"data/temperandtang/recipe/blueprints/{study}.json"))
                 result = recipe["result"]

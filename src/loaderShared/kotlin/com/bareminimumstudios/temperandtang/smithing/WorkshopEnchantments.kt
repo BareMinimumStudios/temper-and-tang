@@ -5,6 +5,7 @@ import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.Enchantment
@@ -29,18 +30,28 @@ object WorkshopEnchantments {
         Finish.DIVING_APPARATUS to Enchantments.RESPIRATION,
         Finish.DIVERS_VISOR to Enchantments.AQUA_AFFINITY,
         Finish.HYDRODYNAMIC_FINS to Enchantments.DEPTH_STRIDER,
-        Finish.SILENT_STITCHING to Enchantments.SWIFT_SNEAK
+        Finish.SILENT_STITCHING to Enchantments.SWIFT_SNEAK,
+        Finish.INSULATED_SOLES to Enchantments.FROST_WALKER,
+        Finish.REINFORCED_TREADS to Enchantments.SOUL_SPEED,
+        Finish.REBOUND_HEAD to Enchantments.WIND_BURST,
+        Finish.RATCHET_LOCK to Enchantments.QUICK_CHARGE
     )
     private val reserved = overlaps.values + listOf(Enchantments.FORTUNE, Enchantments.SILK_TOUCH, Enchantments.MENDING)
 
     fun applies(stack: ItemStack) = TemperAndTang.config.enabled.get() &&
-        TemperAndTang.config.reserveTechniques.get() && GearSupport.supported(stack)
+        TemperAndTang.config.reserveTechniques.get() && WeaponFinishes.accepts(stack)
 
     fun reserved(enchantment: Holder<Enchantment>) = reserved.any { enchantment.`is`(it) }
 
+    fun reservedFor(stack: ItemStack, enchantment: Holder<Enchantment>) =
+        enchantment.`is`(Enchantments.QUICK_CHARGE) || (reserved(enchantment) && GearSupport.supported(stack))
+
     fun conflicts(stack: ItemStack, finish: Finish): Boolean {
         val key = overlaps[finish] ?: return false
-        return applies(stack) && stack.enchantments.keySet().any { it.`is`(key) }
+        return stack.enchantments.keySet().any {
+            (it.`is`(key) && (applies(stack) || finish in fittedEffects || finish == Finish.RATCHET_LOCK)) ||
+                (finish == Finish.INSULATED_SOLES && it.`is`(Enchantments.DEPTH_STRIDER))
+        }
     }
 
     fun rank(stack: ItemStack, finish: Finish): Int {
@@ -50,25 +61,36 @@ object WorkshopEnchantments {
         return entry.rank
     }
 
+    private val fittedEffects = setOf(Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS, Finish.REBOUND_HEAD)
+
     // Give vanilla's equipment visitor a transient effect list. Damage predicates,
     // damage caps and retaliation wear still run against the original armor.
-    fun armorEffects(original: ItemEnchantments?, stack: ItemStack, wearer: LivingEntity): ItemEnchantments? {
+    fun equipmentEffects(original: ItemEnchantments?, stack: ItemStack, slot: EquipmentSlot, wearer: LivingEntity): ItemEnchantments? {
         if (!stack.has(DataComponents.CUSTOM_DATA) || !TemperAndTang.config.enabled.get()) return original
-        val treatment = FinishProfile.read(Craftsmanship.root(stack)).firstOrNull { it.finish.slot == FinishSlot.TREATMENT } ?: return original
-        when (treatment.finish) {
-            Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> Unit
-            else -> return original
+        if (slot == EquipmentSlot.OFFHAND) return original
+        val entries = FinishProfile.read(Craftsmanship.root(stack))
+        var result = original ?: ItemEnchantments.EMPTY
+        for (entry in entries) {
+            val finish = entry.finish
+            when (finish) {
+                Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING ->
+                    if (!GearSupport.armor(stack)) continue
+                Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS -> if (slot != EquipmentSlot.FEET) continue
+                Finish.REBOUND_HEAD -> if (slot != EquipmentSlot.MAINHAND) continue
+                else -> continue
+            }
+            if (!WeaponFinishes.fits(stack, finish)) continue
+            if (finish == Finish.INSULATED_SOLES && result.keySet().any { it.`is`(Enchantments.DEPTH_STRIDER) }) continue
+            val registry = wearer.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+            val effect = registry.get(overlaps.getValue(finish)).orElse(null) ?: continue
+            if (result.getLevel(effect) > 0) continue
+            result = ItemEnchantments.Mutable(result).apply { set(effect, entry.rank) }.toImmutable()
         }
-        if (!GearSupport.armor(stack)) return original
-        val registry = wearer.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-        val effect = registry.get(overlaps.getValue(treatment.finish)).orElse(null) ?: return original
-        val current = original ?: ItemEnchantments.EMPTY
-        if (current.getLevel(effect) > 0) return original
-        return ItemEnchantments.Mutable(current).apply { set(effect, treatment.rank) }.toImmutable()
+        return if (result === ItemEnchantments.EMPTY) original else result
     }
 
     fun increases(base: ItemStack, result: ItemStack) = !result.isEmpty && applies(base) &&
         result.enchantments.keySet().any {
-            reserved(it) && result.enchantments.getLevel(it) > base.enchantments.getLevel(it)
+            reservedFor(base, it) && result.enchantments.getLevel(it) > base.enchantments.getLevel(it)
         }
 }

@@ -20,3 +20,4 @@ internal abstract class WorkshopFixturePlayer(level: Level, pos: BlockPos, profi
 
 internal fun createPailFixtureCow(level: Level) = checkNotNull(EntityType.COW.create(level))
 internal fun createRangeHusk(level: Level) = checkNotNull(EntityType.HUSK.create(level))
+internal fun simulateSmash(entity: net.minecraft.world.entity.LivingEntity) { entity.fallDistance = 3f }

@@ -7,7 +7,7 @@ For Minecraft **1.21.1** and **26.3** on Fabric and NeoForge.
 - [Metals, ores and equipment](METALLURGY.md)
 - [Craftsmanship, materials and traits](MATERIALS_AND_TRAITS.md)
 - [Install](INSTALLATION.md)
-- [All 20 blueprints, ranks, optional recipes and loot chances](BLUEPRINTS.md)
+- [All 24 blueprints, ranks, optional recipes and loot chances](BLUEPRINTS.md)
 - [Configure](CONFIGURATION.md)
 - [Datapacks and integrations](API.md)
 - [Compatibility](COMPATIBILITY.md)

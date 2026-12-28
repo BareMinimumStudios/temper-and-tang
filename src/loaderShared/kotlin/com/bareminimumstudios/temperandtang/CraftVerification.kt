@@ -874,6 +874,12 @@ object CraftVerification {
         }
         val guarded = WorkshopEnchantments.applies(sword)
         check(book(sword, sharp).isEmpty == guarded)
+        val crossbow = ItemStack(Items.CROSSBOW)
+        check(book(crossbow, table.getOrThrow(Enchantments.QUICK_CHARGE)).isEmpty == guarded)
+        check(!book(crossbow, table.getOrThrow(Enchantments.PIERCING)).isEmpty)
+        check(book(ItemStack(Items.IRON_BOOTS), table.getOrThrow(Enchantments.FROST_WALKER)).isEmpty == guarded)
+        check(book(ItemStack(Items.MACE), table.getOrThrow(Enchantments.WIND_BURST)).isEmpty == guarded)
+        check(Craftsmanship.canReforge(ItemStack(Items.MACE)))
         check(book(edgeTool(), silk).isEmpty == guarded)
         check(!book(ItemStack(Items.STONE_SWORD), sharp).isEmpty)
         val existing = sword.copy().also { it.enchant(sharp, 1) }
@@ -913,14 +919,18 @@ object CraftVerification {
                 Finish.PLATED -> Items.IRON_CHESTPLATE
                 Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING, Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> Items.IRON_CHESTPLATE
                 Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> Items.IRON_HELMET
-                Finish.HYDRODYNAMIC_FINS -> Items.IRON_BOOTS
+                Finish.HYDRODYNAMIC_FINS, Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS -> Items.IRON_BOOTS
+                Finish.REBOUND_HEAD -> Items.MACE
+                Finish.RATCHET_LOCK -> Items.CROSSBOW
                 Finish.SILENT_STITCHING -> Items.IRON_LEGGINGS
                 Finish.CUSHIONED -> Items.IRON_BOOTS
                 else -> Items.IRON_SWORD
             }
             val supply = WeaponFinishes.supply(finish)
             check(WeaponFinishes.ingredient(supply) == finish) { "Wrong material for $finish" }
-            var gear = Craftsmanship.apply(ItemStack(item), CraftRoll(CraftGrade.SUPERIOR, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
+            var gear = if (finish == Finish.RATCHET_LOCK) ItemStack(item).also {
+                BowCraft.finish(it, com.bareminimumstudios.temperandtang.station.Tiller(false, -1, 0, crossbow = true), 10, "SmithFixture")
+            } else Craftsmanship.apply(ItemStack(item), CraftRoll(CraftGrade.SUPERIOR, 1.0, 1.0, .5, 10), "SmithFixture", "fixture")
             if (finish.specialized) {
                 val id = "temperandtang:" + finish.key
                 val enabled = com.bareminimumstudios.temperandtang.compat.TemplateLoot.studyEnabled(id)
@@ -950,6 +960,68 @@ object CraftVerification {
                 check(FinishProfile.read(Craftsmanship.root(result)).single().rank == rank)
                 check(ItemStack.matches(result, GearStats.rebuild(result)))
                 when (finish) {
+                    Finish.RATCHET_LOCK -> {
+                        check(WeaponFinishes.apply(ItemStack(Items.CROSSBOW), supply, 20, 1.0).isEmpty)
+                        check(WeaponFinishes.apply(ItemStack(Items.BOW), supply, 20, 1.0).isEmpty)
+                        val loaded = gear.copy().also { it.set(DataComponents.CHARGED_PROJECTILES,
+                            com.bareminimumstudios.temperandtang.platform.testArrow()) }
+                        check(WeaponFinishes.problem(loaded, supply, step, 20) == "loaded")
+                        val quick = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.QUICK_CHARGE)
+                        check(WeaponFinishes.apply(gear.copy().also { it.enchant(quick, 1) }, supply, 20, 1.0).isEmpty)
+                        val low = gear.copy()
+                        val custom = low.get(DataComponents.CUSTOM_DATA)!!.copyTag()
+                        val mark = requireNotNull(BowCraft.record(low))
+                        mark.putInt("quality", step.bowQuality - 1)
+                        custom.put("temperandtang:bowyer", mark)
+                        low.set(DataComponents.CUSTOM_DATA, CustomData.of(custom))
+                        check(WeaponFinishes.problem(low, supply, step, 20) == "lock_quality")
+                        val before = BowCraft.record(result)
+                        check(before == BowCraft.record(gear) && before != null)
+                        check(kotlin.math.abs(EnchantmentHelper.modifyCrossbowChargingTime(result, player, 1.25f) -
+                            1.25f * (1f - .12f * rank)) < .001f)
+                    }
+                    Finish.REBOUND_HEAD, Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS -> {
+                        val slot = if (finish == Finish.REBOUND_HEAD) EquipmentSlot.MAINHAND else EquipmentSlot.FEET
+                        // Soul blocks can consume durability. Keep the next rank's test input pristine.
+                        val equipped = result.copy()
+                        player.setItemSlot(slot, equipped)
+                        val key = when (finish) {
+                            Finish.REBOUND_HEAD -> Enchantments.WIND_BURST
+                            Finish.INSULATED_SOLES -> Enchantments.FROST_WALKER
+                            else -> Enchantments.SOUL_SPEED
+                        }
+                        val effect = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key)
+                        val effects = WorkshopEnchantments.equipmentEffects(result.enchantments, result, slot, player)
+                        check(effects?.getLevel(effect) == rank && result.enchantments.isEmpty)
+                        check(WeaponFinishes.apply(gear.copy().also { it.enchant(effect, 1) }, supply, 20, 1.0).isEmpty)
+                        if (finish == Finish.INSULATED_SOLES && !TemperAndTang.config.allowRefinishing.get()) {
+                            val treads = WeaponFinishes.supply(Finish.REINFORCED_TREADS)
+                            check(WeaponFinishes.apply(result, treads, 20, 1.0).isEmpty)
+                        }
+                        if (finish == Finish.REBOUND_HEAD) {
+                            verifyRebound(source, result)
+                        } else {
+                            val level = source.level
+                            val pos = BlockPos.containing(source.position).above(6)
+                            val original = level.getBlockState(pos)
+                            check(original.isAir)
+                            val frost = finish == Finish.INSULATED_SOLES
+                            val before = player.getAttributeValue(Attributes.MOVEMENT_SPEED)
+                            try {
+                                level.setBlockAndUpdate(pos, (if (frost) Blocks.WATER else Blocks.SOUL_SOIL).defaultBlockState())
+                                player.setPos(pos.x+.5, pos.y+1.0, pos.z+.5)
+                                player.setOnGround(true)
+                                EnchantmentHelper.runLocationChangedEffects(level, player)
+                                if (frost) check(level.getBlockState(pos).`is`(Blocks.FROSTED_ICE)) { "Water did not freeze for $step" }
+                                else check(player.getAttributeValue(Attributes.MOVEMENT_SPEED) > before) { "No movement bonus for $step" }
+                            } finally {
+                                EnchantmentHelper.stopLocationBasedEffects(equipped, player, slot)
+                                level.setBlockAndUpdate(pos, original)
+                            }
+                            check(player.getAttributeValue(Attributes.MOVEMENT_SPEED) == before)
+                        }
+                        player.setItemSlot(slot, ItemStack.EMPTY)
+                    }
                     Finish.PRECISION_DRESSING -> {
                         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, result)
                         check(EnchantmentHelper.getEnchantmentLevel(looting, player) == rank)
@@ -977,6 +1049,27 @@ object CraftVerification {
             }
         }
         TemperAndTang.logger.info("RANKS_PASSED: all techniques, minimum skill, misses, rank limits, wear and exclusive edges")
+    }
+
+    private fun verifyRebound(source: CommandSourceStack, mace: ItemStack) {
+        val level = source.level
+        val attacker = com.bareminimumstudios.temperandtang.platform.createRangeHusk(level)
+        val target = createPailFixtureCow(level)
+        val spot = source.position.add(.5, 10.0, .5)
+        attacker.setPos(spot)
+        target.setPos(spot.add(1.0, 0.0, 0.0))
+        attacker.setItemSlot(EquipmentSlot.MAINHAND, mace)
+        check(level.addFreshEntity(attacker))
+        try {
+            val hit = attacker.damageSources().mobAttack(attacker)
+            EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, hit, mace)
+            check(attacker.deltaMovement.y == 0.0) { "Ordinary hit triggered Rebound Head" }
+            com.bareminimumstudios.temperandtang.platform.simulateSmash(attacker)
+            EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, hit, mace)
+            check(attacker.deltaMovement.y > 0.0) { "Smash did not trigger Rebound Head" }
+        } finally {
+            attacker.discard()
+        }
     }
 
     private fun verifyMining(source: CommandSourceStack) {
@@ -1509,7 +1602,7 @@ object CraftVerification {
             pages.any { page -> page.catalysts.any { BlueprintStudies.id(it) == id } } })
         TemperAndTang.logger.info("STUDY_VIEWERS_PASSED: {} discovery and rank examples", pages.size)
         check(pages.none { page -> (page.catalysts + page.output).any { BlueprintStudies.id(it) in ids - discovered } })
-        check(ids.size == 20 && "" !in ids && ids.distinct() == ids)
+        check(ids.size == 24 && "" !in ids && ids.distinct() == ids)
         check(sheets.all { it.count == 1 })
         for (id in ids) {
             val key = TemperAndTang.id("blueprints/" + id.substringAfter(':'))
