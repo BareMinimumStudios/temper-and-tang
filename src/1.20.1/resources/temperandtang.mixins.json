@@ -1,0 +1,42 @@
+{
+  "minVersion": "0.8.5",
+  "required": true,
+  "package": "com.bareminimumstudios.temperandtang.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "LegacyStackMixin",
+    "LegacyMiningMixin",
+    "LegacyDefenseMixin",
+    "LegacyArmorMixin",
+    "BowSpreadMixin",
+    "CrossbowSpreadMixin",
+    "HotPickupMixin",
+    "WorkshopTravelMixin",
+    "WorkshopDeathMixin",
+    "WorkshopCursorMixin",
+    "RecipeManagerMixin",
+    "SmithingUpgradeMixin",
+    "WorkshopSmithAccess",
+    "SmithingStudyMixin",
+    "SmithingPickupMixin",
+    "SmithingIngredientsAccess",
+    "PlayerListSaveAccess",
+    "CrossbowQualityMixin",
+    "WorkshopEnchantingMixin",
+    "TechniqueEffectsMixin",
+    "WorkshopAnvilMixin",
+    "MiningLootMixin",
+    "LegacyAttributesMixin",
+    "LegacyBlueprintMixin",
+    "ArrowQualityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "GreathammerTintMixin",
+    "WorkpieceRenderMixin",
+    "WorkshopCaptionMixin",
+    "PatternInputMixin"
+  ]
+}
