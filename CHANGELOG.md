@@ -8,6 +8,13 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.10.3]
 
+### Workshop and Creative
+
+- Check all eight skills or a single track with `/temperandtang mastery`. Ordinary players can read their own progress.
+- Try finished bows, graded jewelry and fully ranked techniques in the hammer tab. Creative players and operators can apply techniques, grades, traits and bow fittings or sample another jewelry grade.
+- Breaking a secondary station part now requires the same tool as its base to recover the station. Stored supplies still drop.
+- Workshop verification waits for the test chunks to tick before counting drops.
+
 ### Jeweler’s Bench
 
 - Four empty markers on the wheel fill as you complete each pass. Your grade appears separately after the first pass.

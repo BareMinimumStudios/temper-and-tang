@@ -87,7 +87,16 @@ open class WorkshopBlock(properties:BlockBehaviour.Properties,kind:String):Block
         super.affectNeighborsAfterRemoval(state,level,pos,moving)
     }
     override fun playerWillDestroy(level:Level,pos:BlockPos,state:BlockState,player:Player):BlockState {
-        if(!level.isClientSide && player.isCreative && state.getValue(PART)!=0 && state.getValue(PART) in activeParts){val p=root(pos,state);val main=level.getBlockState(p);if(main.`is`(this) && main.getValue(PART)==0)level.destroyBlock(p,false)}
+        // A secondary part normally destroys the root with drops in onRemove.
+        // Apply the same harvesting requirement as breaking the root directly.
+        if (!level.isClientSide && state.getValue(PART) != 0 && state.getValue(PART) in activeParts) {
+            val posRoot = root(pos, state)
+            val main = level.getBlockState(posRoot)
+            if (main.`is`(this) && main.getValue(PART) == 0 && main.getValue(FACING) == state.getValue(FACING) &&
+                (player.isCreative || !player.hasCorrectToolForDrops(main))) {
+                level.destroyBlock(posRoot, false)
+            }
+        }
         return super.playerWillDestroy(level,pos,state,player)
     }
     override fun rotate(state:BlockState,rotation:Rotation)=state.setValue(FACING,rotation.rotate(state.getValue(FACING)))

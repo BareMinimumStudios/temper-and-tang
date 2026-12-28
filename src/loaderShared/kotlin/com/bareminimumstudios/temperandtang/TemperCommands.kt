@@ -6,13 +6,10 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 
 import com.bareminimumstudios.temperandtang.content.TemperContent
-import com.bareminimumstudios.temperandtang.smithing.CraftRules
 import com.bareminimumstudios.temperandtang.smithing.Finish
 import com.bareminimumstudios.temperandtang.smithing.FinishProfile
 import com.bareminimumstudios.temperandtang.smithing.Craftsmanship
 import com.bareminimumstudios.temperandtang.smithing.FinishRules
-import com.bareminimumstudios.temperandtang.smithing.Specialty
-import com.bareminimumstudios.temperandtang.smithing.SmithingProgress
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.serialization.JsonOps
@@ -32,23 +29,12 @@ import net.minecraft.world.item.enchantment.Enchantments
 
 object TemperCommands {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
-        dispatcher.register(Commands.literal("temperandtang").requires {it.canVerifyWorkshop()}.then(Commands.literal("verify_progression").executes {context->
+        dispatcher.register(Commands.literal("temperandtang").then(Commands.literal("verify_progression").requires {it.canVerifyWorkshop()}.executes {context->
             try {ProgressionVerification.run(context.source);context.source.sendSuccess({Component.literal("Progression verification passed.")},false);1}
             catch(failure:Exception){TemperAndTang.logger.error("PROGRESSION_VERIFY_FAILED",failure);context.source.sendFailure(Component.literal("Progression verification failed: "+failure.message));0}
         }))
-        dispatcher.register(Commands.literal("temperandtang")
-            .then(Commands.literal("mastery").executes { context ->
-                val player=context.source.playerOrException
-                val data=SmithingProgress.get(context.source.server)
-                val level=data.level(player.uuid)
-                context.source.sendSuccess({if(level>=20) Component.translatable("temperandtang.craft.mastery_max",level,data.xp(player.uuid)) else Component.translatable("temperandtang.craft.mastery_status",level,data.xp(player.uuid),CraftRules.nextLevelXp(level))},false)
-                context.source.sendSuccess({
-                    Component.translatable("temperandtang.craft.specialties", *Specialty.entries.map {
-                        data.specialties.level(player.uuid, it)
-                    }.toTypedArray())
-                }, false)
-                1
-            })
+        dispatcher.register(WorkshopCommands.attach(Commands.literal("temperandtang"))
+
             .then(Commands.literal("verify_workshops").requires {it.canVerifyWorkshop()}.executes {context -> WorkshopVerification.start(context.source);1})
             .then(Commands.literal("verify_refining").requires {it.canVerifyWorkshop()}.executes {context -> CraftVerification.startRefining(context.source);1})
             .then(Commands.literal("verify_metallurgy").requires {it.canVerifyWorkshop()}.executes {context -> CraftVerification.startMetallurgy(context.source);1})
@@ -75,6 +61,7 @@ object TemperCommands {
             }))
     }
     private fun verify(source: CommandSourceStack) {
+        WorkshopChecks.verify(source)
         check(Diegesis.stationType(TemperAndTang.id("finishing_anvil")).isPresent) { "Station not registered" }
         (TemperContent.items.keys + TemperContent.blocks.keys).forEach { check(TemperContent.item(it) != Items.AIR) { "Missing item $it" } }
         val original = ItemStack(Items.IRON_SWORD)

@@ -1569,8 +1569,13 @@ object CraftVerification {
         val oldBlend = TemperContent.item("bronze_blend")
         check(!HearthProcesses.listedRefiningInput(ItemStack(oldBlend)))
         check(creative.none { it.item == oldBlend } && workshop.none { it.item == oldBlend })
-        val catalog = workshop.filterNot { it.item == TemperContent.item("smithing_blueprint") }
-        val singles = catalog.filterNot { Lapidary.read(it)?.done == true }
+        val catalog = workshop.filterNot {
+            it.item == TemperContent.item("smithing_blueprint") ||
+                FinishProfile.read(Craftsmanship.root(it)).isNotEmpty() || MiningEdge.read(it) != null
+        }
+        val bows = catalog.filter { BowCraft.record(it) != null }
+        check(bows.size == 6 && bows.map { BowCraft.record(it)!!.stringOrEmpty("frame") to it.item }.distinct().size == 6)
+        val singles = catalog.filterNot { Lapidary.read(it)?.done == true || BowCraft.record(it) != null }
         check(singles.map { it.item }.distinct().size == singles.size)
         check(TemperContent.creativeIds.all { id -> catalog.any { it.item == TemperContent.item(id) } })
         check(workshop.filter { it.item == TemperContent.item("smithing_blueprint") }.map(BlueprintStudies::id) == ids)

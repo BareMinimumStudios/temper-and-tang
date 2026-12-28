@@ -86,6 +86,8 @@ internal class Tiller(arrows: Boolean, stiffSide: Int, shavings: Int, val crossb
     private val fletching get() = stage == Stage.POINT || stage == Stage.FEATHER
 
     companion object {
+        fun sample(crossbow: Boolean) = Tiller(false, 1, 1, crossbow).apply { tension = 100 }
+
         const val REST = 12
         const val SEAM = 42
         fun centerRoom(rank:Int) = if(rank>=5) 1 else 2

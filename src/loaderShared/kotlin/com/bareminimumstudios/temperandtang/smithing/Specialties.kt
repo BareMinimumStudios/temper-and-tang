@@ -22,7 +22,8 @@ enum class Specialty {
 class Specialties {
     private val scores = mutableMapOf<UUID, LongArray>()
 
-    fun level(id: UUID, trade: Specialty) = CraftRules.level(scores[id]?.get(trade.ordinal) ?: 0L)
+    fun xp(id: UUID, trade: Specialty) = scores[id]?.get(trade.ordinal) ?: 0L
+    fun level(id: UUID, trade: Specialty) = CraftRules.level(xp(id, trade))
 
     fun award(id: UUID, trade: Specialty, amount: Int) {
         val row = scores.getOrPut(id) { LongArray(Specialty.entries.size) }

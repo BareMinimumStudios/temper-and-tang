@@ -4,6 +4,26 @@ Start with a bronze pickaxe, a plain bow and a piece of lapis. Each teaches a di
 
 For practice, enable **Detailed workshop feedback** in the mod settings. A timing offset tells you how far you were from the beat. For a quieter display, turn detailed feedback off and enable **Compact workshop feedback**. Both settings leave the timing windows and scoring unchanged.
 
+## Checking progress and trying gear
+
+Anyone can use `/temperandtang mastery`. Add `smithing`, `weapons`, `armor`, `tools`, `metallurgy`, `cutting`, `jewelry` or `bowyer` to check one skill. Jewelry measures setting. Cutting has its own level. Smithing and the four trades go up to 20. The three bench skills go up to 10.
+
+In Creative, open the **Temper & Tang** tab with the hammer icon. Take a finished example of each technique, any of the six bow and crossbow designs, or a ring or necklace already set with a 5/5 gem. Only Masterwork jewelry grants bonuses. Each loose gemstone is also available at all five cut grades.
+
+Creative players and operators can use the commands below. Hold one item in your main hand. Use **Tab** to see the available choices. These commands give no mastery XP and teach no blueprints.
+
+| Try this | What happens |
+| --- | --- |
+| `/temperandtang creative grade masterwork` | Forge the held metal item at the selected grade. Start here with ordinary gear. |
+| `/temperandtang technique precision 3` | Apply Precision III to a forged mining tool. Each rank includes the ranks before it. |
+| `/temperandtang technique delicate` | Apply Delicate Extraction to a different forged tool. Precision uses the same slot. |
+| `/temperandtang technique insulated_soles 2` | Fit Insulated Soles II to compatible boots. |
+| `/temperandtang creative trait industrious` | Set a forged tool’s trait. Use `none` to clear it. |
+| `/temperandtang creative fitting netherite` | Fit an unloaded bench-made bow or crossbow through the selected tier. |
+| `/temperandtang creative jewel 3` | Keep the held jewelry and add a matching piece with a 3/5 stone to a free inventory slot. |
+
+Omit the rank for rank I. Use a fresh item to try a lower rank or a different technique in an occupied slot. Gear type, craftsmanship, enchantment conflicts and slot limits still apply. For Ratchet Lock, start with an unloaded bench-made crossbow. Rebound Head needs a mace and is unavailable on 1.20.1.
+
 ## Charcoal Hearth
 
 Lay the metal on the grate and add fuel through the lower hatch. The hearth heats on its own. To speed it up, squeeze the bellows once, let them open fully, then squeeze again. Repeated clicks while they are down waste effort. Watch the heat indicator and put tongs in your offhand before lifting the metal.

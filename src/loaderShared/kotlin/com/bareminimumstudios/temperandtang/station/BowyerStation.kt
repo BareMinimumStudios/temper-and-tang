@@ -23,6 +23,7 @@ import com.bareminimumstudios.temperandtang.smithing.BowPattern
 import com.bareminimumstudios.temperandtang.smithing.BowFitting
 import com.bareminimumstudios.temperandtang.smithing.DiamondCut
 import com.bareminimumstudios.temperandtang.smithing.BowyerProgress
+import com.bareminimumstudios.temperandtang.content.workshopPoints
 import com.bareminimumstudios.temperandtang.smithing.BowyerProgress.Work as Job
 import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 
@@ -231,8 +232,7 @@ object BowyerStation {
             sync(s)
         }
         private val prefix = "temperandtang.bowyer."
-        private fun experience(player: Player) = player.jewelryTags().firstOrNull { it.startsWith(prefix) }
-            ?.removePrefix(prefix)?.toIntOrNull()?.coerceIn(0, BowyerProgress.MAX_XP) ?: 0
+        private fun experience(player: Player) = player.workshopPoints("bowyer")
 
         private fun showProgress(s: StationContext, xp: Int) {
             s.state().setControl("level", BowyerProgress.level(xp).toFloat())

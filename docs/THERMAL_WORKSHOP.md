@@ -241,7 +241,7 @@ Quench an unfinished workpiece first. Reheat the finished gear at a **Charcoal H
 
 Hold Shift over a finished piece to see the original smith and the last person to reforge it. Reforging updates the quality without erasing the original signature.
 
-Use `/temperandtang mastery` to check your general level and specialties. Every five levels in weapons, armor or tools add one effective smithing level on matching work, up to level 20. Shields count toward armor. Precision refining earns metallurgy experience. Older saves retain their general experience and start the new specialties at zero.
+Use `/temperandtang mastery` to check all eight skills or `/temperandtang mastery tools` for a single trade. See [Creative examples and commands](STATION_GUIDE.md#checking-progress-and-trying-gear) to try a technique before spending materials. Every five levels in weapons, armor or tools add one effective smithing level on matching work, up to level 20. Shields count toward armor. Precision refining earns metallurgy experience. Older saves retain their general experience and start the new specialties at zero.
 
 ## Improve the equipment
 

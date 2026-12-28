@@ -1,5 +1,15 @@
 # Temper & Tang 0.10.3
 
+### Creative and mastery
+
+- The hammer tab includes six finished archery designs, graded jewelry and a top-rank example of each available technique.
+- Check your progress with `/temperandtang mastery` or a single trade with `/temperandtang mastery tools`.
+- Creative players and operators can use `/temperandtang technique` and `/temperandtang creative` to test gear without playing minigames or earning XP. Press Tab to see choices.
+
+### Workstations
+
+- Use a pickaxe to recover a charcoal hearth from either half. Breaking the bellows by hand no longer bypasses the tool requirement. Stored fuel still drops.
+
 ### Jeweler’s Bench
 
 - Four empty markers on the wheel fill as you complete each pass. Your grade appears separately after the first pass.

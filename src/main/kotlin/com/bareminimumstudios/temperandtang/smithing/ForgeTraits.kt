@@ -24,12 +24,14 @@ object ForgeTraitRules {
         val chance=chance(accuracy)
         val r=random.takeIf {it.isFinite()}?.coerceIn(0.0,Math.nextDown(1.0))?:1.0
         if(chance<=0 || r>=chance)return ForgeTrait.NONE
-        val pool=when(family) {
-            ForgeFamily.SHIELD->listOf(ForgeTrait.STURDY)
-            ForgeFamily.ARMOR->listOf(ForgeTrait.STURDY,ForgeTrait.REINFORCED,ForgeTrait.SUPPLE,if(material==ForgeMaterial.GOLD)ForgeTrait.SUPPLE else ForgeTrait.REINFORCED)
-            ForgeFamily.TOOL->listOf(ForgeTrait.STURDY,ForgeTrait.INDUSTRIOUS,ForgeTrait.BALANCED,if(material==ForgeMaterial.GOLD)ForgeTrait.BALANCED else ForgeTrait.STURDY)
-            ForgeFamily.WEAPON->listOf(ForgeTrait.STURDY,ForgeTrait.HONED,ForgeTrait.BALANCED,when(material){ForgeMaterial.STEEL->ForgeTrait.HONED;ForgeMaterial.GOLD,ForgeMaterial.COPPER,ForgeMaterial.TIN->ForgeTrait.BALANCED;else->ForgeTrait.STURDY})
-        }
+        val pool = pool(material, family)
         return pool[((r/chance)*pool.size).toInt().coerceIn(pool.indices)]
+    }
+
+    fun pool(material: ForgeMaterial, family: ForgeFamily) = when(family) {
+        ForgeFamily.SHIELD->listOf(ForgeTrait.STURDY)
+        ForgeFamily.ARMOR->listOf(ForgeTrait.STURDY,ForgeTrait.REINFORCED,ForgeTrait.SUPPLE,if(material==ForgeMaterial.GOLD)ForgeTrait.SUPPLE else ForgeTrait.REINFORCED)
+        ForgeFamily.TOOL->listOf(ForgeTrait.STURDY,ForgeTrait.INDUSTRIOUS,ForgeTrait.BALANCED,if(material==ForgeMaterial.GOLD)ForgeTrait.BALANCED else ForgeTrait.STURDY)
+        ForgeFamily.WEAPON->listOf(ForgeTrait.STURDY,ForgeTrait.HONED,ForgeTrait.BALANCED,when(material){ForgeMaterial.STEEL->ForgeTrait.HONED;ForgeMaterial.GOLD,ForgeMaterial.COPPER,ForgeMaterial.TIN->ForgeTrait.BALANCED;else->ForgeTrait.STURDY})
     }
 }

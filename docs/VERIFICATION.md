@@ -2,11 +2,23 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
-## 0.10.3 • Loupe and cutting progress
+## 0.10.3 • Workshop, Creative and loupe
 
 Each Minecraft target passed 51 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
 
-On 1.20.1 both loaders passed the loupe checks on the first run, but the separate east-facing hearth test counted no dropped item in two new worlds. The same jars passed with the test chunks preloaded. Both initial and preloaded runs timed out on shutdown after saving. Restarting the original worlds without preloading passed the entire suite and both servers exited cleanly. The cause of the first-run failure remains unconfirmed.
+### Hearth break and pickup
+
+The first 1.20.1 runs reported no item after breaking the east-facing hearth. The original verifier waited a fixed 40 ticks. On a new Forge world the same check missed a forge while its chunk was not ticking. Starting deliberately early on both loaders reproduced the empty query on a hearth. A follow-up query found the hearth and both coal. Verification now waits for the test positions to tick before breaking blocks and reports a distinct timeout if a chunk is unavailable.
+
+Scripted Survival players on Fabric and Forge 1.20.1 placed fueled hearths in all four orientations. They broke the root and bellows with an iron pickaxe, inside one chunk and across a chunk boundary. Each of 16 cases per loader returned one hearth and two coal, with no remaining items or orphaned parts. Bare hands previously recovered a hearth from the bellows alone. After the change both halves returned only the stored fuel in the bare-hand controls. The test players used the server interaction, destruction and pickup methods. Several first launches in new QA folders timed out after logging that all dimensions were saved. The cause of that shutdown delay is unconfirmed. Both final 1.20.1 verification servers passed and exited normally when restarted.
+
+### Creative samples and commands
+
+The dedicated server checks populated the Creative catalog and checked six ranged designs through netherite fittings, all 300 jewelry designs at grades 5 and 2, every gear grade, trait compatibility, overlapping slots, repeat applications and rank limits. There are 23 technique examples on 1.20.1 and 24 on newer versions with a mace. The 1.21.1 and 26.3 checks ran before and after a data reload.
+
+Separate 1.20.1 player fixtures on both loaders exercised the registered command dispatcher. They checked all eight individual mastery reports and the overview, denied edits for ordinary Survival players, allowed operator and Creative edits, and checked invalid ranks, conflicting slots, retained items and unchanged player XP. The fixtures are external to the distributed jars.
+
+### Loupe
 
 The loupe checks exercise ten stone definitions and eight cutting paths. They cover out-of-order repairs, rejected clear and spent faces, the Precise threshold, selection saved on exit, legacy unfinished gems and accepting the current grade. Failed repairs lose one grade for low accuracy or an early or late lift. Checks include the 1/5 floor, a successful repair after a miss on a different face, and saving and resuming without another attempt or a second penalty. Previously saved unfinished stones recorded only the first cloudy face. Any additional cloudy faces are assigned consistently from the original cutting path. Finished stones retain their saved grades.
 

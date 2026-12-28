@@ -88,7 +88,9 @@ A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket
 
 Tin, bronze, silver and steel each give you a sword, four tools and a full armor set. Choose silver for quick handling or steel for durability and protection. Armor takes more strikes, then goes through the same trough. Keep your bronze pickaxe for iron ore. Tin is too soft. An iron pickaxe lets you mine silver for jewelry and compatible equipment.
 
-Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. Check your specialties with `/temperandtang mastery`.
+Hover over your gear to see its craftsmanship, material, trait and finish. Hold **Shift** to see what you gained or gave up, how accurately you struck and who made it. Use `/temperandtang mastery` to check all eight skills, or add a skill name such as `tools` to see its level and XP to the next level.
+
+**Trying things in Creative?** Open the hammer tab for finished bows, graded jewelry and a piece of gear with each technique at its highest rank. To try a lower rank, hold a fresh iron pickaxe, run `/temperandtang creative grade masterwork`, then `/temperandtang technique precision 2`.
 
 ### Reforging a piece
 

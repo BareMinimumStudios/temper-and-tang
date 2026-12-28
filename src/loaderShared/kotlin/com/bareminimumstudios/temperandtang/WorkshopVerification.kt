@@ -34,17 +34,24 @@ object WorkshopVerification {
     private data class Case(val fixture:CraftVerification.Fixture,val expected:Item,val count:Int,val duration:Int,val fuel:ItemStack, val refill: Boolean)
     private data class Job(val source:CommandSourceStack,val started:Long,val cases:List<Case>, val unattended: BlockPos)
     private val jobs=mutableMapOf<MinecraftServer,Job>()
-    private val forced=mutableMapOf<MinecraftServer,List<ChunkPos>>()
-    private fun release(server:MinecraftServer){forced.remove(server)?.forEach {server.overworld().setChunkForced(it.x,it.z,false)}}
-    private val warming=mutableMapOf<MinecraftServer,Pair<CommandSourceStack,Long>>()
-    fun start(source:CommandSourceStack) {
-        check(source.server !in jobs && source.server !in warming)
-        val origin=BlockPos.containing(source.position).offset(2048,0,2048).atY(280)
-        val chunks=((0..2).flatMap {n->Direction.Plane.HORIZONTAL.map {f->chunkContaining(origin.offset(n*12,0,f.ordinal*12))}} +
-            chunkContaining(BlockPos.containing(source.position))).distinct()
-        forced[source.server]=chunks.filter {!chunkAlreadyForced(source.level,it)}
-        forced.getValue(source.server).forEach {source.level.setChunkForced(it.x,it.z,true)}
-        warming[source.server]=source to (source.level.gameTime+40)
+    private data class Region(val source: CommandSourceStack, val positions: List<BlockPos>,
+                              val tickets: List<ChunkPos>, val deadline: Long)
+    private val regions = mutableMapOf<MinecraftServer, Region>()
+    private fun release(server: MinecraftServer) {
+        val region = regions.remove(server) ?: return
+        region.tickets.forEach { region.source.level.setChunkForced(it.x, it.z, false) }
+    }
+
+    fun start(source: CommandSourceStack) {
+        check(source.server !in regions)
+        val center = BlockPos.containing(source.position)
+        val origin = center.offset(2048, 0, 2048).atY(280)
+        val positions = (0..2).flatMap { n ->
+            Direction.Plane.HORIZONTAL.map { f -> origin.offset(n * 12, 0, f.ordinal * 12) }
+        } + center
+        val tickets = positions.map { chunkContaining(it) }.distinct().filterNot { chunkAlreadyForced(source.level, it) }
+        regions[source.server] = Region(source, positions, tickets, source.level.gameTime + 600)
+        tickets.forEach { source.level.setChunkForced(it.x, it.z, true) }
     }
     private fun begin(source:CommandSourceStack) {
         check(source.server !in jobs){"Workshop verification already running"}
@@ -160,7 +167,22 @@ object WorkshopVerification {
         }catch(e:Exception){release(source.server);cases.forEach {it.fixture.close()};TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e);source.sendFailure(Component.literal(e.message?:"Workshop verification failed"))}
     }
     fun tick(server:MinecraftServer) {
-        warming[server]?.let {(source,ready)->if(source.level.gameTime>=ready){warming.remove(server);begin(source)}}
+        if (server !in jobs) {
+            val region = regions[server] ?: return
+            val level = region.source.level
+            // Newly generated chunks can accept block changes before item queries see drops.
+            val waiting = region.positions.firstOrNull { !level.isPositionEntityTicking(it) }
+            if (waiting != null) {
+                if (level.gameTime >= region.deadline) {
+                    release(server)
+                    val message = "Workshop test chunk did not start ticking at $waiting"
+                    TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED: $message")
+                    region.source.sendFailure(Component.literal(message))
+                }
+                return
+            }
+            begin(region.source)
+        }
         val job=jobs[server]?:return
         try {
             job.cases.forEach {it.fixture.tick()}
@@ -214,7 +236,7 @@ object WorkshopVerification {
             job.source.sendSuccess({Component.literal("Workshop verification passed.")},false)
         }catch(e:Exception){jobs.remove(server);job.cases.forEach {it.fixture.close()};job.source.level.removeBlock(job.unattended, false);release(server);TemperAndTang.logger.error("WORKSHOP_VERIFY_FAILED",e)}
     }
-    fun stop(server:MinecraftServer){release(server);warming.remove(server);jobs.remove(server)?.cases?.forEach {it.fixture.close()}}
+    fun stop(server:MinecraftServer){release(server);jobs.remove(server)?.cases?.forEach {it.fixture.close()}}
     private fun geometry(source:CommandSourceStack){
         val level=source.level;val origin=BlockPos.containing(source.position).offset(2048,0,2048).atY(280)
         for((number,name)in listOf("charcoal_hearth","alloy_forge","nether_alloy_forge").withIndex())for(facing in Direction.Plane.HORIZONTAL){

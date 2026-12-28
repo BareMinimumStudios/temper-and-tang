@@ -2,6 +2,7 @@ package com.bareminimumstudios.temperandtang.content
 
 import com.bareminimumstudios.temperandtang.compat.TemplateLoot
 import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
+import com.bareminimumstudios.temperandtang.smithing.BowPattern
 import com.bareminimumstudios.temperandtang.smithing.ThermalState
 import net.minecraft.core.HolderLookup
 import net.minecraft.network.chat.Component
@@ -34,6 +35,16 @@ internal object WorkshopTab {
             "lightweight_grip", "diamond_upgrade_smithing_template", "blank_blueprint")
         TemplateLoot.techniques.forEach { accept(BlueprintStudies.sheet(it)) }
 
+        accept(CreativeWorkshop.bow(null, false))
+        accept(CreativeWorkshop.bow(null, true))
+        for (frame in BowPattern.entries) accept(CreativeWorkshop.bow(frame, frame.crossbow))
+
+        // Keep one ready-to-use example per technique. Lower ranks remain available by command.
+        for ((key, rank) in CreativeWorkshop.techniques()) {
+            val sample = CreativeWorkshop.sample(key, rank)
+            if (!sample.isEmpty) accept(sample)
+        }
+
         // Creative can supply finished amber even on versions without a resin source.
         for (stone in Lapidary.names) {
             accept(Lapidary.Cut(stone, seed = 0).stack())
@@ -41,7 +52,9 @@ internal object WorkshopTab {
         }
         add("silver_ring", "gold_ring")
         for (style in Lapidary.styles) for (metal in Lapidary.metals) for (stone in Lapidary.names) {
-            add("${style}_${metal}_${stone}_ring", "${style}_${metal}_${stone}_necklace")
+            for (kind in listOf("ring", "necklace")) {
+                accept(CreativeWorkshop.jewelry(stone, metal, kind, style, 5, "Creative"))
+            }
         }
     }
 }

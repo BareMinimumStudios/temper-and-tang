@@ -23,6 +23,7 @@ import net.minecraft.world.item.Items
 
 internal object LegacyVerification {
     fun run(source: CommandSourceStack) {
+        WorkshopChecks.verify(source)
         check("temperandtang:rebound_head" !in TemplateLoot.techniques)
         check("temperandtang:hardened_point" in TemplateLoot.techniques)
         check(Finish.REBOUND_HEAD !in legacyFinishes)
