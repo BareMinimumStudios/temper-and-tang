@@ -47,7 +47,7 @@ def main():
 
 ## Try the build
 
-Choose one JAR from `builds`: Fabric or NeoForge for Minecraft {MINECRAFT_TARGET}. Install Java {TARGET_JAVA} and the separate libraries listed in [Installation](docs/INSTALLATION.md). Use a backed-up test profile. The package does not install or change any profile or configuration.
+Choose one JAR from `builds`: Fabric or {"Forge" if "forge" in builds else "NeoForge"} for Minecraft {MINECRAFT_TARGET}. Install Java {TARGET_JAVA} and the separate libraries listed in [Installation](docs/INSTALLATION.md). Use a backed-up test profile. The package does not install or change any profile or configuration.
 
 [Workshop guide](docs/THERMAL_WORKSHOP.md) explains the complete starter route and controls. [Metallurgy](docs/METALLURGY.md) covers tin, bronze, iron, steel, silver and the template upgrades. [Verification](docs/VERIFICATION.md) records what has been tested and its limits.
 
@@ -70,7 +70,7 @@ The source repository has the build and release workflows. Publishing and pushin
     included.append(metadata)
     sums = out / "SHA256SUMS.txt"
     sums.write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(out).as_posix()}\n"
-                            for p in sorted(included)), encoding="utf-8")
+                            for p in sorted(included)), encoding="utf-8", newline="\n")
     included.append(sums)
     archive = out.parent / f"Temper-and-Tang-{version}-Review-Package.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:

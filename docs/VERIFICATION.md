@@ -2,6 +2,10 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.2 • Build and release checks
+
+Clean PowerShell builds and Bash staging passed for Fabric and Forge on 1.20.1 and for Fabric and NeoForge on 1.21.1 and 26.3. The Gradle test reports contained 51 passing tests per Minecraft target. All six jars passed metadata, resource, Java version and checksum checks. Local dry runs accepted the nine valid loader selections, including `all` on each version, and rejected the three incompatible pairs. All three workflows passed actionlint. This check did not dispatch GitHub Actions or upload releases.
+
 ## 0.10.2 • Minecraft 1.20.1
 
 Fabric and Forge both completed the [scripted Survival route](BACKPORT-1.20.1.md#survival-verification) from an empty inventory through the first netherite ingot. The newer versions below use Fabric and NeoForge.

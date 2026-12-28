@@ -1,26 +1,33 @@
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess)]
 param(
     [ValidateSet("prepare", "github", "modrinth", "curseforge", "all")]
     [string]$Target = "prepare",
 
-    [ValidateSet("all", "fabric", "neoforge")]
+    [ValidateSet("all", "fabric", "forge", "neoforge")]
     [string]$Loader = "all",
 
     [ValidateSet("alpha", "beta", "release")]
     [string]$Channel = "beta",
 
-    [ValidateSet("1.21.1", "26.3")]
+    [ValidateSet("1.20.1", "1.21.1", "26.3")]
     [string]$Minecraft = "1.21.1",
 
     [switch]$Upload
 )
 
 $ErrorActionPreference = "Stop"
+$secondLoader = if ($Minecraft -eq "1.20.1") { "forge" } else { "neoforge" }
+if ($Loader -notin @("all", "fabric", $secondLoader)) {
+    throw "Minecraft $Minecraft requires fabric or $secondLoader."
+}
 if ($Target -ne "prepare" -and -not $Upload) {
     throw "Pass -Upload to dispatch a publishing run, or use -Target prepare."
 }
 if ($Target -eq "prepare" -and $Upload) {
     throw "Choose github, modrinth, curseforge, or all with -Upload."
+}
+if (-not $PSCmdlet.ShouldProcess("Minecraft $Minecraft, $Loader, $Target ($Channel)", "Dispatch publish.yml on remote main")) {
+    return
 }
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw "Install GitHub CLI and sign in, or dispatch Build and publish from GitHub Actions."

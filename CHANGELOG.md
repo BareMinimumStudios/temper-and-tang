@@ -6,15 +6,15 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.2]
+
 ### Minecraft 1.20.1
 
 - Added Fabric and Forge builds with Java 17. Both completed the scripted Survival route through the Nether Alloy Forge.
 - Fixed tin and silver ore drops and restored the bronze mining requirement for iron.
 - Moved Hardened Point to stronghold libraries and bastion treasure chests. Removed the unavailable Rebound Head entry from the Creative tab and recipe lists.
 
-## [0.10.2]
-
-### Added
+### Minecraft 1.21.1 and 26.3
 
 - Find four new blueprints in structures. Look for Insulated Soles in snowy village houses, Reinforced Treads in bastion bridges, Rebound Head in ominous trial vaults and Ratchet Lock in pillager outposts.
 - Fit boots with packed ice to freeze water underfoot or with soul soil to move faster on soul blocks. Fit a mace with a wind charge to bounce after a falling smash. Fit an unloaded Bowyer crossbow with a tripwire hook to shorten charge time by 12%, 24% or 36%.
@@ -22,7 +22,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The Finishing Anvil book shows which gear fits, what the finish does and the next rank requirements even before you learn a blueprint. Hover over a locked recipe for its source or search by equipment, material or effect.
-- The workshop and blueprint guides now explain all 24 discoveries and the trade-offs between finishes.
+- The workshop and blueprint guides now explain the discoveries for each version and the trade-offs between finishes.
 
 ### Fixed
 

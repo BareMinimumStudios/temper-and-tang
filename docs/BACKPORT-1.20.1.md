@@ -10,7 +10,9 @@ Use the repository's Gradle wrapper with a Java 21 Gradle runtime and a Java 17 
 ./gradlew -PminecraftTarget=1.20.1 clean assemble test
 ```
 
-On Windows use `gradlew.bat "-PminecraftTarget=1.20.1" clean assemble test`. Both release-shaped jars go to `build/libs`. Use one matching jar per installation, on both the server and client.
+On Windows use `gradlew.bat "-PminecraftTarget=1.20.1" clean assemble test`. Gradle puts the jars in `build/libs`. Use one matching jar per installation, on both the server and client.
+
+For full verification and staging, use `./scripts/build.ps1 -Minecraft 1.20.1` or `bash scripts/build.sh -PminecraftTarget=1.20.1`. Both write to `build/release/1.20.1`. See [release preparation](RELEASING.md) for workflow and loader selection.
 
 ## Tested combinations
 

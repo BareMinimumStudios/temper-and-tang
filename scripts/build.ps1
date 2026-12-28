@@ -1,7 +1,7 @@
 param(
     [switch]$Clean,
     [string]$Version = "",
-    [ValidateSet("1.21.1", "26.3")][string]$Minecraft = "1.21.1"
+    [ValidateSet("1.20.1", "1.21.1", "26.3")][string]$Minecraft = "1.21.1"
 )
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot

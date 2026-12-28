@@ -1,11 +1,17 @@
 """Verify actual distributable metadata, API payload and license packaging."""
 from pathlib import Path
 import json, zipfile, tomllib, re, os
+from release_targets import resolve
+
 ROOT = Path(__file__).resolve().parents[1]
 MINECRAFT_TARGET = os.environ.get("TEMPER_MINECRAFT_TARGET", "1.21.1")
-if MINECRAFT_TARGET not in {"1.21.1", "26.3"}:
-    raise SystemExit(f"Unsupported Minecraft target: {MINECRAFT_TARGET}")
-TARGET_JAVA = 25 if MINECRAFT_TARGET == "26.3" else 21
+TARGET_JAVA, LOADERS = resolve(MINECRAFT_TARGET)
+LEGACY = MINECRAFT_TARGET == "1.20.1"
+ADVANCEMENTS = "advancements" if LEGACY else "advancement"
+RECIPES = "recipes" if LEGACY else "recipe"
+LOOT = "loot_tables" if LEGACY else "loot_table"
+ITEMS = "items" if LEGACY else "item"
+MOD_TOML = "META-INF/mods.toml" if LEGACY else "META-INF/neoforge.mods.toml"
 EXPECTED_VERSION = os.environ.get("TEMPER_BUILD_VERSION") or re.search(r"^mod_version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1].strip()
 
 def verify_advancements(z, files):
@@ -15,12 +21,12 @@ def verify_advancements(z, files):
     milestones = {}
     rewards = []
     for path in files:
-        if path.startswith(data + "advancement/workshop/") and path.endswith(".json"):
+        if path.startswith(data + f"{ADVANCEMENTS}/workshop/") and path.endswith(".json"):
             entry = json.loads(z.read(path))
             milestones[tree + Path(path).stem] = entry
             for field in ("title", "description"):
                 assert language[entry["display"][field]["translate"]].strip(), path
-        if path.startswith(data + "advancement/recipes/") and path.endswith(".json"):
+        if path.startswith(data + f"{ADVANCEMENTS}/recipes/") and path.endswith(".json"):
             rewards.extend(json.loads(z.read(path))["rewards"]["recipes"])
     assert len(milestones) == 15 and len(rewards) == len(set(rewards)) == 54
     assert "temperandtang:bowyers_bench" in rewards
@@ -42,13 +48,13 @@ def verify_advancements(z, files):
     assert background == ("minecraft:gui/advancements/backgrounds/stone" if MINECRAFT_TARGET == "26.3"
                           else "minecraft:textures/gui/advancements/backgrounds/stone.png")
     for recipe in rewards:
-        path = data + "recipe/" + recipe.removeprefix("temperandtang:") + ".json"
+        path = data + f"{RECIPES}/" + recipe.removeprefix("temperandtang:") + ".json"
         assert path in files and json.loads(z.read(path))["type"].startswith("minecraft:"), recipe
 
 
 def artifacts():
     found = {}
-    for expected_loader in ("fabric", "neoforge"):
+    for expected_loader in LOADERS:
         p = ROOT / "build/libs" / f"TemperAndTang-{EXPECTED_VERSION}-{expected_loader}-{MINECRAFT_TARGET}.jar"
         assert p.is_file(), f"Missing distribution: {p.name}"
         with zipfile.ZipFile(p) as z:
@@ -65,14 +71,14 @@ def artifacts():
                 assert m["icon"] in files
                 assert m["entrypoints"]["main"] and m["entrypoints"]["client"]
                 assert m["entrypoints"]["jei_mod_plugin"]
-                assert bool(m["entrypoints"].get("emi")) == (MINECRAFT_TARGET == "1.21.1")
-                assert ("trinkets" if MINECRAFT_TARGET == "1.21.1" else "trinkets_updated") in m["depends"]
+                assert bool(m["entrypoints"].get("emi")) == (MINECRAFT_TARGET != "26.3")
+                assert ("trinkets" if MINECRAFT_TARGET != "26.3" else "trinkets_updated") in m["depends"]
                 assert "data/trinkets/entities/temperandtang.json" in files
-                assert "data/trinkets/tags/item/hand/ring.json" in files
-                assert "data/trinkets/tags/item/chest/necklace.json" in files
+                assert f"data/trinkets/tags/{ITEMS}/hand/ring.json" in files
+                assert f"data/trinkets/tags/{ITEMS}/chest/necklace.json" in files
                 loader = "fabric"
-            elif "META-INF/neoforge.mods.toml" in files:
-                m = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
+            elif MOD_TOML in files:
+                m = tomllib.loads(z.read(MOD_TOML).decode())
                 assert m["mods"][0]["modId"] == "temperandtang"
                 assert m["mods"][0]["version"] == EXPECTED_VERSION
                 assert m["mods"][0]["logoFile"] == "assets/temperandtang/icon.png"
@@ -80,14 +86,19 @@ def artifacts():
                 deps = {x["modId"]: x for x in m["dependencies"]["temperandtang"]}
                 assert deps["minecraft"]["versionRange"].startswith(f"[{MINECRAFT_TARGET},")
                 assert {"diegesis", "fzzy_config", "kotlinforforge"} <= deps.keys()
-                assert deps["curios"]["type"] == "required"
+                if LEGACY:
+                    for mod in ("forge", "curios", "kotlinforforge", "diegesis", "fzzy_config", "ranged_weapon_api"):
+                        assert deps[mod]["mandatory"] is True, mod
+                    assert b"MixinConfigs: temperandtang.mixins.json" in z.read("META-INF/MANIFEST.MF")
+                else:
+                    assert deps["curios"]["type"] == "required"
                 assert "data/temperandtang/curios/entities/player.json" in files
-                assert "data/curios/tags/item/ring.json" in files
-                assert "data/curios/tags/item/necklace.json" in files
-                loader = "neoforge"
-            if loader is None: continue
+                assert f"data/curios/tags/{ITEMS}/ring.json" in files
+                assert f"data/curios/tags/{ITEMS}/necklace.json" in files
+                loader = LOADERS[1]
+            assert loader == expected_loader, f"Incorrect loader metadata: {p.name}"
             for kind in ("ring", "necklace"):
-                ids = json.loads(z.read(f"data/temperandtang/tags/item/{kind}s.json"))["values"]
+                ids = json.loads(z.read(f"data/temperandtang/tags/{ITEMS}/{kind}s.json"))["values"]
                 assert len(ids) == len(set(ids)) == 150 and all(name.endswith("_" + kind) for name in ids)
             main_class = z.read("com/bareminimumstudios/temperandtang/TemperAndTang.class")
             assert int.from_bytes(main_class[6:8], "big") == TARGET_JAVA + 44, p.name
@@ -102,15 +113,15 @@ def artifacts():
             for name in ("AlloyRecipe", "AlloyRecipes", "HearthProcesses"):
                 assert f"com/bareminimumstudios/temperandtang/smithing/{name}.class" in files
             assert "com/bareminimumstudios/temperandtang/content/WorkshopCatalog.class" in files
-            assert "data/temperandtang/recipe/bronze_ingot.json" not in files
+            assert f"data/temperandtang/{RECIPES}/bronze_ingot.json" not in files
             for name in ("bronze_alloy", "steel_alloy", "smithing_tongs_from_bronze", "wooden_tongs"):
-                assert f"data/temperandtang/recipe/{name}.json" in files
+                assert f"data/temperandtang/{RECIPES}/{name}.json" in files
             for metal in ("tin", "bronze", "steel"):
                 for part in ("pickaxe", "helmet", "sword"):
                     assert f"assets/temperandtang/models/item/{metal}_{part}.json" in files
-                    assert f"data/temperandtang/recipe/{metal}_{part}.json" in files
-            assert "data/minecraft/tags/item/trimmable_armor.json" in files
-            assert not any(f"data/temperandtang/recipe/{m}_{w}.json" in files for m in ("bronze","iron","steel") for w in ("dagger","spear","warhammer"))
+                    assert f"data/temperandtang/{RECIPES}/{metal}_{part}.json" in files
+            assert f"data/minecraft/tags/{ITEMS}/trimmable_armor.json" in files
+            assert not any(f"data/temperandtang/{RECIPES}/{m}_{w}.json" in files for m in ("bronze","iron","steel") for w in ("dagger","spear","warhammer"))
 
             assert "com/bareminimumstudios/temperandtang/smithing/HotMetalHandling.class" in files
             assert "assets/temperandtang/models/item/smithing_tongs.json" in files
@@ -140,18 +151,27 @@ def artifacts():
             assert "com/bareminimumstudios/temperandtang/client/TemperClient.class" in files
             studies = {path.stem for path in (ROOT / "src/main/resources/data/temperandtang/smithing_blueprint").glob("*.json")}
             assert len(studies) == 24
+            if LEGACY:
+                studies.remove("rebound_head")
+                assert "LegacyBlueprintMixin" in mixins["mixins"]
+                assert "com/bareminimumstudios/temperandtang/mixin/LegacyBlueprintMixin.class" in files
+            for folder in ("smithing_blueprint", f"{RECIPES}/blueprints", f"{LOOT}/blueprints"):
+                shipped = {Path(n).stem for n in files if n.startswith(f"data/temperandtang/{folder}/") and n.endswith(".json")}
+                assert shipped == studies, (p.name, folder, shipped ^ studies)
             for study in studies:
-                recipe = json.loads(z.read(f"data/temperandtang/recipe/blueprints/{study}.json"))
+                recipe = json.loads(z.read(f"data/temperandtang/{RECIPES}/blueprints/{study}.json"))
                 result = recipe["result"]
-                assert result["id"] == "temperandtang:smithing_blueprint"
+                assert result["item" if LEGACY else "id"] == "temperandtang:smithing_blueprint"
                 assert result["components"]["minecraft:custom_data"]["temperandtang_study"] == f"temperandtang:{study}"
                 assert f"data/temperandtang/smithing_blueprint/{study}.json" in files
-                table = json.loads(z.read(f"data/temperandtang/loot_table/blueprints/{study}.json"))
+                table = json.loads(z.read(f"data/temperandtang/{LOOT}/blueprints/{study}.json"))
                 entry = table["pools"][0]["entries"][0]
                 assert entry["name"] == "temperandtang:smithing_blueprint"
                 modern = MINECRAFT_TARGET == "26.3"
                 modifier = entry["modifier" if modern else "functions"][0]
-                assert modifier["type" if modern else "function"] == "minecraft:set_custom_data"
+                assert modifier["type" if modern else "function"] == ("minecraft:set_nbt" if LEGACY else "minecraft:set_custom_data")
+                if LEGACY:
+                    assert "'temperandtang:data'" in modifier["tag"]
                 assert f'temperandtang_study:"temperandtang:{study}"' in modifier["tag"]
             for name in ("PatternPicker", "WorkshopSixBellows"):
                 assert f"com/bareminimumstudios/temperandtang/client/{name}.class" in files
@@ -185,9 +205,8 @@ def artifacts():
             for n in files:
                 if n.endswith(".json"): json.loads(z.read(n))
             verify_advancements(z, files)
-            assert loader == expected_loader, f"Incorrect loader metadata: {p.name}"
             found[loader] = p
-    assert set(found) == {"fabric", "neoforge"}, f"Expected both loader distributions, found {found}"
+    assert set(found) == set(LOADERS), f"Expected both loader distributions, found {found}"
     return found
 if __name__ == "__main__":
     for loader, path in artifacts().items(): print(f"Verified {loader}: {path.name}")
