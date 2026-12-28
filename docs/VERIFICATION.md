@@ -2,6 +2,37 @@
 
 The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
 
+## 0.10.2 • Finishing Anvil • 077310b
+
+Two Survival players worked at separate Finishing Anvils in each fresh world. Each pair used a dedicated server on localhost. The server and both clients loaded the same release JAR, verified against its SHA-256 checksum. A separate server helper drove the tests. We confirmed it was absent from the release JARs.
+
+| Minecraft | Loader | Diegesis | Ranks | After restart | JAR SHA-256 prefix |
+| --- | --- | --- | ---: | ---: | --- |
+| 1.21.1 | Fabric | beta.32 | 11/11 | 4/4 | `2ea29f5f5184` |
+| 1.21.1 | NeoForge | beta.34 | 11/11 | 4/4 | `cbaa96a7f12f` |
+| 26.3 | Fabric | beta.31 | 11/11 | 4/4 | `5d002919df57` |
+| 26.3 | NeoForge | beta.31 | 11/11 | 4/4 | `0cc3b0cccccf` |
+
+### Technique checks at every rank
+
+- **Insulated Soles I–II** froze water underfoot. **Reinforced Treads I–III** increased movement speed on soul soil. The speed returned to baseline after the effect stopped.
+- **Rebound Head I–III** gave the attacker upward velocity on a simulated falling smash. An ordinary hit gave none.
+- **Ratchet Lock I–III** reduced the Bowyer crossbow's 1.25-second charge time to 1.10, 0.95 and 0.80 seconds in the game's charge calculation.
+
+### Multiplayer and persistence
+
+- Each smith tried a strike before learning each of their two techniques, then studied the corresponding blueprint twice. Only the first study consumed a sheet. Strikes and collection attempts from the other player failed. A second collection by the smith returned nothing.
+- Each rank used one fitting material and wore the hammer by one point per strike. The gear kept its existing damage and gained no vanilla enchantment. Each technique stopped at its maximum rank.
+- We put each top-rank item in the other player's inventory, saved, stopped the server and reconnected both clients. Each recipient retained both items, their damage values and their effects. Blueprint knowledge stayed with the original smith.
+
+### Scope
+
+Test Rebound Head after leaving the anvil. In early runs, a launch interrupted smithing and three scripted launches in one tick left a player airborne at save time. That player died from fall damage on reconnect. The final runs used a low ceiling and let both players land before saving. We checked upward motion only.
+
+On 26.3 we cleared the hidden clients' previous stop command before relaunch. Offline test accounts logged failures fetching user properties and Realms flags. All four clients on that version connected twice.
+
+The server helper supplied materials, damaged gear, hammers, levels and smithing skill. It timed the strikes, moved the items between inventories and invoked the effect checks directly. This covers Survival consumption, multiplayer access and orderly restart persistence. It does not measure client input timing, blueprint loot frequency, crash recovery or a fresh progression playthrough.
+
 ## 0.10.0 release candidate • c982f25
 
 Each Minecraft target passed 50 unit tests. The four clean builds passed resource, model, artifact, progression, metallurgy, workshop, anvil resume, thermal and recipe reload checks. We compared the JARs loaded by the multiplayer clients and servers against the staged builds. The 1.21.1 servers also loaded Epic Knights and Simply Swords. We tested the 26.3 builds with required libraries.
