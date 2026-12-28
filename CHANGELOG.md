@@ -6,19 +6,25 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.4]
+
 ### Recipe compatibility
 
-- Set `smithingExemptions` to keep original recipes for selected items, item families or entire mods. The list starts empty.
-- Fixed a shutdown hang on Fabric and Forge 1.20.1 after Temper & Tang created or updated its config.
-- Forge 1.20.1 now recognizes metal recipes using Forge ingot, plate and nugget tags. Use the exemption list to keep particular tools at the crafting table.
+- Keep original recipes for specific items, item families or entire mods with **Integration → Smithing exemptions**. In the config file, use `smithingExemptions`. The list starts empty. For example, enter `minecraft:iron_pickaxe, examplemod:*` and restart the game or server.
+- Exemptions match recipe outputs. Ingredients and unlisted equipment follow the usual smithing rules.
+
+### Minecraft 1.20.1
+
+- Fixed a shutdown hang on Fabric and Forge after Temper & Tang created or updated its config. Existing settings carry over automatically.
+- Forge now recognizes metal recipes using Forge ingot, plate and nugget tags. Use the exemption list to keep particular tools at the crafting table.
+
+## [0.10.3]
 
 ### Practice and equipment traits
 
 - Keep your levels. Train each trade with accurate work, move on to advanced bow frames and earn Masterwork settings by making both rings and necklaces.
 - Lift inside a narrower cyan band and move on to harder stones as Cutting improves. Use `/temperandtang mastery` followed by `jewelry`, `cutting` or `bowyer` to check the next goal.
 - Discover 15 new traits across weapons, mining tools, armor, shields and Bowyer builds. Exceptional rolls require at least 95% accuracy or build quality and have a 1 in 400 chance.
-
-## [0.10.3]
 
 ### Workshop and Creative
 

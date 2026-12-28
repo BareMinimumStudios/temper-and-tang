@@ -2,9 +2,23 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
-## 0.10.3 • Workshop, Creative and loupe
+## 0.10.4 • Recipe exemptions and config upgrades
 
-Each Minecraft target passed 59 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
+Three separate clean builds ran with the Gradle build cache disabled. Each target passed 59 tests with no failures or skips. Resource, model and artifact checks passed for Fabric and Forge 1.20.1 and for Fabric and NeoForge on 1.21.1 and 26.3. The jar hashes in each release manifest matched the copies used by both clients and the server.
+
+### In-game multiplayer
+
+Each loader passed a two-player test on a local dedicated server. Two scripted Minecraft clients joined in Survival with a server-only exemption for `minecraft:iron_hoe`. Both used separate crafting tables at the same time. Each test player started with three iron ingots and two sticks. Both saw the iron hoe result.
+
+- One player took the hoe and kept one ingot. Both sticks were consumed.
+- The second player added the third ingot to form a pickaxe. The crafting result cleared. Closing the table returned three ingots and both sticks with no pickaxe.
+- Both players opened and closed separate shaping anvils. The server confirmed the inventory counts again, flushed the save and shut down. Both clients exited normally.
+
+On both 1.21.1 loaders, we repeated the two-player scenario with Simply Swords and Epic Knights installed. Both runs passed.
+
+These were targeted crafting and station checks using a temporary client test driver. No test driver is included in the release jars. The tests used offline loopback sessions with supplied materials. They did not measure internet latency or repeat the entire Survival progression.
+
+**Forge 1.20.1 login caveat.** During additional connection checks on Forge 47.4.20, one client sometimes timed out before joining. Reversing launch order changed which client stalled. The same symptom occurred on a copy of the older world without Temper & Tang installed. A new world and a saved copy of the older world both passed the full two-player scenario with Temper & Tang installed. The cause of the intermittent login failure remains unconfirmed. This is separate from the config-related shutdown hang.
 
 ### Smithing exemptions
 
@@ -16,9 +30,13 @@ On 1.21.1 and 26.3 the servers also checked progression and recipe types before 
 
 On both Fabric and Forge, the original servers saved all dimensions but stayed alive. Thread dumps showed an idle non-daemon Fzzy Config worker after an automatic config write. Temper & Tang now uses Fzzy Config's synchronous save on 1.20.1.
 
-For the upgrade test, each server started with an older config missing `smithingExemptions` and with `traitPower` set to `0.6`. Both added an empty list, kept `0.6`, passed `verify_workshops` and exited normally after `stop` (Fabric 1.75 s, Forge 1.64 s). A restart left each config byte-for-byte unchanged.
+During pre-release testing, each server started with an older config missing `smithingExemptions` and with `traitPower` set to `0.6`. Both added an empty list, kept `0.6`, passed `verify_workshops` and exited normally after `stop` (Fabric 1.75 s, Forge 1.64 s). A restart left each config byte-for-byte unchanged.
 
 Fresh installs and custom lists passed the same workshop checks and shut down in under two seconds on each loader. Separate starts with malformed JSON5 or an unknown key logged warnings, preserved the original files and exited normally.
+
+## 0.10.3 • Workshop, Creative and loupe
+
+Each Minecraft target passed 59 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
 
 ### Progression and special traits
 
