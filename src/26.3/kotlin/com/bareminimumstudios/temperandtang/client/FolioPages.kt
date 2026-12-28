@@ -39,8 +39,7 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Scen
         fun point(a: Int, b: Int) {
             out.addVertex(pose.last(), a.toFloat(), b.toFloat(), depth)
                 .setColor(color or 0xff000000.toInt()).setUv(a / 200f, b / 140f)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT)
-                .setNormal(pose.last(), 0f, 0f, 1f)
+                .setLight(LightCoordsUtil.FULL_BRIGHT)
         }
         point(x,y)
         point(x,y+h)
@@ -53,8 +52,8 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Scen
         fun vertex(x: Float, y: Float) {
             val u = if (left) 90f - x else x
             out.addVertex(pose.last(), x, y, 0f).setColor(-1)
-                .setUv(u / 160f, y / 160f).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose.last(), 0f, 0f, 1f)
+                .setUv(u / 160f, y / 160f)
+                .setLight(LightCoordsUtil.FULL_BRIGHT)
         }
         vertex(0f,0f)
         vertex(0f,120f)
@@ -79,9 +78,11 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Scen
         pose.popPose()
     }
 
+    // Use the same depth-tested, unshaded pass as the ink. Full light alone
+    // still leaves entity textures subject to directional world lighting.
     companion object {
-        private val paperType = RenderTypes.entityCutout(TemperAndTang.id("textures/entity/recipe_book_paper.png"))
-        private val surface = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/block/white_concrete.png"))
+        private val paperType = RenderTypes.text(TemperAndTang.id("textures/entity/recipe_book_paper.png"))
+        private val surface = RenderTypes.text(Identifier.withDefaultNamespace("textures/block/white_concrete.png"))
     }
 }
 

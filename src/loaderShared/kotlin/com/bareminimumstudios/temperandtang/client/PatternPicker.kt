@@ -76,7 +76,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     init {
         active = this
         view.node("folio").ifPresent { node ->
-            node.setPainter { pose, buffers, light -> if (active === this && view.isFocused) paint(pose,buffers,light) }
+            node.setPainter { pose, buffers, _ -> if (active === this && view.isFocused) paint(pose,buffers) }
         }
     }
 
@@ -301,7 +301,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         }
     }
 
-    private fun paint(pose: PoseStack, buffers: BookBuffers, light: Int) {
+    private fun paint(pose: PoseStack, buffers: BookBuffers) {
         if (!open || midX <= 0f) return
         val mc = Minecraft.getInstance()
         val now = System.nanoTime()
@@ -320,7 +320,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         pose.rotateWorkshop(bookRotation())
         pose.translate((spineX-midX)*pixel, (midY-spineY)*pixel, -.74f - hinge*scale*pixel)
         pose.scale(scale*pixel,scale*pixel,scale*pixel)
-        model.render(pose,buffers,light,angle)
+        model.render(pose,buffers,angle)
         val canvas = FolioPages(pose,buffers)
         val page = HandbookLeaf(canvas,mc.font,stock,marks.getProperty(station))
         val tilt = PI.toFloat()/2 - angle

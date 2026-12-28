@@ -7,6 +7,7 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import kotlin.math.sin
+import net.minecraft.util.LightCoordsUtil
 import net.minecraft.client.model.geom.PartPose
 import net.minecraft.client.model.geom.builders.CubeDeformation
 import net.minecraft.client.model.geom.builders.CubeListBuilder
@@ -16,7 +17,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.renderer.texture.OverlayTexture
 
 internal class RecipeBookModel {
-    private val texture = RenderTypes.entityCutout(TemperAndTang.id("textures/entity/recipe_book.png"))
+    private val texture = RenderTypes.text(TemperAndTang.id("textures/entity/recipe_book.png"))
     private val model = run {
         val mesh = MeshDefinition()
         val root = mesh.root
@@ -47,7 +48,7 @@ internal class RecipeBookModel {
     private val covers = listOf(model.getChild("front_cover"), model.getChild("back_cover"))
     private val leaves = listOf(model.getChild("front_pages"), model.getChild("back_pages"))
 
-    fun render(pose: PoseStack, buffers: SceneBuffers, light: Int, angle: Float) {
+    fun render(pose: PoseStack, buffers: SceneBuffers, angle: Float) {
         covers[0].yRot = angle
         covers[1].yRot = -angle
         for ((i, part) in leaves.withIndex()) {
@@ -58,7 +59,7 @@ internal class RecipeBookModel {
         pose.rotate(Axis.YP.rotationDegrees(-90f))
         pose.rotate(Axis.ZP.rotationDegrees(180f))
         pose.scale(240f, 240f, 240f)
-        model.render(pose, buffers.getBuffer(texture), light, OverlayTexture.NO_OVERLAY)
+        model.render(pose, buffers.getBuffer(texture), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY)
         pose.popPose()
     }
 }

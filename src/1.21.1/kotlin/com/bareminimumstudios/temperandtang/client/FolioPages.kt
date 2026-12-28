@@ -7,6 +7,8 @@ import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.Sheets
+import net.minecraft.world.inventory.InventoryMenu
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.FormattedCharSequence
@@ -20,14 +22,21 @@ internal fun focalLength(h: Int) = h * com.mojang.blaze3d.systems.RenderSystem.g
 internal class FolioPages(private val pose: PoseStack, private val buffers: MultiBufferSource) {
     private val game = Minecraft.getInstance()
     private val font = game.font
+    // Only redirect standard atlas sprites. Keep glint and custom renderers intact.
+    private val icons = MultiBufferSource { type ->
+        when (type) {
+            Sheets.solidBlockSheet(), Sheets.cutoutBlockSheet(), Sheets.translucentCullBlockSheet() ->
+                buffers.getBuffer(atlas)
+            else -> buffers.getBuffer(type)
+        }
+    }
 
     fun rect(x: Int, y: Int, w: Int, h: Int, color: Int, depth: Float = 0.2f) {
         val out = buffers.getBuffer(surface)
         fun point(a: Int, b: Int) {
             out.addVertex(pose.last(), a.toFloat(), b.toFloat(), depth)
                 .setColor(color or 0xff000000.toInt()).setUv(a / 200f, b / 140f)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose.last(), 0f, 0f, 1f)
+                .setLight(LightTexture.FULL_BRIGHT)
         }
         point(x,y)
         point(x,y+h)
@@ -40,8 +49,8 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Mult
         fun vertex(x: Float, y: Float) {
             val u = if (left) 90f - x else x
             out.addVertex(pose.last(), x, y, 0f).setColor(-1)
-                .setUv(u / 160f, y / 160f).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0f, 0f, 1f)
+                .setUv(u / 160f, y / 160f)
+                .setLight(LightTexture.FULL_BRIGHT)
         }
         vertex(0f,0f)
         vertex(0f,120f)
@@ -64,13 +73,16 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Mult
         pose.translate(x.toFloat(), y.toFloat(), 1.25f)
         pose.scale(size, -size, .8f)
         game.itemRenderer.renderStatic(item, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
-            OverlayTexture.NO_OVERLAY, pose, buffers, game.level, 0)
+            OverlayTexture.NO_OVERLAY, pose, icons, game.level, 0)
         pose.popPose()
     }
 
+    // Use the same depth-tested, unshaded pass as the ink. Full light alone
+    // still leaves entity textures subject to directional world lighting.
     companion object {
-        private val paperType = RenderType.entityCutoutNoCull(TemperAndTang.id("textures/entity/recipe_book_paper.png"))
-        private val surface = RenderType.entityCutoutNoCull(ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png"))
+        private val atlas = RenderType.text(InventoryMenu.BLOCK_ATLAS)
+        private val paperType = RenderType.text(TemperAndTang.id("textures/entity/recipe_book_paper.png"))
+        private val surface = RenderType.text(ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png"))
     }
 }
 
