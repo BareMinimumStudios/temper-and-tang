@@ -32,6 +32,22 @@ Both use Java 17, Diegesis 1.0.0-beta.35, Fzzy Config 0.7.7 and Ranged Weapon AP
 
 Run `temperandtang verify_workshops` from the dedicated server console **in a disposable test world** with default settings. The tests temporarily force chunks, place stations at height 280 and use simulated station users. Allow at least 65 seconds at 20 TPS. Check both `LEGACY_VERIFY_PASSED` and `WORKSHOP_VERIFY_PASSED` in the server log.
 
-The first check covers two independent jeweler sessions, returning a gem on close, ring and necklace bonuses, finishing, all four advanced frames and their fittings, and saved item data. The second exercises 20 timed workshop batches, including leaving and reopening, fuel containers, cancellation, duplicate collection and station placement in four orientations.
+The first check covers tool tiers, ordinary and Silk Touch drops from both forms of tin and silver ore, two independent jeweler sessions, returning a gem on close, ring and necklace bonuses, finishing, all four advanced frames and their fittings, and saved item data. The second exercises 20 timed workshop batches, including leaving and reopening, fuel containers, cancellation, duplicate collection and station placement in four orientations.
 
-Before release, play through the full Survival progression on both loaders. Check mouse input and page turns, equip jewelry in real accessory slots, compare damage and draw timing on the range, and verify optional mod integrations. The automated checks do not cover those end to end.
+## Survival verification
+
+Fabric and Forge ran in separate Java 17 server directories. Each run started a new Peaceful Survival world on seed 0 with an empty inventory. A temporary driver located resources, moved a server player, accelerated world ticks and sent timed actions directly to the workstations. Materials came from the world. The driver and tick changes are absent from the clean builds.
+
+| Check | Expected result on each loader |
+| --- | --- |
+| First tools | Gather oak and cobblestone. Mine tin with stone, smelt the raw tin and copper, then cast 12 bronze ingots in two batches. |
+| Mining gate | Make the hammer, hearth, shaping anvil, pail and trough. Heat, shape and quench a bronze pickaxe. Stone cannot harvest iron. Bronze can. |
+| Steel and finishing | Smelt 43 raw iron. Cast steel, make a sword and pickaxe, then repair the worn sword with flint at the Finishing Anvil. |
+| Jewelry | Mine lapis, cut two gems and set an iron ring and necklace. |
+| Archery | Recover string from mineshaft webs, then assemble a bow and crossbow. |
+| Diamond | Find an upgrade template in a chest minecart. Reject an uncut diamond, cut one to 5/5 and upgrade the steel pickaxe at a smithing table. |
+| Netherite | Mine obsidian, build a portal and return with five ancient debris. Smelt them, build the Nether Alloy Forge and cast one ingot with the remaining four scraps and four gold ingots. |
+
+Both loaders passed the route with the mining fixes in 17be544. Fabric finished at world tick 119,851 and Forge at 121,123. Each run attempted an immediate second collection after all 18 station outputs. All 36 repeat requests returned empty. Separate clean builds passed the loaded ore checks and all 20 timed workshop batches per loader. The shared unit suite passed 51 tests.
+
+The route covers server progression through the first netherite ingot. Before release, check mouse input and page turns, equip jewelry in real accessory slots, compare damage and draw timing on the range, and verify optional mod integrations. The scripted tests do not measure human timing or cover hostile combat.
