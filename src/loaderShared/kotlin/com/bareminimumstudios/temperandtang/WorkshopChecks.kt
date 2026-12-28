@@ -5,12 +5,31 @@ import com.bareminimumstudios.temperandtang.platform.intOrZero
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.station.Tiller
 import com.bareminimumstudios.temperandtang.smithing.*
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
+import com.bareminimumstudios.temperandtang.platform.recipeById
+import com.bareminimumstudios.temperandtang.platform.serverRecipes
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 
 internal object WorkshopChecks {
     fun verify(source: CommandSourceStack) {
+        // Inspect the final server registry, including changes made by other datapacks.
+        val recipes = source.level.serverRecipes()
+        val routing = listOf("minecraft:iron_hoe", "minecraft:diamond_hoe", "temperandtang:tin_hoe",
+            "minecraft:iron_pickaxe", "minecraft:diamond_pickaxe").joinToString { id ->
+            val recipe = recipes.recipeById(requireNotNull(ResourceLocation.tryParse(id))).orElse(null)?.value()
+            val route = when (recipe?.type) {
+                null -> "absent"
+                RecipeType.CRAFTING -> "crafting"
+                ThermalRecipes.TYPE -> "shaping"
+                RecipeType.SMITHING -> "smithing"
+                else -> "custom"
+            }
+            "$id=$route"
+        }
+        TemperAndTang.logger.info("Workshop recipe routes: {}", routing)
         val tab = mutableListOf<ItemStack>()
         WorkshopTab.populate(source.registryAccess()) { tab.add(it) }
         val bows = tab.filter { BowCraft.record(it) != null && FinishProfile.read(Craftsmanship.root(it)).isEmpty() }

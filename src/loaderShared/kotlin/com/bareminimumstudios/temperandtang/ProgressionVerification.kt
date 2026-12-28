@@ -117,9 +117,12 @@ object ProgressionVerification {
         check(!stone.isCorrectToolForDrops(Blocks.IRON_ORE.defaultBlockState()))
         check(bronze.isCorrectToolForDrops(Blocks.IRON_ORE.defaultBlockState()))
         check(!bronze.isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()))
+        val exemptions = SmithingExemptions.parse(TemperAndTang.config.smithingExemptions.get())
+        val families = listOf("sword","pickaxe","axe","shovel","hoe","helmet","chestplate","leggings","boots")
+        val expectedDiamonds = families.map { "minecraft:diamond_$it" }.filterNot { it in exemptions }
         val diamondCraft=manager.recipesOfType(RecipeType.CRAFTING).filter {holder->
             val id=BuiltInRegistries.ITEM.getKey(holder.value().workshopResult(registry).item)
-            id.path.startsWith("diamond_") && GearSupport.supported(holder.value().workshopResult(registry))
+            id.toString() !in exemptions && id.path.startsWith("diamond_") && GearSupport.supported(holder.value().workshopResult(registry))
         }
         check(diamondCraft.isEmpty()){ "Diamond crafting shortcut remains: ${diamondCraft.map {it.recipeId()}}" }
         val plans=WorkshopPlans.forming(level)
@@ -127,13 +130,17 @@ object ProgressionVerification {
         val shortcuts = manager.recipesOfType(RecipeType.CRAFTING).filter { holder ->
             val stack = holder.value().workshopResult(registry)
             val id = BuiltInRegistries.ITEM.getKey(stack.item)
-            id.namespace == "minecraft" && id.path.startsWith("copper_") && GearSupport.supported(stack)
+            id.namespace == "minecraft" && id.toString() !in exemptions && id.path.startsWith("copper_") && GearSupport.supported(stack)
         }
         check(shortcuts.isEmpty()) { "Copper crafting shortcut: ${shortcuts.map { it.recipeId() }}" }
-        for (metal in listOf(ForgeMaterial.TIN, ForgeMaterial.SILVER)) for(part in listOf("sword","pickaxe","axe","shovel","hoe","helmet","chestplate","leggings","boots")) {
+        for (metal in listOf(ForgeMaterial.TIN, ForgeMaterial.SILVER)) for(part in families) {
             val item=TemperContent.item(metal.key+"_"+part);val stack=ItemStack(item)
             check(GearSupport.supported(stack) && CraftMaterials.identify(stack)==metal)
-            check(plans.any {it.recipe.workshopResult(registry).item==item}) {"Missing ${metal.key} shaping recipe: $part"}
+            if (BuiltInRegistries.ITEM.getKey(item).toString() in exemptions) {
+                check(manager.recipesOfType(RecipeType.CRAFTING).any { it.value().workshopResult(registry).item == item }) {
+                    "Missing exempt crafting recipe for $item"
+                }
+            } else check(plans.any {it.recipe.workshopResult(registry).item==item}) {"Missing ${metal.key} shaping recipe: $part"}
             val refined=Craftsmanship.apply(CraftMaterials.stamp(stack,metal),CraftRoll(CraftGrade.FINE,.8,.8,.5,10),"MetalFixture","temperandtang:${metal.key}_"+part)
             check(!refined.isEmpty && Craftsmanship.grade(refined)==CraftGrade.FINE)
             val restored=decodeStack(registry,refined.encodeStack(registry) as CompoundTag)
@@ -152,7 +159,7 @@ object ProgressionVerification {
         check(ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(TemperContent.block("silver_ore").defaultBlockState()))
         check(!bronze.isCorrectToolForDrops(TemperContent.block("silver_ore").defaultBlockState()))
         val silverPlans=plans.filter {BuiltInRegistries.ITEM.getKey(it.recipe.workshopResult(registry).item).let {id->id.namespace=="magistuarmory" && id.path.startsWith("silver_")}}
-        if(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("magistuarmory","iron_shortsword")))check(silverPlans.isNotEmpty()){ "Epic Knights silver recipes did not resolve common silver ingots" }
+        if ("magistuarmory:silver_" !in exemptions && BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("magistuarmory","iron_shortsword"))) check(silverPlans.isNotEmpty()){ "Epic Knights silver recipes did not resolve common silver ingots" }
         for(p in silverPlans) {
             check(p.requiresBlueprint)
             check(CraftMaterials.choose(p.recipe.workshopResult(registry),p.ghosts)==ForgeMaterial.SILVER)
@@ -264,13 +271,18 @@ object ProgressionVerification {
             diamondSeries[output.item] = series
             upgrades++
         }
-        check(upgrades>=9){"Missing vanilla diamond upgrade families"}
-        if(TemperAndTang.modLoaded("simplyswords"))check(native>0){"Missing native weapon upgrade recipes"}
+        val upgraded = diamondSeries.keys.map { BuiltInRegistries.ITEM.getKey(it).toString() }.toSet()
+        check(upgraded.containsAll(expectedDiamonds)) { "Missing diamond upgrades: ${expectedDiamonds - upgraded}" }
+        if(TemperAndTang.modLoaded("simplyswords") && "simplyswords:diamond_" !in exemptions)check(native>0){"Missing native weapon upgrade recipes"}
         for(item in BuiltInRegistries.ITEM) {
             val stack=ItemStack(item);val id=BuiltInRegistries.ITEM.getKey(item)
             if(id.namespace in setOf("simplyswords","simplymore") && !id.path.matches(Regex("(iron|gold|golden|diamond|netherite)_.+")))check(!GearSupport.supported(stack)){"Unique/runic item accepted: $id"}
         }
-        check(manager.recipesOfType(RecipeType.CRAFTING).none {BuiltInRegistries.ITEM.getKey(it.value().workshopResult(registry).item).path.startsWith("netherite_") && GearSupport.supported(it.value().workshopResult(registry))}) {"Netherite crafting shortcut remains"}
+        check(manager.recipesOfType(RecipeType.CRAFTING).none {
+            val stack = it.value().workshopResult(registry)
+            val id = BuiltInRegistries.ITEM.getKey(stack.item)
+            id.toString() !in exemptions && id.path.startsWith("netherite_") && GearSupport.supported(stack)
+        }) {"Netherite crafting shortcut remains"}
         check(plans.none {!it.polishing && BuiltInRegistries.ITEM.getKey(it.recipe.workshopResult(registry).item).path.startsWith("netherite_")}) {"Netherite equipment shaping shortcut remains"}
         var netheriteUpgrades=0
         var chained = 0
@@ -292,6 +304,10 @@ object ProgressionVerification {
             check(DiamondCut.recorded(Craftsmanship.root(result)) == null)
             if (output.item == Items.NETHERITE_SWORD) {
                 verifySmithingStudy(source, marked)
+                if ("minecraft:diamond_sword" in exemptions) {
+                    netheriteUpgrades++
+                    continue
+                }
                 val diamond = checkNotNull(finishedSword)
                 val swordInput = SmithingRecipeInput(netheriteTemplate, diamond, ItemStack(Items.NETHERITE_INGOT))
                 check(recipe.matches(swordInput, level))
@@ -315,7 +331,7 @@ object ProgressionVerification {
             }
             netheriteUpgrades++
         }
-        check(chained >= 9) { "Missing full steel-to-netherite upgrade paths" }
+        check(chained >= expectedDiamonds.size) { "Missing full steel-to-netherite upgrade paths" }
         TemperAndTang.logger.info("DIAMOND_CUT_PASSED: {} full upgrade paths x five grades, saved stats, finish, edge, trait and maker", chained)
         check(netheriteUpgrades>=9){"Missing diamond-to-netherite upgrade families"}
         TemperAndTang.logger.info("NETHERITE_UPGRADES_PASSED: {} diamond bases, required vanilla templates, preserved quality/name/wear, no crafting or shaping shortcuts",netheriteUpgrades)

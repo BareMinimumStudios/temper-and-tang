@@ -65,6 +65,7 @@ cloche {
             modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0")
             modCompileOnly("maven.modrinth:emi:YbXDHf8W")
             modCompileOnly("maven.modrinth:jei:XgC44Ayp")
+            compileOnly("net.peanuuutz.tomlkt:tomlkt-jvm:0.3.7") { isTransitive = false }
             compileOnly(libs.mixinextras)
         }
         metadata {
@@ -105,6 +106,7 @@ cloche {
             modImplementation("maven.modrinth:ranged-weapon-api:2Md2M2d5")
             modCompileOnly("maven.modrinth:emi:Axuu9I9R")
             modCompileOnly("maven.modrinth:jei:8v3RFqan")
+            compileOnly("net.peanuuutz.tomlkt:tomlkt-jvm:0.3.7") { isTransitive = false }
             compileOnly(libs.mixinextras)
         }
         metadata {
@@ -137,6 +139,7 @@ val legacySources = tasks.register<Sync>("legacySources") {
         "**/ProgressionVerification.kt","**/RecipeVerification.kt","**/StationVerification.kt", "**/TemperCommands.kt", "**/GearTransfer.kt", "**/WorkshopEnchantments.kt",
         "**/MiningExperienceMixin.kt","**/BowSpreadMixin.kt","**/CrossbowQualityMixin.kt","**/TechniqueEffectsMixin.kt", "**/MiningEdges.kt", "**/JewelryBonuses.kt")
     val symbols = linkedMapOf(
+        "ConfigApi.registerAndLoadConfig(::TemperConfig)" to "loadLegacyConfig()",
         "private fun damageEntry(stack: ItemStack) = stack.workshopModifiers().modifiers().singleOrNull" to
             "private fun damageEntry(stack: ItemStack) = stack.workshopModifiers().modifiers().firstOrNull",
         "if (e == entry) builder.keepEntry(e, AttributeModifier(baseDamage" to

@@ -40,7 +40,7 @@ Recipe integration uses a MixinExtras WrapOperation at iteration of the final re
 
 `temperandtang:heatable_stock` accepts common refined ingots by default and can be extended additively. Do not add raw ores to this tag unless intentionally allowing direct reheating of them. The hearth preserves components and applies the mod's own timed heat state. It does not invoke another smithing mod's heating or quality mechanics.
 
-`temperandtang:shaping` and `temperandtang:shaping_shapeless` retain vanilla recipe fields while matching only the dedicated shaping recipe type. Supported original equipment recipes are routed at reload when `recipeIntegration` and thermal shaping are enabled. Original IDs, conditions, ingredients and result components remain authoritative. Removed recipes are not recreated.
+`temperandtang:shaping` and `temperandtang:shaping_shapeless` retain vanilla recipe fields while matching only the dedicated shaping recipe type. [Smithing exemptions](CONFIGURATION.md#smithing-exemptions) match output item IDs before automatic recipe conversion. Explicit workshop recipes still use their authored type. Supported original equipment recipes are routed at reload when `recipeIntegration` and thermal shaping are enabled. Original IDs, conditions, ingredients and result components remain authoritative. Removed recipes are not recreated.
 
 `forgeable_equipment` and `excluded_equipment` are additive item tags; exclusions win. Existing weapon inclusion/exclusion tags remain accepted for compatibility. `TemperAndTangApi.FORGEABLE_EQUIPMENT`, `EXCLUDED_EQUIPMENT` and `registerEquipmentPredicate` expose the equipment API. Register deterministic predicates during common setup on both sides.
 

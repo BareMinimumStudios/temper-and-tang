@@ -4,7 +4,21 @@ Tests use separate copies for each Minecraft version and loader.
 
 ## 0.10.3 • Workshop, Creative and loupe
 
-Each Minecraft target passed 56 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
+Each Minecraft target passed 59 Gradle tests. Both artifacts per target passed resource, model and artifact checks. Each dedicated server ran a separate, checksum-matched copy of its jar. Fabric and Forge 1.20.1 passed `verify_workshops`. Fabric and NeoForge on 1.21.1 and 26.3 passed `verify` before and after a data reload.
+
+### Smithing exemptions
+
+Each loader ran in separate server copies with an empty setting and with the same exemption list. The list included exact iron and diamond hoe IDs, `temperandtang:tin_h*`, `magistuarmory:*` and a malformed entry. The iron, diamond and tin hoes used the crafting table only in the configured run. Iron pickaxes stayed on the shaping anvil and diamond pickaxes kept the steel upgrade path in both runs. The malformed entry logged a warning and did not disable integration. The Forge 1.20.1 check used the loader's native `forge:ingots/iron` recipe.
+
+On 1.21.1 and 26.3 the servers also checked progression and recipe types before and after a datapack reload.
+
+### 1.20.1 server shutdown
+
+On both Fabric and Forge, the original servers saved all dimensions but stayed alive. Thread dumps showed an idle non-daemon Fzzy Config worker after an automatic config write. Temper & Tang now uses Fzzy Config's synchronous save on 1.20.1.
+
+For the upgrade test, each server started with an older config missing `smithingExemptions` and with `traitPower` set to `0.6`. Both added an empty list, kept `0.6`, passed `verify_workshops` and exited normally after `stop` (Fabric 1.75 s, Forge 1.64 s). A restart left each config byte-for-byte unchanged.
+
+Fresh installs and custom lists passed the same workshop checks and shut down in under two seconds on each loader. Separate starts with malformed JSON5 or an unknown key logged warnings, preserved the original files and exited normally.
 
 ### Progression and special traits
 
@@ -18,7 +32,7 @@ A separate timing simulation used 4,000 stones per profile and stone type, level
 
 The first 1.20.1 runs reported no item after breaking the east-facing hearth. The original verifier waited a fixed 40 ticks. On a new Forge world the same check missed a forge while its chunk was not ticking. Starting deliberately early on both loaders reproduced the empty query on a hearth. A follow-up query found the hearth and both coal. Verification now waits for the test positions to tick before breaking blocks and reports a distinct timeout if a chunk is unavailable.
 
-Scripted Survival players on Fabric and Forge 1.20.1 placed fueled hearths in all four orientations. They broke the root and bellows with an iron pickaxe, inside one chunk and across a chunk boundary. Each of 16 cases per loader returned one hearth and two coal, with no remaining items or orphaned parts. Bare hands previously recovered a hearth from the bellows alone. After the change both halves returned only the stored fuel in the bare-hand controls. The test players used the server interaction, destruction and pickup methods. Several first launches in new QA folders timed out after logging that all dimensions were saved. The cause of that shutdown delay is unconfirmed. Both final 1.20.1 verification servers passed and exited normally when restarted.
+Scripted Survival players on Fabric and Forge 1.20.1 placed fueled hearths in all four orientations. They broke the root and bellows with an iron pickaxe, inside one chunk and across a chunk boundary. Each of 16 cases per loader returned one hearth and two coal, with no remaining items or orphaned parts. Bare hands previously recovered a hearth from the bellows alone. After the change both halves returned only the stored fuel in the bare-hand controls. The test players used the server interaction, destruction and pickup methods. The [shutdown regression check](#1201-server-shutdown) covers first launches separately.
 
 ### Creative samples and commands
 

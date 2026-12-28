@@ -4,6 +4,8 @@ Use an item tag if you know the item IDs. Use a recipe override if you need to c
 
 ## For players and pack makers
 
+To keep an item's normal crafting recipe and still allow optional workshop improvements, use [smithing exemptions](CONFIGURATION.md#smithing-exemptions). Set `smithingExemptions` to a comma-separated list of output item IDs or prefixes. No datapack is needed for this option.
+
 The example below uses the 1.21.1 layout. On 1.20.1, use `pack_format` 15, `tags/items/` for item tags and `recipes/` for recipes. Create a folder in the world's `datapacks` directory with this layout. On a dedicated server, use the server world's `datapacks` directory.
 
 ```text

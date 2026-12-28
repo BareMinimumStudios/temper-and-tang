@@ -465,6 +465,8 @@ Every build needs [Diegesis](https://modrinth.com/mod/diegesis-api), Fzzy Config
 
 On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3, the custom JEI categories work in singleplayer. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On 1.21.1 NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
 
+**Keep selected crafting recipes.** In the [server or singleplayer config](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md#smithing-exemptions), add output IDs to `smithingExemptions`. Use `minecraft:iron_pickaxe` for one tool, `minecraft:copper_*` for a family or `examplemod:*` for a whole mod. Separate entries with commas and restart. Supported gear can still be reforged and finished.
+
 [Datapack quick start for pack makers and mod authors](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/WORKSHOP_COMPAT.md)
 
 ## Links and support

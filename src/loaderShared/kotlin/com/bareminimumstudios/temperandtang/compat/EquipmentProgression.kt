@@ -4,6 +4,7 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.GearSupport
+import com.bareminimumstudios.temperandtang.smithing.SmithingExemptions
 import com.google.gson.*
 import net.minecraft.core.registries.BuiltInRegistries
 import com.bareminimumstudios.temperandtang.platform.ResourceLocation
@@ -19,7 +20,7 @@ object EquipmentProgression {
         it.add("addition", ingredient(if (netherite) "minecraft:netherite_ingot" else "temperandtang:cut_diamond"))
         it.add("result", output.deepCopy())
     }
-    fun apply(recipes:MutableMap<ResourceLocation,JsonElement>) {
+    fun apply(recipes: MutableMap<ResourceLocation, JsonElement>, exemptions: SmithingExemptions) {
         val upgrades = TemperAndTang.config.diamondUpgrades.get()
         for((id,raw) in recipes.toMap()) {
             val recipe=raw.takeIf {it.isJsonObject}?.asJsonObject?:continue
@@ -27,8 +28,22 @@ object EquipmentProgression {
             val output=recipe.get("result")?.takeIf {it.isJsonObject}?.asJsonObject?:continue
             val item=ResourceLocation.tryParse(output.get("id")?.asString?:continue)?:continue
             if(!upgrades && (item.namespace!="simplyswords" || !item.path.startsWith("iron_")))continue
+            // Additional stamped variants never replace the original iron recipe. Keep them
+            // available as steel bases for non-exempt diamond upgrades.
+            val vanillaSpear = item.toString() == "minecraft:iron_spear"
+            val count = output.get("count")?.asInt ?: 1
+            if (count == 1 && (item.namespace != "minecraft" || vanillaSpear) &&
+                item.path.startsWith("iron_") && enabled(item.namespace) && supported(item)) {
+                val metals = if (item.namespace == "simplyswords") listOf("tin","bronze","silver","steel") else listOf("steel")
+                for (metal in metals) {
+                    val native = ResourceLocation.fromNamespaceAndPath(item.namespace, metal + "_" + item.path.removePrefix("iron_"))
+                    if (BuiltInRegistries.ITEM.containsKey(native)) continue
+                    addCore(id, item, recipe, metal, recipes)
+                }
+            }
+            if (item.toString() in exemptions) continue
             if(item.toString()=="minecraft:netherite_ingot" && recipe.toString().contains("minecraft:netherite_scrap")) {recipes.remove(id);continue}
-            if((output.get("count")?.asInt?:1)!=1)continue
+            if (count != 1) continue
             if(item.path.startsWith("netherite_") && supported(item) && enabled(item.namespace)) {
                 val base=ResourceLocation.fromNamespaceAndPath(item.namespace,"diamond_"+item.path.removePrefix("netherite_"))
                 if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(), output, netherite = true)
@@ -41,15 +56,6 @@ object EquipmentProgression {
             } else if(item.path.startsWith("diamond_") && enabled(item.namespace) && supported(item)) {
                 val base=ResourceLocation.fromNamespaceAndPath(item.namespace,(if(nativeSteel(item))"steel_"else"iron_")+item.path.removePrefix("diamond_"))
                 if(BuiltInRegistries.ITEM.containsKey(base))recipes[id]=upgrade(base.toString(), output)
-            }
-            val vanillaSpear = item.toString() == "minecraft:iron_spear"
-            if((item.namespace!="minecraft" || vanillaSpear) && item.path.startsWith("iron_") && enabled(item.namespace) && supported(item)) {
-                val metals = if (item.namespace == "simplyswords") listOf("tin","bronze","silver","steel") else listOf("steel")
-                for (metal in metals) {
-                    val native = ResourceLocation.fromNamespaceAndPath(item.namespace, metal + "_" + item.path.removePrefix("iron_"))
-                    if (BuiltInRegistries.ITEM.containsKey(native)) continue
-                    addCore(id, item, recipe, metal, recipes)
-                }
             }
         }
     }
@@ -65,7 +71,7 @@ object EquipmentProgression {
             // The native spear uses an iron sword as its head instead of iron ingots.
             val epicFightSpearHead=id.toString()=="epicfight:iron_spear" &&
                 item.toString()=="epicfight:iron_spear" && ingredientItem=="minecraft:iron_sword"
-            return if(ingredientItem=="minecraft:iron_ingot" || o?.get("tag")?.asString=="c:ingots/iron" || ingredient in setOf("#c:ingots/iron","#minecraft:iron_tool_materials") || epicFightSpearHead) {
+            return if(ingredientItem=="minecraft:iron_ingot" || o?.get("tag")?.asString in setOf("c:ingots/iron","forge:ingots/iron") || ingredient in setOf("#c:ingots/iron","#forge:ingots/iron","#minecraft:iron_tool_materials") || epicFightSpearHead) {
                 replaced=true;JsonObject().also {it.addProperty("tag","c:ingots/$metal")}
             } else e.deepCopy()
         }

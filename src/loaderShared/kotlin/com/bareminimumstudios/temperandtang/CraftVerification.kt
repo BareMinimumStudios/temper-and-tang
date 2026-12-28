@@ -1530,9 +1530,10 @@ object CraftVerification {
             check(source.server.recipeManager.recipeById(ResourceLocation.parse("minecraft:iron_sword")).orElseThrow().value().type==RecipeType.CRAFTING)
             check(source.server.recipeManager.recipeById(TemperAndTang.id("bronze_sword")).orElseThrow().value().type==RecipeType.CRAFTING)
         }
-        if(routed && TemperAndTang.modLoaded("magistuarmory") && TemperAndTang.config.epicKnights.get())check(knights>0) {"Epic Knights patterns are missing"}
-        if(routed && TemperAndTang.modLoaded("simplyswords") && TemperAndTang.config.simplySwords.get())check(swords>0) {"Simply Swords patterns are missing"}
-        if(routed && TemperAndTang.modLoaded("simplymore") && TemperAndTang.config.simplyMore.get())check(more>0){"Simply More patterns are missing"}
+        val exempt = com.bareminimumstudios.temperandtang.smithing.SmithingExemptions.parse(TemperAndTang.config.smithingExemptions.get())
+        if(routed && "magistuarmory:" !in exempt && TemperAndTang.modLoaded("magistuarmory") && TemperAndTang.config.epicKnights.get())check(knights>0) {"Epic Knights patterns are missing"}
+        if(routed && "simplyswords:" !in exempt && TemperAndTang.modLoaded("simplyswords") && TemperAndTang.config.simplySwords.get())check(swords>0) {"Simply Swords patterns are missing"}
+        if(routed && "simplymore:" !in exempt && TemperAndTang.modLoaded("simplymore") && TemperAndTang.config.simplyMore.get())check(more>0){"Simply More patterns are missing"}
         TemperAndTang.logger.info("TEMPER_CRAFT_STATS_PASSED: {} gear types, five grades, stat/finish/persistence invariants; {} patterns ({} armor, {} Epic Knights, {} Simply Swords, {} Simply More)",stacks.size,patterns,armor,knights,swords,more)
     }
     fun startRefining(source:CommandSourceStack)=WorkshopVerification.start(source)
@@ -2092,7 +2093,12 @@ object CraftVerification {
         val original=example.deepCopy()
         val applied=WorkshopRecipes.apply(mapOf(bridgeId to example))
         check(example==original){"Integration mutated authored source data"}
-        if(TemperAndTang.config.recipeIntegration.get() && TemperAndTang.config.thermalEnabled.get() && TemperAndTang.config.epicKnights.get())check(applied[bridgeId]!!.asJsonObject.get("type").asString=="temperandtang:alloying")
+        val config = TemperAndTang.config
+        val exemptions = com.bareminimumstudios.temperandtang.smithing.SmithingExemptions.parse(config.smithingExemptions.get())
+        if (config.recipeIntegration.get() && config.thermalEnabled.get() && config.epicKnights.get() &&
+            "magistuarmory:steel_ingot" !in exemptions) {
+            check(applied[bridgeId]!!.asJsonObject.get("type").asString == "temperandtang:alloying")
+        } else check(applied[bridgeId] == original)
         val alternative=example.deepCopy().asJsonObject.also {it.add("ingredient",JsonParser.parseString("""[{"item":"minecraft:iron_ingot"},{"tag":"c:ingots/iron"}]"""))}
         check(WorkshopRecipes.apply(mapOf(bridgeId to alternative))[bridgeId]==alternative){"Alternative ingredient recipe was overwritten"}
         val custom=example.deepCopy().asJsonObject.also {it.addProperty("cookingtime",800)}

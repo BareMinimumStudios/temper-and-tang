@@ -17,6 +17,30 @@ Settings live in `config/temperandtang/config.json5`. Use the supplied configura
 
 Use recipe and item/block tags in datapacks for material costs and accepted ingredients. Reload datapacks after changing recipe integration. A changed setting does not silently rewrite every existing item; recorded workmanship stays with the equipment.
 
+## Smithing exemptions
+
+Open **Integration → Smithing exemptions** in the Temper & Tang config, or edit `smithingExemptions` in `config/temperandtang/config.json5`. Set it in your singleplayer instance or on the server for everyone. Restart the game or server to rebuild the recipe list.
+
+When you upgrade, the new list starts empty. You can leave it that way to keep the existing smithing rules.
+
+For example, this keeps iron pickaxes, vanilla copper equipment and one mod’s items on their original recipes. Replace `examplemod` with the mod ID you want.
+
+```json
+{
+  "smithingExemptions": "minecraft:iron_pickaxe, minecraft:copper_*, examplemod:*"
+}
+```
+
+- **One item** · Use the full output ID. For example, `minecraft:iron_pickaxe` keeps the crafting table recipe for an iron pickaxe. Iron swords still need the shaping anvil.
+- **One family** · A trailing star matches every output with that prefix. `minecraft:copper_*` covers vanilla copper gear. If another mod supplies the copper gear under its own ID, use its namespace.
+- **One mod** · `examplemod:*` matches all outputs in that namespace. A bare star or a wildcard in the middle is invalid. The log reports malformed entries and the rest of the list still works.
+
+Separate entries with commas. Use lowercase **item IDs**, not recipe names, translation keys or ingredient tags. For example, exempting `minecraft:iron_ingot` does not exempt gear made of iron. Use **F3 + H** and hover over an item to see its ID. The default empty string `""` keeps normal Temper & Tang progression.
+
+Exemptions preserve recipes that actually exist. They apply before automatic shaping, diamond and netherite recipe changes, and the Epic Knights steel blasting conversion. For example, `minecraft:diamond_hoe` keeps its original crafting recipe without requiring a steel hoe, template or cut diamond. A removed recipe stays removed. An explicit datapack shaping recipe or native smithing recipe keeps its own station.
+
+You can still reforge and finish supported gear. Optional stamped variants remain available for upgrade paths. Enchantment restrictions use `reserveTechniques` separately. To exclude an item from equipment support more broadly, see [equipment tags](WORKSHOP_COMPAT.md).
+
 ## Workshop progression
 
 - `rhythmPhrases` defaults to `true`. Set it to `false` to play single beats on both anvils. You still need to time each strike. This keeps the accuracy targets and material requirements intact.

@@ -3,6 +3,7 @@ package com.bareminimumstudios.temperandtang.compat
 import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.TemperAndTang
 import com.bareminimumstudios.temperandtang.smithing.GearSupport
+import com.bareminimumstudios.temperandtang.smithing.SmithingExemptions
 import com.bareminimumstudios.temperandtang.smithing.WorkshopPlans
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -16,8 +17,11 @@ object WorkshopRecipes {
             element.asJsonObject.getAsJsonArray("fabric:load_conditions")?.any {raw->raw.isJsonObject && raw.asJsonObject.get("condition")?.asString=="fabric:all_mods_loaded" && raw.asJsonObject.getAsJsonArray("values")?.any {!TemperAndTang.modLoaded(it.asString)}==true}==true
         }.toMutableMap()
         if(!TemperAndTang.config.thermalEnabled.get() || !TemperAndTang.config.recipeIntegration.get())return result
+        val exemptions = SmithingExemptions.parse(TemperAndTang.config.smithingExemptions.get()) {
+            TemperAndTang.logger.warn("Ignoring invalid smithingExemptions entry '{}'. Use namespace:item or namespace:prefix*.", it)
+        }
         // Only the unmodified native iron-to-steel shortcut is bridged. Removed or custom recipes remain authored by the pack.
-        if(TemperAndTang.config.epicKnights.get()) {
+        if (TemperAndTang.config.epicKnights.get() && "magistuarmory:steel_ingot" !in exemptions) {
             val id=ResourceLocation.fromNamespaceAndPath("magistuarmory","furnace/steel_ingot_blasting")
             val raw=result[id]?.takeIf {it.isJsonObject}?.asJsonObject
             val ingredient=raw?.get("ingredient")?.takeIf {it.isJsonObject}?.asJsonObject
@@ -30,7 +34,7 @@ object WorkshopRecipes {
                 }
             }
         }
-        EquipmentProgression.apply(result)
+        EquipmentProgression.apply(result, exemptions)
         var count=0
         for((id,element) in result.toMap()) {
             if(!element.isJsonObject)continue
@@ -38,6 +42,7 @@ object WorkshopRecipes {
             if(type !in listOf("minecraft:crafting_shaped","minecraft:crafting_shapeless"))continue
             val output=recipe.getAsJsonObject("result")?:continue
             val item=ResourceLocation.tryParse(output.get("id")?.asString?:continue)?:continue
+            if (item.toString() in exemptions) continue
             val stack=ItemStack(itemById(item),output.get("count")?.asInt?:1)
             if(!GearSupport.supported(stack))continue
             val ingredients=if(recipe.has("key"))recipe.getAsJsonObject("key").entrySet().map {it.value} else recipe.getAsJsonArray("ingredients")?.toList()?:continue
@@ -56,7 +61,10 @@ object WorkshopRecipes {
             else -> null
         } ?: return false
         if (value.startsWith("#")) {
-            val tag=value.removePrefix("#")
+            // Forge 1.20.1 rewrites vanilla equipment ingredients to its own common tags.
+            // Normalize only the lookup here. The recipe keeps the original ingredient tag.
+            val key = value.removePrefix("#")
+            val tag = if (key.startsWith("forge:")) "c:" + key.substringAfter(':') else key
             return tag.startsWith("c:ingots/") || tag.startsWith("c:plates/") || tag.startsWith("c:nuggets/") ||
                 tag=="c:gems/diamond" || tag=="temperandtang:heatable_stock" ||
                 tag in setOf("minecraft:copper_tool_materials","minecraft:iron_tool_materials","minecraft:gold_tool_materials","minecraft:diamond_tool_materials","minecraft:netherite_tool_materials","magistuarmory:small_plates/steel","magistuarmory:chains/steel","magistuarmory:chainmails/steel","magistuarmory:rings/steel","magistuarmory:lamellar_rows/steel")

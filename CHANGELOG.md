@@ -6,6 +6,12 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Recipe compatibility
+
+- Set `smithingExemptions` to keep original recipes for selected items, item families or entire mods. The list starts empty.
+- Fixed a shutdown hang on Fabric and Forge 1.20.1 after Temper & Tang created or updated its config.
+- Forge 1.20.1 now recognizes metal recipes using Forge ingot, plate and nugget tags. Use the exemption list to keep particular tools at the crafting table.
+
 ### Practice and equipment traits
 
 - Keep your levels. Train each trade with accurate work, move on to advanced bow frames and earn Masterwork settings by making both rings and necklaces.

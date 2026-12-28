@@ -411,6 +411,8 @@ Every build needs [Diegesis](https://modrinth.com/mod/diegesis-api), Fzzy Config
 
 EMI and JEI show workshop recipes on 1.21.1. On 26.3, the custom JEI categories use the integrated server in singleplayer. Optional equipment support depends on your loader and Minecraft version. See the [compatibility guide](docs/COMPATIBILITY.md) for supported items and upgrade paths.
 
+**Keep selected crafting recipes.** In the [server or singleplayer config](docs/CONFIGURATION.md#smithing-exemptions), add output IDs to `smithingExemptions`. Use `minecraft:iron_pickaxe` for one tool, `minecraft:copper_*` for a family or `examplemod:*` for a whole mod. Separate entries with commas and restart. Supported gear can still be reforged and finished.
+
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
 **Temper & Tang 0.10.3.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
