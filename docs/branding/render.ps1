@@ -80,7 +80,7 @@ Draw-Emblem 447 75 4
 Paint-Box 189 388 645 3 'CA8056'
 $g.SmoothingMode=[Drawing.Drawing2D.SmoothingMode]::AntiAlias
 Set-Lettering 'Temper & Tang' 103 1 511 307 $ivory
-Set-Lettering 'Hands-on smithing and jewelry for Minecraft' 35 0 511 443 'DCC7A9'
+Set-Lettering 'Hands-on smithing, archery, and jewelry' 39 0 511 443 'DCC7A9'
 Paint-Box 1015 40 746 521 'A96C48'
 if($Capture){
  $img=[Drawing.Image]::FromFile($Capture)

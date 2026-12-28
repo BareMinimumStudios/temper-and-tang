@@ -1,5 +1,5 @@
 <p align="center">
-<img src="docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing and jewelry for Minecraft" width="100%">
+<img src="docs/branding/banner.png" alt="Temper &amp; Tang — Hands-on smithing, archery, and jewelry" width="100%">
 </p>
 
 <p align="center">
