@@ -143,6 +143,8 @@ Place your cooled gear on the finishing anvil. Add a hammer and one material. Pr
 
 **Which level counts?** Techniques share the trade of the piece you are working on. For example, fitting fins to boots and a diving apparatus to a helmet both use **Armor**. Your **Weapons** and **Tools** levels are separate. Check them with `/temperandtang mastery`. A blueprint teaches you the technique. The rank belongs to the item.
 
+**Playing on 1.20.1?** Look for **Hardened Point** in stronghold libraries or bastion treasure chests. This version has 23 blueprints. The 24th, Rebound Head, requires a mace on 1.21.1 or 26.3.
+
 Each item can hold one technique in each slot. For example, a sword can keep its honed edge when you temper it and fit a grip. Ranking up keeps the other two slots intact. Miss the required accuracy and you keep the material for another try. You pay no experience levels by default.
 
 | Slot | Supply | Technique | Effect |
@@ -160,7 +162,7 @@ Each item can hold one technique in each slot. For example, a sword can keep its
 | --- | --- | --- | --- | --- |
 | Precision Dressing I–III | Melee weapon | Cut emerald | Melee kills can yield extra loot | Woodland mansions |
 | Beveled Edge I–III | Sword | Prismarine shard | Sweeps deal more damage to nearby enemies | Village weaponsmiths |
-| Hardened Point I–IV | Melee weapon | Netherite scrap | Hits ignore part of the target’s armor | Trial chamber vaults |
+| Hardened Point I–IV | Melee weapon | Netherite scrap | Hits ignore part of the target’s armor | Trial vaults (1.21.1 and 26.3) |
 | Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage | Nether fortresses |
 | Shock Padding I–IV | Armor | White wool | Reduces explosion damage | Desert pyramids |
 | Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage | Pillager outposts |
@@ -171,7 +173,7 @@ Each item can hold one technique in each slot. For example, a sword can keep its
 | Silent Stitching I–III | Leggings | Rabbit hide | Walk faster while sneaking | Ancient cities |
 | Insulated Soles I–II | Boots | Packed ice | Make a temporary ice path and walk on magma blocks | Snowy village houses |
 | Reinforced Treads I–III | Boots | Soul soil | Trade boot durability for speed on soul sand and soul soil | Bastion bridges |
-| Rebound Head I–III | Mace | Wind charge | Bounce upward after a falling smash | Ominous trial vaults |
+| Rebound Head I–III | Mace | Wind charge | Bounce upward after a falling smash | Ominous vaults (1.21.1 and 26.3) |
 | Ratchet Lock I–III | Crossbow | Tripwire hook | Cut charge time by 12%, 24% or 36% | Pillager outposts |
 
 Precision Dressing, Beveled Edge and Hardened Point use geometry. Armor linings, padding and plating use treatment. Helmet, boot and leg upgrades, Rebound Head and Ratchet Lock use fittings. See [every blueprint and rank](BLUEPRINTS.md) before spending a rare material. A lightweight grip needs no study.
@@ -194,7 +196,7 @@ Looking for **Frost Walker**, **Soul Speed**, **Wind Burst** or **Quick Charge**
 
 **Reinforced Treads** take **soul soil**. You move faster on both soul sand and soul soil, with a chance to wear down your boots. Higher ranks give more speed. Choose one boot fitting per pair. Treads, Insulated Soles, Cushioned Soles and Hydrodynamic Fins share the slot.
 
-**Rebound Head** takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
+**Rebound Head** (1.21.1 and 26.3) takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
 
 **Ratchet Lock** takes a **tripwire hook**. Build or refit a crossbow at the Bowyer's Bench and unload it before finishing. Ranks I, II and III cut charge time by **12%, 24% and 36%**. Bowyer quality of **60%, 75% or 90%** replaces the usual gear grade at each rank.
 
@@ -312,7 +314,7 @@ Place three smooth stone slabs across the top of the crafting grid. Put a crafti
 <img src="images/diamond-cutting.webp" alt="Four passes on the wheel followed by a closer look at a 4/5 cut under the lens" width="736" loading="lazy" decoding="async">
 </p>
 
-Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
+Place an amethyst shard, emerald, lapis lazuli, quartz, diamond, ender pearl or prismarine shard on the wheel. A nautilus shell yields nacre. Let fire coral dry out first, then cut the dead fire coral. A resin clump yields amber on 26.3. On 1.20.1 and 1.21.1, cutting amber needs a mod that provides `minecraft:resin_clump`. No new ore generation is needed. Use **Space** to start a stone, then steer with the mouse while holding the left button. Harder gems change pace more sharply. Follow the moving guide and release in the cyan band as the target settles. The last two releases are tighter. A cloudy facet allows one corrective polish at the precise threshold. Once grinding starts, closing the bench counts as lifting the stone. An early or late release cannot be repaired. For a 5/5 cut, land four precise passes.
 
 Press **I** between passes or before setting to slide it under the magnifying glass. Use **A** and **D** to turn it in 45° steps, then **I** to return. You can inspect the finished cut and its grade before setting it. Turn to the indicated facet to see the starting angle and the end of the sweep. Match the starting angle on the wheel before holding the mouse button. A cloudy facet gets one corrective pass on that face. Inspection never counts as a pass.
 

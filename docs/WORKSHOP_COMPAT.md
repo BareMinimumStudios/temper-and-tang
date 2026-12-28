@@ -4,7 +4,7 @@ Use an item tag if you know the item IDs. Use a recipe override if you need to c
 
 ## For players and pack makers
 
-In a Minecraft 1.21.1 world, create a folder in the world's `datapacks` directory with this layout. On a dedicated server, use the server world's `datapacks` directory.
+The example below uses the 1.21.1 layout. On 1.20.1, use `pack_format` 15, `tags/items/` for item tags and `recipes/` for recipes. Create a folder in the world's `datapacks` directory with this layout. On a dedicated server, use the server world's `datapacks` directory.
 
 ```text
 workshop-compat/

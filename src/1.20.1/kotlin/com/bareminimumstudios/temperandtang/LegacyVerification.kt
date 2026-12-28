@@ -1,6 +1,8 @@
 package com.bareminimumstudios.temperandtang
 
 import com.bareminimumstudios.temperandtang.smithing.*
+import com.bareminimumstudios.temperandtang.compat.TemplateLoot
+import com.bareminimumstudios.temperandtang.legacy.legacyFinishes
 import com.bareminimumstudios.temperandtang.station.Tiller
 import com.bareminimumstudios.temperandtang.platform.workshopModifiers
 import com.bareminimumstudios.temperandtang.platform.frameDuration
@@ -21,6 +23,10 @@ import net.minecraft.world.item.Items
 
 internal object LegacyVerification {
     fun run(source: CommandSourceStack) {
+        check("temperandtang:rebound_head" !in TemplateLoot.techniques)
+        check("temperandtang:hardened_point" in TemplateLoot.techniques)
+        check(Finish.REBOUND_HEAD !in legacyFinishes)
+        check(legacyFinishes.none { WeaponFinishes.supply(it).isEmpty })
         // Check loaded loot tables. A correct mining tier alone doesn't guarantee a raw drop.
         val stone = ItemStack(Items.STONE_PICKAXE)
         val tin = ItemStack(TemperContent.item("tin_pickaxe"))

@@ -155,7 +155,9 @@ val legacySources = tasks.register<Sync>("legacySources") {
         "ItemStack.CODEC.encodeStart(RegistryOps.create(NbtOps.INSTANCE, registries), this).getOrThrow()" to "save(CompoundTag())",
         "Items.WIND_CHARGE to Finish.REBOUND_HEAD," to "",
         "Finish.REBOUND_HEAD -> gear.item == Items.MACE" to "Finish.REBOUND_HEAD -> false",
-        "fun source(path: String) = settings()" to "fun source(path: String) = if (path == \"rebound_head\") BlueprintSource.DISABLED else settings()",
+        // Keep the shared save identifiers, but omit the unavailable mace technique
+        // from Creative, the handbook, lock checks and recipe viewers.
+        "finish in Finish.entries" to "finish in legacyFinishes",
         "trial_chambers/reward_ominous" to "bastion_treasure",
         "trial_chambers/reward" to "stronghold_library",
         "RecipeHolder<AlloyRecipe>" to "AlloyRecipe",
@@ -169,11 +171,9 @@ val legacySources = tasks.register<Sync>("legacySources") {
         "net.minecraft.world.item.component.ItemLore" to "com.bareminimumstudios.temperandtang.legacy.ItemLore",
         "import net.minecraft.world.item.crafting.RecipeHolder" to "",
         "net.minecraft.world.item.crafting.SingleRecipeInput" to "com.bareminimumstudios.temperandtang.legacy.SingleRecipeInput",
-        "net.minecraft.world.item.crafting.SmithingRecipeInput" to "com.bareminimumstudios.temperandtang.legacy.SmithingRecipeInput",
         "net.minecraft.world.entity.EquipmentSlotGroup" to "com.bareminimumstudios.temperandtang.legacy.EquipmentSlotGroup",
         "ResourceLocation.fromNamespaceAndPath(" to "ResourceLocation(",
         "ResourceLocation.withDefaultNamespace(" to "ResourceLocation(",
-        "ResourceLocation.parse(" to "ResourceLocation(",
         "ItemStack.isSameItemSameComponents(" to "ItemStack.isSameItemSameTags(",
         "player?.level()?.tickRateManager()?.tickrate() ?: 20f" to "20f",
         "view.level().tickRateManager().tickrate()" to "20f",
@@ -184,13 +184,13 @@ val legacySources = tasks.register<Sync>("legacySources") {
         "?.advancements?.get(id)" to "?.advancements?.getAdvancement(id)",
         "ResourceKey<LootTable>" to "ResourceLocation",
         "ResourceKey.create(Registries.LOOT_TABLE, TemperAndTang.id(\"blueprints/\$study\"))" to "TemperAndTang.id(\"blueprints/\$study\")",
-        "Items.MACE" to "Items.AIR",
-        "Items.WIND_CHARGE" to "Items.AIR",
+        "Finish.REBOUND_HEAD -> Items.MACE" to "Finish.REBOUND_HEAD -> continue",
     )
     inputs.property("legacySymbols", symbols)
     filteringCharset = "UTF-8"
     filter { line: String ->
         if (line.startsWith("package ")) line + "\nimport com.bareminimumstudios.temperandtang.legacy.*"
+        else if (line.trimStart().startsWith("Discovery(\"rebound_head\",")) null
         else symbols.entries.fold(line) { text, (current, legacy) -> text.replace(current, legacy) }
     }
 }
@@ -238,7 +238,7 @@ fun org.gradle.api.tasks.AbstractCopyTask.legacyPaths() {
 val legacyAssets = tasks.register<Sync>("legacyAssets") {
     from("src/main/resources", "src/1.20.1/resources")
     into(layout.buildDirectory.dir("generated/legacyAssets"))
-    exclude("temperandtang.mixins.json", "**/rebound_head.json", "**/*rebound_head*.json")
+    exclude("temperandtang.mixins.json", "**/*rebound_head*.json")
     legacyPaths()
     doLast {
         destinationDir.resolve("pack.mcmeta").writeText("""{"pack":{"pack_format":15,"description":"Temper & Tang"}}""")

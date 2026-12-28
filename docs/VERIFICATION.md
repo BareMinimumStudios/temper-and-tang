@@ -1,6 +1,10 @@
 # Verification
 
-The current build targets Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. Checks run in separate server/client copies; the live modpack profile is not modified.
+Tests use separate copies for each Minecraft version and loader.
+
+## 0.10.2 • Minecraft 1.20.1 backport
+
+Fabric and Forge both completed the [scripted Survival route](BACKPORT-1.20.1.md#survival-verification) from an empty inventory through the first netherite ingot. The newer versions below use Fabric and NeoForge.
 
 ## 0.10.2 • Finishing Anvil • 077310b
 

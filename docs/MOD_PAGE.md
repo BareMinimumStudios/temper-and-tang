@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.com/invite/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/branding/community.png" width="144" alt="Community" height="30"></a>
 </div>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric + NeoForge · Client &amp; Server</strong></p>
+<p align="center" style="text-align: center;"><strong>1.21.1 &amp; 26.3 · Fabric + NeoForge<br>1.20.1 backport · Fabric + Forge · Local testing</strong></p>
 
 Save your first three bronze ingots for a **Smithing Hammer** and the next three for a **Shaping Anvil**. With three more, you can forge the pickaxe that gets you to iron.
 
@@ -152,6 +152,8 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 <img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/technique-book.webp" loading="lazy" decoding="async" alt="Checking effects, rank requirements and blueprint locations for Insulated Soles, Reinforced Treads, Rebound Head and Ratchet Lock" style="width: min(100%, 736px);">
 </p>
 
+**Playing on 1.20.1?** Look for **Hardened Point** in stronghold libraries or bastion treasure chests. This version has 23 blueprints. The 24th, Rebound Head, requires a mace on 1.21.1 or 26.3.
+
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
 Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
@@ -189,7 +191,7 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 <tbody>
 <tr><td align="center" style="text-align: center;"><strong>Precision Dressing I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Melee weapon + cut emerald</strong><br>Melee kills can yield extra loot</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Beveled Edge I&#8288;–&#8288;III</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Sword + prismarine shard</strong><br>Sweeps deal more damage to nearby enemies</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Hardened Point I&#8288;–&#8288;IV</strong> · Trial chamber vaults</td><td align="center" style="text-align: center;"><strong>Melee weapon + netherite scrap</strong><br>Hits ignore part of the target’s armor</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Hardened Point I&#8288;–&#8288;IV</strong> · Trial vaults (1.21.1 and 26.3)</td><td align="center" style="text-align: center;"><strong>Melee weapon + netherite scrap</strong><br>Hits ignore part of the target’s armor</td></tr>
 </tbody>
 </table>
 </div>
@@ -220,7 +222,7 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 <tr><td align="center" style="text-align: center;"><strong>Silent Stitching I&#8288;–&#8288;III</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Leggings + rabbit hide</strong><br>Walk faster while sneaking</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Insulated Soles I&#8288;–&#8288;II</strong> · Snowy village houses</td><td align="center" style="text-align: center;"><strong>Boots + packed ice</strong><br>Make a temporary ice path and walk on magma blocks</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Reinforced Treads I&#8288;–&#8288;III</strong> · Bastion bridges</td><td align="center" style="text-align: center;"><strong>Boots + soul soil</strong><br>Trade boot durability for speed on soul sand and soul soil</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Rebound Head I&#8288;–&#8288;III</strong> · Ominous trial vaults</td><td align="center" style="text-align: center;"><strong>Mace + wind charge</strong><br>Bounce upward after a falling smash</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Rebound Head I&#8288;–&#8288;III</strong> · Ominous vaults (1.21.1 and 26.3)</td><td align="center" style="text-align: center;"><strong>Mace + wind charge</strong><br>Bounce upward after a falling smash</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Ratchet Lock I&#8288;–&#8288;III</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Crossbow + tripwire hook</strong><br>Cut charge time by 12%, 24% or 36%</td></tr>
 </tbody>
 </table>
@@ -240,13 +242,13 @@ Looking for **Frost Walker**, **Soul Speed**, **Wind Burst** or **Quick Charge**
 
 **Reinforced Treads** take **soul soil**. You move faster on both soul sand and soul soil, with a chance to wear down your boots. Higher ranks give more speed. Choose one boot fitting per pair. Treads, Insulated Soles, Cushioned Soles and Hydrodynamic Fins share the slot.
 
-**Rebound Head** takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
+**Rebound Head** (1.21.1 and 26.3) takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
 
 **Ratchet Lock** takes a **tripwire hook**. Build or refit a crossbow at the Bowyer's Bench and unload it before finishing. Ranks I, II and III cut charge time by **12%, 24% and 36%**. Bowyer quality of **60%, 75% or 90%** replaces the usual gear grade at each rank.
 
 Use **Armor** for the boots and **Weapons** for the mace and crossbow.
 
-**Playing without structures?** Sheets normally come from structure loot. All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
+**Playing without structures?** Sheets normally come from structure loot. The Temper & Tang Creative tab has every sheet for your version. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Making a bow
 
@@ -364,7 +366,7 @@ Use the ingredient listed next to the stone. For emerald, ender pearl and diamon
 </table>
 </div>
 
-Let fire coral dry out first. Use the coral itself, as a fan or block won't fit. Amber is available on 26.3 and on 1.21.1 with a backport that registers `minecraft:resin_clump`.
+Let fire coral dry out first. Use the coral itself, as a fan or block won't fit. Amber comes from resin on 26.3. On 1.20.1 and 1.21.1, cutting amber needs a mod that provides `minecraft:resin_clump`.
 
 For an ocean monument, try nacre for air and prismarine for movement. Swap one for coral if you're spending the trip digging underwater.
 
@@ -426,13 +428,16 @@ Use a Netherite Upgrade Smithing Template with your diamond gear and the ingot. 
 
 ## Installation and compatibility
 
-Use Java 21 for Minecraft 1.21.1 or Java 25 for Minecraft 26.3.
+Install the same build and libraries on every client and the server.
 
-Install the matching mod and libraries on every client and the server. Both loaders require **Diegesis**, **Fzzy Config** and [Ranged Weapon API](https://modrinth.com/mod/ranged-weapon-api). Fabric also needs **Fabric API** and **Fabric Language Kotlin**. NeoForge needs **Kotlin for Forge**.
+- **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.32
+- **26.3** · Fabric or NeoForge · Java 25 · Diegesis beta.31
+- **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.35 · [Local backport](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BACKPORT-1.20.1.md)
 
-We tested [Diegesis](https://modrinth.com/mod/diegesis-api) **1.0.0-beta.32** on Minecraft **1.21.1** and **1.0.0-beta.31** on **26.3**. Use the matching loader build on the client and server.
+Every build needs [Diegesis](https://modrinth.com/mod/diegesis-api), Fzzy Config and [Ranged Weapon API](https://modrinth.com/mod/ranged-weapon-api). Check the [installation guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/INSTALLATION.md) for the exact versions.
 
-Fabric 1.21.1 requires [Trinkets](https://modrinth.com/mod/trinkets). Fabric 26.3 requires [Trinkets Updated](https://modrinth.com/mod/trinkets-updated). Both NeoForge builds require [Curios API](https://modrinth.com/mod/curios).
+- **Fabric** needs Fabric API, Fabric Language Kotlin and [Trinkets](https://modrinth.com/mod/trinkets). On 26.3, use [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) instead.
+- **Forge and NeoForge** need Kotlin for Forge and [Curios API](https://modrinth.com/mod/curios).
 
 On 1.21.1, EMI and JEI show workshop recipes, blueprints, and upgrades. On 26.3, the custom JEI categories work in singleplayer. Optional Simply Swords, Simply More, and Epic Knights integrations let you forge supported equipment as its original item. On 1.21.1 NeoForge, Epic Fight’s spear has a steel-core path to its diamond upgrade, and Cataclysm armor can carry craftsmanship through native smithing upgrades.
 

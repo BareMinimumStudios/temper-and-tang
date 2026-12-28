@@ -10,6 +10,10 @@ A passing server does not establish that the stations look or feel right. Check 
 
 Prepare release files locally with `scripts/prepare_release.py`. Publishing and pushing are separate actions. See [verification](docs/VERIFICATION.md) and [release preparation](docs/RELEASING.md).
 
+## Minecraft 1.20.1
+
+For the [local backport](docs/BACKPORT-1.20.1.md), run `./gradlew -PminecraftTarget=1.20.1 clean assemble test` with Java 21 and a Java 17 toolchain. Fabric and Forge jars go to `build/libs`. The 1.20.1 dependency pins and resource conversions are in `legacy.gradle.kts`. Edit the source files rather than the generated copies in `build`.
+
 ## Minecraft 26.3
 
 Run `scripts/build.ps1 -Minecraft 26.3` or `scripts/build.sh -PminecraftTarget=26.3` with Java 25. Both builds stage under `build/release/26.3`. Shared workshop rules remain in the common source tree. Version-specific sources handle registry loading, equipment, NBT, rendering and native recipe APIs.

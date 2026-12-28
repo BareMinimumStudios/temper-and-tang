@@ -6,6 +6,12 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Minecraft 1.20.1 backport
+
+- Added local Fabric and Forge builds with Java 17. Both completed the scripted Survival route through the Nether Alloy Forge.
+- Fixed tin and silver ore drops and restored the bronze mining requirement for iron.
+- Moved Hardened Point to stronghold libraries and bastion treasure chests. Removed the unavailable Rebound Head entry from the backport's Creative tab and recipe lists.
+
 ## [0.10.2]
 
 ### Added

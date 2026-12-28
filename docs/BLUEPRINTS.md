@@ -14,6 +14,8 @@ To repair gear without Mending, bring its matching material. For light wear on b
 
 A piece has one geometry, one treatment and one fitting. You can raise a rank in place. Replacing a different technique in the same slot is off by default.
 
+**Playing on 1.20.1?** Look for **Hardened Point** in stronghold libraries or bastion treasure chests. This version has 23 blueprints. The 24th, Rebound Head, requires a mace on 1.21.1 or 26.3.
+
 | Blueprint | What it teaches | Look in |
 | --- | --- | --- |
 | Advanced Tempering (Unbreaking) | Reinforced Temper I–III with tempering compound · Gear lasts longer | Village smithies |
@@ -30,7 +32,7 @@ A piece has one geometry, one treatment and one fitting. You can raise a rank in
 | --- | --- | --- | --- | --- |
 | Precision Dressing I–III | Melee weapon | Cut emerald | Melee kills can yield extra loot (Looting) | Woodland mansions |
 | Beveled Edge I–III | Sword | Prismarine shard | Sweeps deal more damage to nearby enemies (Sweeping Edge) | Village weaponsmiths |
-| Hardened Point I–IV | Melee weapon | Netherite scrap | Hits ignore part of the target’s armor (Breach) | Trial chamber vaults |
+| Hardened Point I–IV | Melee weapon | Netherite scrap | Hits ignore part of the target’s armor (Breach) | Trial vaults (1.21.1 and 26.3) |
 | Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage (Fire Protection) | Nether fortresses |
 | Shock Padding I–IV | Armor | White wool | Reduces explosion damage (Blast Protection) | Desert pyramids |
 | Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage (Projectile Protection) | Pillager outposts |
@@ -41,7 +43,7 @@ A piece has one geometry, one treatment and one fitting. You can raise a rank in
 | Silent Stitching I–III | Leggings | Rabbit hide | Walk faster while sneaking (Swift Sneak) | Ancient cities |
 | Insulated Soles I–II | Boots | Packed ice | Make a temporary ice path and walk on magma blocks (Frost Walker) | Snowy village houses |
 | Reinforced Treads I–III | Boots | Soul soil | Trade boot durability for speed on soul sand and soul soil (Soul Speed) | Bastion bridges |
-| Rebound Head I–III | Mace | Wind charge | Bounce upward after a falling smash (Wind Burst) | Ominous trial vaults |
+| Rebound Head I–III | Mace | Wind charge | Bounce upward after a falling smash (Wind Burst) | Ominous vaults (1.21.1 and 26.3) |
 | Ratchet Lock I–III | Crossbow | Tripwire hook | Cut charge time by 12%, 24% or 36% (Quick Charge) | Pillager outposts |
 
 ### Fitting boots, a mace or a crossbow
@@ -52,7 +54,7 @@ Looking for **Frost Walker**, **Soul Speed**, **Wind Burst** or **Quick Charge**
 
 **Reinforced Treads** take **soul soil**. You move faster on both soul sand and soul soil, with a chance to wear down your boots. Higher ranks give more speed. Choose one boot fitting per pair. Treads, Insulated Soles, Cushioned Soles and Hydrodynamic Fins share the slot.
 
-**Rebound Head** takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
+**Rebound Head** (1.21.1 and 26.3) takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
 
 **Ratchet Lock** takes a **tripwire hook**. Build or refit a crossbow at the Bowyer's Bench and unload it before finishing. Ranks I, II and III cut charge time by **12%, 24% and 36%**. Bowyer quality of **60%, 75% or 90%** replaces the usual gear grade at each rank.
 
@@ -91,6 +93,8 @@ On netherite, the final rank of Reinforced Temper, Reinforced Plating, Honed Edg
 
 Structure loot is the default. See [source settings](CONFIGURATION.md#blueprint-sources) to enable crafting for every technique or just a few. Three paper and black dye make two blank blueprints. When crafting is enabled, put **one blank blueprint, one ink sac and both ingredients below** in any order. These ingredients make the sheet. The Finishing Anvil uses the supplies listed above.
 
+On 1.20.1, the two Hardened Point rolls use `stronghold_library` (20%) and `bastion_treasure` (45%). Skip the Rebound Head row on that version.
+
 | Sheet ID | Structure loot table and chance | Two extra ingredients |
 | --- | --- | --- |
 | `advanced_tempering` | `village/village_weaponsmith` 35%, `village/village_toolsmith` 35% | clay ball + charcoal |
@@ -120,7 +124,7 @@ Structure loot is the default. See [source settings](CONFIGURATION.md#blueprint-
 
 ## Worlds without structures
 
-Open the **Temper & Tang** Creative tab to give out any of the 24 sheets. Operators can substitute any ID above in this command.
+Open the **Temper & Tang** Creative tab to give out any sheet available on your version. Operators can substitute any ID above in this command.
 
 ```mcfunction
 /loot give @s loot temperandtang:blueprints/hydrodynamic_fins
@@ -128,7 +132,7 @@ Open the **Temper & Tang** Creative tab to give out any of the 24 sheets. Operat
 
 ## Add a technique with a datapack
 
-Copy the [swordsmith example](examples/swordsmith) to the world's `datapacks` folder, then run `/reload`. The example changes early progression, so try it in a test world first.
+Copy the [swordsmith example](examples/swordsmith) to the world's `datapacks` folder, then run `/reload`. For 1.20.1, set `pack_format` to `15` and remove `supported_formats`, `min_format` and `max_format` in the example's `pack.mcmeta`. The example changes early progression, so try it in a test world first.
 
 The file `data/example/smithing_blueprint/swordsmith.json` defines `example:swordsmith`. It locks the iron sword shaping recipe and Keen III through V on all eligible weapons.
 
@@ -139,13 +143,19 @@ The file `data/example/smithing_blueprint/swordsmith.json` defines `example:swor
 }
 ```
 
-Distribute the sheet with a quest, a loot table or this command.
+Distribute the sheet with a quest, a loot table or a command. On 1.20.1 use the NBT form.
+
+```mcfunction
+/give @s temperandtang:smithing_blueprint{'temperandtang:data':{temperandtang_study:"example:swordsmith"}}
+```
+
+On 1.21.1 and 26.3 use the component form.
 
 ```mcfunction
 /give @s temperandtang:smithing_blueprint[minecraft:custom_data={temperandtang_study:"example:swordsmith"}]
 ```
 
-All 24 built-ins appear in Creative. Server-only additions use the same item and artwork. Supply a unique ID for each study. Reusing an ID preserves knowledge across reloads and updates, even if a pack is temporarily removed.
+Server-only additions use the same item and artwork. Supply a unique ID for each study. Reusing an ID preserves knowledge across reloads and updates, even if a pack is temporarily removed.
 
 | Field | Meaning |
 | --- | --- |
@@ -155,6 +165,6 @@ All 24 built-ins appear in Creative. Server-only additions use the same item and
 | `netherite_only` | Set to true for a finishes-only study that applies to netherite. |
 | `enabled` | Override a study with `{"enabled":false}` to remove its requirements. |
 
-A study needs at least one target unless disabled. If several studies cover a step, learn all of them. Invalid definitions are logged and skipped. To suppress structure drops as well, override the matching `data/temperandtang/loot_table/blueprints/<name>.json` with `{"pools":[]}`.
+A study needs at least one target unless disabled. If several studies cover a step, learn all of them. Invalid definitions are logged and skipped. To suppress structure drops as well, override the matching `data/temperandtang/loot_table/blueprints/<name>.json` with `{"pools":[]}`. Use `loot_tables` in place of `loot_table` on 1.20.1.
 
 For translated text in a resource pack, use `blueprint.example.swordsmith` for the name and append `.tip` and `.source` for its description and location. Replace slashes in nested IDs with dots.

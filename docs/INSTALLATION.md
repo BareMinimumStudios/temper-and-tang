@@ -1,9 +1,22 @@
 # Install Temper & Tang
 
-Choose Fabric or NeoForge. Put the build for your Minecraft version and loader in `mods` on the server and each client.
+Match the loader to your Minecraft version. Put the build for your Minecraft version and loader in `mods` on the server and each client.
 
-- Minecraft 1.21.1 uses Java 21.
-- Minecraft 26.3 uses Java 25.
+- Minecraft 1.20.1 uses Java 17 with Fabric or Forge (local backport).
+- Minecraft 1.21.1 uses Java 21 with Fabric or NeoForge.
+- Minecraft 26.3 uses Java 25 with Fabric or NeoForge.
+
+### Minecraft 1.20.1 dependencies
+
+The [backport](BACKPORT-1.20.1.md) is in local testing. Start a separate instance and a fresh world. Never open a newer save in 1.20.1.
+
+| Install on | Tested libraries |
+| --- | --- |
+| Both loaders | Diegesis 1.0.0-beta.35, Fzzy Config 0.7.7, Ranged Weapon API 2.3.4 |
+| Fabric Loader 0.20.1 | Fabric API 0.92.12, Fabric Language Kotlin 1.14.2, Trinkets 3.7.2 |
+| Forge 47.4.20 | Kotlin for Forge 4.13.0, Curios 5.14.1 |
+
+### Minecraft 1.21.1 dependencies
 
 | Library | Tested 1.21.1 build |
 | --- | --- |
@@ -36,4 +49,4 @@ Tin and silver ore generate in new Overworld chunks. Existing chunks keep their 
 | NeoForge | 26.3.0.115 |
 | Kotlin for Forge | 6.5.0 |
 
-Pick the Fabric or NeoForge dependencies for your installation. Workshop progression was verified with required dependencies on both 26.3 loaders. Optional integrations depend on an available build for your game version.
+Workshop progression was verified with required dependencies on both 26.3 loaders. Optional integrations depend on an available build for your game version.
