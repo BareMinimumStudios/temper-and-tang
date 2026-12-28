@@ -143,51 +143,63 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
-Press **G** at the Finishing Anvil to find a missing sheet. You can read the recipe before you learn it. Each rank still needs its own material, a suitable piece of gear and a successful round of hammering.
+Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
+
+Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. Each successful pass spends one material and adds one rank to that piece. You only study the sheet once.
 
 | Blueprint | What it teaches | Look in |
 | --- | --- | --- |
-| Advanced Tempering | Reinforced Temper I–III with tempering compound | Village smithies |
-| Precision Cutting | Extra drops with cut quartz I–III | Mineshafts |
-| Delicate Extraction | Intact blocks with cut amethyst | Ancient cities |
-| Reinforced Plate | Reinforced Plating I–IV with steel nuggets | Strongholds |
-| Nether Forging | Final ranks on netherite | Bastions |
-| Honing | Honed Edge I–V with honing compound | Village weaponsmiths |
-| Balancing | Weighted Head I–II with balance weights | Pillager outposts |
-| Optimization | Optimized Geometry I–V with cut lapis | Abandoned mineshafts |
-| Cushioning | Cushioned Soles I–IV with leather | Village tanneries |
+| Advanced Tempering | Reinforced Temper I–III with tempering compound · Gear lasts longer | Village smithies |
+| Precision Cutting | Precision Cutting I–III with cut quartz · Eligible blocks can drop more resources | Mineshafts |
+| Delicate Extraction | Delicate Extraction with cut amethyst · Collect eligible blocks intact | Ancient cities |
+| Reinforced Plate | Reinforced Plating I–IV with steel nuggets · Each treated piece adds armor | Strongholds |
+| Nether Forging | Unlocks the last rank of Temper, Plating, Honed Edge and Optimized Geometry on netherite | Bastions |
+| Honing | Honed Edge I–V with honing compound · More damage at the cost of durability | Village weaponsmiths |
+| Balancing | Weighted Head I–II with balance weights · Hit harder and swing slower | Pillager outposts |
+| Optimization | Optimized Geometry I–V with cut lapis · Mine faster at the cost of durability | Abandoned mineshafts |
+| Cushioning | Cushioned Soles I–IV with leather · Fall farther before taking damage | Village tanneries |
 
 ### Which finish fits my gear?
 
 | Technique | Gear | Bring each time | What changes | Look in |
 | --- | --- | --- | --- | --- |
-| Precision Dressing I–III | Melee weapon | Cut emerald | More drops from slain mobs | Woodland mansions |
-| Beveled Edge I–III | Sword | Prismarine shard | Stronger sweeping attacks | Village weaponsmiths |
-| Hardened Point I–IV | Melee weapon | Netherite scrap | Bypass part of enemy armor | Trial chamber vaults |
+| Precision Dressing I–III | Melee weapon | Cut emerald | Melee kills can yield extra loot | Woodland mansions |
+| Beveled Edge I–III | Sword | Prismarine shard | Sweeps deal more damage to nearby enemies | Village weaponsmiths |
+| Hardened Point I–IV | Melee weapon | Netherite scrap | Hits ignore part of the target’s armor | Trial chamber vaults |
 | Refractory Lining I–IV | Armor | Magma cream | Reduces fire damage | Nether fortresses |
 | Shock Padding I–IV | Armor | White wool | Reduces explosion damage | Desert pyramids |
 | Angled Plating I–IV | Armor | Iron bars | Reduces projectile damage | Pillager outposts |
-| Spiked Plating I–III | Armor | Iron nugget | Can injure attackers at a cost to armor | Woodland mansions |
-| Diving Apparatus I–III | Helmet | Cut nacre | Holds air longer underwater | Shipwreck supply chests |
-| Diver's Visor | Helmet | Cut coral | Faster underwater mining | Ocean ruins |
-| Hydrodynamic Fins I–III | Boots | Cut prismarine | Faster movement in water | Buried treasure |
-| Silent Stitching I–III | Leggings | Rabbit hide | Faster movement while sneaking | Ancient cities |
-| Insulated Soles I–II | Boots | Packed ice | Freeze water underfoot and walk on magma | Snowy village houses |
-| Reinforced Treads I–III | Boots | Soul soil | Run faster on soul sand and soul soil | Bastion bridges |
-| Rebound Head I–III | Mace | Wind charge | Launch upward after a successful smash | Ominous trial vaults |
-| Ratchet Lock I–III | Crossbow | Tripwire hook | Shorten reload time by 12% per rank | Pillager outposts |
+| Spiked Plating I–III | Armor | Iron nugget | Can hurt attackers and wear down your armor | Woodland mansions |
+| Diving Apparatus I–III | Helmet | Cut nacre | Use air more slowly underwater | Shipwreck supply chests |
+| Diver's Visor | Helmet | Cut coral | Mine blocks faster while submerged | Ocean ruins |
+| Hydrodynamic Fins I–III | Boots | Cut prismarine | Move faster through water | Buried treasure |
+| Silent Stitching I–III | Leggings | Rabbit hide | Walk faster while sneaking | Ancient cities |
+| Insulated Soles I–II | Boots | Packed ice | Make a temporary ice path and walk on magma blocks | Snowy village houses |
+| Reinforced Treads I–III | Boots | Soul soil | Trade boot durability for speed on soul sand and soul soil | Bastion bridges |
+| Rebound Head I–III | Mace | Wind charge | Bounce upward after a falling smash | Ominous trial vaults |
+| Ratchet Lock I–III | Crossbow | Tripwire hook | Cut charge time by 12%, 24% or 36% | Pillager outposts |
 
 **Planning a dive?** Cut a nautilus shell into nacre for a helmet that helps you hold your breath. Take cut prismarine for your boots. If you want to mine underwater, fit a second helmet with a coral visor. The two helmet fittings share a slot.
 
 A piece can have one **geometry**, one **treatment** and one **fitting**. Precision Dressing, Beveled Edge and Hardened Point change geometry. Armor protections use the treatment slot. The boot, helmet, leggings, mace and crossbow upgrades use fittings. Choose carefully because replacing a different finish in the same slot is off by default.
 
-Three-rank techniques in this table need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
+For three-rank specialties, aim for **65%, 80% and 95%** at levels **2, 5 and 10**. Match the rank with Serviceable, Fine or Superior gear. Gem recipes also require cuts of **3/5, 4/5 and 5/5**. Four-rank specialties add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
 
-**Choose one boot fitting.** Insulated Soles need level **5** and **80%** on Fine boots, then level **10** and **95%** on Superior boots. Reinforced Treads trade boot durability for speed on soul blocks.
+### Fitting boots, a mace or a crossbow
 
-**For Rebound Head**, reforge and quench a mace first. Land a falling smash to launch yourself. **For Ratchet Lock**, bring an unloaded crossbow built or refitted at the Bowyer's Bench. Its Bowyer quality must reach **60%, 75% or 90%** for each rank in place of a smithing grade.
+Looking for **Frost Walker**, **Soul Speed**, **Wind Burst** or **Quick Charge**? These four fittings fill those roles. A matching enchantment on the item blocks the fitting.
 
-**Playing without structures?** All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
+**Insulated Soles** turn water into temporary ice as you walk. Rank II makes a wider path. You can stand on magma blocks, but lava still burns. Use **packed ice**. Rank I needs Fine or better boots, **Armor 5** and **80%** accuracy. Rank II needs Superior boots, **Armor 10** and **95%** accuracy.
+
+**Reinforced Treads** take **soul soil**. You move faster on both soul sand and soul soil, with a chance to wear down your boots. Higher ranks give more speed. Choose one boot fitting per pair. Treads, Insulated Soles, Cushioned Soles and Hydrodynamic Fins share the slot.
+
+**Rebound Head** takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
+
+**Ratchet Lock** takes a **tripwire hook**. Build or refit a crossbow at the Bowyer's Bench and unload it before finishing. Ranks I, II and III cut charge time by **12%, 24% and 36%**. Bowyer quality of **60%, 75% or 90%** replaces the usual gear grade at each rank.
+
+Use **Armor** for the boots and **Weapons** for the mace and crossbow.
+
+**Playing without structures?** Sheets normally come from structure loot. All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Making a bow
 

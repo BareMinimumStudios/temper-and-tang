@@ -13,11 +13,11 @@ import com.bareminimumstudios.temperandtang.platform.itemById
 import com.bareminimumstudios.temperandtang.platform.listOrEmpty
 import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import com.bareminimumstudios.temperandtang.smithing.PatternSearch
+import com.bareminimumstudios.temperandtang.smithing.RangedCraftsmanship
 import com.bareminimumstudios.temperandtang.smithing.Finish
 import com.bareminimumstudios.temperandtang.smithing.Maintenance
 import com.bareminimumstudios.temperandtang.smithing.ForgeMaterial
 import com.bareminimumstudios.temperandtang.smithing.FinishStep
-import com.bareminimumstudios.temperandtang.smithing.GearSupport
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.bareminimumstudios.temperandtang.smithing.MiningEdge
 import com.bareminimumstudios.temperandtang.station.FinishingStation
@@ -73,10 +73,11 @@ internal class BookPage(
     val id: String, val result: ItemStack, val inputs: List<BookInput?>,
     val hint: String, val note: String = "", val pattern: Boolean = false,
     val name: String = result.hoverName.string, val rank: Int = 0,
-    val columns: Int = if (inputs.size == 9) 3 else inputs.size.coerceAtLeast(1)
+    val columns: Int = if (inputs.size == 9) 3 else inputs.size.coerceAtLeast(1),
+    val technique: String = "", val study: String = ""
 ) {
     val search = PatternSearch(name, id, inputs.filterNotNull().flatMap { it.items }
-        .distinct().joinToString(" ") { it.defaultInstance.hoverName.string } + " " + note)
+        .distinct().joinToString(" ") { it.defaultInstance.hoverName.string } + " " + note + " " + technique + " " + study)
 }
 
 internal object HandbookPages {
@@ -150,25 +151,51 @@ internal object HandbookPages {
                     val lock = locks.stringOrEmpty(finish.key)
                     val grade = step.quality
                     val slot = phrase("slot." + finish.slot.key)
+                    val target = phrase("book.gear." + when (finish) {
+                        Finish.TEMPERED -> "any"
+                        Finish.KEEN, Finish.WEIGHTED -> "weapon"
+                        Finish.LIGHTENED -> "grip"
+                        Finish.OPTIMIZED -> "tool"
+                        Finish.PLATED, Finish.REFRACTORY_LINING, Finish.SHOCK_PADDING,
+                        Finish.ANGLED_PLATING, Finish.SPIKED_PLATING -> "armor"
+                        Finish.CUSHIONED, Finish.HYDRODYNAMIC_FINS, Finish.INSULATED_SOLES,
+                        Finish.REINFORCED_TREADS -> "boots"
+                        Finish.PRECISION_DRESSING, Finish.HARDENED_POINT -> "melee"
+                        Finish.BEVELED_EDGE -> "sword"
+                        Finish.DIVING_APPARATUS, Finish.DIVERS_VISOR -> "helmet"
+                        Finish.SILENT_STITCHING -> "leggings"
+                        Finish.REBOUND_HEAD -> "mace"
+                        Finish.RATCHET_LOCK -> "crossbow"
+                    })
+                    val minimum = when {
+                        step.bowQuality > 0 && (gear.isEmpty || BowCraft.record(gear) != null || !WeaponFinishes.fits(gear, finish)) ->
+                            phrase("book.lock_quality", step.bowQuality)
+                        grade != null -> phrase("book.grade." + grade.key)
+                        else -> null
+                    }
                     val note = when {
                         next == null -> phrase("short.finish_maxed")
                         !gear.isEmpty && !WeaponFinishes.fits(gear, finish) -> phrase("book.unsuitable")
-                        lock.isNotEmpty() -> phrase("book.rank", step.level, step.accuracy)
-                        step.bowQuality > 0 && (gear.isEmpty || !GearSupport.ranged(gear) || BowCraft.record(gear) != null) ->
-                            listOfNotNull(level ?: slot, phrase("book.rank", step.level, step.accuracy),
-                                phrase("book.lock_quality", step.bowQuality)).joinToString("\n")
-                        grade == null -> listOfNotNull(slot, level).joinToString("\n")
-                        else -> listOfNotNull(level ?: slot, phrase("book.rank", step.level, step.accuracy),
-                            phrase("book.grade." + grade.key)).joinToString("\n")
+                        else -> listOfNotNull(target, minimum?.let { phrase("book.rank", step.level, step.accuracy) },
+                            minimum).joinToString("\n")
                     }
                     val hint = when {
+                        finish == Finish.INSULATED_SOLES || finish == Finish.REINFORCED_TREADS ||
+                            finish == Finish.REBOUND_HEAD || finish == Finish.RATCHET_LOCK -> phrase("book.detail." + finish.key)
                         step.gemGrade > 0 && finish.specialized -> phrase("book.gem_rank", step.gemGrade, phrase("finish_benefit." + finish.key))
                         finish == Finish.OPTIMIZED -> phrase("book.lapis", step.rank)
                         finish == Finish.LIGHTENED && trade == "armor_level" -> phrase("book.light_armor")
                         else -> phrase("finish_benefit." + finish.key)
                     }
-                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item, step.gemGrade)), discovery(lock, hint), note,
-                        name = phrase("finish_name." + finish.key) + step.numeral))
+                    val effect = when {
+                        finish == Finish.RATCHET_LOCK -> phrase("book.effect.ratchet_lock", RangedCraftsmanship.chargeReductionPercent(step.rank))
+                        finish == Finish.LIGHTENED && trade == "armor_level" -> phrase("book.effect.light_armor")
+                        else -> phrase("book.effect." + finish.key)
+                    }
+                    val detail = listOfNotNull("$target · $slot", hint, level).joinToString("\n")
+                    add(BookPage(finish.key, supply, listOf(BookInput(supply.item, step.gemGrade)), effect, note,
+                        name = phrase("finish_name." + finish.key) + step.numeral, technique = detail,
+                        study = discovery(lock, "")))
                 }
                 val material = Maintenance.material(gear).takeIf { it != ForgeMaterial.NEUTRAL } ?: ForgeMaterial.IRON
                 val stock = Maintenance.sample(material)
@@ -176,9 +203,12 @@ internal object HandbookPages {
                 page("sharpen", Items.FLINT, listOf(Items.FLINT), phrase("book.sharpen_hint"), title = phrase("book.sharpen"))
                 for (edge in MiningEdge.entries) {
                     val stone = item("cut_" + edge.gem)
-                    page(edge.key, stone, listOf(stone),
-                        discovery(locks.stringOrEmpty(edge.key), phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield")),
-                        phrase("edge.needs", edge.tools, edge.grade, edge.accuracy), phrase("edge." + edge.key), edge.yieldLevel, edge.grade)
+                    val effect = phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield")
+                    add(BookPage(edge.key, ItemStack(stone), listOf(BookInput(stone, edge.grade)), effect,
+                        phrase("edge.needs", edge.tools, edge.grade, edge.accuracy),
+                        name = phrase("edge." + edge.key), rank = edge.yieldLevel,
+                        technique = phrase("book.gear.tool") + " · " + phrase("slot.geometry") + "\n" + effect,
+                        study = discovery(locks.stringOrEmpty(edge.key), "")))
                 }
             }
             "bowyers_bench" -> {

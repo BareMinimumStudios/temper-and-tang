@@ -91,9 +91,18 @@ internal class HandbookLeaf(
         val baseY = end + 3
         val columns = page.columns
         val used = mutableMapOf<Item, Int>()
-        var detail: Component? = if (u in 120..194 && v in 11..end) Component.literal(name) else null
+        // Keep the benefit visible even before the blueprint has been learned.
+        val study = page.study.isNotEmpty()
+        if (study) center(phrase("book.locked"), 175, baseY + 5, RED)
+        val detailEnd = if (page.technique.isEmpty()) end else 123
+        var detail: Component? = if (u in 120..202 && v in 11..detailEnd) {
+            val info = Component.literal(name)
+            if (page.technique.isNotEmpty()) info.append("\n" + page.technique)
+            if (study) info.append(Component.literal("\n" + page.study).tint(WorkshopText.COST))
+            info
+        } else null
         page.inputs.forEachIndexed { i, slot ->
-            val x = 163 - columns * 10 + i % columns * 20
+            val x = (if (study) 144 else 163) - columns * 10 + i % columns * 20
             val y = baseY + i / columns * 19
             if (slot == null) {
                 box(x, y, 19, 18, 0xE8D4A9)

@@ -154,7 +154,9 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
-Press **G** at the Finishing Anvil to find a missing sheet. You can read the recipe before you learn it. Each rank still needs its own material, a suitable piece of gear and a successful round of hammering.
+Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
+
+Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. Each successful pass spends one material and adds one rank to that piece. You only study the sheet once.
 
 <div align="center" style="display: block; width: 100%;">
 <table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
@@ -162,15 +164,15 @@ Press **G** at the Finishing Anvil to find a missing sheet. You can read the rec
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Blueprint and location</th><th width="367" align="center" style="width: 50%; text-align: center;">What you learn</th></tr>
 </thead>
 <tbody>
-<tr><td align="center" style="text-align: center;"><strong>Advanced Tempering</strong> · Village smithies</td><td align="center" style="text-align: center;"><strong>Reinforced Temper I&#8288;–&#8288;III</strong> · Tempering compound</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Precision Cutting</strong> · Mineshafts</td><td align="center" style="text-align: center;"><strong>Extra drops I&#8288;–&#8288;III</strong> · Cut quartz</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Delicate Extraction</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Intact blocks</strong> · Cut amethyst</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Reinforced Plate</strong> · Strongholds</td><td align="center" style="text-align: center;"><strong>Reinforced Plating I&#8288;–&#8288;IV</strong> · Steel nuggets</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Nether Forging</strong> · Bastions</td><td align="center" style="text-align: center;">Final ranks on netherite</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Honing</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Honed Edge I&#8288;–&#8288;V</strong> · Honing compound</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Balancing</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Weighted Head I&#8288;–&#8288;II</strong> · Balance weights</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Optimization</strong> · Abandoned mineshafts</td><td align="center" style="text-align: center;"><strong>Optimized Geometry I&#8288;–&#8288;V</strong> · Cut lapis</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Cushioning</strong> · Village tanneries</td><td align="center" style="text-align: center;"><strong>Cushioned Soles I&#8288;–&#8288;IV</strong> · Leather</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Advanced Tempering</strong> · Village smithies</td><td align="center" style="text-align: center;"><strong>Reinforced Temper I&#8288;–&#8288;III</strong> · Tempering compound<br>Gear lasts longer</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Precision Cutting</strong> · Mineshafts</td><td align="center" style="text-align: center;"><strong>Precision Cutting I&#8288;–&#8288;III</strong> · Cut quartz<br>Eligible blocks can drop more resources</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Delicate Extraction</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Delicate Extraction</strong> · Cut amethyst<br>Collect eligible blocks intact</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Reinforced Plate</strong> · Strongholds</td><td align="center" style="text-align: center;"><strong>Reinforced Plating I&#8288;–&#8288;IV</strong> · Steel nuggets<br>Each treated piece adds armor</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Nether Forging</strong> · Bastions</td><td align="center" style="text-align: center;">Unlocks the last rank of Temper, Plating, Honed Edge and Optimized Geometry on netherite</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Honing</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Honed Edge I&#8288;–&#8288;V</strong> · Honing compound<br>More damage at the cost of durability</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Balancing</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Weighted Head I&#8288;–&#8288;II</strong> · Balance weights<br>Hit harder and swing slower</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Optimization</strong> · Abandoned mineshafts</td><td align="center" style="text-align: center;"><strong>Optimized Geometry I&#8288;–&#8288;V</strong> · Cut lapis<br>Mine faster at the cost of durability</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Cushioning</strong> · Village tanneries</td><td align="center" style="text-align: center;"><strong>Cushioned Soles I&#8288;–&#8288;IV</strong> · Leather<br>Fall farther before taking damage</td></tr>
 </tbody>
 </table>
 </div>
@@ -185,9 +187,9 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Weapon geometry</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
 </thead>
 <tbody>
-<tr><td align="center" style="text-align: center;"><strong>Precision Dressing I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Melee weapon + cut emerald</strong><br>More drops from slain mobs</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Beveled Edge I&#8288;–&#8288;III</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Sword + prismarine shard</strong><br>Stronger sweeping attacks</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Hardened Point I&#8288;–&#8288;IV</strong> · Trial chamber vaults</td><td align="center" style="text-align: center;"><strong>Melee weapon + netherite scrap</strong><br>Bypass part of enemy armor</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Precision Dressing I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Melee weapon + cut emerald</strong><br>Melee kills can yield extra loot</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Beveled Edge I&#8288;–&#8288;III</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Sword + prismarine shard</strong><br>Sweeps deal more damage to nearby enemies</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Hardened Point I&#8288;–&#8288;IV</strong> · Trial chamber vaults</td><td align="center" style="text-align: center;"><strong>Melee weapon + netherite scrap</strong><br>Hits ignore part of the target’s armor</td></tr>
 </tbody>
 </table>
 </div>
@@ -201,7 +203,7 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 <tr><td align="center" style="text-align: center;"><strong>Refractory Lining I&#8288;–&#8288;IV</strong> · Nether fortresses</td><td align="center" style="text-align: center;"><strong>Armor + magma cream</strong><br>Reduces fire damage</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Shock Padding I&#8288;–&#8288;IV</strong> · Desert pyramids</td><td align="center" style="text-align: center;"><strong>Armor + white wool</strong><br>Reduces explosion damage</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Angled Plating I&#8288;–&#8288;IV</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Armor + iron bars</strong><br>Reduces projectile damage</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Spiked Plating I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Armor + iron nugget</strong><br>Can injure attackers at a cost to armor</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Spiked Plating I&#8288;–&#8288;III</strong> · Woodland mansions</td><td align="center" style="text-align: center;"><strong>Armor + iron nugget</strong><br>Can hurt attackers and wear down your armor</td></tr>
 </tbody>
 </table>
 </div>
@@ -209,17 +211,17 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 <div align="center" style="display: block; width: 100%;">
 <table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
 <thead>
-<tr><th width="367" align="center" style="width: 50%; text-align: center;">Armor fittings</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
+<tr><th width="367" align="center" style="width: 50%; text-align: center;">Armor and weapon fittings</th><th width="367" align="center" style="width: 50%; text-align: center;">Gear and material</th></tr>
 </thead>
 <tbody>
-<tr><td align="center" style="text-align: center;"><strong>Diving Apparatus I&#8288;–&#8288;III</strong> · Shipwreck supply chests</td><td align="center" style="text-align: center;"><strong>Helmet + cut nacre</strong><br>Holds air longer underwater</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Diver's Visor</strong> · Ocean ruins</td><td align="center" style="text-align: center;"><strong>Helmet + cut coral</strong><br>Faster underwater mining</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Hydrodynamic Fins I&#8288;–&#8288;III</strong> · Buried treasure</td><td align="center" style="text-align: center;"><strong>Boots + cut prismarine</strong><br>Faster movement in water</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Silent Stitching I&#8288;–&#8288;III</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Leggings + rabbit hide</strong><br>Faster movement while sneaking</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Insulated Soles I&#8288;–&#8288;II</strong> · Snowy village houses</td><td align="center" style="text-align: center;"><strong>Boots + packed ice</strong><br>Freeze water underfoot and walk on magma</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Reinforced Treads I&#8288;–&#8288;III</strong> · Bastion bridges</td><td align="center" style="text-align: center;"><strong>Boots + soul soil</strong><br>Run faster on soul sand and soul soil</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Rebound Head I&#8288;–&#8288;III</strong> · Ominous trial vaults</td><td align="center" style="text-align: center;"><strong>Mace + wind charge</strong><br>Launch upward after a successful smash</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Ratchet Lock I&#8288;–&#8288;III</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Crossbow + tripwire hook</strong><br>Shorten reload time by 12% per rank</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Diving Apparatus I&#8288;–&#8288;III</strong> · Shipwreck supply chests</td><td align="center" style="text-align: center;"><strong>Helmet + cut nacre</strong><br>Use air more slowly underwater</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Diver's Visor</strong> · Ocean ruins</td><td align="center" style="text-align: center;"><strong>Helmet + cut coral</strong><br>Mine blocks faster while submerged</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Hydrodynamic Fins I&#8288;–&#8288;III</strong> · Buried treasure</td><td align="center" style="text-align: center;"><strong>Boots + cut prismarine</strong><br>Move faster through water</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Silent Stitching I&#8288;–&#8288;III</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Leggings + rabbit hide</strong><br>Walk faster while sneaking</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Insulated Soles I&#8288;–&#8288;II</strong> · Snowy village houses</td><td align="center" style="text-align: center;"><strong>Boots + packed ice</strong><br>Make a temporary ice path and walk on magma blocks</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Reinforced Treads I&#8288;–&#8288;III</strong> · Bastion bridges</td><td align="center" style="text-align: center;"><strong>Boots + soul soil</strong><br>Trade boot durability for speed on soul sand and soul soil</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Rebound Head I&#8288;–&#8288;III</strong> · Ominous trial vaults</td><td align="center" style="text-align: center;"><strong>Mace + wind charge</strong><br>Bounce upward after a falling smash</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Ratchet Lock I&#8288;–&#8288;III</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Crossbow + tripwire hook</strong><br>Cut charge time by 12%, 24% or 36%</td></tr>
 </tbody>
 </table>
 </div>
@@ -228,13 +230,23 @@ Each technique lists its blueprint location beside its name. Bring the listed ma
 
 A piece can have one **geometry**, one **treatment** and one **fitting**. Choose carefully because replacing a different finish in the same slot is off by default.
 
-Three-rank techniques above need trade levels **2, 5 and 10** and **65%, 80% and 95%** accuracy. Bring a Serviceable, Fine or Superior piece respectively. For a gem, bring at least a **3/5, 4/5 or 5/5** cut. Four-rank techniques add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
+For three-rank specialties, aim for **65%, 80% and 95%** at levels **2, 5 and 10**. Match the rank with Serviceable, Fine or Superior gear. Gem recipes also require cuts of **3/5, 4/5 and 5/5**. Four-rank specialties add a level **8** pass at **85%** on Superior gear before the last rank. The visor takes one pass at level **5**, **80%** accuracy, Fine gear and **4/5** coral.
 
-**Choose one boot fitting.** Insulated Soles need level **5** and **80%** on Fine boots, then level **10** and **95%** on Superior boots. Reinforced Treads trade boot durability for speed on soul blocks.
+### Fitting boots, a mace or a crossbow
 
-**For Rebound Head**, reforge and quench a mace first. Land a falling smash to launch yourself. **For Ratchet Lock**, bring an unloaded crossbow built or refitted at the Bowyer's Bench. Its Bowyer quality must reach **60%, 75% or 90%** for each rank in place of a smithing grade.
+Looking for **Frost Walker**, **Soul Speed**, **Wind Burst** or **Quick Charge**? These four fittings fill those roles. A matching enchantment on the item blocks the fitting.
 
-**Playing without structures?** All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
+**Insulated Soles** turn water into temporary ice as you walk. Rank II makes a wider path. You can stand on magma blocks, but lava still burns. Use **packed ice**. Rank I needs Fine or better boots, **Armor 5** and **80%** accuracy. Rank II needs Superior boots, **Armor 10** and **95%** accuracy.
+
+**Reinforced Treads** take **soul soil**. You move faster on both soul sand and soul soil, with a chance to wear down your boots. Higher ranks give more speed. Choose one boot fitting per pair. Treads, Insulated Soles, Cushioned Soles and Hydrodynamic Fins share the slot.
+
+**Rebound Head** takes a **wind charge**. Craft a mace with a Heavy Core directly above a Breeze Rod. Heat it at the Charcoal Hearth, reforge it with smithing flux at the Shaping Anvil, then quench it. Once fitted, hit a target with a falling smash to bounce back up. Higher ranks launch you higher. Grounded hits give no lift.
+
+**Ratchet Lock** takes a **tripwire hook**. Build or refit a crossbow at the Bowyer's Bench and unload it before finishing. Ranks I, II and III cut charge time by **12%, 24% and 36%**. Bowyer quality of **60%, 75% or 90%** replaces the usual gear grade at each rank.
+
+Use **Armor** for the boots and **Weapons** for the mace and crossbow.
+
+**Playing without structures?** Sheets normally come from structure loot. All 24 sheets are in the Temper & Tang Creative tab. Servers can enable crafting for some or all sheets. The [blueprint guide](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/BLUEPRINTS.md) covers recipes, ranks, loot chances and custom unlocks.
 
 ## Making a bow
 

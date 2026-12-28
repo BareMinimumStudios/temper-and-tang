@@ -19,9 +19,10 @@ object RangedCraftsmanship {
     }
     fun loadingMultiplier(stack:ItemStack)=1.0+boost(stack,false)
     fun damageMultiplier(stack:ItemStack)=1.0+boost(stack,true)
+    fun chargeReductionPercent(rank: Int) = 12 * rank
     fun chargingSeconds(seconds:Float,stack:ItemStack):Float {
         if(!seconds.isFinite() || seconds<=0f)return seconds
         val rank = WorkshopEnchantments.rank(stack, Finish.RATCHET_LOCK)
-        return (seconds * (1.0 - .12 * rank) / loadingMultiplier(stack)).toFloat().coerceAtLeast(.05f)
+        return (seconds * (1.0 - chargeReductionPercent(rank) / 100.0) / loadingMultiplier(stack)).toFloat().coerceAtLeast(.05f)
     }
 }
