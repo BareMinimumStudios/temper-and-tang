@@ -263,7 +263,7 @@ object WorkshopGuidance {
         if(help) {
             text.append(Component.literal("\n"))
             val extra=if(working)Component.translatable("temperandtang.short.rhythm_help")else when(action) {
-                "strike"->Component.translatable("temperandtang.guide.pattern_keys",key("← / →"),key("TAB"),key("B"),key("R"))
+                "strike"->Component.translatable("temperandtang.guide.pattern_keys",key("B"),key("R"))
                 "heat"->Component.translatable(if (process=="alloy") "temperandtang.book.alloy" else "temperandtang.short.heat_help")
                 "quench"->Component.translatable("temperandtang.short.quench_help")
                 else->Component.translatable("temperandtang.short.finish_help")

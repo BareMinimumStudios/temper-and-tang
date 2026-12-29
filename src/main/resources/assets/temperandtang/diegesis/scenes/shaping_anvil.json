@@ -203,82 +203,6 @@
       }
     },
     {
-      "id": "previous",
-      "pos": [
-        1.5,
-        9.28,
-        1.5
-      ],
-      "visual": {
-        "item": "minecraft:paper"
-      },
-      "control": {
-        "control": "previous",
-        "type": "button",
-        "axis": [
-          0,
-          -1,
-          0
-        ],
-        "range": [
-          0,
-          0.3
-        ]
-      },
-      "collider": {
-        "from": [
-          -8,
-          -2,
-          -8
-        ],
-        "to": [
-          8,
-          8,
-          8
-        ]
-      },
-      "tooltip": "temperandtang.thermal.action.previous",
-      "scale": 0.17
-    },
-    {
-      "id": "next",
-      "pos": [
-        11.25,
-        9.28,
-        1.5
-      ],
-      "visual": {
-        "item": "minecraft:book"
-      },
-      "control": {
-        "control": "next",
-        "type": "button",
-        "axis": [
-          0,
-          -1,
-          0
-        ],
-        "range": [
-          0,
-          0.3
-        ]
-      },
-      "collider": {
-        "from": [
-          -8,
-          -2,
-          -8
-        ],
-        "to": [
-          8,
-          8,
-          8
-        ]
-      },
-      "tooltip": "temperandtang.thermal.action.next",
-      "scale": 0.17
-    },
-    {
       "id": "strike_pose",
       "pos": [
         8,
@@ -436,44 +360,6 @@
         ]
       },
       "tooltip": "temperandtang.thermal.action.scribe"
-    },
-    {
-      "id": "category",
-      "pos": [
-        4.75,
-        9.28,
-        1.5
-      ],
-      "scale": 0.17,
-      "visual": {
-        "item": "minecraft:book"
-      },
-      "control": {
-        "control": "category",
-        "type": "button",
-        "axis": [
-          0,
-          -1,
-          0
-        ],
-        "range": [
-          0,
-          0.3
-        ]
-      },
-      "collider": {
-        "from": [
-          -8,
-          -2,
-          -8
-        ],
-        "to": [
-          8,
-          8,
-          8
-        ]
-      },
-      "tooltip": "temperandtang.thermal.action.category"
     },
     {
       "id": "mode",

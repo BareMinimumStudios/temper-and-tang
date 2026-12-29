@@ -64,6 +64,7 @@ cloche {
             modImplementation("maven.modrinth:ranged-weapon-api:7VQ4OHzQ")
             modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0")
             modCompileOnly("maven.modrinth:emi:YbXDHf8W")
+            modCompileOnly("maven.modrinth:jade:ahavHbAT")
             modCompileOnly("maven.modrinth:jei:XgC44Ayp")
             compileOnly("net.peanuuutz.tomlkt:tomlkt-jvm:0.3.7") { isTransitive = false }
             compileOnly(libs.mixinextras)
@@ -82,6 +83,7 @@ cloche {
                 }
             }
             entrypoint("emi") { value.set("com.bareminimumstudios.temperandtang.compat.viewer.TemperEmiPlugin") }
+            entrypoint("jade") { value.set("com.bareminimumstudios.temperandtang.compat.TemperJadePlugin") }
             entrypoint("jei_mod_plugin") { value.set("com.bareminimumstudios.temperandtang.compat.viewer.TemperJeiPlugin") }
             entrypoint("client") {
                 adapter.set("kotlin")
@@ -105,6 +107,7 @@ cloche {
             modImplementation("maven.modrinth:curios:IPQlZkz1")
             modImplementation("maven.modrinth:ranged-weapon-api:2Md2M2d5")
             modCompileOnly("maven.modrinth:emi:Axuu9I9R")
+            modCompileOnly("maven.modrinth:jade:Fsg63VLw")
             modCompileOnly("maven.modrinth:jei:8v3RFqan")
             compileOnly("net.peanuuutz.tomlkt:tomlkt-jvm:0.3.7") { isTransitive = false }
             compileOnly(libs.mixinextras)
@@ -139,6 +142,8 @@ val legacySources = tasks.register<Sync>("legacySources") {
         "**/ProgressionVerification.kt","**/RecipeVerification.kt","**/StationVerification.kt", "**/TemperCommands.kt", "**/GearTransfer.kt", "**/WorkshopEnchantments.kt",
         "**/MiningExperienceMixin.kt","**/BowSpreadMixin.kt","**/CrossbowQualityMixin.kt","**/TechniqueEffectsMixin.kt", "**/MiningEdges.kt", "**/JewelryBonuses.kt")
     val symbols = linkedMapOf(
+        // Jade 11 indexes server providers by block entity class.
+        "registerBlockDataProvider(Status, SupplyWorkshopBlock::class.java)" to "registerBlockDataProvider(Status, WorkshopSupply::class.java)",
         "ConfigApi.registerAndLoadConfig(::TemperConfig)" to "loadLegacyConfig()",
         "private fun damageEntry(stack: ItemStack) = stack.workshopModifiers().modifiers().singleOrNull" to
             "private fun damageEntry(stack: ItemStack) = stack.workshopModifiers().modifiers().firstOrNull",

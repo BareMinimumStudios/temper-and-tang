@@ -108,7 +108,7 @@ object ThermalStations {
                 .slots("gear",1,SlotRules.DEFAULT.kept().maxStack(1).accepts(GearSupport::supported))
                 .slots("flux",1,SlotRules.DEFAULT.kept().accepts {it.item==TemperContent.item("smithing_flux")})
                 .slots("blueprint",1,SlotRules.DEFAULT.kept().maxStack(1).accepts {Blueprints.blank(it) || (Blueprints.filled(it) && BlueprintStudies.id(it).isEmpty())})
-                .control("scribe",ControlSpec.button()).control("category",ControlSpec.button()).control("mode",ControlSpec.button())
+                .control("scribe",ControlSpec.button()).control("mode",ControlSpec.button())
                 .control("accuracy",ControlSpec.range(0f,100f,0f).locked()).control("misses",ControlSpec.range(0f,10000f,0f).locked())
                 .control("target",ControlSpec.range(0f,120f,0f).locked())
                 .control("period",ControlSpec.range(0f,120f,0f).locked())
@@ -118,7 +118,7 @@ object ThermalStations {
                 .control("next_gap",ControlSpec.range(0f,120f,0f).locked())
                 .control("combo",ControlSpec.range(0f,40f,0f).locked()).control("window",ControlSpec.range(0f,10f,0f).locked())
                 .control("phase",ControlSpec.range(0f,1f,0f).locked()).control("last_score",ControlSpec.range(0f,1f,0f).locked())
-                .control("strike",ControlSpec.button()).control("next",ControlSpec.button()).control("previous",ControlSpec.button())
+                .control("strike",ControlSpec.button())
                 .control("progress",ControlSpec.range(0f,40f,0f).locked()).control("required",ControlSpec.range(1f,40f,6f).locked())
                 .control("clean",ControlSpec.range(0f,40f,0f).locked()).control("beat",ControlSpec.range(0f,1f,0f).locked())
                 .output("result").build())
@@ -481,7 +481,6 @@ object ThermalStations {
         private var plans=emptyList<WorkshopPlans.Forming>()
         private var index=0
         private var explicitPattern = false
-        private var category=0
         private var reforgeMode=false
         private var committedTarget=ItemStack.EMPTY
         private var committedCost=0
@@ -615,7 +614,7 @@ object ThermalStations {
             if(slot==GEAR && !s.state().getItem(GEAR).isEmpty)reforgeMode=true
             if(slot==BLUEPRINT) {
                 val match=plans.indexOfFirst {it.id.toString()==Blueprints.pattern(s.state().getItem(BLUEPRINT))}
-                if(match>=0) {index=match;category=0}
+                if(match>=0) {index=match}
             }
             if(s.state().getItem(WORKPIECE).isEmpty) {
                 // A partly filled axe pattern can be a complete shovel recipe.
@@ -624,7 +623,7 @@ object ThermalStations {
                     (work?.hits ?: 0) == 0 && !reforgeMode && s.state().getItem(GEAR).isEmpty &&
                     plan()?.matches(stocks(s),s.level()) != true) {
                     val matching=plans.indexOfFirst {it.matches(stocks(s),s.level())}
-                    if(matching>=0){index=matching;category=0}
+                    if(matching>=0){index=matching}
                 }
                 reset(s)
             }
@@ -667,9 +666,9 @@ object ThermalStations {
                     !player.inventoryMenu.carried.isEmpty || !s.operatedBy(player)) return
                 val chosen=plans.indexOfFirst {it.id.toString()==data.stringOrEmpty("pattern")}
                 if(chosen<0 || !plans[chosen].current(s.level()))return
-                explicitPattern=true;index=chosen;category=0;reset(s);updateOutputs(s);return
+                explicitPattern=true;index=chosen;reset(s);updateOutputs(s);return
             }
-            if(action in setOf("strike","next","previous","scribe","category","mode","clear_pattern"))onButton(s,player,action)
+            if(action in setOf("strike","scribe","mode","clear_pattern"))onButton(s,player,action)
         }
         override fun onButton(s:StationContext,player:Player,control:String) {
             if(!progress.current(s) || progress.reserved() || !active() || !s.operatedBy(player) || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
@@ -687,7 +686,6 @@ object ThermalStations {
                 // Settle any committed refining loss before returning the remaining inputs.
                 reset(s)
                 explicitPattern = false
-                category = 0
                 for ((slot, dest) in slots.filter { !state.getItem(it).isEmpty }.zip(free)) {
                     val stack = state.getItem(slot).copy()
                     state.setItem(slot, ItemStack.EMPTY)
@@ -705,19 +703,7 @@ object ThermalStations {
                 }
                 explicitPattern=false;reforgeMode=!reforgeMode;reset(s);updateOutputs(s);return
             }
-            if(reforgeMode && control in setOf("next","previous","scribe","category"))return
-            if(control=="category" || control=="next" || control=="previous") {
-                if(control=="category")category=(category+1)%3
-                if(plans.isNotEmpty()) {
-                    val direction=if(control=="previous")-1 else 1
-                    for(i in 1..plans.size) {
-                        val candidate=Math.floorMod(index+direction*i,plans.size)
-                        val armor=GearSupport.armor(plans[candidate].recipe.workshopResult(s.level().registryAccess()))
-                        if(category==0 || category==1 && !armor || category==2 && armor) {explicitPattern=true;index=candidate;break}
-                    }
-                }
-                reset(s);updateOutputs(s);return
-            }
+            if(reforgeMode && control=="scribe")return
             if(control=="scribe") {
                 val selected=plan()?:return
                 if(!Blueprints.blank(s.state().getItem(BLUEPRINT)))return
@@ -823,7 +809,7 @@ object ThermalStations {
             if (status == "study") {
                 player(s)?.let { data.putString("study", BlueprintStudies.missingPattern(it, plan()?.id.toString()).orEmpty()) }
             } else data.remove("study")
-            data.putInt("category",category);data.putString("pattern_id",plan()?.id?.toString().orEmpty());data.putBoolean("reforging",reforgeMode)
+            data.putString("pattern_id",plan()?.id?.toString().orEmpty());data.putBoolean("reforging",reforgeMode)
             val core = if (reforgeMode) null else plan()?.core()
             if (core == null) data.remove("pattern_metal") else data.putString("pattern_metal", core.key)
             val refining = refining()

@@ -52,6 +52,10 @@ Use the crafting table for wood and stone tools. For copper and other metal equi
 
 For **Epic Knights**, look for the sheet beside the grid. Hover over it for the blank recipe and the server’s mastery requirement. Combine three paper and one black dye for two blanks. At Smithing level 1 by default, select the equipment, place one blank in the blueprint slot and press **B**. Keep the written sheet in place while forging. Insert it again later to select the same pattern. Technique studies found in structures are separate.
 
+<img src="images/epic-knights-blueprint.webp" alt="Searching for the Epic Knights steel pike and checking the sheet and Smithing requirement" width="736" loading="lazy" decoding="async">
+
+The name above the anvil stays on your current job while you browse. In this example the book previews the steel pike. Select it before inscribing the sheet.
+
 Press **X** to clear a wrong pattern. This returns loose inputs and resets strike progress. Keep tongs in your offhand for hot stock and leave room in your inventory. A precision refining attempt already underway still pays its failure cost.
 
 To reforge, quench any unfinished workpiece first. Reheat the finished gear at the hearth. Press **R** at a clear anvil, then shift-click the hot gear and Smithing Flux into place. Fit the hammer, strike and quench again.

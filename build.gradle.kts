@@ -68,6 +68,7 @@ cloche {
                 modImplementation("maven.modrinth:diegesis-api:HsxwNbOW")
                 modImplementation("maven.modrinth:trinkets-updated:lVR1OKgV")
                 modImplementation("maven.modrinth:ranged-weapon-api:5ywtfrkS")
+                modCompileOnly("maven.modrinth:jade:71CTWqdE")
                 modCompileOnly("maven.modrinth:jei:s5IfQyC6")
             } else {
                 modImplementation(libs.fzzy.config.fabric)
@@ -77,6 +78,7 @@ cloche {
                 // Trinkets bundles this API at runtime.
                 modCompileOnly("org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0")
                 modCompileOnly(libs.emi.fabric)
+                modCompileOnly("maven.modrinth:jade:UyQM9mfd")
                 modCompileOnly(libs.jei.fabric)
             }
             compileOnly(libs.mixinextras)
@@ -95,6 +97,7 @@ cloche {
                 }
             }
             if (!modern) entrypoint("emi") { value.set("com.bareminimumstudios.temperandtang.compat.viewer.TemperEmiPlugin") }
+            entrypoint("jade") { value.set("com.bareminimumstudios.temperandtang.compat.TemperJadePlugin") }
             entrypoint("jei_mod_plugin") { value.set("com.bareminimumstudios.temperandtang.compat.viewer.TemperJeiPlugin") }
             entrypoint("client") {
                 adapter.set("kotlin")
@@ -118,6 +121,7 @@ cloche {
                 modImplementation("maven.modrinth:diegesis-api:tbUr385F")
                 modImplementation("maven.modrinth:curios:bSnCUKKF")
                 modImplementation("maven.modrinth:ranged-weapon-api:WPQVFuAQ")
+                modCompileOnly("maven.modrinth:jade:dVB8U7Td")
                 modCompileOnly("maven.modrinth:jei:Hod891eG")
             } else {
                 modImplementation(libs.fzzy.config.neoforge)

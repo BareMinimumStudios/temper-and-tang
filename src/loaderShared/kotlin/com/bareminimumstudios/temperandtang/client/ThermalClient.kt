@@ -88,7 +88,7 @@ object ThermalClient {
             }
             if(action=="strike") {
                 hammer.frame(view,deltaSeconds)
-                if(!view.isFocused) for(id in listOf("previous","next","category","scribe","mode"))
+                if(!view.isFocused) for(id in listOf("scribe","mode"))
                     view.node(id).ifPresent { it.setVisible(false) }
             }
             if (action == "quench") {
@@ -139,10 +139,7 @@ object ThermalClient {
             val command=when {
                 action=="quench" && keyCode==InputConstants.KEY_SPACE && view.state().data().stringOrEmpty("status")=="quenching" -> "lift"
                 keyCode==InputConstants.KEY_SPACE -> action
-                action=="strike" && keyCode==InputConstants.KEY_LEFT -> "previous"
-                action=="strike" && keyCode==InputConstants.KEY_RIGHT -> "next"
                 action=="strike" && keyCode==InputConstants.KEY_B -> "scribe"
-                action=="strike" && keyCode==InputConstants.KEY_TAB -> "category"
                 action=="strike" && keyCode==InputConstants.KEY_R -> "mode"
                 action=="strike" && keyCode==InputConstants.KEY_X -> "clear_pattern"
                 else -> return false
@@ -166,9 +163,9 @@ object ThermalClient {
                 view.node("flux_guide").ifPresent {
                     it.setVisible(view.isFocused && reforging && !ready && visibleState.getItem(ThermalStations.FLUX).isEmpty)
                 }
-                for(key in listOf("previous","next","category","scribe","blueprint"))view.node(key).ifPresent {it.setVisible(!reforging && !ready)}
+                for(key in listOf("scribe","blueprint"))view.node(key).ifPresent {it.setVisible(!reforging && !ready)}
                 val working=visibleState.data().stringOrEmpty("status")=="work"
-                for(key in listOf("previous","next","category","scribe","mode"))view.node(key).ifPresent {it.setVisible(!ready && !working && (key=="mode" || !reforging))}
+                for(key in listOf("scribe","mode"))view.node(key).ifPresent {it.setVisible(!ready && !working && (key=="mode" || !reforging))}
                 view.node("strike").ifPresent {it.setVisible(!ready)}
                 view.node("gear").ifPresent {it.setGhostItems(listOf(ItemStack(Items.IRON_CHESTPLATE)))}
                 view.node("flux").ifPresent {it.setGhostItems(listOf(ItemStack(TemperContent.item("smithing_flux"))))}

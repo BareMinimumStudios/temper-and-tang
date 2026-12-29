@@ -5,6 +5,9 @@ import com.bareminimumstudios.temperandtang.content.BarrelWater
 import com.bareminimumstudios.temperandtang.content.SupplyWorkshopBlock
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
 import com.bareminimumstudios.temperandtang.content.WorkshopSupply
+import com.bareminimumstudios.temperandtang.platform.compoundOrEmpty
+import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.stringOrEmpty
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import snownee.jade.api.*
@@ -56,16 +59,16 @@ class TemperJadePlugin : IWailaPlugin {
         }
 
         override fun appendTooltip(tooltip: ITooltip, accessor: BlockAccessor, config: IPluginConfig) {
-            val info = accessor.serverData.getCompound(KEY)
+            val info = accessor.serverData.compoundOrEmpty(KEY)
             fun line(key: String, vararg args: Any) {
                 tooltip.add(Component.translatable("temperandtang.jade.$key", *args))
             }
-            when (val state = info.getString("state")) {
-                "working", "paused" -> line(state, info.getInt("progress"))
+            when (val state = info.stringOrEmpty("state")) {
+                "working", "paused" -> line(state, info.intOrZero("progress"))
                 "ready", "resume", "quenching" -> line(state)
             }
-            if (info.contains("fuel")) line("fuel", info.getInt("fuel"))
-            if (info.contains("water")) line("water", info.getInt("water"), BarrelWater.CAPACITY)
+            if (info.contains("fuel")) line("fuel", info.intOrZero("fuel"))
+            if (info.contains("water")) line("water", info.intOrZero("water"), BarrelWater.CAPACITY)
         }
     }
 }

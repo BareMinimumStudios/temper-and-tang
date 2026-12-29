@@ -34,9 +34,9 @@ Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls rev
 
 Press **G** at a station to open the Smith's Handbook. Hover over an ingredient to check your supply. Drag the spine if the book covers your work.
 
-Press **G** at the Shaping Anvil to browse recipes or **F** to open the same book with search ready. Click a piece to see the materials. **Select** loads it on the anvil. **Pin** saves it for later.
+At the Shaping Anvil, **F** opens the handbook with search ready. Click a piece or use the arrow keys to preview its ingredients. **Select** or **Enter** loads the previewed recipe on the anvil. **Pin** saves it for later.
 
-**Epic Knights** metal gear needs a reusable blueprint. Craft **3 paper + 1 black dye** for two blanks. At Smithing level 1, select the recipe, place one blank in the blueprint slot and press **B**. Leave the sheet there while you forge. Next time, insert the finished sheet to load the recipe.
+**Epic Knights** metal gear needs a reusable blueprint. Hover over the sheet beside the recipe to check the required level. Craft **3 paper + 1 black dye** for two blanks. At Smithing level 1 by default, select the recipe, place one blank in the blueprint slot and press **B**. Leave the sheet there while you forge. Next time, insert the finished sheet to load the recipe.
 
 With **Root & Remedy**, use Pressed Oil for light wear at the Finishing Anvil or add Beeswax when restringing a bow or crossbow. **Farmer’s Delight** metal knives keep their cutting-board recipes after sharpening.
 
@@ -413,7 +413,7 @@ Every build needs [Diegesis](https://modrinth.com/mod/diegesis-api), Fzzy Config
 - **Fabric** needs Fabric API, Fabric Language Kotlin and [Trinkets](https://modrinth.com/mod/trinkets). On 26.3, use [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) instead.
 - **Forge and NeoForge** need Kotlin for Forge and [Curios API](https://modrinth.com/mod/curios).
 
-EMI and JEI show workshop recipes on 1.21.1. On 26.3, the custom JEI categories use the integrated server in singleplayer. Optional equipment support depends on your loader and Minecraft version. See the [compatibility guide](docs/COMPATIBILITY.md) for supported items and upgrade paths.
+Install **Jade** on both the client and server to check fuel, heating progress and water without opening a station. EMI and JEI show workshop recipes on 1.20.1 and 1.21.1. On 26.3, the custom JEI categories use the integrated server in singleplayer. Optional equipment support depends on your loader and Minecraft version. See the [compatibility guide](docs/COMPATIBILITY.md) for supported items and upgrade paths.
 
 **Keep selected crafting recipes.** In the [server or singleplayer config](docs/CONFIGURATION.md#smithing-exemptions), add output IDs to `smithingExemptions`. Use `minecraft:iron_pickaxe` for one tool, `minecraft:copper_*` for a family or `examplemod:*` for a whole mod. Separate entries with commas and restart. Supported gear can still be reforged and finished.
 

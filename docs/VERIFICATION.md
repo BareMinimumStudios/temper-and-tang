@@ -2,14 +2,22 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
-## Unreleased workshop integrations
+## 0.10.4 workshop integrations
 
 A scripted client check used an isolated 284-mod New Test profile on NeoForge 1.21.1. The original profile retained its installed jar and Simply More setting.
 
-- Inspected 253 Epic Knights shaping plans and decoded their handbook entries. Each had an ingredient grid and a blueprint requirement. The read-only response blocked selection. Tested the book data rather than the rendered page layout.
-- Confirmed wood-only derivatives stay outside smithing and steel-rimmed shields and chain weapons remain supported. Tested tempering on a steel buckler and steel pike.
+- Inspected 253 Epic Knights shaping plans and decoded their handbook entries. Each had an ingredient grid and a blueprint requirement. The read-only response blocked selection. Inspected in-game captures of the opening spread at all eight stations and the steel pike search result. Individual recipes were checked as data.
+- Confirmed wood-only derivatives stay outside smithing and steel-rimmed shields and chain weapons remain supported. Tested tempering on a steel buckler and steel pike. The buckler accepted Tempered alone. The pike accepted seven finishes, including Weighted and Lightened. Native gilding of an armet retained wear, maker, grade, steel provenance and tempering.
 - Confirmed sharpened iron and netherite knives each matched 174 loaded cutting-board tool predicates. Tested Pressed Oil on light and deep wear and compared regular and waxed restringing at equal quality.
 - Checked Jade plugin discovery and the trough server data response. Checked EMI’s live registry for cutting (10), jewelry (300), archery (11) and quenching (424). Counts vary with installed recipes.
+- A Farmer’s Delight cutting board processed a brown mushroom colony in Survival. The sharpened iron knife lost one durability and kept its smithing data. The earlier carrot and beef probes did not process those inputs in this pack.
+- A Root & Remedy coating component with a fixed charge count survived the forging, sharpening, light repair and upgrade transfer functions. This checks component preservation, not combat charge consumption.
+
+### Six-build checks with Jade
+
+- Built and checked Fabric and Forge 1.20.1, Fabric and NeoForge 1.21.1 and Fabric and NeoForge 26.3. Checked the packaged scene, Jade discovery and optional viewer classes. Used Jade 11.13.3/11.13.4, 15.11.1/15.11.0 and 26.3.5 respectively.
+- Ran the dedicated workshop checks on each target, including timed batches and cancellation. On 1.21.1 and 26.3 repeated the checks after a data reload. Saved a placed anvil, stopped the server, and verified the block on restart. This does not simulate an unsaved crash.
+- Matched the multiplayer jar hashes to the builds. Two Survival clients checked concurrent recipe selection, inventory counts and closing the stations. Forge 1.20.1 passed on a staggered retry after the second client disconnected during login.
 
 ## 0.10.4 • Recipe exemptions and config upgrades
 
