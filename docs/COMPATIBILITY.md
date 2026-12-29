@@ -30,3 +30,14 @@ Epic Knights common steel and nugget tags accept workshop materials. Both loader
 Forging an upgrade keeps foreign component patches, portable vanilla metadata and foreign attribute additions unless the result explicitly authors that component. The new item's native base stats remain authoritative. Only the external raw durability difference carries forward; previous craftsmanship multipliers are not baked into the next baseline. Recipe-authored custom data wins on conflicts. Finishing and native smithing upgrades retain the original workmanship as before.
 
 Silver resources are supplied directly and tagged under `c:ores/silver`, `c:raw_materials/silver`, `c:ingots/silver`, `c:nuggets/silver` and refined/raw storage categories, with parent item/block tags. Tin and silver categories are deliberately disjoint. Epic Knights silver recipes keep their original IDs/results and resolve the common silver inputs; they require their matching blueprint.
+
+## [Let's Do] Meadow on Minecraft 1.21.1
+
+Meadow is optional. You can use the Temper & Tang **Wooden Pail** for dairy work alongside Meadow's wooden buckets.
+
+- Milk an adult cow, goat, sheep, water buffalo or wooly cow. Warped cows give warped milk. The liquid color and pail name identify the milk. With Meadow installed, you can also find the six specialty milks beside plain milk in the Temper & Tang Creative tab.
+- Pour plain milk into a Milk Can or use an empty pail to draw it back out. A can only stores plain milk, so take specialty milk straight to the press.
+- Fill a heated Meadow cooking pot with water. For grain milk, add three wheat. For amethyst milk, add plain milk, alpine salt and an amethyst cluster. When the milk is ready, use an empty pail to collect it.
+- Pour up to four portions of the same milk into a Cheese Press, add rennet and turn the crank. Meadow handles pressing time and the cheese you get. Breaking a press loses milk already poured from a pail.
+
+Filling a pail is free. Pouring or drinking spends one of its five uses. A full container or mismatched milk costs nothing. When a cooking recipe uses milk as an ingredient, the pot returns the worn pail when cooking finishes. Pull the milk out before it cooks to keep the filled pail. The pail breaks on its fifth use.

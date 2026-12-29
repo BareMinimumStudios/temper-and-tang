@@ -6,6 +6,9 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- On Minecraft 1.21.1, the Wooden Pail works with [Let's Do] Meadow's Cheese Press, Milk Can and cooking pots. Collect all seven milk types and use the same pail for five pours.
+- Fixed the last Wooden Pail disappearing when milking an animal.
+
 ## [0.10.4]
 
 ### Recipe compatibility

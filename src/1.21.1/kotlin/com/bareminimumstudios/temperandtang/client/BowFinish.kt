@@ -4,7 +4,7 @@ import com.bareminimumstudios.temperandtang.TemperAndTang
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.resources.model.BakedModel
-import com.bareminimumstudios.temperandtang.platform.bowModel
+import com.bareminimumstudios.temperandtang.platform.standaloneModel
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
@@ -31,7 +31,7 @@ object BowFinish {
         val frame = frames.firstOrNull { it.key == tag.getString("temperandtang:frame") && it.crossbow == (base == 1) }
         val index = if (frame == null) base else 2 + frame.ordinal
         val manager = Minecraft.getInstance().modelManager
-        val model = bowModel(manager, models[types.size*rank + index])
+        val model = standaloneModel(manager, models[types.size*rank + index])
         if (model === manager.missingModel) return null
         return model.overrides.resolve(model, stack, level as? ClientLevel, user, seed) ?: model
     }

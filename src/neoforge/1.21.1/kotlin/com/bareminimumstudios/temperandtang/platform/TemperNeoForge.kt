@@ -90,7 +90,8 @@ class TemperNeoForge(bus: IEventBus) {
         NeoForge.EVENT_BUS.addListener { event: ServerStoppingEvent -> WorkshopRecovery.stopping(event.server) }
         NeoForge.EVENT_BUS.addListener { event: ServerStoppedEvent -> StationVerification.stop(event.server); WorkshopRecovery.clear(event.server); HotMetalHandling.clear() }
         bus.addListener { event: net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional ->
-            com.bareminimumstudios.temperandtang.client.BowFinish.models.forEach {
+            (com.bareminimumstudios.temperandtang.client.BowFinish.models +
+                com.bareminimumstudios.temperandtang.compat.MeadowDairy.models.values).forEach {
                 event.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(it))
             }
         }

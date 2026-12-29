@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "temperandtang:item/meadow/grain_milk_pail"
+  }
+}

@@ -1839,7 +1839,9 @@ object CraftVerification {
         try {
             val hand = InteractionHand.MAIN_HAND
             trough.player.setItemInHand(hand, emptyPail.copy())
-            check(emptyPail.item.interactLivingEntity(emptyPail, trough.player, cow, hand) == InteractionResult.SUCCESS)
+            val original = trough.player.getItemInHand(hand)
+            check(original.item.interactLivingEntity(original, trough.player, cow, hand) == InteractionResult.SUCCESS)
+            check(!original.isEmpty) { "Player interaction would discard the last filled pail" }
             val milk = trough.player.getItemInHand(hand)
             check(milk.item == TemperContent.item("milk_pail") && !QuenchWater.filled(milk))
             check(ItemStack.matches(milk.item.finishUsingItem(milk, level, trough.player), PailWear.emptyAfterUse(ItemStack(milk.item))))

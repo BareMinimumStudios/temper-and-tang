@@ -131,6 +131,8 @@ Equip tongs in your offhand before lifting the hot workpiece. Open the trough an
 
 A filled Wooden Pail adds one quench and wears out after five uses. Empty pails with matching wear stack to 16. Before iron, craft it from two wooden slabs and one plank, then right-click a water source. A Water Bucket fills an empty or half-full trough to two charges. You get the empty bucket back and any excess water spills out. A full trough leaves your bucket or pail untouched. The trough holds up to two charges and spends one each time you quench. Empty pails can also collect milk from adult cows or goats and liquids from compatible bucketable source blocks. Pails can also pick up and place powder snow. Drinking the milk, pouring the contents, or filling the trough spends one use. Lava and animal capture require another container.
 
+With [Let's Do Meadow on 1.21.1](COMPATIBILITY.md#lets-do-meadow-on-minecraft-1211), the same pail works for cheese making. Milk Cans hold plain milk. Take goat, sheep, buffalo, warped, grain and amethyst milk to the Cheese Press.
+
 If the workpiece has cooled, reheat it at the hearth first. Reheating and quenching do not reroll the quality.
 
 ## Choose a finish

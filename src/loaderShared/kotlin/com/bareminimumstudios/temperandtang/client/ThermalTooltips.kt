@@ -82,6 +82,7 @@ object ThermalTooltips {
                 else -> when {
                     path.endsWith("_pail") -> {
                         line("tooltip.pail", MUTED, WorkshopText.number(PailWear.remaining(stack)))
+                        if (item is MilkPailVariants) item.dairyHint(stack)?.let { line(it) }
                         if (path == "water_pail") line("tooltip.water_pail")
                         if (path == "wooden_pail") line("tooltip.empty_pail")
                     }

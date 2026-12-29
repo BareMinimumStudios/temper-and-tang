@@ -58,7 +58,8 @@ object QuenchWater {
             level.playSound(null, target.blockPosition(), sound, SoundSource.NEUTRAL, 1f, 1f)
             val empty = player.getItemInHand(hand)
             val filled = PailWear.copy(empty, ItemStack(TemperContent.item("milk_pail")))
-            player.setItemInHand(hand, ItemUtils.createFilledResult(empty, player, filled))
+            // Player.interactOn clears the hand if the original stack was depleted by the item callback.
+            player.setItemInHand(hand, ItemUtils.createFilledResult(empty.copy(), player, filled))
         }
         return InteractionResult.SUCCESS
     }

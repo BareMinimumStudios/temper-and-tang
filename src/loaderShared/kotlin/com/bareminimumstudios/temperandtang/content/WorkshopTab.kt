@@ -9,6 +9,11 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.ItemStack
 
+internal interface MilkPailVariants {
+    fun variants(): List<ItemStack>
+    fun dairyHint(stack: ItemStack): String?
+}
+
 internal object WorkshopTab {
     fun build(builder: CreativeModeTab.Builder): CreativeModeTab = builder
         .title(Component.translatable("itemGroup.temperandtang"))
@@ -21,7 +26,9 @@ internal object WorkshopTab {
         add("charcoal_hearth", "alloy_forge", "shaping_anvil", "quenching_trough",
             "finishing_anvil", "nether_alloy_forge", "lapidary_bench", "bowyers_bench")
         add("smithing_hammer", "wooden_tongs", "smithing_tongs", "wooden_pail",
-            "water_pail", "milk_pail", "powder_snow_pail")
+            "water_pail", "milk_pail")
+        (TemperContent.item("milk_pail") as? MilkPailVariants)?.variants()?.forEach(accept)
+        add("powder_snow_pail")
         for (metal in listOf("tin", "bronze", "silver", "steel")) {
             if (metal == "tin" || metal == "silver") {
                 add("${metal}_ore", "deepslate_${metal}_ore", "raw_$metal", "raw_${metal}_block")

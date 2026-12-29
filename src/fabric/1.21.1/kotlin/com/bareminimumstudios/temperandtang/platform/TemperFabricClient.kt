@@ -16,7 +16,8 @@ import net.minecraft.client.renderer.RenderType
 object TemperFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
         net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register { context ->
-            com.bareminimumstudios.temperandtang.client.BowFinish.models.forEach { context.addModels(it) }
+            (com.bareminimumstudios.temperandtang.client.BowFinish.models +
+                com.bareminimumstudios.temperandtang.compat.MeadowDairy.models.values).forEach { context.addModels(it) }
         }
         TemperClient.initialize()
         BlockEntityRendererRegistry.register(WorkshopSupply.TYPE, ::DisplayItems)
