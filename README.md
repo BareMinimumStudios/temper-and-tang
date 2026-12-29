@@ -34,7 +34,11 @@ Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls rev
 
 Press **G** at a station to open the Smith's Handbook. Hover over an ingredient to check your supply. Drag the spine if the book covers your work.
 
-At the shaping anvil, press **F** to search. **Pin** the pattern before you light the hearth. It saves a search while your ingots cool. At mastery level 1, put a blank blueprint in the anvil and press **B** to make a reusable copy for a friend.
+Press **G** at the Shaping Anvil to browse recipes or **F** to open the same book with search ready. Click a piece to see the materials. **Select** loads it on the anvil. **Pin** saves it for later.
+
+**Epic Knights** metal gear needs a reusable blueprint. Craft **3 paper + 1 black dye** for two blanks. At Smithing level 1, select the recipe, place one blank in the blueprint slot and press **B**. Leave the sheet there while you forge. Next time, insert the finished sheet to load the recipe.
+
+With **Root & Remedy**, use Pressed Oil for light wear at the Finishing Anvil or add Beeswax when restringing a bow or crossbow. **Farmer’s Delight** metal knives keep their cutting-board recipes after sharpening.
 
 ## Getting to iron without an iron bucket
 

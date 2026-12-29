@@ -146,6 +146,14 @@ object WorkshopGuidance {
             status == "ready" && action == "strike" && !ThermalState.hot(stock, view.level()) -> Component.translatable("temperandtang.short.reheat_strike")
             status=="ready_cold"->Component.translatable("temperandtang.short.take_cooled")
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
+            action == "strike" && status == "blueprint" -> {
+                val sheet = state.getItem(ThermalStations.BLUEPRINT)
+                Component.translatable("temperandtang.short." + when {
+                    Blueprints.blank(sheet) -> "scribe_now"
+                    !sheet.isEmpty -> "swap_sheet"
+                    else -> "blueprint"
+                })
+            }
             action == "strike" && status == "pattern" && state.getItem(ThermalStations.HAMMER).isEmpty ->
                 Component.translatable("temperandtang.short.pattern_hammer")
             action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")

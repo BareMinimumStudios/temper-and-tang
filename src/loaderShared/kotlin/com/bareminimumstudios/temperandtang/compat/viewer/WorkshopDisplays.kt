@@ -27,7 +27,8 @@ import net.minecraft.world.item.*
 import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
 
-enum class WorkshopCategory(val station:String) { REFINING("minecraft:furnace"),ALLOYING("alloy_forge"),FORGING("shaping_anvil"),FINISHING("finishing_anvil"),UPGRADING("minecraft:smithing_table"),BLUEPRINTS("shaping_anvil");
+enum class WorkshopCategory(val station:String) { REFINING("minecraft:furnace"),ALLOYING("alloy_forge"),FORGING("shaping_anvil"),FINISHING("finishing_anvil"),UPGRADING("minecraft:smithing_table"),BLUEPRINTS("shaping_anvil"),
+    CUTTING("lapidary_bench"), JEWELRY("lapidary_bench"), ARCHERY("bowyers_bench"), QUENCHING("quenching_trough");
     val key get()=name.lowercase(Locale.ROOT)
     fun icon()=if(station.contains(':'))ItemStack(if(station=="minecraft:furnace")Items.FURNACE else Items.SMITHING_TABLE)else ItemStack(TemperContent.item(station))
 }
@@ -127,6 +128,7 @@ object WorkshopDisplays {
         fun id(kind:String,source:ResourceLocation)=TemperAndTang.id("viewer/$kind/"+source.namespace+"/"+source.path)
         fun list(item:Item,count:Int=1)=listOf(ItemStack(item,count))
         out.addAll(studies)
+        out.addAll(craftPages())
         for(holder in recipes.recipesOfType(RecipeType.SMELTING)) {
             val recipe=holder.value();val inputs=recipe.workshopIngredient().variants().filter(HearthProcesses::listedRefiningInput)
             if(inputs.isEmpty() || !WorkshopPlans.stock(recipe.workshopResult(registry)))continue
@@ -142,7 +144,14 @@ object WorkshopDisplays {
             val shown=plan.core()?.let { WorkshopVariants.core(result, it) } ?: result
             // Ordinary layouts can be shared on paper but never need a separate discovery recipe.
             if (plan.requiresBlueprint || plan.id == TemperAndTang.id("bronze_sword"))
-                out+=WorkshopDisplay(id("blueprint",plan.id),WorkshopCategory.BLUEPRINTS,listOf(list(TemperContent.item("blank_blueprint"))),Blueprints.make(plan.id.toString(),shown.hoverName),emptyList(),"Select a pattern and press B.","Smithing mastery "+TemperAndTang.config.blueprintMastery.get()+" required. Reusable.")
+                out+=WorkshopDisplay(id("blueprint",plan.id),WorkshopCategory.BLUEPRINTS,listOf(list(TemperContent.item("blank_blueprint"))),Blueprints.make(plan.id.toString(),shown.hoverName),emptyList(),"Select in book · Insert blank · B","Smithing mastery "+TemperAndTang.config.blueprintMastery.get()+" required. Reusable.")
+            if (!plan.polishing && !shown.isEmpty) {
+                val water = listOf(ItemStack(Items.WATER_BUCKET), ItemStack(TemperContent.item("water_pail")))
+                out += WorkshopDisplay(id("quenching", plan.id), WorkshopCategory.QUENCHING,
+                    listOf(listOf(ThermalState.workpiece(shown, registry)), water), shown,
+                    listOf(ItemStack(TemperContent.item("smithing_tongs"))),
+                    "Offhand tongs · Dip hot gear.", "One water charge per quench. Reheat cold workpieces at the hearth.")
+            }
             val inputs=(plan.recipe as ShapingRecipe).workshopIngredients().map {it?.variants().orEmpty().flatMap {item->WorkshopVariants.alternatives(item.copy())}}.toMutableList()
             val base=plan.recipe as ShapingRecipe
             val grid=MutableList<List<ItemStack>>(9){emptyList()};val offset=(3-base.width)/2
@@ -165,18 +174,19 @@ object WorkshopDisplays {
                 listOf(listOf(gear), listOf(supply)), preview, listOf(ItemStack(TemperContent.item("smithing_hammer"))),
                 note, finish.slot.key.replaceFirstChar { it.uppercaseChar() } + " / See G for ranks and costs.")
         }
+        val oil = com.bareminimumstudios.temperandtang.platform.itemById(ResourceLocation.fromNamespaceAndPath("rootandremedy", "pressed_oil"))
         for (gear in supports) {
             val stock = Maintenance.sample(Maintenance.material(gear))
-            for (supply in listOf(stock, Items.FLINT)) {
+            for (supply in listOf(stock, Items.FLINT, oil)) {
                 if (supply == Items.AIR) continue
-                val worn = gear.copy().also { it.damageValue = it.maxDamage / if (supply == Items.FLINT) 8 else 2 }
+                val worn = gear.copy().also { it.damageValue = it.maxDamage / if (supply == stock) 2 else 8 }
                 val repaired = Maintenance.repair(worn, ItemStack(supply), 1.0)
                 if (repaired.isEmpty) continue
-                val name = if (supply == Items.FLINT) "sharpen" else "mend"
+                val name = when (supply) { Items.FLINT -> "sharpen"; oil -> "oil"; else -> "mend" }
                 out += WorkshopDisplay(id(name + "_" + WorkshopVariants.key(gear), BuiltInRegistries.ITEM.getKey(gear.item)),
                     WorkshopCategory.FINISHING, listOf(listOf(worn), list(supply)), repaired,
                     listOf(ItemStack(TemperContent.item("smithing_hammer"))),
-                    if (supply == Items.FLINT) "Light edge wear only." else "Match the gear material.", "Accurate strikes restore more durability.")
+                    when (supply) { Items.FLINT -> "Light edge wear only."; oil -> "Light wear · Restore 5–15%."; else -> "Match the gear material." }, "Accurate strikes restore more durability.")
             }
         }
         val cuts = (1..5).map { grade ->

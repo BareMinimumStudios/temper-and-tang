@@ -48,6 +48,10 @@ Use four netherite scraps and four gold ingots, plus fuel. Save a fifth scrap if
 
 Use the crafting table for wood and stone tools. For copper and other metal equipment, open the anvil book with **G**. With Simply Swords installed, search by metal and weapon name.
 
+**G** opens the book. **F** opens it with search ready. Click a result to preview it, then press **Enter** or **Select** to load the grid. **Pin** only bookmarks the page. During a strike sequence you can read recipes without changing the active job.
+
+For **Epic Knights**, look for the sheet beside the grid. Hover over it for the blank recipe and the server’s mastery requirement. Combine three paper and one black dye for two blanks. At Smithing level 1 by default, select the equipment, place one blank in the blueprint slot and press **B**. Keep the written sheet in place while forging. Insert it again later to select the same pattern. Technique studies found in structures are separate.
+
 Press **X** to clear a wrong pattern. This returns loose inputs and resets strike progress. Keep tongs in your offhand for hot stock and leave room in your inventory. A precision refining attempt already underway still pays its failure cost.
 
 To reforge, quench any unfinished workpiece first. Reheat the finished gear at the hearth. Press **R** at a clear anvil, then shift-click the hot gear and Smithing Flux into place. Fit the hammer, strike and quench again.

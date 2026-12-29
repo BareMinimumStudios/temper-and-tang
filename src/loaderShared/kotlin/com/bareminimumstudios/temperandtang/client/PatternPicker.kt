@@ -215,7 +215,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
             }
             hit in filtered.indices -> {
                 selected = hit
-                if (filtered[hit].pattern) choose()
+                // Preview only. Select or Enter commits the pattern after the player has read it.
             }
             v in 120..141 && u in 8..37 -> turn(-1)
             v in 120..141 && u in 72..100 -> turn(1)
@@ -280,7 +280,7 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         val u = localX(mouseX.toDouble())
         val v = leafY(u, mouseY.toDouble())
         val hover = cell(u, v)
-        if (hover in filtered.indices && !drag && !searching && turn == 1f && open == 1f &&
+        if (station != "shaping_anvil" && hover in filtered.indices && !drag && !searching && turn == 1f && open == 1f &&
             (mouseX != lastX || mouseY != lastY)) selected = hover
         lastX = mouseX
         lastY = mouseY

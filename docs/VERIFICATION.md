@@ -2,6 +2,15 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## Unreleased workshop integrations
+
+A scripted client check used an isolated 284-mod New Test profile on NeoForge 1.21.1. The original profile retained its installed jar and Simply More setting.
+
+- Inspected 253 Epic Knights shaping plans and decoded their handbook entries. Each had an ingredient grid and a blueprint requirement. The read-only response blocked selection. Tested the book data rather than the rendered page layout.
+- Confirmed wood-only derivatives stay outside smithing and steel-rimmed shields and chain weapons remain supported. Tested tempering on a steel buckler and steel pike.
+- Confirmed sharpened iron and netherite knives each matched 174 loaded cutting-board tool predicates. Tested Pressed Oil on light and deep wear and compared regular and waxed restringing at equal quality.
+- Checked Jade plugin discovery and the trough server data response. Checked EMI’s live registry for cutting (10), jewelry (300), archery (11) and quenching (424). Counts vary with installed recipes.
+
 ## 0.10.4 • Recipe exemptions and config upgrades
 
 Three separate clean builds ran with the Gradle build cache disabled. Each target passed 59 tests with no failures or skips. Resource, model and artifact checks passed for Fabric and Forge 1.20.1 and for Fabric and NeoForge on 1.21.1 and 26.3. The jar hashes in each release manifest matched the copies used by both clients and the server.

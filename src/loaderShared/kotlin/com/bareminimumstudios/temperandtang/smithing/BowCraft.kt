@@ -167,9 +167,9 @@ internal object BowCraft {
         return true
     }
 
-    fun restring(stack: ItemStack, quality: Int, tension: Int): Boolean {
+    fun restring(stack: ItemStack, quality: Int, tension: Int, waxed: Boolean = false): Boolean {
         if (!serviceable(stack) || !stack.isDamaged || quality < 60) return false
-        val fraction = .10 + .25 * minOf(quality,tension).coerceIn(0,100) / 100.0
+        val fraction = .10 + (if (waxed) .35 else .25) * minOf(quality,tension).coerceIn(0,100) / 100.0
         stack.damageValue = (stack.damageValue - (stack.maxDamage*fraction).roundToInt().coerceAtLeast(1)).coerceAtLeast(0)
         return true
     }

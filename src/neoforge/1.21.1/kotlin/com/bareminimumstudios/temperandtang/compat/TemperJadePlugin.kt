@@ -1,0 +1,71 @@
+package com.bareminimumstudios.temperandtang.compat
+
+import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.content.BarrelWater
+import com.bareminimumstudios.temperandtang.content.SupplyWorkshopBlock
+import com.bareminimumstudios.temperandtang.content.WorkshopBlock
+import com.bareminimumstudios.temperandtang.content.WorkshopSupply
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.Component
+import snownee.jade.api.*
+import snownee.jade.api.config.IPluginConfig
+
+/** Only Jade discovers this class. Send a short status, never the saved job or its owner. */
+@WailaPlugin
+class TemperJadePlugin : IWailaPlugin {
+    override fun register(registration: IWailaCommonRegistration) {
+        registration.registerBlockDataProvider(Status, SupplyWorkshopBlock::class.java)
+    }
+
+    override fun registerClient(registration: IWailaClientRegistration) {
+        registration.registerBlockComponent(Status, SupplyWorkshopBlock::class.java)
+    }
+
+    object Status : IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+        override fun getUid() = TemperAndTang.id("workshop")
+        private const val KEY = "temperandtang:workshop"
+
+        override fun appendServerData(tag: CompoundTag, accessor: BlockAccessor) {
+            val level = accessor.level
+            val pos = WorkshopBlock.anchor(level, accessor.position, accessor.blockState)
+            val supply = level.getBlockEntity(pos) as? WorkshopSupply ?: return
+            val status = CompoundTag()
+            when ((supply.blockState.block as? SupplyWorkshopBlock)?.kind) {
+                "hearth", "alloy_forge", "nether_alloy_forge" -> {
+                    val heat = supply.heating
+                    when {
+                        heat.readyForPickup -> status.putString("state", "ready")
+                        heat.busy -> {
+                            status.putString("state", if (heat.burning) "working" else "paused")
+                            status.putInt("progress", (100L * heat.elapsed / heat.duration.coerceAtLeast(1)).toInt().coerceIn(0, 99))
+                        }
+                    }
+                    status.putInt("fuel", supply.supply.count)
+                }
+                "trough" -> {
+                    status.putInt("water", BarrelWater.charges(level, pos))
+                    when {
+                        supply.quenchUntil < 0 -> status.putString("state", "ready")
+                        supply.quenchUntil > 0 -> status.putString("state", "quenching")
+                    }
+                }
+                else -> if (supply.bowPause != null || supply.hammerPause != null)
+                    status.putString("state", "resume")
+            }
+            if (!status.isEmpty) tag.put(KEY, status)
+        }
+
+        override fun appendTooltip(tooltip: ITooltip, accessor: BlockAccessor, config: IPluginConfig) {
+            val info = accessor.serverData.getCompound(KEY)
+            fun line(key: String, vararg args: Any) {
+                tooltip.add(Component.translatable("temperandtang.jade.$key", *args))
+            }
+            when (val state = info.getString("state")) {
+                "working", "paused" -> line(state, info.getInt("progress"))
+                "ready", "resume", "quenching" -> line(state)
+            }
+            if (info.contains("fuel")) line("fuel", info.getInt("fuel"))
+            if (info.contains("water")) line("water", info.getInt("water"), BarrelWater.CAPACITY)
+        }
+    }
+}

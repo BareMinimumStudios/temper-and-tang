@@ -26,7 +26,7 @@ The hearth and forges consume fuel as they run. If the fire dies, add more fuel 
 
 The standalone catalog includes tin, bronze and steel swords, tools and armor. Extra weapon types come only from installed optional equipment mods. Installed normal Simply Swords, Simply More and Epic Knights equipment keeps its original identity and authored ingredient pattern. Patterns removed by a modpack stay removed.
 
-Epic Knights patterns require a matching reusable blueprint. Craft a Blank Blueprint, select a pattern, insert the blank and press **B** after reaching mastery level 1. Making basic equipment first raises mastery. Press **F** to find patterns directly. An inserted filled blueprint selects its stored pattern. It never replaces the required ingredients.
+Epic Knights metal gear needs a matching reusable sheet. Open the Shaping Anvil book with **G** or search with **F**. Click an item to preview it and choose **Select**. At Smithing level 1 by default, insert a Blank Blueprint and press **B**. Three paper and black dye make two blanks. Insert a written sheet to recall its pattern. You still need the ingredients.
 
 The steel heavy crossbow uses its original blueprint and recipe. Shaping works its metal prod; the finished item remains the native crossbow. Craftsmanship affects its durability, arrow power and loading speed, preserving Quick Charge and ammunition effects. Wooden longbows retain native crafting.
 

@@ -74,7 +74,7 @@ internal class BookPage(
     val hint: String, val note: String = "", val pattern: Boolean = false,
     val name: String = result.hoverName.string, val rank: Int = 0,
     val columns: Int = if (inputs.size == 9) 3 else inputs.size.coerceAtLeast(1),
-    val technique: String = "", val study: String = ""
+    val technique: String = "", val study: String = "", val scribeLevel: Int? = null
 ) {
     val search = PatternSearch(name, id, inputs.filterNotNull().flatMap { it.items }
         .distinct().joinToString(" ") { it.defaultInstance.hoverName.string } + " " + note + " " + technique + " " + study)
@@ -201,6 +201,8 @@ internal object HandbookPages {
                 val stock = Maintenance.sample(material)
                 page("mend", stock, listOf(stock), phrase("book.mend_hint"), title = phrase("book.mend"))
                 page("sharpen", Items.FLINT, listOf(Items.FLINT), phrase("book.sharpen_hint"), title = phrase("book.sharpen"))
+                val oil = itemById(ResourceLocation.fromNamespaceAndPath("rootandremedy", "pressed_oil"))
+                if (oil != Items.AIR) page("pressed_oil", oil, listOf(oil), phrase("book.oil_hint"))
                 for (edge in MiningEdge.entries) {
                     val stone = item("cut_" + edge.gem)
                     val effect = phrase("edge." + if (edge == MiningEdge.DELICATE) "intact" else "yield")
@@ -240,6 +242,10 @@ internal object HandbookPages {
                         phrase("bowyer.info_" + id), phrase("bowyer.tip_" + id),
                         name = phrase("bowyer.title_" + id), columns = 2))
                 }
+                val wax = itemById(ResourceLocation.fromNamespaceAndPath("rootandremedy", "beeswax"))
+                if (wax != Items.AIR) add(BookPage("waxed_restring", ItemStack(wax),
+                    listOf(BookInput(listOf(Items.BOW, Items.CROSSBOW)), BookInput(wax), BookInput(Items.STRING), null),
+                    phrase("bowyer.info_restring"), phrase("book.wax_hint"), name = phrase("book.wax"), columns = 2))
                 add(BookPage("refine", ItemStack(Items.LEATHER),
                     listOf(BookInput(listOf(Items.BOW, Items.CROSSBOW)), BookInput(Items.LEATHER), BookInput(Items.STRING), null),
                     phrase("bowyer.rework"), phrase("bowyer.once"), name = phrase("bowyer.refit"), columns = 2))
@@ -268,6 +274,8 @@ internal object HandbookPages {
                 phrase("book.repair"), title = phrase("book.reforge"))
         }
         val shaping = station == "shaping_anvil"
+        val scribeLevel = if (data.contains("scribe_level")) data.intOrZero("scribe_level")
+            else com.bareminimumstudios.temperandtang.TemperAndTang.config.blueprintMastery.get()
         val selectable = shaping && !data.booleanOrFalse("read_only")
         val refining = mutableMapOf<Item, MutableList<Item>>()
         val ores = mutableMapOf<Item, BookPage>()
@@ -288,13 +296,17 @@ internal object HandbookPages {
                 station == "charcoal_hearth" -> "refine"
                 else -> "alloy"
             }
+            val blueprint = shaping && row.booleanOrFalse("blueprint")
             val note = when {
                 row.stringOrEmpty("study").isNotEmpty() -> phrase("study.locked")
-                row.booleanOrFalse("blueprint") -> phrase("book.blueprint")
+                blueprint -> phrase("book.sheet_level", scribeLevel)
                 shaping -> phrase("book.hits", row.intOrZero("hits"))
                 else -> ""
             }
-            val entry = BookPage(row.stringOrEmpty("id"), output, grid, discovery(row.stringOrEmpty("study"), phrase("book.$hint")), note, selectable)
+            val instruction = if (blueprint) phrase("book.sheet_use") else phrase("book.$hint")
+            val entry = BookPage(row.stringOrEmpty("id"), output, grid,
+                discovery(row.stringOrEmpty("study"), instruction), note, selectable,
+                scribeLevel = if (blueprint) scribeLevel else null)
             if (station == "charcoal_hearth" && output.count == 1 && grid.size == 1 &&
                 ItemStack.isSameItemSameComponents(output, output.item.defaultInstance)) {
                 ores.putIfAbsent(output.item, entry)

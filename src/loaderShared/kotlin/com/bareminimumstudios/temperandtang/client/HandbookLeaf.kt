@@ -101,8 +101,16 @@ internal class HandbookLeaf(
             if (study) info.append(Component.literal("\n" + page.study).tint(WorkshopText.COST))
             info
         } else null
+        if (page.scribeLevel != null) {
+            val blank = com.bareminimumstudios.temperandtang.content.TemperContent.item("blank_blueprint")
+            box(184, baseY, 19, 18, 0xE8D4A9)
+            g.icon(blank.defaultInstance, 193, baseY + 9)
+            center("B", 193, baseY + 21, RED)
+            if (u in 184..203 && v in baseY..(baseY + 31))
+                detail = Component.translatable("temperandtang.book.sheet_help", page.scribeLevel)
+        }
         page.inputs.forEachIndexed { i, slot ->
-            val x = (if (study) 144 else 163) - columns * 10 + i % columns * 20
+            val x = (if (page.scribeLevel != null) 151 else if (study) 144 else 163) - columns * 10 + i % columns * 20
             val y = baseY + i / columns * 19
             if (slot == null) {
                 box(x, y, 19, 18, 0xE8D4A9)

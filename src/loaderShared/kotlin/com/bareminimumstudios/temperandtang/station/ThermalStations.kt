@@ -657,6 +657,7 @@ object ThermalStations {
                 s.effect(TemperAndTang.id("pattern_list"), "pattern", CompoundTag().apply {
                     put("patterns", entries)
                     putBoolean("read_only", readOnly)
+                    putInt("scribe_level", TemperAndTang.config.blueprintMastery.get())
                 })
                 return
             }

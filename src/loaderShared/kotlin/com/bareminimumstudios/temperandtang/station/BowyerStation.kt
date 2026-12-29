@@ -62,16 +62,19 @@ object BowyerStation {
     private val leather = common("leathers")
     fun enabled() = TemperAndTang.config.enabled.get() && TemperAndTang.config.bowyerEnabled.get()
     private fun arrows() = TemperAndTang.config.bowyerArrows.get()
+    private val wax = com.bareminimumstudios.temperandtang.platform.ResourceLocation.fromNamespaceAndPath("rootandremedy", "beeswax")
+    private fun beeswax(stack: ItemStack) = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.item) == wax
     fun accepts(i: Int, stack: ItemStack) = when (i) {
         0 -> stack.`is`(wood) || BowCraft.canRefine(stack) || BowCraft.serviceable(stack)
         1 -> stack.`is`(thread) || (arrows() && stack.`is`(feather))
-        2 -> upgradeMaterial(stack) != null || fitting(stack) != null || stack.`is`(iron) || (arrows() && stack.`is`(flint))
+        2 -> beeswax(stack) || upgradeMaterial(stack) != null || fitting(stack) != null || stack.`is`(iron) || (arrows() && stack.`is`(flint))
         3 -> stack.`is`(Items.TRIPWIRE_HOOK)
         else -> false
     }
 
     // Count accepted tag alternatives under the representative icon in the handbook.
     fun guideItem(stack: ItemStack) = when {
+        beeswax(stack) -> stack.item
         BowCraft.canRefine(stack) -> if (stack.item is CrossbowItem) Items.CROSSBOW else Items.BOW
         upgradeMaterial(stack) != null -> upgradeMaterial(stack)?.material
         stack.`is`(wood) -> Items.STICK
@@ -103,8 +106,8 @@ object BowyerStation {
         if (BowCraft.serviceable(shaft)) {
             if (!binding.`is`(thread) || !hook.isEmpty) return null
             val mark = requireNotNull(BowCraft.record(shaft))
-            if (point.isEmpty) return if (shaft.isDamaged)
-                Plan(Job.REFINE,listOf(1,1,0,0),care=Care.RESTRING) else null
+            if (point.isEmpty || beeswax(point)) return if (shaft.isDamaged)
+                Plan(Job.REFINE,listOf(1,1,if (point.isEmpty) 0 else 1,0),care=Care.RESTRING) else null
             val costs = listOf(1,1,1,0)
             if (point.`is`(leather)) {
                 val step = BowCraft.weakest(mark) ?: return null
@@ -390,7 +393,7 @@ object BowyerStation {
                 if (p.board.quality < job.need) return retry(s)
                 if (job.job != Job.REFINE && job.frame == null) applyBowFinish(result, job.job == Job.CROSSBOW)
                 when (job.care) {
-                    Care.RESTRING -> if (!BowCraft.restring(result,p.board.quality,p.board.tension)) return retry(s)
+                    Care.RESTRING -> if (!BowCraft.restring(result,p.board.quality,p.board.tension,job.costs[2] == 1)) return retry(s)
                     Care.REWORK -> if (!BowCraft.improve(result,requireNotNull(job.upgrade),p.board.quality)) return retry(s)
                     Care.RECUT -> if (!BowCraft.resetDiamond(result,job.grade)) return retry(s)
                     Care.NONE -> if (job.upgrade != null) {

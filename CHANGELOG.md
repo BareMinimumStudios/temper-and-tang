@@ -6,6 +6,10 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preview recipes before selecting them and see how to make reusable Epic Knights blueprints in the Shaping Anvil book.
+- Keep nonmetal Epic Knights equipment and flint knives out of metalworking. Add optional Pressed Oil maintenance and waxed restringing with Root & Remedy.
+- Show workstation status in Jade on NeoForge 1.21.1 and add viewer pages for gem cutting, jewelry, archery and quenching.
+
 - On Minecraft 1.21.1, the Wooden Pail works with [Let's Do] Meadow's Cheese Press, Milk Can and cooking pots. Collect all seven milk types and use the same pail for five pours.
 - Fixed the last Wooden Pail disappearing when milking an animal.
 

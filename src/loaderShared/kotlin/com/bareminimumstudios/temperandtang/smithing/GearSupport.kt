@@ -21,6 +21,15 @@ object GearSupport {
     fun armor(stack:ItemStack)=stack.armorSlot()!=null
     fun ranged(stack:ItemStack)=stack.item is CrossbowItem && (BuiltInRegistries.ITEM.getKey(stack.item).toString()=="magistuarmory:heavy_crossbow" || stack.`is`(INCLUDED))
     fun weapon(stack:ItemStack)=ranged(stack) || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY).modifiers().any {it.attribute()==Attributes.ATTACK_DAMAGE && it.modifier().amount()>0}
+    private val softEquipment = setOf(
+        "wood_chivalrylance", "wood_stylet", "wood_shortsword", "wood_morgenstern",
+        "wood_lochaberaxe", "wood_heavymace", "wood_heavywarhammer", "wood_katzbalger",
+        "wood_ahlspiess", "wood_lucernhammer", "wood_pike", "wood_concavehalberd",
+        "wood_claymore", "wood_guisarme", "wood_ranseur", "wood_estoc", "wood_bastardsword",
+        "wood_zweihander", "wood_flamebladedsword",
+        "gambeson_chestplate", "gambeson_boots", "pantyhose",
+        "flowercrown_decoration", "coif", "cuirassier_boots", "cuirassier_leggings", "chainmail_boots")
+
     fun supported(stack:ItemStack):Boolean {
         if(stack.isEmpty || stack.count!=1 || !stack.isDamageableItem || stack.`is`(EXCLUDED) || stack.`is`(TemperAndTangApi.EXCLUDED_WEAPONS))return false
         val id=BuiltInRegistries.ITEM.getKey(stack.item)
@@ -29,6 +38,9 @@ object GearSupport {
         if(id.namespace == "simplyswords" && !id.path.matches(Regex("(tin|bronze|silver|copper|steel|iron|gold|golden|diamond|netherite)_.+")))return false
         if(id.namespace == "simplymore" && !id.path.matches(Regex("(iron|gold|golden|diamond|netherite)_.+")))return false
         if(stack.`is`(INCLUDED))return true
+        // These Epic Knights recipes use planks, fabric, leather or flowers, even the boots.
+        if (id.namespace == "magistuarmory" && id.path in softEquipment) return false
+        if (id.namespace == "farmersdelight" && id.path == "flint_knife") return false
         if(id.path.startsWith("wooden_") || id.path.startsWith("stone_"))return false
         val item=stack.item
         if(stack.isStarterEquipment())return false

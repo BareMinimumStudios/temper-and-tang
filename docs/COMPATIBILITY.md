@@ -19,6 +19,15 @@ See [the workshop guide](THERMAL_WORKSHOP.md), [API](API.md) and [verification r
 
 Material/trait strengths are saved with forged items. Finishing and ordinary netherite upgrades preserve those records; the latter refreshes the material and the raw stat baseline. Default guidance is short, H shows station help and Shift reveals equipment details. No compatibility path enables another mod's loot or implicit abilities, or restores a recipe removed by the pack.
 
+## Workshop integrations
+
+- **Epic Knights** keeps the crafting table for all-wood weapons and cloth or leather pieces. Shields with steel rims and polearms with metal heads keep their Shaping Anvil recipes. Use a matching reusable sheet for each pattern. See the [Shaping Anvil guide](STATION_GUIDE.md#shaping-anvil).
+- **Farmer’s Delight** keeps the flint knife at the crafting table. Shape iron and gold knives, then sharpen with flint for light wear or apply a Keen finish. The knife keeps its original item ID for cutting-board recipes.
+- **Root & Remedy** adds two optional maintenance supplies. Put one Pressed Oil in the Finishing Anvil material slot with equipment missing at most one sixth of its durability. Successful strikes restore 5–15% of maximum durability, capped at full. Deep wear still needs matching material. Weapon Oil remains a separate combat treatment.
+- At the **Bowyer’s Bench**, put a damaged bench bow or crossbow on the shaft pad, string on the binding pad and optional Beeswax on the point pad. Reach 60% quality to restring. Wax raises the maximum repair from 35% to 45%. Quality and tension still matter.
+- **Jade** on NeoForge 1.21.1 shows heating progress, fuel in reserve, ready batches, trough water and interrupted hammer or bow work. Install Jade on both sides for server status.
+- **EMI** shows gem cutting, setting, archery and quenching alongside smithing. Examples illustrate the steps. The grade and results depend on your work.
+
 ## Catalog and metallurgy
 
 With Simply Swords installed, search the Shaping Anvil book for a weapon such as **Bronze Longsword**. For a missing tin, bronze, silver or steel tier, the anvil uses the installed iron pattern with that metal’s ingots. The weapon keeps its original item ID and attacks. Its name, material stats and 1.21.1 model tint distinguish the forged variant. Only steel qualifies for the cut diamond upgrade. Runic and unique weapons keep their own acquisition rules.

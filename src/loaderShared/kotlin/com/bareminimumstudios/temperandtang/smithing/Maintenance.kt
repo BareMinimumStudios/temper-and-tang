@@ -33,12 +33,19 @@ object Maintenance {
         return tags.entries.firstOrNull { (metal, tag) -> item.item == sample(metal) || item.`is`(tag) }?.key
     }
 
-    fun accepts(item: ItemStack) = item.item == Items.FLINT || stock(item) != null
+    private val oil = ResourceLocation.fromNamespaceAndPath("rootandremedy", "pressed_oil")
+    private fun pressedOil(stack: ItemStack) =
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.item) == oil
+
+    fun accepts(item: ItemStack) = item.item == Items.FLINT || pressedOil(item) || stock(item) != null
 
     fun problem(gear: ItemStack, supply: ItemStack): String? {
         if (!GearSupport.supported(gear) || ThermalState.pending(gear)) return "invalid_weapon"
         if (gear.damageValue <= 0) return "unworn"
-        if (supply.item == Items.FLINT) {
+        if (pressedOil(supply)) {
+            // This is preventive care, never a replacement for matching stock or combat oil.
+            if (gear.damageValue > gear.maxDamage / 6) return "deep_wear"
+        } else if (supply.item == Items.FLINT) {
             if (GearSupport.ranged(gear) || !(gear.isMiningTool() || GearSupport.weapon(gear))) return "no_edge"
             if (gear.damageValue > gear.maxDamage / 6) return "deep_wear"
         } else if (stock(supply) != material(gear)) return "metal"
@@ -47,7 +54,11 @@ object Maintenance {
 
     fun repair(gear: ItemStack, supply: ItemStack, score: Double): ItemStack {
         if (!score.isFinite() || score !in 0.0..1.0 || problem(gear, supply) != null) return ItemStack.EMPTY
-        val fraction = if (supply.item == Items.FLINT) .05 + .075 * score else .2 + .2 * score
+        val fraction = when {
+            pressedOil(supply) -> .05 + .10 * score
+            supply.item == Items.FLINT -> .05 + .075 * score
+            else -> .2 + .2 * score
+        }
         val restored = (gear.maxDamage * fraction).roundToInt().coerceAtLeast(1)
         return gear.copy().also { it.damageValue = (gear.damageValue - restored).coerceAtLeast(0) }
     }

@@ -41,7 +41,7 @@ class TemperEmiPlugin:EmiPlugin {
         override fun getCatalysts()=display.catalysts.map(EmiStack::of)
         override fun getDisplayWidth()=176
         override fun getDisplayHeight()=112
-        override fun supportsRecipeTree()=display.category !in setOf(WorkshopCategory.FINISHING,WorkshopCategory.BLUEPRINTS)
+        override fun supportsRecipeTree()=display.category in setOf(WorkshopCategory.REFINING, WorkshopCategory.ALLOYING, WorkshopCategory.FORGING, WorkshopCategory.UPGRADING)
         override fun addWidgets(widgets:WidgetHolder) {
             display.inputs.forEachIndexed {i,items->if(items.isNotEmpty()){val (x,y)=display.location(i);widgets.addSlot(EmiIngredient.of(items.map(::ingredientStack)),x,y)}}
             display.catalysts.forEachIndexed {i,item->widgets.addSlot(EmiStack.of(item),4+i*20,72).catalyst(true)}

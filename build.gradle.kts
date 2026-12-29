@@ -125,6 +125,7 @@ cloche {
                 modImplementation("maven.modrinth:curios:8lywiRts")
                 modImplementation("maven.modrinth:ranged-weapon-api:WxNYN3Zh")
                 modCompileOnly(libs.emi.neoforge)
+                modCompileOnly("maven.modrinth:jade:j3kLnyzH")
                 modCompileOnly(libs.jei.neoforge)
             }
             compileOnly(libs.mixinextras)
