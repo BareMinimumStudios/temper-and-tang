@@ -17,6 +17,12 @@ on:
         default: false
 permissions:
   contents: write
+
+# Drafts and uploads share a release tag for each Minecraft version.
+concurrency:
+  group: temper-and-tang-publish-${{ inputs.minecraft }}
+  queue: max
+
 jobs:
   release:
     runs-on: ubuntu-latest

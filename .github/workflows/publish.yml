@@ -31,9 +31,10 @@ on:
 permissions:
   contents: read
 
+# Drafts and uploads share a release tag for each Minecraft version.
 concurrency:
-  group: temper-and-tang-publish
-  cancel-in-progress: false
+  group: temper-and-tang-publish-${{ inputs.minecraft }}
+  queue: max
 
 jobs:
   build:
