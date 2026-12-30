@@ -438,11 +438,11 @@ Use a Netherite Upgrade Smithing Template with your diamond gear and the ingot. 
 
 ## Install and configure
 
-Install the same build and libraries on every client and the server.
+Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.5.
 
-- **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.35
-- **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.32
-- **26.3** · Fabric or NeoForge · Java 25 · Diegesis beta.31
+- **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.36
+- **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.37
+- **26.3** · Fabric or NeoForge · Java 25 · Diegesis beta.36
 
 Every build needs [Diegesis](https://modrinth.com/mod/diegesis-api), Fzzy Config and [Ranged Weapon API](https://modrinth.com/mod/ranged-weapon-api). Check the [installation guide](docs/INSTALLATION.md) for the exact versions.
 

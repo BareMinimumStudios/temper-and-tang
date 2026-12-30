@@ -2,6 +2,24 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.5 release checks
+
+Each build ran in two separate local dedicated server and Survival client pairs with only the required mods. One pair generated a new world on 0.10.5. The other opened a copy of a world and configuration saved by the matching 0.10.4 release. All six 0.10.4 jars matched their release manifests before setup.
+
+| Minecraft | Loader | Diegesis | Fresh world | Upgrade from 0.10.4 |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | Fabric | beta.36 | Pass | Pass |
+| 1.20.1 | Forge | beta.36 | Pass | Pass |
+| 1.21.1 | Fabric | beta.37 | Pass | Pass |
+| 1.21.1 | NeoForge | beta.37 | Pass | Pass |
+| 26.3 | Fabric | beta.36 | Pass | Pass |
+| 26.3 | NeoForge | beta.36 | Pass | Pass |
+
+- Checked a loaded Shaping Anvil and a chest before and after recipe reload. The anvil held two iron ingots, a stick and the hammer. The chest held a steel pickaxe and 13 bronze ingots.
+- Confirmed the iron sword pattern, attempted a cold strike and verified zero progress. Cancelling returned two ingots and one stick. Six strikes with hot stock produced one unquenched iron sword. The same result remained ready after closing and reopening.
+- Verified the server save and clean client and server exits. Each candidate jar matched the SHA-256 digest from the two-player test below. The resource and model checks also passed.
+- These scripted checks used supplied materials, offline test players and small test worlds. The upgrade check covers a normal save and restart on the same loader and Minecraft version. Optional integrations and concurrent players were tested separately below.
+
 ## 0.10.5 Shaping Anvil prompts and handoff
 
 All six loader builds passed Gradle and artifact verification. The first in-game check used a dedicated NeoForge 1.21.1 server and two Survival clients in separate New Test copies with Farmer’s Delight 1.3.4, Diegesis beta.37 and Jade 15.11.0. The test supplied the starting items and used scripted client input.

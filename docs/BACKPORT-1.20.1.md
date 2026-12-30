@@ -21,7 +21,7 @@ For full verification and staging, use `./scripts/build.ps1 -Minecraft 1.20.1` o
 | Fabric Loader 0.20.1 | Fabric API 0.92.12, Fabric Language Kotlin 1.14.2, Trinkets 3.7.2 |
 | Forge 47.4.20 | Kotlin for Forge 4.13.0, Curios 5.14.1 |
 
-Both use Java 17, Diegesis 1.0.0-beta.35, Fzzy Config 0.7.7 and Ranged Weapon API 2.3.4 for the matching loader and game version.
+We tested both loaders with Java 17, Diegesis 1.0.0-beta.36, Fzzy Config 0.7.7 and Ranged Weapon API 2.3.4 for the matching loader and game version.
 
 ## Differences from newer releases
 
