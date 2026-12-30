@@ -153,6 +153,12 @@ def artifacts():
             assert len(studies) == 24
             if LEGACY:
                 studies.remove("rebound_head")
+                for metal in ("bronze", "tin", "steel", "silver"):
+                    stock = json.loads(z.read(f"data/c/tags/items/ingots/{metal}.json"))["values"]
+                    for ns, tag in (("forge", f"ingots/{metal}"), ("c", f"{metal}_ingots")):
+                        assert {"id": f"#{ns}:{tag}", "required": False} in stock
+                        alias = json.loads(z.read(f"data/{ns}/tags/items/{tag}.json"))
+                        assert alias["values"] == [f"temperandtang:{metal}_ingot"]
                 assert "LegacyBlueprintMixin" in mixins["mixins"]
                 assert "com/bareminimumstudios/temperandtang/mixin/LegacyBlueprintMixin.class" in files
             for folder in ("smithing_blueprint", f"{RECIPES}/blueprints", f"{LOOT}/blueprints"):

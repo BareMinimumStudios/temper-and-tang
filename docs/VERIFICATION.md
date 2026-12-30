@@ -4,7 +4,7 @@ Tests use separate copies for each Minecraft version and loader.
 
 ## 0.10.5 Shaping Anvil prompts and handoff
 
-All six loader builds passed Gradle and artifact verification. The in-game check used a dedicated NeoForge 1.21.1 server and two Survival clients in separate New Test copies with Farmer’s Delight 1.3.4, Diegesis beta.37 and Jade 15.11.0. The test supplied the starting items and used scripted client input.
+All six loader builds passed Gradle and artifact verification. The first in-game check used a dedicated NeoForge 1.21.1 server and two Survival clients in separate New Test copies with Farmer’s Delight 1.3.4, Diegesis beta.37 and Jade 15.11.0. The test supplied the starting items and used scripted client input.
 
 - Place two hot iron ingots above the two sticks. The hoe stays a suggestion. Add the third ingot along the same row to preview a pickaxe. Confirm with Enter. Cancel with X.
 - For the iron knife, place a hot iron ingot directly above a stick and fit the Smithing Hammer. Confirm with the mouse. Six Space strikes produce one unquenched weapon. Reopening shows the result. Cold iron shows a heat warning and earns no strikes.
@@ -13,6 +13,26 @@ All six loader builds passed Gradle and artifact verification. The in-game check
 - Jade shows an occupied station as in use. A bystander gets no suggestion to resume someone else’s strikes.
 
 The pack logged an error for Small Ships during server shutdown involving `smallships-server.toml`. This also occurred with the previous build. The server reached gameplay and saved the test world.
+
+### Two-player regression on the rebuilt jars
+
+Each row used its own local dedicated server and two Survival clients. The test checked the jar hashes on all three processes, supplied station contents and used scripted input. These were focused integration profiles. The full New Test run is described above.
+
+| Minecraft | Loader | Hot and cold metal test | Epic Knights | Jade |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | Fabric | Farmer’s Delight Refabricated 2.5.8 iron knife | 10.11 | 11.13.3 |
+| 1.20.1 | Forge | Farmer’s Delight 1.3.4 iron knife | 11.0 | 11.13.4 |
+| 1.21.1 | Fabric | Farmer’s Delight Refabricated 3.3.6 iron knife | 10.16 | 15.11.1 |
+| 1.21.1 | NeoForge | Farmer’s Delight 1.3.4 iron knife | 10.17 | 15.11.0 |
+| 26.3 | Fabric | Farmer’s Delight Refabricated 3.6.32 iron knife | 10.19 | 26.3.5 |
+| 26.3 | NeoForge | Vanilla iron sword | 10.19 | 26.3.5 |
+
+- Repeated the preview, confirmation, heat, cancellation and two-strike handoff checks above. Both players saw one workpiece after completion. Server data identified the correct weapon.
+- Checked the steel pike at Smithing 0 and after earning level 1. Forge 1.20.1 originally offered the iron pike but omitted the steel one. Both legacy loaders now resolve the steel pattern and its blueprint requirement.
+- Repeated the full-inventory, worn-hammer and forced-disconnect checks below. The original smith recovered all 66 diamonds and resumed with one strike. The observer received no diamonds and inherited no strikes.
+- Jade 26.3.5 rejected the combined data and tooltip provider. Checked that both loaders register the separate providers and show the occupied anvil to the observer.
+
+No compatible NeoForge 26.3 Farmer’s Delight file was listed in the checked Modrinth releases. The sword run covers the station controls only. On Fabric 1.20.1, Epic Knights 11.0 and 10.16 failed during flail model loading in this mod set. The passing run used 10.11. Earlier Fabric 26.3 attempts ended with native Windows exits before the two-player checks. The cause is unconfirmed. NeoForge 26.3 also logged errors in its debug file appender while checking Netty transports unavailable on Windows. The dedicated server and both clients completed the tests.
 
 ## 0.10.4 anvil inventory and reconnect checks
 

@@ -10,6 +10,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Nearby players can see workshop animations while another player works.
 - Fixed a disconnect that could interrupt station updates. Breaking and replacing a station now closes the old view before its contents drop.
+- Fixed missing Jade workshop tooltips on Minecraft 26.3.
 
 ### Shaping and Finishing Anvils
 
@@ -17,6 +18,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Canceling a pattern can now fill matching stacks in a full inventory. If the whole return won’t fit, the ingredients stay on the anvil.
 - Both anvils show how much durability a worn hammer has left and how much the job needs. The empty hammer rest has a fainter outline.
 - The Shaping Anvil explains what you need to write a blueprint, including the required Smithing level for Epic Knights patterns.
+- On Minecraft 1.20.1, Epic Knights patterns such as the steel pike now recognize matching Temper & Tang ingots.
 
 ## [0.10.4]
 

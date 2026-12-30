@@ -22,12 +22,16 @@ class TemperJadePlugin : IWailaPlugin {
     }
 
     override fun registerClient(registration: IWailaClientRegistration) {
-        registration.registerBlockComponent(Status, SupplyWorkshopBlock::class.java)
+        registration.registerBlockComponent(Tooltip, SupplyWorkshopBlock::class.java)
     }
 
-    object Status : IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+    private companion object {
+        const val KEY = "temperandtang:workshop"
+    }
+
+    // Jade 26 requires distinct providers. Both sides use the same registration ID.
+    object Status : IServerDataProvider<BlockAccessor> {
         override fun getUid() = TemperAndTang.id("workshop")
-        private const val KEY = "temperandtang:workshop"
 
         override fun appendServerData(tag: CompoundTag, accessor: BlockAccessor) {
             val level = accessor.level
@@ -65,6 +69,10 @@ class TemperJadePlugin : IWailaPlugin {
             }
             if (!status.isEmpty) tag.put(KEY, status)
         }
+    }
+
+    object Tooltip : IBlockComponentProvider {
+        override fun getUid() = TemperAndTang.id("workshop")
 
         override fun appendTooltip(tooltip: ITooltip, accessor: BlockAccessor, config: IPluginConfig) {
             val info = accessor.serverData.compoundOrEmpty(KEY)

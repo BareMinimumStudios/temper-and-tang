@@ -61,10 +61,14 @@ object WorkshopRecipes {
             else -> null
         } ?: return false
         if (value.startsWith("#")) {
-            // Forge 1.20.1 rewrites vanilla equipment ingredients to its own common tags.
-            // Normalize only the lookup here. The recipe keeps the original ingredient tag.
+            // Keep the original ingredients. Older Fabric packs use flat common tags.
             val key = value.removePrefix("#")
-            val tag = if (key.startsWith("forge:")) "c:" + key.substringAfter(':') else key
+            val tag = when {
+                key.startsWith("forge:") -> "c:" + key.substringAfter(':')
+                key == "c:diamonds" -> "c:gems/diamond"
+                key.startsWith("c:") && key.endsWith("_ingots") -> "c:ingots/" + key.removePrefix("c:").removeSuffix("_ingots")
+                else -> key
+            }
             return tag.startsWith("c:ingots/") || tag.startsWith("c:plates/") || tag.startsWith("c:nuggets/") ||
                 tag=="c:gems/diamond" || tag=="temperandtang:heatable_stock" ||
                 tag in setOf("minecraft:copper_tool_materials","minecraft:iron_tool_materials","minecraft:gold_tool_materials","minecraft:diamond_tool_materials","minecraft:netherite_tool_materials","magistuarmory:small_plates/steel","magistuarmory:chains/steel","magistuarmory:chainmails/steel","magistuarmory:rings/steel","magistuarmory:lamellar_rows/steel")

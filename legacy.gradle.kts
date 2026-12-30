@@ -256,6 +256,22 @@ val legacyAssets = tasks.register<Sync>("legacyAssets") {
         val labels = JsonSlurper().parseText(language.readText()) as MutableMap<String,Any>
         labels["blueprint.temperandtang.hardened_point.source"] = "Stronghold libraries and bastion treasure chests"
         language.writeText(JsonOutput.toJson(labels))
+        // Import legacy ingots for heating. Export our own ingots as direct entries
+        // so the aliases never refer back to the common tag and form a cycle.
+        for (metal in listOf("iron", "gold", "copper", "netherite", "bronze", "tin", "steel", "silver")) {
+            val common = destinationDir.resolve("data/c/tags/items/ingots/$metal.json")
+            val values = (JsonSlurper().parseText(common.readText()) as Map<*, *>)["values"] as List<*>
+            val aliases = listOf("forge:ingots/$metal", "c:${metal}_ingots")
+            val references = aliases.map { mapOf("id" to "#$it", "required" to false) }
+            common.writeText(JsonOutput.toJson(mapOf("values" to (values + references).distinct())))
+            val own = values.filterIsInstance<String>().filter { it.startsWith("temperandtang:") }
+            if (own.isEmpty()) continue
+            for (alias in aliases) {
+                val file = destinationDir.resolve("data/${alias.substringBefore(':')}/tags/items/${alias.substringAfter(':')}.json")
+                file.parentFile.mkdirs()
+                file.writeText(JsonOutput.toJson(mapOf("values" to own)))
+            }
+        }
         destinationDir.resolve("data").walkTopDown().filter { it.extension == "json" }.forEach { file ->
             val location = file.relativeTo(destinationDir).invariantSeparatorsPath
             if ("/loot_tables/blocks/" in location && file.name.endsWith("_ore.json")) {
