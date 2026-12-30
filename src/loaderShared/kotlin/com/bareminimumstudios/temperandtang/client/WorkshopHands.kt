@@ -77,6 +77,7 @@ internal object WorkshopHands {
         }
     }
     private fun clear() {
+        AnvilPrompt.clear()
         view = null
         lastPointerFace = null
         tapStart = 0L
@@ -128,6 +129,7 @@ internal object WorkshopHands {
         val v = view ?: return false
         if (button!=0 || !v.isFocused || PatternPicker.active!=null || !empty() || Minecraft.getInstance().player?.isShiftKeyDown == true) return false
         if (tool!=null) return true
+        if (AnvilPrompt.press(v, x, y)) return true
         val window=Minecraft.getInstance().window
         origin=x.toFloat()/window.guiScaledWidth
         startY=y.toFloat()/window.guiScaledHeight
@@ -248,6 +250,7 @@ internal object WorkshopHands {
     }
     fun release(button:Int,x:Double,y:Double):Boolean {
         if(button!=0) return false
+        if (view?.let { AnvilPrompt.release(it, x, y) } == true) return true
         val heldTool=tool ?: return false
         val v=view ?: return false
         if(!v.isFocused || !empty() || PatternPicker.active!=null) { cancel(); return true }

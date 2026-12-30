@@ -2,6 +2,18 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.5 Shaping Anvil prompts and handoff
+
+All six loader builds passed Gradle and artifact verification. The in-game check used a dedicated NeoForge 1.21.1 server and two Survival clients in separate New Test copies with Farmer’s Delight 1.3.4, Diegesis beta.37 and Jade 15.11.0. The test supplied the starting items and used scripted client input.
+
+- Place two hot iron ingots above the two sticks. The hoe stays a suggestion. Add the third ingot along the same row to preview a pickaxe. Confirm with Enter. Cancel with X.
+- For the iron knife, place a hot iron ingot directly above a stick and fit the Smithing Hammer. Confirm with the mouse. Six Space strikes produce one unquenched weapon. Reopening shows the result. Cold iron shows a heat warning and earns no strikes.
+- After two strikes, another player cannot open the occupied anvil. Once the smith steps away, the second player sees a fresh preview. Looking at it and leaving preserves both strikes for the original smith. Disconnecting mid-job also allows a new smith to start at zero with the existing hammer.
+- A level-zero smith selecting the Epic Knights steel pike sees the requirement to write the pattern and an alternative using a matching sheet. The level-one player sees the blank blueprint recipe and the B key instead.
+- Jade shows an occupied station as in use. A bystander gets no suggestion to resume someone else’s strikes.
+
+The pack logged an error for Small Ships during server shutdown involving `smallships-server.toml`. This also occurred with the previous build. The server reached gameplay and saved the test world.
+
 ## 0.10.4 anvil inventory and reconnect checks
 
 Fabric and Forge 1.20.1, Fabric and NeoForge 1.21.1, and Fabric and NeoForge 26.3 used separate copies. Each run used two Survival clients and one local dedicated server with the same mod jar. The test supplied the ingredients and used the station controls to cancel a pattern, strike, pick up items and reopen the anvil.

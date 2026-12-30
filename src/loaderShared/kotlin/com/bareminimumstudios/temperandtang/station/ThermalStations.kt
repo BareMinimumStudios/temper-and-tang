@@ -875,6 +875,12 @@ object ThermalStations {
                 player(s)?.let { data.putString("study", BlueprintStudies.missingPattern(it, plan()?.id.toString()).orEmpty()) }
             } else data.remove("study")
             data.putString("pattern_id",plan()?.id?.toString().orEmpty());data.putBoolean("reforging",reforgeMode)
+            // Report cold metal even before a partial layout matches a recipe.
+            val cold = if (!reforgeMode && actual.isEmpty) stocks(s).filter {
+                WorkshopPlans.metal(it) && !ThermalState.hot(it, s.level())
+            } else emptyList()
+            data.putInt("cold_slots", cold.size)
+            data.putString("cold_metal", cold.firstOrNull()?.let { BuiltInRegistries.ITEM.getKey(it.item).toString() }.orEmpty())
             val core = if (reforgeMode) null else plan()?.core()
             if (core == null) data.remove("pattern_metal") else data.putString("pattern_metal", core.key)
             val refining = refining()

@@ -1,6 +1,7 @@
 package com.bareminimumstudios.temperandtang.compat
 
 import com.bareminimumstudios.temperandtang.TemperAndTang
+import com.bareminimumstudios.temperandtang.station.WorkshopRecovery
 import com.bareminimumstudios.temperandtang.content.BarrelWater
 import com.bareminimumstudios.temperandtang.content.SupplyWorkshopBlock
 import com.bareminimumstudios.temperandtang.content.WorkshopBlock
@@ -52,8 +53,15 @@ class TemperJadePlugin : IWailaPlugin {
                         supply.quenchUntil > 0 -> status.putString("state", "quenching")
                     }
                 }
-                else -> if (supply.bowPause != null || supply.hammerPause != null)
-                    status.putString("state", "resume")
+                else -> {
+                    // Checkpoints are also written during play. Only their owner can resume.
+                    val saved = supply.bowPause ?: supply.hammerPause
+                    when {
+                        WorkshopRecovery.inUse(supply) -> status.putString("state", "busy")
+                        saved != null && saved.stringOrEmpty("owner") == accessor.player.uuid.toString() ->
+                            status.putString("state", "resume")
+                    }
+                }
             }
             if (!status.isEmpty) tag.put(KEY, status)
         }
@@ -65,7 +73,7 @@ class TemperJadePlugin : IWailaPlugin {
             }
             when (val state = info.stringOrEmpty("state")) {
                 "working", "paused" -> line(state, info.intOrZero("progress"))
-                "ready", "resume", "quenching" -> line(state)
+                "ready", "busy", "resume", "quenching" -> line(state)
             }
             if (info.contains("fuel")) line("fuel", info.intOrZero("fuel"))
             if (info.contains("water")) line("water", info.intOrZero("water"), BarrelWater.CAPACITY)

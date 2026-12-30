@@ -228,6 +228,14 @@ internal class BowyerView : StationBehavior {
         if (caption != signature) {
             caption = signature
             val design = job?.frame
+            var locked = false
+            fun practice(required: Int): net.minecraft.network.chat.MutableComponent {
+                locked = true
+                return Component.translatable("temperandtang.bowyer.practice", level, required)
+                    .tint(WorkshopText.STAGE).append("\n")
+                    .append(Component.translatable(if (xp >= 60) "temperandtang.train.frames" else "temperandtang.train.bow")
+                        .tint(WorkshopText.TEXT))
+            }
             val text = when {
                 mark != null && service == Care.RESTRING ->
                     Component.translatable("temperandtang.bowyer.repaired", result.maxDamage-result.damageValue,result.maxDamage)
@@ -247,7 +255,7 @@ internal class BowyerView : StationBehavior {
                 key=="arrows" && Bench.arrowCount(amount/4,100)>amount ->
                     Component.translatable("temperandtang.meter.bonus",amount,Bench.arrowCount(amount/4,100))
                 hint == Hint.FIT && job != null -> Component.translatable("temperandtang.bowyer.error_fit",job.need)
-                maintenance && job != null && level < job.level -> Component.translatable("temperandtang.bowyer.needs", job.level)
+                maintenance && job != null && level < job.level -> practice(job.level)
                 maintenance && job?.care == Care.RESTRING -> Component.translatable("temperandtang.bowyer.restring")
                 maintenance && job?.care == Care.REWORK -> Component.translatable("temperandtang.bowyer.rework_start",job.upgrade!!.label,job.prior,job.need)
                 maintenance && job?.care == Care.RECUT -> Component.translatable("temperandtang.bowyer.recut",job.prior,job.grade,job.need)
@@ -257,12 +265,12 @@ internal class BowyerView : StationBehavior {
                         Component.translatable("temperandtang.bowyer.fit." + step.name.lowercase()),step.skill)
                 }
                 maintenance && nextFit == null -> Component.translatable("temperandtang.bowyer.care")
-                nextFit != null && level < nextFit.level -> Component.translatable("temperandtang.bowyer.needs", nextFit.level)
+                nextFit != null && level < nextFit.level -> practice(nextFit.level)
                 nextFit != null -> Component.translatable(
                     if (job?.upgrade != null) "temperandtang.bowyer.start_fit" else "temperandtang.bowyer.add_fit",
                     Component.translatable("temperandtang.bowyer.fit." + nextFit.name.lowercase()), nextFit.skill)
                 stage == Stage.IDLE && mark == null && design != null && level < design.level ->
-                    Component.translatable("temperandtang.bowyer.needs", design.level)
+                    practice(design.level)
                 stage == Stage.IDLE && mark == null && design?.builtIn != null ->
                     Component.translatable("temperandtang.bowyer.frame_start", Component.translatable("temperandtang.bowyer." + design.key),
                         design.builtIn.label, design.builtIn.skill)
@@ -272,7 +280,7 @@ internal class BowyerView : StationBehavior {
             }
             if (job != null && hint == Hint.NONE && result.isEmpty && level >= job.level) {
                 text.append(feedback.difficulty(job))
-            } else if (level > 0 && finishedFit == null && hint == Hint.NONE) {
+            } else if (!locked && level > 0 && finishedFit == null && hint == Hint.NONE) {
                 text.append(Component.translatable(
                     if (level == 10) "temperandtang.bowyer.master" else "temperandtang.bowyer.progress",
                     level, xp % 10).withStyle(net.minecraft.ChatFormatting.GOLD))

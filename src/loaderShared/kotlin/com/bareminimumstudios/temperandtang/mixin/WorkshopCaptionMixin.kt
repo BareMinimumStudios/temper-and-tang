@@ -8,6 +8,7 @@ import com.pockyl.diegesis.impl.client.focus.FocusScreen
 import net.minecraft.client.Minecraft
 import com.bareminimumstudios.temperandtang.client.PatternPicker
 import com.bareminimumstudios.temperandtang.client.WorkshopText
+import com.bareminimumstudios.temperandtang.client.workshopBackdrop
 import com.bareminimumstudios.temperandtang.client.WorkshopGuidance
 import net.minecraft.network.chat.Component
 import com.bareminimumstudios.temperandtang.platform.WorkshopGraphics
@@ -36,9 +37,7 @@ abstract class WorkshopCaptionMixin {
             val r = l+widest+14
             val end = y+lines.size*leading+1
             val shade = 0xBD191410.toInt()
-            graphics.fill(l+2,y-4,r-2,y-2,shade)
-            graphics.fill(l,y-2,r,end-2,shade)
-            graphics.fill(l+2,end-2,r-2,end,shade)
+            graphics.workshopBackdrop(l, y-4, r, end, shade)
         }
         for (line in lines) {
             val x = (width-font.width(line))/2
@@ -46,6 +45,7 @@ abstract class WorkshopCaptionMixin {
             y += leading
         }
         if (PatternPicker.active != null) return
+        com.bareminimumstudios.temperandtang.client.AnvilPrompt.draw(graphics)
         if (station.type().id().path == "bowyers_bench") {
             com.bareminimumstudios.temperandtang.client.BowyerView.current?.feedback?.draw(graphics,y)
             return

@@ -50,7 +50,11 @@ Use the crafting table for wood and stone tools. For copper and other metal equi
 
 **G** opens the book. **F** opens it with search ready. Click a result to preview it, then press **Enter** or **Select** to load the grid. **Pin** only bookmarks the page. During a strike sequence you can read recipes without changing the active job.
 
-If you lay out the materials yourself, the anvil suggests a recipe. **Enter** confirms it. If a shovel appears while you’re laying out an axe, keep adding the rest of the head. Selecting a recipe in the book or inserting its written sheet already confirms it.
+A hoe can appear while you’re still laying out a pickaxe. Keep adding materials until the preview is right. Click **Confirm** (Enter) to lock it in or **Cancel** (X) to return loose inputs. Selecting a recipe in the book or inserting its written sheet already confirms it.
+
+**Can’t strike?** A preview only means the recipe matches. **Cold metal** in blue means you need to heat the indicated metal at the Charcoal Hearth. Gold tells you which skill or blueprint you need. Check the hammer rest on the right and put away anything on your cursor. When you see **Ready to strike**, swing the hammer or press **Space**.
+
+**Farmer’s Delight iron knife** · Place a hot iron ingot directly above a stick. Confirm the knife and fit a Smithing Hammer. Finish the strikes and quench the workpiece.
 
 **Epic Knights weapon patterns** are reusable. Write one at the **Shaping Anvil** before heating your metal. You can make the sheet without any weapon parts.
 

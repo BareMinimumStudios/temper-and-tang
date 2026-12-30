@@ -76,6 +76,8 @@ object WorkshopRecovery {
             active[player] = (station.level().getBlockEntity(station.pos()) as? WorkshopSupply)?.let { WeakReference(it) }
         }
     }
+    internal fun inUse(supply: WorkshopSupply) = active.values.any { it?.get() === supply }
+
     // A replacement of the same block type can pass the next tick's position check.
     // Close only sessions bound to the removed storage, before its items are dropped.
     fun beforeRemoval(supply: WorkshopSupply) {

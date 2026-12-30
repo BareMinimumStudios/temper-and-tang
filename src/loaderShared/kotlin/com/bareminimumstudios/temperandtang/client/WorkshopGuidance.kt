@@ -105,6 +105,13 @@ object WorkshopGuidance {
             ?.let { WeaponFinishes.step(input, it) } else null
         val release = action == "quench" && QuenchGrip.current?.overWater == true && QuenchGrip.current?.held == true
         WorkshopSignals.forView(view).update(view, action, process, status, working, required, waiting || paid, release)
+        val trade = when {
+            status == "mastery" && step != null -> FinishingStation.levelKey(input)
+            status == "edge_mastery" && edge != null -> "tool_level"
+            else -> null
+        }
+        val scribeLocked = status == "blueprint" && data.intOrZero("mastery") < data.intOrZero("scribe_level")
+        val cold = action == "strike" && (data.intOrZero("cold_slots") > 0 || status == "hot" || status == "hot_gear")
         val message=when {
             notice != null -> notice
             status == "study" -> {
@@ -117,8 +124,9 @@ object WorkshopGuidance {
                 Minecraft.getInstance().player?.let { !HotMetalHandling.equipped(it) } == true ->
                 Component.translatable("temperandtang.short.equip_tongs")
             release -> Component.translatable("temperandtang.short.release_quench")
-            step != null && status == "mastery" -> Component.translatable("temperandtang.short.finish_mastery",
-                Component.translatable("temperandtang.trade." + FinishingStation.levelKey(input)), step.level)
+            trade != null -> Component.translatable("temperandtang.anvil.mastery",
+                Component.translatable("temperandtang.trade.$trade"), state.getControl(trade).toInt(),
+                if (status == "edge_mastery") requireNotNull(edge).tools else requireNotNull(step).level)
             step != null && status == "lock_quality" -> Component.translatable("temperandtang.short.lock_quality", step.bowQuality)
             step != null && status == "quality" -> Component.translatable("temperandtang.short.finish_quality",
                 Component.translatable("temperandtang.quality." + step.quality?.key))
@@ -177,7 +185,12 @@ object WorkshopGuidance {
             status=="water"->Component.translatable("temperandtang.short.water_needed")
             else->Component.translatable("temperandtang.short."+status)
         }
-        val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready" || status=="ready_cold"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
+        val color=when {
+            notice != null -> WorkshopText.TEXT
+            trade != null || scribeLocked || status == "study" -> 0xFFCD53
+            cold && status in listOf("hot", "hot_gear") -> 0x82DDFF
+            status in listOf("hammer","insert_hammer","worn_hammer","wrong_hammer","flux","quality","lapis","lock_quality") -> 0xFF9177
+            data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready" || status=="ready_cold"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val title = when {
             action == "strike" && status == "preview" -> Component.translatable("temperandtang.short.suggested", name)
             detail -> header
@@ -205,7 +218,51 @@ object WorkshopGuidance {
             text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
                 if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
         }
-        if (notice != null || help || (!working && status != "heating" && status != "quenching" && !(action=="quench" && QuenchGrip.current?.held==true)) ||
+        var explainedBesideAnvil = false
+        if (action == "strike" || action == "finish") {
+            val shaping = action == "strike"
+            val pattern = data.stringOrEmpty("pattern_id")
+            val confirm = pattern.takeIf { shaping && status == "preview" && it.isNotEmpty() }
+            val cancel = shaping && status != "ready" && status != "disabled" &&
+                (reforging || pattern.isNotEmpty() || !state.getItem(ThermalStations.BLUEPRINT).isEmpty ||
+                    (0..8).any { !state.getItem(ThermalStations.grid(it)).isEmpty })
+            val started = state.getControl("progress") > 0f
+            fun prompt(label: String, hint: Component?, tint: Int, vararg args: Any) {
+                explainedBesideAnvil = label != "preview" && !WorkshopHands.active(view)
+                AnvilPrompt.update(view, shown, Component.translatable("temperandtang.anvil.$label", *args),
+                    hint, tint, confirm, cancel)
+            }
+            when {
+                trade != null -> prompt("locked", message.copy().append("\n")
+                    .append(Component.translatable("temperandtang.anvil.practice.$trade").apply {
+                        val level = state.getControl(trade).toInt()
+                        if (level >= 5) append(" ").append(Component.translatable("temperandtang.anvil.accuracy",
+                            if (level >= 10) 70 else 50))
+                    }), 0xFFCD53)
+                scribeLocked -> prompt("smithing_required", Component.translatable("temperandtang.anvil.smithing",
+                    data.intOrZero("mastery")).append("\n")
+                    .append(Component.translatable("temperandtang.anvil.practice.smith")), 0xFFCD53, data.intOrZero("scribe_level"))
+                status == "study" -> prompt("study", message, 0xFFCD53)
+                cold -> {
+                    val metal = item(data.stringOrEmpty("cold_metal"))
+                    val count = data.intOrZero("cold_slots")
+                    val hint = when {
+                        count > 1 -> Component.translatable("temperandtang.anvil.reheat_many", count)
+                        !metal.isEmpty -> Component.translatable("temperandtang.anvil.reheat", metal.hoverName)
+                        else -> message
+                    }
+                    prompt("cold", hint, 0x82DDFF)
+                }
+                confirm != null -> prompt("preview", name, WorkshopText.STAGE)
+                working && !started -> prompt("ready", Component.translatable("temperandtang.anvil.strike"), 0x74F4AC)
+                !working && status in listOf("hammer", "insert_hammer", "wrong_hammer", "worn_hammer", "flux", "blueprint",
+                    "quality", "lock_quality", "lapis", "repair", "invalid_weapon", "edge_grade", "need_experience", "edge_previous") ->
+                    prompt("blocked", message, 0xFF9177)
+                else -> AnvilPrompt.update(view, ItemStack.EMPTY, Component.empty(), null,
+                    WorkshopText.STAGE, null, cancel)
+            }
+        }
+        if (notice != null || help || (!explainedBesideAnvil && !working && status != "heating" && status != "quenching" && !(action=="quench" && QuenchGrip.current?.held==true)) ||
             (working && detail && face == 0 && state.getControl("progress") == 0f)) {
             text.append(Component.literal("\n")).append(WorkshopText.style(message, color))
         }
@@ -221,12 +278,12 @@ object WorkshopGuidance {
                 hasPattern -> "cancel_pattern"
                 else -> null
             }
-            if (status == "blueprint" && !hasSheet && notice == null) text.append(Component.literal("\n")).append(
+            if (status == "blueprint" && (!scribeLocked || help) && !hasSheet && notice == null) text.append(Component.literal("\n")).append(
                 WorkshopText.style(Component.translatable("temperandtang.short.craft_blanks"), WorkshopText.MUTED))
-            if (hint != null) {
+            if (hint != null && (help || started || reforging)) {
                 text.append(Component.literal("\n")).append(WorkshopText.style(
                     Component.translatable("temperandtang.short.$hint"), if (started) WorkshopText.COST else WorkshopText.MUTED))
-            } else if (!help && notice == null) {
+            } else if (hint == null && !help && notice == null) {
                 text.append(Component.literal("\n")).append(WorkshopText.style(
                     Component.translatable("temperandtang.short.reforge_key", key("R")), WorkshopText.MUTED))
             }

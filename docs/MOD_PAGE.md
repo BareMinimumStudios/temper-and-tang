@@ -38,7 +38,9 @@ At the Shaping Anvil, **F** opens the handbook with search ready. Click a piece 
 
 **Epic Knights** weapon blueprints are written at the **Shaping Anvil**. Craft **3 paper + 1 black dye** for two blanks. At **Smithing 1** by default, press **F**, search for the weapon and click **Select**. Insert a blank and press **B** before heating any metal. Leave the written sheet in place to forge. You can reuse it or lend it to another smith.
 
-**Wrong pattern?** When you lay out materials by hand, **Enter** confirms the suggested recipe. Keep placing items to change the suggestion. **X** cancels the pattern and returns loose inputs. You lose any strikes, and committed precision refining still costs materials.
+**Wrong pattern?** A hoe can appear while you’re still laying out a pickaxe. Keep adding materials until the preview is right. Click **Confirm** (Enter) to lock it in or **Cancel** (X) to return loose inputs. You lose any strikes, and committed precision refining still costs materials.
+
+**Can’t strike?** A preview only means the recipe matches. **Cold metal** in blue means you need to heat the indicated metal at the Charcoal Hearth. Gold tells you which skill or blueprint you need. Check the hammer rest on the right and put away anything on your cursor. When you see **Ready to strike**, swing the hammer or press **Space**.
 
 With **Root & Remedy**, use Pressed Oil for light wear at the Finishing Anvil or add Beeswax when restringing a bow or crossbow. **Farmer’s Delight** metal knives keep their cutting-board recipes after sharpening.
 

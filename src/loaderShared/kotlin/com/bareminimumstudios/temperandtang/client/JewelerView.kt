@@ -443,7 +443,9 @@ internal class JewelerView : StationBehavior {
                 cut.grade < 4 -> Component.translatable("temperandtang.jewel.low_cut")
                 else -> Component.translatable("temperandtang.book.gem." + cut.stone)
             }
-            caption.append("\n").append(message.tint(WorkshopText.QUANTITY))
+            val training = points in 40..89 || points < 40 && cut.grade < 2
+            caption.append("\n").append(WorkshopText.style(message,
+                if (training) WorkshopText.STAGE else WorkshopText.QUANTITY, training))
         }
         if (!busy && !ready && cut!=null && metal==null && cut.done) {
             val grade=cut.grade
