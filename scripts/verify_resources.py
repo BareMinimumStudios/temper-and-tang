@@ -25,20 +25,28 @@ def session_nodes(scene):
     assert session["pos"] == [0, 0, 0]
     return session["children"]
 
+def node_ids(nodes):
+    return {n["id"] for n in nodes} | set().union(*(node_ids(n.get("children", [])) for n in nodes))
+
 for path in (root / "assets/temperandtang/diegesis/scenes").glob("*.json"):
     data = json.loads(path.read_text(encoding="utf-8"))
     assert session_nodes(data), path
     assert len(data["nodes"]) == (2 if path.stem in ("lapidary_bench", "bowyers_bench") else 1), path
+    # Diegesis rejects the entire scene if a player's hand targets a missing node.
+    player = data["player"]
+    missing = set(player.get("grips", {})) - node_ids(session_nodes(data))
+    assert not missing, (path, missing)
+    x, y, z = player["walk"]["stand"]
+    width = 32 if path.stem in ("charcoal_hearth", "lapidary_bench", "bowyers_bench") else 16
+    assert 0 < x < width and y == 0 and z < 0, (path, "stand in front of workstation")
 
-def node_ids(nodes):
-    return {n["id"] for n in nodes} | set().union(*(node_ids(n.get("children", [])) for n in nodes))
 assert node_ids(scene["nodes"]) >= {"weapon", "material"}
 for station in ("shaping_anvil", "finishing_anvil"):
     anvil = json.loads((root / f"assets/temperandtang/diegesis/scenes/{station}.json").read_text(encoding="utf-8"))
     ids = node_ids(anvil["nodes"])
     assert ids >= {"hammer", "strike_pose", "strike", "result", "timing_rail"}, station
     pose = next(n for n in session_nodes(anvil) if n["id"] == "strike_pose")
-    assert "strike" in node_ids(pose["children"]), station
+    assert {"strike", "hammer_hand"} <= node_ids(pose["children"]), station
 print("Verified additive common tags, tag-based alloy inputs, conserved material counts and station scene bindings.")
 
 for name in ("charcoal_hearth", "shaping_anvil", "quenching_trough"):

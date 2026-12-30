@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import com.mojang.blaze3d.platform.InputConstants
 import com.bareminimumstudios.temperandtang.content.Lapidary
 import com.bareminimumstudios.temperandtang.station.JewelerStation
@@ -40,18 +41,31 @@ internal class JewelerView : StationBehavior {
         view.node("bench_shell").ifPresent { it.setVisible(view.isBlockHidden) }
     }
 
+    private val gesture = WorkshopGesture()
+
+    override fun onEffect(view: StationView, effect: ResourceLocation, node: String?, data: CompoundTag) {
+        gesture.receive(view, effect, data)
+    }
+
+    override fun onSceneReady(view: StationView) {
+        view.node("bezel").ifPresent { node ->
+            node.setPainter { pose, buffers, light ->
+                (placing ?: animation)?.let { it.draw(pose.last(), buffers.jewelryBuffer(it.texture), light) }
+            }
+        }
+    }
+
     override fun onOpen(view: StationView) {
+        // A viewer may become the operator without having received onClose.
+        placing = null
+        animation = null
+        finish = Double.NEGATIVE_INFINITY
         probe = 0
         syncShell(view)
         view.showWorkshop(true)
         view.setInventoryFilter { Lapidary.raw(it) != null || Lapidary.read(it) != null || Lapidary.metal(it) != null }
         view.node("stone").ifPresent { it.setGhostItems(listOf(ItemStack(Items.EMERALD))) }
         view.node("metal").ifPresent { it.setGhostItems(listOf(ItemStack(Items.GOLD_INGOT))) }
-        view.node("bezel").ifPresent { node ->
-            node.setPainter { pose, buffers, light ->
-                (placing ?: animation)?.let { it.draw(pose.last(), buffers.jewelryBuffer(it.texture), light) }
-            }
-        }
         loupe.open(view)
         wheelFocus=0.0
         lastFrame = now
@@ -445,8 +459,47 @@ internal class JewelerView : StationBehavior {
 
     override fun frame(view: StationView, partialTick: Float) {
         syncShell(view)
-        if (!view.isFocused) return
+        view.showWorkshop(view.isInUse || view.isBlockHidden)
+        if (!view.isInUse) return
         val t = now
+        if (view.isFocused) {
+            when {
+                placing != null -> gesture.share(view, 1, (handX * 10).roundToInt(), (handZ * 10).roundToInt())
+                busy -> gesture.share(view, 2, ((t - start) * 100).roundToInt(), 0)
+                held != null -> gesture.share(view, 3, (angle() * 10).roundToInt(), 0)
+                else -> gesture.share(view, 0, 0, 0)
+            }
+        } else {
+            val state = view.state()
+            val cut = Lapidary.read(state.getItem(JewelerStation.stone))
+            val metal = Lapidary.metal(state.getItem(JewelerStation.ingot))
+            val ready = !state.getOutput("result").isEmpty
+            view.node("result").ifPresent { it.setVisible(ready) }
+            faceting.update(cut, t, state.getControl("score").toInt(), state.getControl("depth_error").toInt())
+            val action = gesture.current(view)
+            if (action !in 1..2 || ready || cut == null || !cut.done || metal == null) {
+                placing = null
+                animation = null
+            } else {
+                val piece = placing ?: animation ?: JewelrySetting.load(cut, metal,
+                    state.getControl("style").toInt(), state.getControl("kind") == 0f)
+                if (action == 1) {
+                    if (placing == null) liftStart = t
+                    placing = piece
+                    animation = null
+                    followStone(gesture.x * .1f, gesture.y * .1f)
+                } else {
+                    if (animation == null) {
+                        fromX = if (placing != null) handX else 23f
+                        fromZ = if (placing != null) handZ else 8f
+                    }
+                    placing = null
+                    animation = piece
+                    start = t - gesture.x.coerceIn(0, 1000) * .01
+                    finish = Double.NEGATIVE_INFINITY
+                }
+            }
+        }
         val delta = (t - lastFrame).coerceIn(0.0, .1)
         lastFrame = t
         WorkshopHands.frame(view)
@@ -468,10 +521,10 @@ internal class JewelerView : StationBehavior {
         wheelFocus=(wheelFocus + delta * (if(atLap) 1.38 else -1.55)).coerceIn(0.0,1.0)
         val zoom = loupe.focus
         val lap = ease(wheelFocus) * (1f - zoom)
-        if (WorkshopCamera.steady) {
+        if (view.isFocused && WorkshopCamera.steady) {
             val close = if (zoom > .5f) 1f else 0f
             view.moveCamera(-7.5f * close, -10.65f * close, 22.73f * close)
-        } else view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap - 7.5f*zoom,
+        } else if (view.isFocused) view.moveCamera(-8 * bench - 1.5f * focus + 5f*lap - 7.5f*zoom,
             -4 * bench - 11 * focus - 12.3f*lap - 10.65f*zoom,
             4 * bench + 11 * focus + 15.65f*lap + 22.73f*zoom)
         val pick = ease((age - 1.28) / 1.24)
@@ -493,7 +546,7 @@ internal class JewelerView : StationBehavior {
             it.moveTo(x - 23f, y - 18.8f, z - 8f, 0f)
             it.scaleTo(1f - .42f * pick, 0f)
         }
-        faceting.frame(view,t,busy || ready,if (atLap) angle() else 0f,delta.toFloat(),loupe.release)
+        faceting.frame(view,t,busy || ready,if (atLap && view.isFocused) angle() else if (gesture.current(view) == 3) gesture.x.coerceIn(-300,300) * .1f else 0f,delta.toFloat(),loupe.release)
         if (busy) view.node("stone").ifPresent { it.rotateTo(cant, -12f * carry, 0f, 0f) }
         if (loupe.ready) loupe.draw(view)
         view.node("metal").ifPresent { it.setVisible(!ready && !busy && !carrying && !loupe.active) }

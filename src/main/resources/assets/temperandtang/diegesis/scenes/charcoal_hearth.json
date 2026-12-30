@@ -1,4 +1,9 @@
 {
+  "player": {
+    "walk": {"stand": [16, 0, -5]},
+    "reach": {"arm": "left", "stool": false, "rise": 0},
+    "grips": {"pump_hand": {"at": [0, 0, 0], "when": "shown"}}
+  },
   "camera": {
     "neighbors": { "enabled": false },
     "position": [
@@ -149,6 +154,7 @@
                 },
                 {
                   "id": "workshop_six_bellows_top",
+                  "children": [{"id": "pump_hand", "pos": [8, 1, -3], "hidden": true, "pickable": false}],
                   "visual": {
                     "model": "temperandtang:diegesis/workshop_six_bellows_top",
                     "anchor": [

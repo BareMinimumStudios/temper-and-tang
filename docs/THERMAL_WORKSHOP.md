@@ -66,6 +66,8 @@ Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for 
 | --- | --- |
 | G | Open the handbook for this station. Pin one page per station or drag the spine to move the book. |
 | F | Find a shaping pattern |
+| Enter | Load the recipe in the book or confirm a suggested layout on the anvil |
+| X | Cancel the pattern and return loose inputs |
 | Space | Work the open station |
 | B | Scribe the selected pattern onto a blank blueprint |
 | H | Show or hide station help |
@@ -101,7 +103,9 @@ The Nether alloy forge runs the same ordinary alloys and also combines four scra
 
 At the shaping anvil, press F to search by name, ingredient or recipe ID. Click a result or use the arrow keys to preview it. Press Enter or click Select to load it on the anvil. Browsing leaves the current pattern alone. The list shows the required ingredients. Place them as the pattern shows, then add your hammer. Extra equipment patterns may also need a matching blueprint.
 
-To scribe a blueprint, select the pattern, place a blank blueprint in its slot and press B. The default requirement is mastery level 1. The scribed blueprint can select its pattern and remains reusable after forging. Copies of the same pattern stack in your inventory. Ordinary standalone tin, bronze and steel patterns do not require it.
+If you lay out the items yourself, **Suggested** means you can keep building the pattern. Press **Enter** when the name matches. **X** returns loose inputs and clears strike progress. Leave room in your inventory and equip tongs for hot metal. Cancelling precision refining after a strike still costs materials.
+
+For [Epic Knights patterns](BLUEPRINTS.md#epic-knights-weapon-patterns), craft **3 paper + 1 black dye** for two blanks. At **Smithing 1** by default, choose the weapon in the Shaping Anvil book, click **Select**, insert a blank and press **B**. Leave the written sheet in place. Anyone can reuse it. You only need hot metal when you start forging.
 
 ## Shape the metal
 

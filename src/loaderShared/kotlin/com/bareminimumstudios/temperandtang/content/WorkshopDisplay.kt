@@ -75,10 +75,10 @@ internal class WorkshopDisplay {
             it == null || it.isEmpty || it.item == Items.ARROW
         }
         if (!rack && !hearth && !ember && !be.glow && be.bench.isEmpty() && be.stock.isEmpty && be.supply.isEmpty && be.additive.isEmpty) return
-        // While the shell is still hidden the scene supplies the physical bellows.
-        // As soon as focus ends only the live block may draw the metal and fire.
+        // An active scene draws the contents for the smith and nearby watchers.
+        // Keep the world water level above, but never draw a second set of tools.
         val scene = DiegesisClient.station(be.blockPos).orElse(null)
-        if (scene?.isFocused == true || b.kind == "bowyer" && scene?.isBlockHidden == true) return
+        if (scene?.isInUse == true || b.kind == "bowyer" && scene?.isBlockHidden == true) return
         drawsBellows = hearth && scene?.isBlockHidden != true
         visible = true
         glow = be.glow

@@ -41,6 +41,6 @@ internal class WorkshopCamera {
         horizontal.follow(pan * focus, step, decay)
         vertical.follow(lift * focus, step, decay)
         depth.follow(distance * focus, step, decay)
-        view.moveCamera(horizontal.position, vertical.position, depth.position)
+        if (view.isFocused) view.moveCamera(horizontal.position, vertical.position, depth.position)
     }
 }

@@ -10,6 +10,7 @@ import kotlin.math.*
 
 /** A hinged lid and six flexible leather folds, rather than a scaled solid box. */
 class BellowsPresentation {
+    internal val gesture = WorkshopGesture()
     internal val fire=FirePresentation()
     fun toggle() = fire.toggle()
     fun open(v:StationView)=fire.open(v)
@@ -21,7 +22,14 @@ class BellowsPresentation {
     fun frame(view:StationView,dt:Float) {
         view.node("hearth_body").ifPresent {it.setVisible(view.isBlockHidden)}
 
-        val heating=view.isFocused && view.state().data().stringOrEmpty("status")=="heating"
+        val local = WorkshopHands.compression(view)
+        val door = fire.doorAngle
+        gesture.share(view, if (local > .01f || door > .01f) 1 else 0,
+            (local * 100).roundToInt(), (door * 100).roundToInt())
+        val watching = gesture.current(view) == 1
+        fire.remoteDoor = if (watching) gesture.y.coerceIn(0, 100) * .01f else 0f
+        val pressureInput = if (watching) gesture.x.coerceIn(0, 100) * .01f else local
+        val heating=view.isInUse && view.state().data().stringOrEmpty("status")=="heating"
         // These furnished fireboxes have their own animated fire, logs and interior atlas.
         // Do not add loose flames or metal sparks in front of their doors.
         if(view.node("furnace_body").isPresent) {
@@ -40,12 +48,13 @@ class BellowsPresentation {
             boosted -> .66f
             else -> (returnStroke-dt*view.level().tickRateManager().tickrate()*.055f).coerceAtLeast(.06f)
         }
-        val target = WorkshopSixBellows.REST - 14.5f * maxOf(returnStroke, WorkshopHands.compression(view))
+        val target = WorkshopSixBellows.REST - 14.5f * maxOf(returnStroke, pressureInput)
         board+=(target-board)*(1f-exp(-dt*31f))
-        val angle=if(view.isFocused) board else WorkshopSixBellows.REST
+        val angle=if(view.isInUse) board else WorkshopSixBellows.REST
+        view.node("pump_hand").ifPresent { it.setVisible(view.isInUse && (recovering || pressureInput > .01f)) }
         opening=2f+(angle-8f)/4.2f
-        view.node("heat").ifPresent {it.setVisible(view.isBlockHidden)}
-        if (view.isBlockHidden) WorkshopSixBellows.frame(view,angle)
+        view.node("heat").ifPresent {it.setVisible(view.isInUse || view.isBlockHidden)}
+        if (view.isInUse || view.isBlockHidden) WorkshopSixBellows.frame(view,angle)
         val compression=(previousOpening-opening)/dt.coerceAtLeast(.0001f)
         val push = if (boosted) (compression / 10f).coerceIn(.52f, 1f) else 0f
         blast += (push - blast) * (1f - exp(-dt * if (push > blast) 24f else 7f))

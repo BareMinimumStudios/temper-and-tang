@@ -69,6 +69,9 @@ object WorkshopRecovery {
     fun opened(station:StationContext,player:Player) {
         if (!station.isClientSide && player is ServerPlayer) {
             recoverCursor(player)
+            // Observers must resolve handedness and tongs from the smith, never their own player.
+            val state = station.state()
+            state.setData(state.data().copy().apply { putInt("operator", player.id) })
             active[player] = Unit
         }
     }

@@ -6,6 +6,7 @@ import com.bareminimumstudios.temperandtang.station.BowyerStation.Care
 import com.bareminimumstudios.temperandtang.station.Tiller.Stage
 import com.bareminimumstudios.temperandtang.station.Tiller.Hint
 import com.bareminimumstudios.temperandtang.platform.intOrZero
+import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import com.mojang.blaze3d.platform.InputConstants
 import com.pockyl.diegesis.api.client.StationBehavior
 import com.pockyl.diegesis.api.client.StationView
@@ -39,6 +40,7 @@ internal class BowyerView : StationBehavior {
     private var y = 0
 
     override fun onOpen(view: StationView) {
+        held = false
         automaticFit = null
         caption = ""
         board.clear()
@@ -48,12 +50,21 @@ internal class BowyerView : StationBehavior {
         view.showWorkshop(true)
         view.setInventoryFilter { stack -> Bench.inputs.indices.any { Bench.accepts(it, stack) } }
         view.node("bench_shell").ifPresent { it.setVisible(view.isBlockHidden) }
+        showRecipe(view, PatternPicker.bookmark("bowyers_bench"))
+    }
+
+    private val gesture = WorkshopGesture()
+
+    override fun onEffect(view: StationView, effect: ResourceLocation, node: String?, data: CompoundTag) {
+        gesture.receive(view, effect, data)
+    }
+
+    override fun onSceneReady(view: StationView) {
         view.node("jig").ifPresent { node ->
             node.setPainter { pose, buffers, _ ->
                 board.draw(pose.last()) { buffers.jewelryBuffer(it) }
             }
         }
-        showRecipe(view, PatternPicker.bookmark("bowyers_bench"))
     }
 
     fun showRecipe(view: StationView, id: String?) {
@@ -272,9 +283,13 @@ internal class BowyerView : StationBehavior {
 
     override fun frame(view: StationView, partialTick: Float) {
         view.node("bench_shell").ifPresent { it.setVisible(view.isBlockHidden) }
-        if (!view.isFocused) return
+        view.showWorkshop(view.isInUse || view.isBlockHidden)
+        if (!view.isInUse) return
         val state = view.state()
-        pointer(view)
+        if (view.isFocused) {
+            pointer(view)
+            gesture.share(view, if (held) 1 else 0, x, y)
+        }
         val stage = Stage.entries[state.getControl("phase").toInt()]
         val output = state.getOutput("result")
         val working = stage != Stage.IDLE
@@ -287,9 +302,13 @@ internal class BowyerView : StationBehavior {
         view.node("jig").ifPresent { it.setVisible(busy) }
         Bench.names.forEach { name -> view.node(name).ifPresent { it.setVisible(!busy) } }
         if (working) {
-            board.belowGoal = feedback.belowGoal
-            board.update(view,stage,x,y,held)
-            feedback.pointer(x,y,held,board.canRelease)
+            board.belowGoal = view.isFocused && feedback.belowGoal
+            if (view.isFocused) {
+                board.update(view,stage,x,y,held)
+                feedback.pointer(x,y,held,board.canRelease)
+            } else {
+                board.update(view,stage,gesture.x.coerceIn(-100,100),gesture.y.coerceIn(-70,70),gesture.current(view)==1)
+            }
         }
         else if (!showing) board.clear()
     }

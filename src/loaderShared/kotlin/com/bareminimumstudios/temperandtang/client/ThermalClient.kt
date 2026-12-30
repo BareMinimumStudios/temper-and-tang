@@ -1,5 +1,6 @@
 package com.bareminimumstudios.temperandtang.client
 
+import com.bareminimumstudios.temperandtang.smithing.BlueprintStudies
 import com.bareminimumstudios.temperandtang.smithing.HotMetalHandling
 import com.bareminimumstudios.temperandtang.station.ThermalStations
 import com.bareminimumstudios.temperandtang.platform.intOrZero
@@ -39,12 +40,21 @@ object ThermalClient {
         private var quickSearch = false
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
+        private var notice: Component? = null
+        private var noticeTime = 0f
+        private var noticePattern = ""
+        override fun onSceneReady(view: StationView) {
+            // Painters are also needed on clients that never open this station.
+            if (action == "heat") bellows.open(view)
+            if (action == "quench") quench.open(view)
+        }
         override fun onOpen(view: StationView) {
             view.showWorkshop(true)
             if (action != "quench") WorkshopHands.open(view, if (action=="heat") bellows.fire else null)
             if(action=="heat")bellows.open(view)
             ghostIds.fill(null)
             lastCaption = null
+            notice = null
             when (action) {
                 "heat" -> view.node("fuel").ifPresent { it.setGhostItems(listOf(ItemStack(Items.CHARCOAL))) }
                 "quench" -> {
@@ -65,8 +75,16 @@ object ThermalClient {
             }
             refresh(view)
         }
-        override fun onStateChanged(view:StationView,changes:StationState.Changes) {if(action=="strike")hammer.sync(view);refresh(view)}
+        override fun onStateChanged(view: StationView, changes: StationState.Changes) {
+            if (action == "strike") {
+                hammer.sync(view)
+                // An effect may arrive before the slot update that cleared the old pattern.
+                if (notice != null && view.state().data().stringOrEmpty("pattern_id") != noticePattern) notice = null
+            }
+            refresh(view)
+        }
         override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {
+            if (action == "heat") bellows.gesture.receive(view, effect, data)
             if (action == "heat" && effect == TemperAndTang.id("toggle_hatch") && view.isFocused) {
                 bellows.toggle()
                 WorkshopSignals.forView(view).pulse("clank")
@@ -76,19 +94,45 @@ object ThermalClient {
                 patterns = PatternPicker(view, data, quickSearch)
                 view.showOverlay(patterns)
             }
-            if(action=="strike")hammer.effect(effect,data)
-            if(action=="quench")quench.effect(effect,data)
+            if (action == "strike" && view.isFocused && effect == TemperAndTang.id("anvil_notice")) {
+                val key = data.stringOrEmpty("key")
+                val state = view.state().data()
+                val count = data.intOrZero("count")
+                notice = when (key) {
+                    "thermal.blueprint_mastery" -> Component.translatable("temperandtang.$key", count, state.intOrZero("mastery"))
+                    "craft.clear_space" -> Component.translatable("temperandtang.$key", count)
+                    "study.need" -> Component.translatable("temperandtang.$key",
+                        BlueprintStudies.title(data.stringOrEmpty("study")))
+                    else -> Component.translatable("temperandtang.$key")
+                }
+                noticeTime = 2.5f
+                noticePattern = if (key == "thermal.pattern_cleared") "" else state.stringOrEmpty("pattern_id")
+                refresh(view)
+            }
+            if(action=="strike")hammer.effect(view,effect,data)
+            if(action=="quench")quench.effect(view,effect,data)
         }
         override fun frame(view:StationView,deltaSeconds:Float) {
+            view.showWorkshop(view.isInUse || action == "heat" && view.isBlockHidden)
+            if (!view.isInUse && action != "heat") {
+                if (action == "strike") hammer.idle()
+                if (action == "quench" && (quench.busy || quench.dragging)) quench.close(view)
+                return
+            }
             if (WorkshopHands.frame(view)) refresh(view)
             if (action == "heat") {
-                // Only the shell has to outlive focus while the chunk mesh returns.
-                view.showWorkshop(view.isFocused || view.isBlockHidden)
                 bellows.frame(view, deltaSeconds)
             }
             if(action=="strike") {
+                if (notice != null) {
+                    noticeTime -= deltaSeconds
+                    if (noticeTime <= 0f) {
+                        notice = null
+                        refresh(view)
+                    }
+                }
                 hammer.frame(view,deltaSeconds)
-                if(!view.isFocused) for(id in listOf("scribe","mode"))
+                if(!view.isFocused) for(id in listOf("scribe","mode","flux_guide","pattern_board"))
                     view.node(id).ifPresent { it.setVisible(false) }
             }
             if (action == "quench") {
@@ -139,6 +183,8 @@ object ThermalClient {
             val command=when {
                 action=="quench" && keyCode==InputConstants.KEY_SPACE && view.state().data().stringOrEmpty("status")=="quenching" -> "lift"
                 keyCode==InputConstants.KEY_SPACE -> action
+                action == "strike" && (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)
+                    && view.state().data().stringOrEmpty("status") == "preview" -> "select_pattern"
                 action=="strike" && keyCode==InputConstants.KEY_B -> "scribe"
                 action=="strike" && keyCode==InputConstants.KEY_R -> "mode"
                 action=="strike" && keyCode==InputConstants.KEY_X -> "clear_pattern"
@@ -147,13 +193,17 @@ object ThermalClient {
             if (!view.isFocused) return false
             if (Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) {
                 view.showCaption(Component.translatable("temperandtang.station.empty_cursor"),3f)
+            } else if (command == "select_pattern") {
+                // Confirm the exact suggestion the player saw, even if another slot changes in transit.
+                val pattern = view.state().data().stringOrEmpty("pattern_id")
+                view.sendAction(command, CompoundTag().apply { putString("pattern", pattern) })
             } else view.sendAction(command,CompoundTag())
             return true
         }
         private fun refresh(view: StationView) {
             val visibleState=view.state()
             val ready=!visibleState.getOutput("result").isEmpty
-            val showItems = view.isFocused || (action != "quench" && action != "heat")
+            val showItems = view.isInUse
             view.node("result").ifPresent { it.setVisible(ready && showItems) }
             if(action=="strike") {
                 val reforging=visibleState.data().booleanOrFalse("reforging")
@@ -182,7 +232,7 @@ object ThermalClient {
             val state=view.state()
             val data=state.data()
             if(view.isFocused) {
-                val caption=WorkshopGuidance.caption(view,action)
+                val caption=WorkshopGuidance.caption(view, action, notice = notice)
                 if(caption!=lastCaption){view.showCaption(caption,0f);lastCaption=caption}
             }
             if(action!="strike")return

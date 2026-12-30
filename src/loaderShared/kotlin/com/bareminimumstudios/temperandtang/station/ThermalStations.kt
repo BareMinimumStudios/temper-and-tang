@@ -6,7 +6,6 @@ import com.bareminimumstudios.temperandtang.content.WorkshopSupply
 import com.bareminimumstudios.temperandtang.platform.encodeStack
 import net.minecraft.nbt.ListTag
 
-import com.bareminimumstudios.temperandtang.platform.workshopMessage
 import com.bareminimumstudios.temperandtang.platform.workshopServer
 
 import com.bareminimumstudios.temperandtang.platform.recipeById
@@ -525,7 +524,8 @@ object ThermalStations {
         private fun refresh(s:StationContext) {
             val previous=plan()?.id?:ResourceLocation.tryParse(s.state().data().stringOrEmpty("pattern_id"))
             plans=WorkshopPlans.forming(s.level())
-            index=plans.indexOfFirst {it.id==previous}.takeIf {it>=0}?:plans.indexOfFirst {it.id==TemperAndTang.id("bronze_sword")}.takeIf {it>=0}?:0
+            index = plans.indexOfFirst { it.id == previous }
+            if (index < 0) explicitPattern = false
             reset(s)
         }
         private fun target(s:StationContext)=if(!s.state().getItem(WORKPIECE).isEmpty && !committedTarget.isEmpty)committedTarget else if(!s.state().getItem(GEAR).isEmpty)s.state().getItem(GEAR) else if(reforgeMode)ItemStack.EMPTY else plan()?.preview(s.level().registryAccess())?:ItemStack.EMPTY
@@ -556,6 +556,8 @@ object ThermalStations {
                 if (BlueprintStudies.missingPattern(smith, selected.id.toString()) != null) return "study"
                 if(GearSupport.blueprint(target) && Blueprints.pattern(s.state().getItem(BLUEPRINT))!=selected.id.toString())return "blueprint"
                 if(!selected.matches(stocks(s),s.level()))return "pattern"
+                // A partial layout can exactly match a different recipe. Do not start its clock.
+                if (!explicitPattern) return "preview"
                 if(!selected.hot(stocks(s),s.level()))return "hot"
                 if(work==null && !selected.polishing && !Craftsmanship.canReforge(selected.assemble(stocks(s),s.level())))return "repair"
             }
@@ -614,7 +616,7 @@ object ThermalStations {
             if(slot==GEAR && !s.state().getItem(GEAR).isEmpty)reforgeMode=true
             if(slot==BLUEPRINT) {
                 val match=plans.indexOfFirst {it.id.toString()==Blueprints.pattern(s.state().getItem(BLUEPRINT))}
-                if(match>=0) {index=match}
+                if(match>=0) {index=match;explicitPattern=true}
             }
             if(s.state().getItem(WORKPIECE).isEmpty) {
                 // A partly filled axe pattern can be a complete shovel recipe.
@@ -623,7 +625,7 @@ object ThermalStations {
                     (work?.hits ?: 0) == 0 && !reforgeMode && s.state().getItem(GEAR).isEmpty &&
                     plan()?.matches(stocks(s),s.level()) != true) {
                     val matching=plans.indexOfFirst {it.matches(stocks(s),s.level())}
-                    if(matching>=0){index=matching}
+                    index=matching
                 }
                 reset(s)
             }
@@ -670,17 +672,58 @@ object ThermalStations {
             }
             if(action in setOf("strike","scribe","mode","clear_pattern"))onButton(s,player,action)
         }
+
+        // The focused station hides vanilla action-bar messages. Send a short, localizable cue.
+        private fun notice(s: StationContext, key: String, count: Int = 0) {
+            s.effect(TemperAndTang.id("anvil_notice"), "blueprint", CompoundTag().apply {
+                putString("key", key)
+                putInt("count", count)
+                if (key == "study.need") putString("study", s.state().data().stringOrEmpty("study"))
+            })
+        }
+
+        private fun inscribe(s: StationContext, player: Player) {
+            fun tell(key: String) = notice(s, key)
+            val state = s.state()
+            if (!player.inventoryMenu.carried.isEmpty) return tell("station.empty_cursor")
+            if (!state.getItem(WORKPIECE).isEmpty) return tell("thermal.scribe_collect")
+            if (refiningAttempt != null || (work?.hits ?: 0) > 0) return tell("thermal.scribe_busy")
+            if (reforgeMode) return tell("thermal.scribe_mode")
+            val selected = plan()?.takeIf { it.current(s.level()) } ?: return tell("thermal.scribe_select")
+            val id = selected.id.toString()
+            val sheet = state.getItem(BLUEPRINT)
+            if (Blueprints.pattern(sheet) == id) return tell("thermal.scribe_matched")
+            if (!sheet.isEmpty && !Blueprints.blank(sheet)) return tell("short.swap_sheet")
+            if (BlueprintStudies.missingPattern(player, id) != null) return tell("study.need")
+            val level = player.workshopServer()?.let { SmithingProgress.get(it).level(player.uuid) } ?: 0
+            val required = TemperAndTang.config.blueprintMastery.get()
+            if (level < required) return notice(s, "thermal.blueprint_mastery", required)
+            if (sheet.isEmpty) return tell("thermal.scribe_blank")
+            val name = selected.preview(s.level().registryAccess()).hoverName
+            explicitPattern = true
+            state.setItem(BLUEPRINT, Blueprints.make(id, name))
+            sound(s, SoundEvents.BOOK_PAGE_TURN, 0.6f, 1f)
+            reset(s)
+            updateOutputs(s)
+            tell("thermal.scribe_done")
+        }
+
         override fun onButton(s:StationContext,player:Player,control:String) {
-            if(!progress.current(s) || progress.reserved() || !active() || !s.operatedBy(player) || !s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
+            if(!progress.current(s) || progress.reserved() || !active() || !s.operatedBy(player))return
+            if (control == "scribe") {
+                if (!s.isClientSide && !player.isSpectator) inscribe(s, player)
+                return
+            }
+            if(!s.state().getItem(WORKPIECE).isEmpty || !player.inventoryMenu.carried.isEmpty)return
             if (control == "clear_pattern") {
                 if (s.isClientSide || player.isSpectator) return
                 val state = s.state()
                 val slots = gridSlots + listOf(BLUEPRINT, GEAR, FLUX)
                 val occupied = slots.filter { !state.getItem(it).isEmpty }
-                if (occupied.any { !HotMetalHandling.allowPickup(player, state.getItem(it)) }) return
+                if (occupied.any { !HotMetalHandling.canLift(player, state.getItem(it)) }) return notice(s, "short.equip_tongs")
                 val free = (0 until 36).filter { player.inventory.getItem(it).isEmpty }
                 if (free.size < occupied.size) {
-                    player.workshopMessage(Component.translatable("temperandtang.craft.clear_space", occupied.size), true)
+                    notice(s, "craft.clear_space", occupied.size - free.size)
                     return
                 }
                 // Settle any committed refining loss before returning the remaining inputs.
@@ -693,27 +736,16 @@ object ThermalStations {
                 }
                 index = -1
                 updateOutputs(s)
+                notice(s, "thermal.pattern_cleared")
                 return
             }
             if(refiningAttempt!=null && control!="strike")return
             if(plans.isEmpty())refresh(s)
             if(control=="mode") {
                 if(stocks(s).any {!it.isEmpty} || listOf(GEAR, FLUX, BLUEPRINT).any { !s.state().getItem(it).isEmpty }) {
-                    player.workshopMessage(Component.translatable("temperandtang.craft.clear_mode"),true);return
+                    return notice(s, "craft.clear_mode")
                 }
                 explicitPattern=false;reforgeMode=!reforgeMode;reset(s);updateOutputs(s);return
-            }
-            if(reforgeMode && control=="scribe")return
-            if(control=="scribe") {
-                val selected=plan()?:return
-                if(!Blueprints.blank(s.state().getItem(BLUEPRINT)))return
-                if (BlueprintStudies.missingPattern(player, selected.id.toString()) != null) return
-                val mastery=player.workshopServer()?.let {SmithingProgress.get(it).level(player.uuid)}?:0
-                if(mastery<TemperAndTang.config.blueprintMastery.get()) {
-                    player.workshopMessage(Component.translatable("temperandtang.thermal.blueprint_mastery",TemperAndTang.config.blueprintMastery.get()),true);return
-                }
-                s.state().setItem(BLUEPRINT,Blueprints.make(selected.id.toString(),selected.preview(s.level().registryAccess()).hoverName))
-                sound(s,SoundEvents.BOOK_PAGE_TURN,0.6f,1f);reset(s);updateOutputs(s);return
             }
             if(control!="strike")return
             updateOutputs(s)
@@ -806,6 +838,8 @@ object ThermalStations {
             state.setControl("last_score",job?.lastScore?.toFloat()?:0f)
             note(s,status,target,if(reforgeMode || !state.getItem(GEAR).isEmpty || !actual.isEmpty)List(9){ItemStack.EMPTY}else plan()?.ghosts)
             val data=state.data().copy();val before=data.copy()
+            if (status == "blueprint") data.putInt("scribe_level", TemperAndTang.config.blueprintMastery.get())
+            else data.remove("scribe_level")
             if (status == "study") {
                 player(s)?.let { data.putString("study", BlueprintStudies.missingPattern(it, plan()?.id.toString()).orEmpty()) }
             } else data.remove("study")

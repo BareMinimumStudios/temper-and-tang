@@ -31,6 +31,7 @@ import com.bareminimumstudios.temperandtang.platform.ResourceLocation
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.HumanoidArm
+import net.minecraft.world.entity.player.Player
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -125,9 +126,25 @@ class HammerPresentation(private val finishing:Boolean) {
         }
     }
 
-    fun effect(effect:ResourceLocation,data:CompoundTag) {
+    private val gesture = WorkshopGesture()
+
+    fun effect(view:StationView,effect:ResourceLocation,data:CompoundTag) {
+        gesture.receive(view, effect, data)
         if(effect!=TemperAndTang.id("hammer_strike"))return
         if(pending.size<40)pending.addLast(Strike(data.floatOrZero("pitch"),data.booleanOrFalse("sparks"),data.floatOrZero("accuracy"),data.intOrZero("aim"),data.copy()))
+    }
+    // An observer can lose the session without receiving the operator's onClose.
+    // Discard unfinished swings so they cannot land during somebody else's turn.
+    fun idle() {
+        pending.clear()
+        strike = null
+        wasWorking = false
+        beatArmed = false
+        gripLoad = 0f
+        resting = 1f
+        reveal = 0f
+        glow = 0f
+        draw.frame(0f, false, false, false, 0f)
     }
     fun frame(view:StationView,dt:Float) {
         acknowledgeTiming(view)
@@ -162,8 +179,13 @@ class HammerPresentation(private val finishing:Boolean) {
         camera.follow(view, dt, focus, if (finishing) 3.2f else 2.8f, -1.25f)
         // Anticipate a beat with the wrist. Only confirmed hits can make contact.
         recovery = if (landing) 0f else (recovery + dt).coerceAtMost(1f)
-        val manualLift = WorkshopHands.height(view, working && !ready)
-        val gripped=WorkshopHands.on(view,WorkshopHands.Tool.HAMMER)
+        val localLift = WorkshopHands.height(view, working && !ready)
+        val holding = WorkshopHands.on(view,WorkshopHands.Tool.HAMMER)
+        gesture.share(view, if (holding) 1 else 0, (localLift * 100).roundToInt(), WorkshopHands.currentFace(view))
+        val watching = gesture.current(view) == 1
+        val manualLift = if (watching) gesture.x.coerceIn(0, 100) * .01f else localLift
+        val gripped = holding || watching
+        view.node("hammer_hand").ifPresent { it.setVisible(gripped || working || busy) }
         val raised = if (gripped) manualLift else if (working && !busy && beatArmed) Motion.ease((8f - marker) / 7f) else 0f
         gripLoad += (raised - gripLoad) * (1f - exp(-dt * 16f))
         val load = if (landing) 0f else if (busy) swingStart * (1f - Motion.ease(elapsed / Motion.IMPACT)) else gripLoad
@@ -174,7 +196,8 @@ class HammerPresentation(private val finishing:Boolean) {
         }
         val linger = shaping && ready && draw.hold
         // Screen-left points toward positive local X in both anvil cameras.
-        val sideTarget = (strike?.side ?: WorkshopHands.currentFace(view)) * -1.05f
+        val aim = if (watching) gesture.y.coerceIn(-1, 1) else WorkshopHands.currentFace(view)
+        val sideTarget = (strike?.side ?: aim) * -1.05f
         aimOffset += (sideTarget - aimOffset) * if (landing) 1f else (1f - exp(-dt * 17f))
         val sweep = if (shaping) draw.sideOffset + aimOffset else aimOffset
         val show=working || busy || linger
@@ -202,7 +225,7 @@ class HammerPresentation(private val finishing:Boolean) {
         val refiningBed=if(view.level().getBlockState(view.pos()).`is`(TemperContent.block("shaping_anvil")))13.25f else 16f
         val contactY=if(refining)refiningBed+3f*.42f else surface(view) + (if (shaping) .10f else 0f)
         val workpieceY=if(refining)refiningBed+.42f else contactY-.15f
-        val side=if(Minecraft.getInstance().player?.mainArm==HumanoidArm.LEFT)-1 else 1
+        val side=if(view.operator()?.mainArm==HumanoidArm.LEFT)-1 else 1
         val pose=view.node("strike_pose")
         val grip=if(pose.isPresent)Motion.sideHammerGrip(contactY,side)else Motion.hammerGrip(contactY)
         // Carry one tool through contact, rebound and set-down. Keep its hit area on the tool.
@@ -299,7 +322,7 @@ class HammerPresentation(private val finishing:Boolean) {
                 val reach = enter * (1f-leave)
                 val release = 1f - reach
                 view.node("stock_grip").ifPresent { tool ->
-                    val held = gripTongs.held()
+                    val held = gripTongs.held(view)
                     tool.setVisible(held != null && reach > .002f)
                     if (held != null && reach > .002f) {
                         gripTongs.show(view, held, 7f*release + 1.45f*kick)
@@ -435,8 +458,8 @@ private class WorkshopTongs(private val prefix: String) {
     private var displayedWooden: Boolean? = null
     fun reset() { displayedWooden = null }
 
-    fun held(): ItemStack? {
-        val player = Minecraft.getInstance().player ?: return null
+    fun held(view: StationView): ItemStack? {
+        val player = view.operator() ?: return null
         return player.offhandItem.takeIf { HotMetalHandling.isTongs(it) }
     }
 
@@ -460,11 +483,13 @@ class QuenchPresentation {
     val dragging get() = grab.occupied || pour.active
     val prompt get() = if (!grab.held) 0 else if (grab.overWater) 2 else 1
     private val grab = QuenchGrip()
+    private var preview = 0f
     private var showingPiece = false
     private var startPhase = 0f
     private val pour = TroughPour()
     fun close(view: StationView) {
         grab.close()
+        preview = 0f
         pour.reset()
         for (id in listOf("stock","result","quench","quench_blank","water","pouring_vessel"))
             view.node(id).ifPresent { it.setVisible(false) }
@@ -484,20 +509,23 @@ class QuenchPresentation {
     private var duration=2f
     private var hiss=false
     val busy get()=elapsed>=0f && elapsed<duration
-    fun effect(effect:ResourceLocation,data:CompoundTag) {
+    private val gesture = WorkshopGesture()
+
+    fun effect(view:StationView,effect:ResourceLocation,data:CompoundTag) {
+        gesture.receive(view, effect, data)
         if (effect == TemperAndTang.id("trough_pour")) {
             pour.start(data.intOrZero("from"), data.intOrZero("to"))
             return
         }
         if(effect!=TemperAndTang.id("quench_started"))return
         pour.reset()
-        startPhase = grab.started()
+        startPhase = if (view.isFocused) grab.started() else preview
         elapsed=0f;duration=(data.intOrZero("ticks")/20f).coerceAtLeast(.5f);hiss=false
     }
     fun frame(view:StationView,dt:Float) {
         val status=view.state().data().stringOrEmpty("status")
         // Reopening an active trough restores the paid dip without replaying the splash.
-        if (elapsed < 0f && status == "quenching" && view.isFocused) {
+        if (elapsed < 0f && status == "quenching" && view.isInUse) {
             val progress = view.state().getControl("progress") * .01f
             if (progress > 0f) {
                 startPhase = .42f
@@ -514,31 +542,34 @@ class QuenchPresentation {
                 elapsed = (elapsed + dt).coerceIn(progress, progress + .05f).coerceAtMost(duration - .001f)
             } else elapsed = (elapsed + dt).coerceAtMost(duration + .36f)
         }
-        if (!view.isFocused) {
-            if (QuenchGrip.current === grab) grab.close()
-            return
-        }
+        if (!view.isFocused && QuenchGrip.current === grab) grab.close()
         if (pour.active) {
             water.reset()
             pour.frame(view, dt)
         }
-        val heldPhase = grab.frame(view,dt,pour.active)
-        if (grab.occupied && !busy) elapsed = -1f
-        val u = if (busy) startPhase + (1f-startPhase)*(elapsed/duration).coerceIn(0f,1f) else heldPhase
+        val heldPhase = if (view.isFocused) grab.frame(view,dt,pour.active) else 0f
+        gesture.share(view, if (grab.occupied) 1 else 0, (heldPhase * 100).roundToInt(), (grab.depth * 100).roundToInt())
+        val watching = !busy && gesture.current(view) == 1
+        val target = if (watching) gesture.x.coerceIn(0, 42) * .01f else 0f
+        preview += (target - preview) * (1f - exp(-dt * 22f))
+        val occupied = grab.occupied || !busy && preview > .005f
+        if (occupied && !busy) elapsed = -1f
+        val u = if (busy) startPhase + (1f-startPhase)*(elapsed/duration).coerceIn(0f,1f) else if (view.isFocused) heldPhase else preview
         view.node("water").ifPresent {
-            it.setVisible(!dragging && !busy && status != "quenching" && view.state().data().intOrZero("water_charges") < 2)
+            it.setVisible(view.isFocused && !dragging && !busy && status != "quenching" && view.state().data().intOrZero("water_charges") < 2)
         }
         val down = if (pour.active) 0f else water.frame(view,dt,busy,u)
         val reach = Motion.ease(u / .33f) * (1f - Motion.ease((u-.79f)/.21f))
         camera.follow(view, dt, if (busy) reach else 0f, 1.4f, -1f - down * .16f)
         val rest = if (elapsed < 0f) 0f else (elapsed-duration).coerceAtLeast(0f)
-        val grip = Motion.tongGrip(if (busy || grab.occupied) minOf(u,.95f) else if (elapsed >= duration) .95f+.05f*Motion.ease(rest/.36f) else 0f)
+        val grip = Motion.tongGrip(if (busy || occupied) minOf(u,.95f) else if (elapsed >= duration) .95f+.05f*Motion.ease(rest/.36f) else 0f)
         val piece=Motion.quenchPiece(u)
         // Keep the handle in the mouth of the trough as the long end goes under.
         val immersed = Motion.ease((u-.42f)/.16f) * (1f-Motion.ease((u-.74f)/.12f))
         val x = piece.x + 1.05f*immersed
         val y = piece.y - down + .72f*immersed
-        val z = piece.z + grab.depth + 1.38f*immersed
+        val depth = if (watching) gesture.y.coerceIn(-230, 230) * .01f else grab.depth
+        val z = piece.z + depth + 1.38f*immersed
         // Swing around the jaw contact, independently of the downward pitch.
         val engage = Motion.ease((u-.04f)/.125f) * (1f-Motion.ease((u-.93f)/.07f))
         val turn = engage * (48f + 18f * Motion.ease((u-.30f)/.19f) * (1f-Motion.ease((u-.745f)/.198f)))
@@ -547,7 +578,7 @@ class QuenchPresentation {
             it.scaleTo(.66f - .045f*engage,0f)
             it.rotateTo(0f,turn,0f,0f)
         }
-        val offhand = if (view.isFocused) tongs.held() else null
+        val offhand = tongs.held(view)
         view.node("quench").ifPresent {
             it.setVisible(offhand != null)
             it.moveTo(grip.point.x-2.15f-piece.x,grip.point.y-16.5f-piece.y,grip.point.z-2.6f-piece.z,0f)
@@ -558,7 +589,7 @@ class QuenchPresentation {
         if (offhand != null) tongs.show(view, offhand, open)
         val ready=!view.state().getOutput("result").isEmpty
         val cool=Motion.ease((u-.5f)/.245f)
-        val carrying = busy || grab.occupied
+        val carrying = busy || occupied
         view.node("quench_blank").ifPresent { node ->
             if (carrying && !showingPiece) {
                 val gear = WorkpieceAppearance.shown(view.state().getItem(ThermalStations.STOCK))
@@ -587,8 +618,10 @@ class QuenchPresentation {
     }
 }
 
-// When the player leaves, the block renderer owns the saved inventory. Diegesis
-// can keep the scene around for later sessions, including its default slot items.
+private fun StationView.operator(): Player? = if (isFocused) Minecraft.getInstance().player
+    else level().getEntity(state().data().intOrZero("operator")) as? Player
+
+// Idle scenes can outlive a session. Return inventory rendering to the block when it ends.
 internal fun StationView.showWorkshop(active: Boolean) {
     node("workshop_session").ifPresent { it.setVisible(active) }
 }

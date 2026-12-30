@@ -1,4 +1,8 @@
 {
+  "player": {
+    "walk": {"stand": [8, 0, -8]},
+    "reach": {"arm": "main", "stool": false, "rise": 0}
+  },
   "camera": {
     "neighbors": { "enabled": false },
     "position": [

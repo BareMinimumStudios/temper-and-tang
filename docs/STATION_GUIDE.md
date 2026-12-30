@@ -50,7 +50,16 @@ Use the crafting table for wood and stone tools. For copper and other metal equi
 
 **G** opens the book. **F** opens it with search ready. Click a result to preview it, then press **Enter** or **Select** to load the grid. **Pin** only bookmarks the page. During a strike sequence you can read recipes without changing the active job.
 
-For **Epic Knights**, look for the sheet beside the grid. Hover over it for the blank recipe and the server’s mastery requirement. Combine three paper and one black dye for two blanks. At Smithing level 1 by default, select the equipment, place one blank in the blueprint slot and press **B**. Keep the written sheet in place while forging. Insert it again later to select the same pattern. Technique studies found in structures are separate.
+If you lay out the materials yourself, the anvil suggests a recipe. **Enter** confirms it. If a shovel appears while you’re laying out an axe, keep adding the rest of the head. Selecting a recipe in the book or inserting its written sheet already confirms it.
+
+**Epic Knights weapon patterns** are reusable. Write one at the **Shaping Anvil** before heating your metal. You can make the sheet without any weapon parts.
+
+1. Craft **3 paper + 1 black dye** in any arrangement for **2 Blank Blueprints**.
+2. Check your level with `/temperandtang mastery smithing`. Writing a pattern takes **Smithing 1** by default. If you need practice, forge ordinary bronze gear. A matching sheet from another smith works at any level.
+3. Press **F** at the anvil, search for **Steel Pike**, click the result and choose **Select**. **Pin** only saves the page.
+4. Place one blank in the blueprint slot and press **B**. The sheet now names the weapon. Leave it there while forging. Next time, insert the written sheet to load the pattern.
+
+**For the steel pike**, place a hot steel ingot at the top right, a stick in the middle and an Epic Knights pole at the bottom left. Fit the hammer, shape the pike and quench it.
 
 <img src="images/epic-knights-blueprint.webp" alt="Searching for the Epic Knights steel pike and checking the sheet and Smithing requirement" width="736" loading="lazy" decoding="async">
 

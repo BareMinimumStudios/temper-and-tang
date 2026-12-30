@@ -106,7 +106,10 @@ internal class HandbookLeaf(
             box(184, baseY, 19, 18, 0xE8D4A9)
             g.icon(blank.defaultInstance, 193, baseY + 9)
             center("B", 193, baseY + 21, RED)
-            if (u in 184..203 && v in baseY..(baseY + 31))
+            // The printed instructions and the sheet both explain how to make a pattern.
+            val belowGrid = baseY + ((page.inputs.size + columns - 1) / columns) * 19
+            if ((u in 184..203 && v in baseY..(baseY + 31)) ||
+                (u in 121..204 && v in belowGrid until 124))
                 detail = Component.translatable("temperandtang.book.sheet_help", page.scribeLevel)
         }
         page.inputs.forEachIndexed { i, slot ->

@@ -1,4 +1,9 @@
 {
+  "player": {
+    "walk": {"stand": [8, 0, -6]},
+    "reach": {"arm": "main", "stool": false, "rise": 0},
+    "grips": {"hammer_hand": {"at": [0, 0, 0], "when": "shown"}}
+  },
   "camera": {
     "neighbors": { "enabled": false },
     "position": [
@@ -216,6 +221,9 @@
       ],
       "pickable": false,
       "children": [
+        {
+          "id": "hammer_hand", "pos": [0, 0, 0], "hidden": true, "pickable": false
+        },
         {
           "id": "strike",
           "pos": [

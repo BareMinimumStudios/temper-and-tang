@@ -88,7 +88,10 @@ object ThermalTooltips {
                     }
                     path == "bronze_blend" -> line("tooltip.bronze_blend")
                     path == "smithing_flux" -> line("tooltip.flux")
-                    Blueprints.blank(stack) -> line("tooltip.blank")
+                    Blueprints.blank(stack) -> {
+                        line("tooltip.blank", STAGE)
+                        line("tooltip.write_pattern")
+                    }
                     Blueprints.filled(stack) -> blueprint(stack)
                     path.startsWith("rough_") || path.startsWith("cut_") -> stone(stack)
                     path.endsWith("_ring") || path.endsWith("_necklace") -> jewelry(stack, path)

@@ -103,7 +103,7 @@ internal class Faceting {
         val close=smooth(elapsed/.24f)*(1-smooth((t-.815f)/.33f)*(if(done)1f else 0f))
         val lift=1f-close+inspection
         v.tool("dop",x-.05f,y+.08f+lift*1.5f,z+.06f,38f + 1.6f * drift,manual*hold,close*.985f*(1f-inspection))
-        gauge.x=x;gauge.y=y;gauge.z=z;gauge.arc=!done;gauge.show=inspection<.01f && elapsed>.40f && leave<.93f
+        gauge.x=x;gauge.y=y;gauge.z=z;gauge.arc=!done;gauge.show=v.isFocused && inspection<.01f && elapsed>.40f && leave<.93f
         gauge.tilt=manual;gauge.ticks=elapsedTicks;gauge.cut=prior
         val shine=if(hit>=0 && success)smooth((t-.23f)/.105f)*(1-smooth((t-.355f)/.2f)) else 0f
         v.tool("facet_shine",x+.73f,y+.18f,z-.6f,0f,0f,shine*.65f)

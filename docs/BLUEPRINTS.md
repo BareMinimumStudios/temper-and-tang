@@ -1,5 +1,18 @@
 # Smithing blueprints
 
+## Epic Knights weapon patterns
+
+**Weapon patterns** are reusable. Write one at the **Shaping Anvil** before heating your metal. You can make the sheet without any weapon parts.
+
+1. Craft **3 paper + 1 black dye** in any arrangement for **2 Blank Blueprints**.
+2. Check your level with `/temperandtang mastery smithing`. Writing a pattern takes **Smithing 1** by default. If you need practice, forge ordinary bronze gear. A matching sheet from another smith works at any level.
+3. Press **F** at the anvil, search for **Steel Pike**, click the result and choose **Select**. **Pin** only saves the page.
+4. Place one blank in the blueprint slot and press **B**. The sheet now names the weapon. Leave it there while forging. Next time, insert the written sheet to load the pattern.
+
+**For the steel pike**, place a hot steel ingot at the top right, a stick in the middle and an Epic Knights pole at the bottom left. Fit the hammer, shape the pike and quench it.
+
+## Learning techniques
+
 Hold a technique blueprint and use it while looking away from a block. You learn it permanently for that world. Survival consumes one copy the first time. Keep extras for another smith. Creative keeps the sheet. A duplicate or a sheet from an unavailable pack costs nothing.
 
 Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.

@@ -1916,7 +1916,12 @@ object CraftVerification {
                     }
                     val hot=hearth.take();check(hot.count==8 && ThermalState.hot(hot,level) && hearth.take().isEmpty)
                     plan.ghosts.forEachIndexed {i,it->shaper.put(T.grid(i),it)};shaper.put(T.HAMMER,ItemStack(hammer));shaper.press("strike");check(shaper.state.getControl("progress")==0f)
-                    prepare(shaper);phase=1
+                    prepare(shaper)
+                    check(shaper.state.data().stringOrEmpty("status") == "preview")
+                    shaper.press("strike")
+                    check(shaper.state.getControl("progress") == 0f && shaper.state.getControl("window") == 0f)
+                    shaper.press("select_pattern", data=CompoundTag().also { it.putString("pattern", plan.id.toString()) })
+                    phase=1
                 }
                 1->if(shaper.aim()) {
                     shaper.rejectGuest(hearth, "strike")
@@ -2061,8 +2066,7 @@ object CraftVerification {
                         check(reforge.state.getItem(T.FLUX).count==1 && reforge.state.getItem(T.HAMMER).damageValue==CraftRules.reforgeStrikes(TemperAndTang.config.shapingStrikes.get(), true))
                         check(SmithingProgress.get(source.server).xp(reforge.player.uuid)==5L)
                         val specialized=plans.firstOrNull {GearSupport.blueprint(it.recipe.workshopResult(level.registryAccess()))}?:plan
-                        var tries=0
-                        while(blueprint.state.data().stringOrEmpty("pattern_id")!=specialized.id.toString() && tries++<plans.size+1)blueprint.press("next")
+                        blueprint.press("select_pattern", data=CompoundTag().also { it.putString("pattern", specialized.id.toString()) })
                         check(blueprint.state.data().stringOrEmpty("pattern_id")==specialized.id.toString())
                         blueprint.put(T.BLUEPRINT,ItemStack(TemperContent.item("blank_blueprint")));blueprint.press("scribe")
                         if(TemperAndTang.config.blueprintMastery.get()>0)check(Blueprints.blank(blueprint.state.getItem(T.BLUEPRINT)))

@@ -14,6 +14,13 @@ Use a backed-up test profile and world. Install the matching loader build and th
 
 Compare a rough piece with a better result from the same material. Poor work should still be usable; high quality should reward practice. Check whether the rhythm is readable, harder materials feel harder, the hammer meets the metal, and station slots are easy to reach. Mention the material and station if anything looks misplaced.
 
+## Check Shaping Anvil patterns with two players
+
+1. Start a shovel layout with a hammer in place. Leave it on **Suggested** for a few beats. No strike, miss or hammer wear should register. Complete an axe head, confirm with **Enter** and check the new target. A pattern selected in the book should stay on the axe throughout.
+2. Press **X** with hot metal and no tongs. Check that the warning stays inside the station and the grid stays intact. Repeat with a full inventory. Equip tongs, free space and press **X** twice. Count the returned materials and confirm the hammer remains on the anvil.
+3. Have a second player try to use the occupied anvil. Check that only the active smith can select, write, clear or strike. Close and swap roles. Check that both players can also work at separate anvils at the same time.
+4. With Epic Knights, try **Steel Pike** with one blank below the required Smithing level. Check both levels in the message and recover the blank. Have a qualified player write the pattern, leave it in the slot, then let the first player reopen the anvil. The written pattern should load without a level check. One sheet should come back when they clear the pattern.
+
 ## Check persistence and shared stations
 
 Start heating or alloying, close the GUI and confirm the batch keeps working nearby. Try a small amount of fuel, let it run out, then refuel and confirm progress resumes. Save and reload with a finished item and an unfinished workpiece. Confirm their details remain. In a separate multiplayer test, try two people using the workshop, leaving a station mid-process and reconnecting. Check that inputs, outputs and ownership behave normally and that no item appears twice.

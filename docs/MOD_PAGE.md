@@ -36,7 +36,9 @@ Press **G** at a station to open the Smith's Handbook. Hover over an ingredient 
 
 At the Shaping Anvil, **F** opens the handbook with search ready. Click a piece or use the arrow keys to preview its ingredients. **Select** or **Enter** loads the previewed recipe on the anvil. **Pin** saves it for later.
 
-**Epic Knights** metal gear needs a reusable blueprint. Hover over the sheet beside the recipe to check the required level. Craft **3 paper + 1 black dye** for two blanks. At Smithing level 1 by default, select the recipe, place one blank in the blueprint slot and press **B**. Leave the sheet there while you forge. Next time, insert the finished sheet to load the recipe.
+**Epic Knights** weapon blueprints are written at the **Shaping Anvil**. Craft **3 paper + 1 black dye** for two blanks. At **Smithing 1** by default, press **F**, search for the weapon and click **Select**. Insert a blank and press **B** before heating any metal. Leave the written sheet in place to forge. You can reuse it or lend it to another smith.
+
+**Wrong pattern?** When you lay out materials by hand, **Enter** confirms the suggested recipe. Keep placing items to change the suggestion. **X** cancels the pattern and returns loose inputs. You lose any strikes, and committed precision refining still costs materials.
 
 With **Root & Remedy**, use Pressed Oil for light wear at the Finishing Anvil or add Beeswax when restringing a bow or crossbow. **Farmer’s Delight** metal knives keep their cutting-board recipes after sharpening.
 

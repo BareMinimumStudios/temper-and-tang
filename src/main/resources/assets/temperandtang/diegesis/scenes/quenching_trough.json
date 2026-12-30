@@ -1,4 +1,9 @@
 {
+  "player": {
+    "walk": {"stand": [8, 0, -6]},
+    "reach": {"arm": "main", "stool": false, "rise": 0},
+    "grips": {"quench": {"at": [0, 1, -2], "when": "shown"}}
+  },
   "camera": {
     "neighbors": { "enabled": false },
     "position": [

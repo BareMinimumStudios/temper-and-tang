@@ -48,6 +48,7 @@ class FirePresentation {
     private var linger = 0f
     private var drag:Float?=null
     val doorAngle get()=swing
+    internal var remoteDoor = 0f
     fun dragDoor(fraction:Float) { drag=fraction }
     fun endDrag(open:Boolean) {
         drag=null
@@ -85,9 +86,10 @@ class FirePresentation {
             (WorkshopFuel.accepts(hand) || forge && !run && (WorkshopPlans.stock(hand) || hand.`is`(TemperAndTangApi.ALLOY_ADDITIVES)))
         if (run != active) { latched=false; linger=0f }
         linger=if (loading) 1.15f else max(0f,linger-dt)
-        val open = v.isFocused && (latched || linger>0f || paused)
+        val open = v.isInUse && (latched || linger>0f || paused)
         val pull=drag
-        if (pull!=null && WorkshopHands.on(v, WorkshopHands.Tool.HATCH))
+        if (!v.isFocused) swing += (remoteDoor - swing) * (1f - exp(-dt * 24f))
+        else if (pull!=null && WorkshopHands.on(v, WorkshopHands.Tool.HATCH))
             swing+=(pull-swing)*(1f-exp(-dt*24f))
         else swing=(swing+(if(open) 1f else -1f)*dt*3.15f).coerceIn(0f,1f)
         val turn = swing.ramp(0f,1f)
@@ -146,14 +148,13 @@ class FirePresentation {
         val status=state.data().stringOrEmpty("status")
         val run=status=="heating" || status=="fuel_paused"
         val forge=v.node("furnace_body").isPresent
-        if (!v.isFocused) {
+        if (!v.isInUse) {
             if (v.isBlockHidden || active || melt.flame) leave(v)
             return
         }
         door(v,dt,forge,run,status=="fuel_paused")
         val ember = forge && !run && WorkshopDisplay.lit(v.level().getBlockState(v.pos()))
-        // The focused scene owns the fire even while the chunk is changing meshes.
-        // WorkshopDisplay skips focused stations independently of shell visibility.
+        // The active scene owns the fire even while the chunk is changing meshes.
         melt.flame = status=="heating" || ember
         melt.hearth = !forge
         melt.vent = (1f - swing.ramp(.1f,.6f)) * if (ember) WorkshopDisplay.AFTERGLOW else 1f

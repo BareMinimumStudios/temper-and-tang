@@ -68,7 +68,7 @@ object WorkshopGuidance {
             WorkshopText.number(progress), WorkshopText.number(required), WorkshopText.accuracy(accuracy))
     }
 
-    fun caption(view:StationView,action:String,finishStatus:String?=null):Component {
+    fun caption(view:StationView,action:String,finishStatus:String?=null,notice:Component?=null):Component {
         val state=view.state();val data=state.data()
         val status=finishStatus?:data.stringOrEmpty("status").ifEmpty {"stock"}
         val process=data.stringOrEmpty("process").ifEmpty {"heat"}
@@ -106,6 +106,7 @@ object WorkshopGuidance {
         val release = action == "quench" && QuenchGrip.current?.overWater == true && QuenchGrip.current?.held == true
         WorkshopSignals.forView(view).update(view, action, process, status, working, required, waiting || paid, release)
         val message=when {
+            notice != null -> notice
             status == "study" -> {
                 val id = if (action == "finish") data.compoundOrEmpty("study_locks")
                     .stringOrEmpty(step?.finish?.key ?: edge?.key.orEmpty()) else data.stringOrEmpty("study")
@@ -148,12 +149,16 @@ object WorkshopGuidance {
             status=="ready"->Component.translatable("temperandtang.short.ready_"+action)
             action == "strike" && status == "blueprint" -> {
                 val sheet = state.getItem(ThermalStations.BLUEPRINT)
-                Component.translatable("temperandtang.short." + when {
-                    Blueprints.blank(sheet) -> "scribe_now"
-                    !sheet.isEmpty -> "swap_sheet"
-                    else -> "blueprint"
-                })
+                val level = data.intOrZero("scribe_level")
+                when {
+                    !sheet.isEmpty && !Blueprints.blank(sheet) -> Component.translatable("temperandtang.short.swap_sheet")
+                    data.intOrZero("mastery") < level -> Component.translatable("temperandtang.thermal.blueprint_mastery", level, data.intOrZero("mastery"))
+                    Blueprints.blank(sheet) -> Component.translatable("temperandtang.short.scribe_now")
+                    else -> Component.translatable("temperandtang.short.blueprint")
+                }
             }
+            action == "strike" && status == "pattern" && data.stringOrEmpty("pattern_id").isEmpty() ->
+                Component.translatable("temperandtang.short.choose_pattern")
             action == "strike" && status == "pattern" && state.getItem(ThermalStations.HAMMER).isEmpty ->
                 Component.translatable("temperandtang.short.pattern_hammer")
             action=="heat" && process=="alloy" && status=="stock"->Component.translatable("temperandtang.short.alloy_stock")
@@ -169,6 +174,7 @@ object WorkshopGuidance {
         }
         val color=when {data.booleanOrFalse("refining_failed")->WorkshopText.COST;release || paid || status=="ready" || status=="ready_cold"->WorkshopText.BENEFIT;status in listOf("repair","reload","disabled","invalid_weapon")->WorkshopText.COST;else->WorkshopText.TEXT}
         val title = when {
+            action == "strike" && status == "preview" -> Component.translatable("temperandtang.short.suggested", name)
             detail -> header
             working && step!=null && step.accuracy==0 ->
                 Component.translatable("temperandtang.short.batch", Component.translatable("temperandtang.finish_name."+step.finish.key).append(step.numeral),name)
@@ -194,18 +200,31 @@ object WorkshopGuidance {
             text.append(Component.literal("\n")).append(WorkshopText.style(prompt,
                 if (aimed) WorkshopText.BENEFIT else WorkshopText.STAGE))
         }
-        if (help || (!working && status != "heating" && status != "quenching" && !(action=="quench" && QuenchGrip.current?.held==true)) ||
+        if (notice != null || help || (!working && status != "heating" && status != "quenching" && !(action=="quench" && QuenchGrip.current?.held==true)) ||
             (working && detail && face == 0 && state.getControl("progress") == 0f)) {
             text.append(Component.literal("\n")).append(WorkshopText.style(message, color))
         }
-        if (action == "strike" && !busy && !help && !reforging && (0..8).all { state.getItem(ThermalStations.grid(it)).isEmpty }) {
-            text.append(Component.literal("\n")).append(WorkshopText.style(
-                Component.translatable("temperandtang.short.reforge_key", key("R")), WorkshopText.MUTED))
-        }
-        if (action == "strike" && !help && (working && state.getControl("progress") == 0f ||
-            !busy && (reforging || (0..8).any { !state.getItem(ThermalStations.grid(it)).isEmpty }))) {
-            text.append(Component.literal("\n")).append(WorkshopText.style(
-                Component.translatable("temperandtang.short.clear_pattern_hint"), WorkshopText.MUTED))
+        if (action == "strike" && status != "ready" && status != "disabled") {
+            val hasSheet = !state.getItem(ThermalStations.BLUEPRINT).isEmpty
+            val hasPattern = hasSheet || data.stringOrEmpty("pattern_id").isNotEmpty() ||
+                (0..8).any { !state.getItem(ThermalStations.grid(it)).isEmpty }
+            val started = state.getControl("progress") > 0f
+            val hint = when {
+                started && data.booleanOrFalse("precision_refining") -> "cancel_refining"
+                started -> "clear_pattern_hint"
+                reforging -> "cancel_reforge"
+                hasPattern -> "cancel_pattern"
+                else -> null
+            }
+            if (status == "blueprint" && !hasSheet && notice == null) text.append(Component.literal("\n")).append(
+                WorkshopText.style(Component.translatable("temperandtang.short.craft_blanks"), WorkshopText.MUTED))
+            if (hint != null) {
+                text.append(Component.literal("\n")).append(WorkshopText.style(
+                    Component.translatable("temperandtang.short.$hint"), if (started) WorkshopText.COST else WorkshopText.MUTED))
+            } else if (!help && notice == null) {
+                text.append(Component.literal("\n")).append(WorkshopText.style(
+                    Component.translatable("temperandtang.short.reforge_key", key("R")), WorkshopText.MUTED))
+            }
         }
         if (working && detail && action == "finish" && step == null && edge == null) {
             val fixed = Maintenance.repair(input, state.getItem(FinishingStation.MATERIAL), 1.0)
@@ -233,8 +252,9 @@ object WorkshopGuidance {
             text.append(Component.literal("\n")).append(WorkshopText.style(
                 Component.translatable("temperandtang.meter."+key,*args), WorkshopText.COST))
         }
-        if (working && action=="strike" && data.booleanOrFalse("precision_refining"))
-            warn(if (state.getControl("progress")>0f) "abandon" else "commit")
+        if (working && action == "strike" && data.booleanOrFalse("precision_refining")) {
+            if (state.getControl("progress") == 0f) warn("commit") else if (help) warn("abandon")
+        }
         if (working && action=="finish") {
             val goal = step?.accuracy ?: edge?.accuracy ?: 0
             val ceiling = data.intOrZero("hammer_ceiling")

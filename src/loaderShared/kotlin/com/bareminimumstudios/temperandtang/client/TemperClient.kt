@@ -38,8 +38,10 @@ object TemperClient {
             refresh(view)
         }
         override fun onStateChanged(view:StationView,changes:StationState.Changes) {hammer.sync(view);refresh(view)}
-        override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {hammer.effect(effect,data)}
+        override fun onEffect(view:StationView,effect:ResourceLocation,node:String?,data:CompoundTag) {hammer.effect(view,effect,data)}
         override fun frame(view:StationView,deltaSeconds:Float) {
+            view.showWorkshop(view.isInUse)
+            if (!view.isInUse) return hammer.idle()
             if (WorkshopHands.frame(view)) refresh(view)
             hammer.frame(view,deltaSeconds)}
         override fun tick(view: StationView) {
@@ -80,11 +82,11 @@ object TemperClient {
             return true
         }
         private fun refresh(view: StationView) {
-            if (!view.isFocused) return
             val state = view.state()
             val ready=!state.getOutput("result").isEmpty
             view.node("weapon").ifPresent {it.setVisible(!ready)}
             view.node("result").ifPresent {it.setVisible(ready)}
+            if (!view.isFocused) return
             val finish = WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))
             val tool = state.getItem(FinishingStation.WEAPON)
             val abrasive = state.getItem(FinishingStation.MATERIAL)
