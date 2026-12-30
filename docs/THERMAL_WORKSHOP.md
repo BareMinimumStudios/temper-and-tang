@@ -103,17 +103,27 @@ The Nether alloy forge runs the same ordinary alloys and also combines four scra
 
 At the shaping anvil, press F to search by name, ingredient or recipe ID. Click a result or use the arrow keys to preview it. Press Enter or click Select to load it on the anvil. Browsing leaves the current pattern alone. The list shows the required ingredients. Place them as the pattern shows, then add your hammer. Extra equipment patterns may also need a matching blueprint.
 
-If you lay out the items yourself, **Suggested** means you can keep building the pattern. Press **Enter** when the name matches. **X** returns loose inputs and clears strike progress. Leave room in your inventory and equip tongs for hot metal. Cancelling precision refining after a strike still costs materials.
+<p align="center">
+<img src="images/anvil-patterns.webp" loading="lazy" decoding="async" alt="Adding a third ingot changes the suggested hoe into a pickaxe. Cancel returns the iron and sticks." width="736">
+</p>
+
+**Preview only** means you can keep placing items. If two ingots and two sticks suggest a hoe, add the third ingot across the top. Once you see **Iron Pickaxe**, click **Confirm** or press **Enter**. Choosing **Select** in the book or inserting a written pattern already confirms it.
+
+**Wrong pattern?** Click **Cancel** or press **X** to get your loose materials back. Keep tongs in your offhand for hot metal and leave room in your inventory. Cancelling clears your strikes. Once you strike during precision refining, cancelling costs the same materials as a failed attempt.
 
 For [Epic Knights patterns](BLUEPRINTS.md#epic-knights-weapon-patterns), craft **3 paper + 1 black dye** for two blanks. At **Smithing 1** by default, choose the weapon in the Shaping Anvil book, click **Select**, insert a blank and press **B**. Leave the written sheet in place. Anyone can reuse it. You only need hot metal when you start forging.
 
 ## Shape the metal
 
 <p align="center">
-<img src="images/shaping-anvil.webp" alt="Laying out a steel sword on the board and hammering the hot metal into shape" width="736" loading="lazy" decoding="async">
+<img src="images/shaping-anvil.webp" alt="Confirming the steel sword pattern and hammering the hot metal into shape" width="736" loading="lazy" decoding="async">
 </p>
 
-Hold the hammer and swing down as the marker crosses green. Lift between blows without letting go. For keyboard strikes, tap the indicated side first (**A** for left or **D** for right). Once the side is ready, tap **Space** on the beat. Harder metals have tighter timing.
+**Can’t strike?** Check the card beside the anvil. Blue **Cold metal** tells you which piece to reheat at the Charcoal Hearth. If you need more practice, the card shows the required level in gold and your current level below it. Fit a usable Smithing Hammer on the right and clear your cursor. Look for **Ready to strike!** before swinging.
+
+For keyboard strikes, tap the indicated side first (**A** for left or **D** for right). Release the key, then tap **Space** when the marks meet in green. With the mouse, hold the hammer and swing down on green. Lift between blows without letting go. Harder metals have tighter timing.
+
+For a **Farmer’s Delight iron knife**, place one hot iron ingot directly above a stick. Confirm the knife, fit the hammer on the right, then strike and quench. You can still use the sharpened knife on a cutting board.
 
 The metal changes shape as you work. Accuracy, mastery and luck determine its craftsmanship. The final shaping result is an **Unquenched Workpiece**. It already carries the equipment, quality and trait, but cannot be used yet.
 

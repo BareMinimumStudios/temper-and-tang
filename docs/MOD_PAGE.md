@@ -34,15 +34,7 @@ Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls rev
 
 Press **G** at a station to open the Smith's Handbook. Hover over an ingredient to check your supply. Drag the spine if the book covers your work.
 
-At the Shaping Anvil, **F** opens the handbook with search ready. Click a piece or use the arrow keys to preview its ingredients. **Select** or **Enter** loads the previewed recipe on the anvil. **Pin** saves it for later.
-
-**Epic Knights** weapon blueprints are written at the **Shaping Anvil**. Craft **3 paper + 1 black dye** for two blanks. At **Smithing 1** by default, press **F**, search for the weapon and click **Select**. Insert a blank and press **B** before heating any metal. Leave the written sheet in place to forge. You can reuse it or lend it to another smith.
-
-**Wrong pattern?** A hoe can appear while you’re still laying out a pickaxe. Keep adding materials until the preview is right. Click **Confirm** (Enter) to lock it in or **Cancel** (X) to return loose inputs. You lose any strikes, and committed precision refining still costs materials.
-
-**Can’t strike?** A preview only means the recipe matches. **Cold metal** in blue means you need to heat the indicated metal at the Charcoal Hearth. Gold tells you which skill or blueprint you need. Check the hammer rest on the right and put away anything on your cursor. When you see **Ready to strike**, swing the hammer or press **Space**.
-
-With **Root & Remedy**, use Pressed Oil for light wear at the Finishing Anvil or add Beeswax when restringing a bow or crossbow. **Farmer’s Delight** metal knives keep their cutting-board recipes after sharpening.
+At the Shaping Anvil, press **F** to jump straight to search. Click a result or use the arrow keys to preview the ingredients. **Select** or **Enter** sets the pattern on the anvil. **Pin** bookmarks the page for later.
 
 ## Getting to iron without an iron bucket
 
@@ -68,13 +60,25 @@ Your bronze pickaxe can mine iron. Put **one iron ingot** and **one coal or char
 
 The hearth and both forges keep working while the area stays loaded and ticking. If the fire dies, add fuel to pick up where you left off.
 
+## Laying out a pickaxe
+
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/anvil-patterns.webp" loading="lazy" decoding="async" alt="Adding a third ingot changes the suggested hoe into a pickaxe. Cancel returns the iron and sticks." style="width: min(100%, 736px);">
+</p>
+
+**Preview only** means you can keep placing items. If two ingots and two sticks suggest a hoe, add the third ingot across the top. Once you see **Iron Pickaxe**, click **Confirm** or press **Enter**. Choosing **Select** in the book or inserting a written pattern already confirms it.
+
+**Wrong pattern?** Click **Cancel** or press **X** to get your loose materials back. Keep tongs in your offhand for hot metal and leave room in your inventory. Cancelling clears your strikes. Once you strike during precision refining, cancelling costs the same materials as a failed attempt.
+
 ## Getting the swing right
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Laying out a steel sword and striking on the indicated side" style="width: min(100%, 736px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/shaping-anvil.webp" loading="lazy" decoding="async" alt="Confirming a steel sword pattern and striking on the indicated side" style="width: min(100%, 736px);">
 </p>
 
-Lay two hot ingots above a stick and place your hammer on its outline. Hold the hammer, swing down on green and lift between blows. If a letter appears, tap **A** for left or **D** for right. Once the side is ready, tap **Space** on the beat or swing down. You can switch sides while holding the hammer.
+Place two hot steel ingots above a stick, fit the hammer on the right and confirm **Steel Sword** with **Enter**. Tap **A** for left or **D** for right, then release the key. When the marks meet in green, tap **Space** or swing the hammer down. Lift it between blows.
+
+**Can’t strike?** Check the card beside the anvil. Blue **Cold metal** tells you which piece to reheat at the Charcoal Hearth. If you need more practice, the card shows the required level in gold and your current level below it. Fit a usable Smithing Hammer on the right and clear your cursor. Look for **Ready to strike!** before swinging.
 
 Let the first beat pass if you need a moment. After a burst, use the slower single beat to line up your next strike. Once you land a blow, missed beats count. Harder metals give you less time. **80%** accuracy guarantees at least Fine and **95%** guarantees at least Superior. The five grades run from Rough through Serviceable, Fine and Superior to Masterwork. Practice improves your chances at the top grade.
 
@@ -87,6 +91,16 @@ Let the first beat pass if you need a moment. After a burst, use the slower sing
 That **Unquenched Workpiece** is the piece you just shaped. Fill the trough and equip tongs in your offhand. Rest the workpiece on the left rim, then drag it into the water. The dip starts as you cross the rim. Hold through **Soak** and release or tap **Space** on **Lift!** for a quicker finish. Missing the cue lets the dip finish automatically at the same grade. Let go before you reach the water to cancel. If the piece gets cold, reheat it at the hearth. Its craftsmanship stays the same.
 
 A wooden pail gives **one quench per pour** and lasts five pours. An iron bucket fills the trough to **two quenches**, even if it is half full. Any extra water spills out. Spare pails can carry milk or powder snow too.
+
+## Sharing an anvil
+
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/multiplayer-workshop.webp" loading="lazy" decoding="async" alt="A second player watches a smith hammer a hot sword into shape at the Shaping Anvil" style="width: min(100%, 736px);">
+</p>
+
+Nearby players can watch your hammer strikes. With **Jade** on the server and client, they can also see when the anvil is in use.
+
+If you step away or disconnect, you can pick up where you left off as long as the setup stays intact. Another smith can look and leave without costing you progress. If they take over, they start from zero.
 
 ## What to make next
 
@@ -103,6 +117,24 @@ Hover over your gear to see its craftsmanship, material, trait and finish. Hold 
 **Watch for a colored trait.** A new roll can be **Uncommon** at 75% accuracy (8%), **Rare** at 90% (2%) or **Exceptional** at 95% (1 in 400). Bows use build quality. Each qualifying piece gets one roll. A Peerless sword hits harder and faster, an Earthshaper pick mines faster and an Adamant chestplate adds protection. A paid anvil reforge can replace your trait, so check what you have first.
 
 **Trying things in Creative?** Open the hammer tab for finished bows, graded jewelry and a piece of gear with each technique at its highest rank. To try a lower rank, hold a fresh iron pickaxe, run `/temperandtang creative grade masterwork`, then `/temperandtang technique precision 2`.
+
+### Farmer’s Delight and Root & Remedy
+
+For a **Farmer’s Delight iron knife**, place one hot iron ingot directly above a stick. Confirm the knife, fit the hammer on the right, then strike and quench. You can still use the sharpened knife on a cutting board.
+
+With **Root & Remedy**, use Pressed Oil for light wear at the Finishing Anvil or add Beeswax when restringing a bow or crossbow.
+
+### Writing an Epic Knights pattern
+
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/temper-and-tang/main/docs/images/epic-knights-blueprint.webp" loading="lazy" decoding="async" alt="Selecting the Epic Knights Steel Pike, placing a blank sheet and writing the reusable blueprint with B" style="width: min(100%, 736px);">
+</p>
+
+Write the blueprint before you heat any metal. Craft **3 paper + 1 black dye** for two blanks. Writing takes **Smithing 1** by default. If you’re level 0, forge basic gear for practice or borrow the matching sheet from another smith.
+
+Press **F** at the Shaping Anvil, search for **Steel Pike** and choose **Select**. Put a blank in the blueprint slot and press **B**. Leave the written sheet in place. You can reuse it.
+
+Place a hot steel ingot at the top right, a stick in the center and an Epic Knights pole at the bottom left. Fit your hammer, shape the pike and quench it.
 
 ### Reforging a piece
 

@@ -46,15 +46,21 @@ Use four netherite scraps and four gold ingots, plus fuel. Save a fifth scrap if
 
 ## Shaping Anvil
 
-Use the crafting table for wood and stone tools. For copper and other metal equipment, open the anvil book with **G**. With Simply Swords installed, search by metal and weapon name.
+Use the crafting table for wood and stone tools. For copper and other metal equipment, press **G** at the anvil to open the book or **F** to search. With Simply Swords installed, try the metal and weapon name together.
 
-**G** opens the book. **F** opens it with search ready. Click a result to preview it, then press **Enter** or **Select** to load the grid. **Pin** only bookmarks the page. During a strike sequence you can read recipes without changing the active job.
+Click a result to preview it, then press **Enter** or click **Select** to load the grid. **Pin** only bookmarks the page. During a strike sequence you can browse without changing the active job.
 
-A hoe can appear while you’re still laying out a pickaxe. Keep adding materials until the preview is right. Click **Confirm** (Enter) to lock it in or **Cancel** (X) to return loose inputs. Selecting a recipe in the book or inserting its written sheet already confirms it.
+<p align="center">
+<img src="images/anvil-patterns.webp" loading="lazy" decoding="async" alt="Adding a third ingot changes the suggested hoe into a pickaxe. Cancel returns the iron and sticks." width="736">
+</p>
 
-**Can’t strike?** A preview only means the recipe matches. **Cold metal** in blue means you need to heat the indicated metal at the Charcoal Hearth. Gold tells you which skill or blueprint you need. Check the hammer rest on the right and put away anything on your cursor. When you see **Ready to strike**, swing the hammer or press **Space**.
+**Preview only** means you can keep placing items. If two ingots and two sticks suggest a hoe, add the third ingot across the top. Once you see **Iron Pickaxe**, click **Confirm** or press **Enter**. Choosing **Select** in the book or inserting a written pattern already confirms it.
 
-**Farmer’s Delight iron knife** · Place a hot iron ingot directly above a stick. Confirm the knife and fit a Smithing Hammer. Finish the strikes and quench the workpiece.
+**Wrong pattern?** Click **Cancel** or press **X** to get your loose materials back. Keep tongs in your offhand for hot metal and leave room in your inventory. Cancelling clears your strikes. Once you strike during precision refining, cancelling costs the same materials as a failed attempt.
+
+**Can’t strike?** Check the card beside the anvil. Blue **Cold metal** tells you which piece to reheat at the Charcoal Hearth. If you need more practice, the card shows the required level in gold and your current level below it. Fit a usable Smithing Hammer on the right and clear your cursor. Look for **Ready to strike!** before swinging.
+
+For a **Farmer’s Delight iron knife**, place one hot iron ingot directly above a stick. Confirm the knife, fit the hammer on the right, then strike and quench. You can still use the sharpened knife on a cutting board.
 
 **Epic Knights weapon patterns** are reusable. Write one at the **Shaping Anvil** before heating your metal. You can make the sheet without any weapon parts.
 
@@ -65,11 +71,9 @@ A hoe can appear while you’re still laying out a pickaxe. Keep adding material
 
 **For the steel pike**, place a hot steel ingot at the top right, a stick in the middle and an Epic Knights pole at the bottom left. Fit the hammer, shape the pike and quench it.
 
-<img src="images/epic-knights-blueprint.webp" alt="Searching for the Epic Knights steel pike and checking the sheet and Smithing requirement" width="736" loading="lazy" decoding="async">
-
-The name above the anvil stays on your current job while you browse. In this example the book previews the steel pike. Select it before inscribing the sheet.
-
-Press **X** to clear a wrong pattern. This returns loose inputs and resets strike progress. Keep tongs in your offhand for hot stock and leave room in your inventory. A precision refining attempt already underway still pays its failure cost.
+<p align="center">
+<img src="images/epic-knights-blueprint.webp" loading="lazy" decoding="async" alt="Selecting the Epic Knights Steel Pike, placing a blank sheet and writing the reusable blueprint with B" width="736">
+</p>
 
 To reforge, quench any unfinished workpiece first. Reheat the finished gear at the hearth. Press **R** at a clear anvil, then shift-click the hot gear and Smithing Flux into place. Fit the hammer, strike and quench again.
 
@@ -78,6 +82,16 @@ Pin a pattern before heating the metal. Fit the hammer to its outline. Wait thro
 1. Read the side. Tap **A** for left or **D** for right, then let go. You can prepare the side early.
 2. Use **Ready** to prepare. When the marker reaches green, tap **Space** or swing the held hammer down. Lift the hammer between blows.
 3. Stay on the same side during a double or triple. A single beat follows a burst. Check the letter again before changing sides. You can get the same side twice in a row. Read the next cue before you flip.
+
+### Sharing an anvil
+
+<p align="center">
+<img src="images/multiplayer-workshop.webp" loading="lazy" decoding="async" alt="A second player watches a smith hammer a hot sword into shape at the Shaping Anvil" width="736">
+</p>
+
+Nearby players can watch your hammer strikes. With **Jade** on the server and client, they can also see when the anvil is in use.
+
+If you step away or disconnect, you can pick up where you left off as long as the setup stays intact. Another smith can look and leave without costing you progress. If they take over, they start from zero.
 
 ### How the metal feels
 

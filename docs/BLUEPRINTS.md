@@ -2,7 +2,11 @@
 
 ## Epic Knights weapon patterns
 
-**Weapon patterns** are reusable. Write one at the **Shaping Anvil** before heating your metal. You can make the sheet without any weapon parts.
+<p align="center">
+<img src="images/epic-knights-blueprint.webp" loading="lazy" decoding="async" alt="Selecting the Epic Knights Steel Pike, placing a blank sheet and writing the reusable blueprint with B" width="736">
+</p>
+
+**Weapon patterns** are reusable. Write one at the **Shaping Anvil** before heating your metal. You can make the sheet without any weapon parts. If the card beside the anvil shows a level requirement, check the line below for your current Smithing level.
 
 1. Craft **3 paper + 1 black dye** in any arrangement for **2 Blank Blueprints**.
 2. Check your level with `/temperandtang mastery smithing`. Writing a pattern takes **Smithing 1** by default. If you need practice, forge ordinary bronze gear. A matching sheet from another smith works at any level.
