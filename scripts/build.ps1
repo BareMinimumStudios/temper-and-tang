@@ -14,9 +14,10 @@ try {
     $buildArgs = @("check", "build", "--console=plain", "-PminecraftTarget=$Minecraft")
     if ($Clean) { $buildArgs = @("clean") + $buildArgs }
     if ($Version) {
-        if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$') { throw "Use a semantic version." }
         $buildArgs += "-Pmod_version=$Version"
     }
+    & python scripts/prepare_release.py --check
+    if ($LASTEXITCODE -ne 0) { throw "Release metadata check failed." }
     & .\gradlew.bat @buildArgs
     if ($LASTEXITCODE -ne 0) { throw "Gradle failed ($LASTEXITCODE)." }
     & python scripts/verify_resources.py

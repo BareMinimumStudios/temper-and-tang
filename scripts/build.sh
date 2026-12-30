@@ -17,6 +17,7 @@ for option in "$@"; do
     esac
 done
 "$python_bin" scripts/release_targets.py "$TEMPER_MINECRAFT_TARGET"
+"$python_bin" scripts/prepare_release.py --check
 ./gradlew "-PminecraftTarget=$TEMPER_MINECRAFT_TARGET" check build --console=plain "${args[@]}"
 "$python_bin" scripts/verify_resources.py
 "$python_bin" scripts/verify_models.py

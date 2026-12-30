@@ -19,7 +19,7 @@ For [1.20.1](BACKPORT-1.20.1.md), set `JAVA_HOME` to JDK 21. If Gradle cannot fi
 
 Use `docs/MOD_PAGE.md` for both Modrinth and CurseForge. The banner/icon are in `docs/branding`, and actual gameplay captures are in `docs/images`. Upload the media to the chosen platform or use the committed raw media URLs after pushing the files.
 
-Publishing and pushing are separate actions. Keep tokens outside the repository. The workflow can prepare a draft release when explicitly requested; local staging never publishes by itself.
+Local staging never publishes anything. Keep tokens outside the repository. A branch push runs verification. Pushing a matching release tag publishes the selected version.
 
 ## Review package
 
@@ -27,11 +27,24 @@ After staging the release, set `TEMPER_MINECRAFT_TARGET` to the Minecraft versio
 
 ## GitHub, Modrinth, and CurseForge
 
-The **Build and publish** workflow is manual. Start one run per Minecraft version. All three versions can run in parallel. Drafts and uploads for the same Minecraft version share a queue, so retries wait their turn. Check the pending runs before retrying to avoid duplicate uploads. The publishing script dispatches the workflow on remote `main`, so confirm it contains the intended commit before dispatching. Select **prepare** to build, test and stage both loader JARs for the selected Minecraft version as a GitHub Actions artifact. To upload, select GitHub, Modrinth, CurseForge, or all three. Choose the Minecraft version, release channel and storefront loader. Storefront versions use `<mod version>+<minecraft version>-<loader>`. GitHub publishes a single `v<mod version>+<minecraft version>` release with both jars, like the other studio projects. It uses the built-in GitHub Actions token. Leaving the channel at **beta** marks the files as playtest builds. Use the destination and loader filters to retry only failed uploads. Select `all` for both loaders, `fabric` for any version, `forge` only for 1.20.1 or `neoforge` only for 1.21.1 and 26.3. Invalid combinations stop before publication.
+**Build and verify** checks all three Minecraft versions on branch pushes and pull requests. For a manual run, choose one Minecraft version or **all**. Each version builds both loaders and uploads its own verified artifact. A failure in one version leaves the others running.
+
+**Prepare or publish** calls the same build for one Minecraft version. The default **prepare** creates the Actions artifact without publishing. Use it to review the two JARs, changelog and checksums. This replaces the separate **Prepare release** workflow. For a private GitHub draft, attach those files to a draft in the GitHub Releases editor.
+
+### Publishing queues
+
+Start one run per Minecraft version. The three versions can run in parallel. Manual runs and release tags for the same Minecraft version share one queue, including prepare runs and individual loader retries. GitHub can keep up to 100 runs waiting per queue with [queue: max](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#example-queueing-multiple-pending-runs). Check pending runs before retrying. A queued duplicate can still publish twice.
+
+### Choose one release trigger
+
+- **Manual release** — Choose the intended commit, Minecraft version and destination. The channel defaults to **release**. Choose **alpha** or **beta** for a playtest. GitHub gets both JARs in one release. Modrinth and CurseForge get a separate file for each loader, such as `0.10.5+1.20.1-forge`. On a partial failure, retry only the failed destination and storefront loader at the same commit.
+- **Tag push** — A matching tag such as `v0.10.5+1.20.1`, `v0.10.5+1.21.1` or `v0.10.5+26.3` publishes both loaders as a stable release on GitHub, Modrinth and CurseForge. A plain `v0.10.5` tag selects 1.21.1. The version must match `mod_version`. A tag deletion skips the release jobs.
+
+The PowerShell helper dispatches `publish.yml` on remote `main`. Confirm it contains the intended commit first. Select `all` for both loaders, `fabric` for any version, `forge` for 1.20.1 or `neoforge` for 1.21.1 and 26.3.
 
 - Modrinth project slug is `temper-and-tang`. Set the `MODRINTH_TOKEN` Actions secret before uploading there.
 - CurseForge project ID is `1834462`. Set the `CURSEFORGE_TOKEN` Actions secret before uploading there.
-- Set `mod_version` in `gradle.properties` and update `RELEASE_NOTES.md` and add a matching section in `CHANGELOG.md` before dispatching a new version. Group version-specific changes under `### Minecraft 1.20.1` or `### Minecraft 1.21.1 and 26.3`. Other third-level sections are shared. Both storefronts receive the filtered changelog and use the version format `<mod version>+<minecraft version>-<loader>`.
+- Set `mod_version` in `gradle.properties` and update `RELEASE_NOTES.md` and add a matching section in `CHANGELOG.md` before dispatching a new version. Group version-specific changes under `### Minecraft 1.20.1` or `### Minecraft 1.21.1 and 26.3`. Other third-level sections are shared. Both storefronts receive the filtered changelog.
 
 Use `-WhatIf` to validate a selection locally without contacting GitHub. For example, this previews a Forge-only Modrinth upload.
 

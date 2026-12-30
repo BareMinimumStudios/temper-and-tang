@@ -7,7 +7,7 @@ param(
     [string]$Loader = "all",
 
     [ValidateSet("alpha", "beta", "release")]
-    [string]$Channel = "beta",
+    [string]$Channel = "release",
 
     [ValidateSet("1.20.1", "1.21.1", "26.3")]
     [string]$Minecraft = "1.21.1",
@@ -30,7 +30,7 @@ if (-not $PSCmdlet.ShouldProcess("Minecraft $Minecraft, $Loader, $Target ($Chann
     return
 }
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-    throw "Install GitHub CLI and sign in, or dispatch Build and publish from GitHub Actions."
+    throw "Install GitHub CLI and sign in, or dispatch Prepare or publish from GitHub Actions."
 }
 
 $repository = "BareMinimumStudios/temper-and-tang"

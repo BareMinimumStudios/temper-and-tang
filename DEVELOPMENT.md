@@ -8,7 +8,7 @@ The code compiles for the loader's Kotlin runtime. Required libraries remain sep
 
 A passing server does not establish that the stations look or feel right. Check both world and focused views, ingredient slots, taking output, cancellations, interrupted connections and two-player use in a disposable world. Keep automated client runs hidden and capture only their framebuffer and game audio.
 
-Prepare release files locally with `scripts/prepare_release.py`. Publishing and pushing are separate actions. See [verification](docs/VERIFICATION.md) and [release preparation](docs/RELEASING.md).
+Prepare release files locally with `scripts/prepare_release.py`. Branch pushes run verification. Pushing a matching release tag publishes both loaders to all three destinations. See [verification](docs/VERIFICATION.md) and [release preparation](docs/RELEASING.md).
 
 ## Minecraft 1.20.1
 
