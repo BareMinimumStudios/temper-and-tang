@@ -12,6 +12,7 @@
     "CrossbowSpreadMixin",
     "HotPickupMixin",
     "WorkshopTravelMixin",
+    "WorkshopRecipientsMixin",
     "WorkshopDeathMixin",
     "WorkshopCursorMixin",
     "RecipeManagerMixin",

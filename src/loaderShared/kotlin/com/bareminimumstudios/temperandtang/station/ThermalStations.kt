@@ -565,7 +565,9 @@ object ThermalStations {
                 if(work==null && !selected.polishing && !Craftsmanship.canReforge(selected.assemble(stocks(s),s.level())))return "repair"
             }
             val hammer=s.state().getItem(HAMMER)
-            if(!FinishingStation.isHammer(hammer) || hammer.maxDamage-hammer.damageValue<required(s))return "hammer"
+            if (hammer.isEmpty) return "hammer"
+            if (!FinishingStation.isHammer(hammer)) return "wrong_hammer"
+            if (!FinishingStation.hammerReady(hammer, required(s))) return "worn_hammer"
             return "work"
         }
         override fun mayPlace(s:StationContext,player:Player,slot:SlotRef,stack:ItemStack):Boolean {
@@ -724,19 +726,45 @@ object ThermalStations {
                 val slots = gridSlots + listOf(BLUEPRINT, GEAR, FLUX)
                 val occupied = slots.filter { !state.getItem(it).isEmpty }
                 if (occupied.any { !HotMetalHandling.canLift(player, state.getItem(it)) }) return notice(s, "short.equip_tongs")
-                val free = (0 until 36).filter { player.inventory.getItem(it).isEmpty }
-                if (free.size < occupied.size) {
-                    notice(s, "craft.clear_space", occupied.size - free.size)
+                // Settle committed refining first. Never refund the original inputs of a paid attempt.
+                if (refiningAttempt != null) {
+                    // Remainders can differ from the inputs. Reserve space before committing wear.
+                    val free = (0 until 36).count { player.inventory.getItem(it).isEmpty }
+                    if (free < occupied.size) return notice(s, "craft.clear_space", occupied.size - free)
+                    reset(s)
+                }
+                val returns = slots.filter { !state.getItem(it).isEmpty }
+                // Plan the entire transfer on copies. A full pack may still have enough
+                // space in matching stacks. Never merge different heat or maker data.
+                val inventory = player.inventory
+                val planned = (0 until 36).map { inventory.getItem(it).copy() }.toMutableList()
+                for (slot in returns) {
+                    val stack = state.getItem(slot).copy()
+                    for (existing in planned) {
+                        if (stack.isEmpty) break
+                        if (existing.isEmpty || !ItemStack.isSameItemSameComponents(existing, stack)) continue
+                        val count = minOf(stack.count, existing.maxStackSize - existing.count)
+                        if (count > 0) {
+                            existing.grow(count)
+                            stack.shrink(count)
+                        }
+                    }
+                    if (!stack.isEmpty) {
+                        val free = planned.indexOfFirst { it.isEmpty }
+                        if (free < 0) planned.add(stack) else planned[free] = stack
+                    }
+                }
+                if (planned.size > 36) {
+                    notice(s, "craft.clear_space", planned.size - 36)
                     return
                 }
-                // Settle any committed refining loss before returning the remaining inputs.
                 reset(s)
                 explicitPattern = false
-                for ((slot, dest) in slots.filter { !state.getItem(it).isEmpty }.zip(free)) {
-                    val stack = state.getItem(slot).copy()
-                    state.setItem(slot, ItemStack.EMPTY)
-                    player.inventory.setItem(dest, stack)
+                for (slot in returns) state.setItem(slot, ItemStack.EMPTY)
+                planned.forEachIndexed { i, stack ->
+                    if (!snapshot(inventory.getItem(i), stack)) inventory.setItem(i, stack)
                 }
+                inventory.setChanged()
                 index = -1
                 updateOutputs(s)
                 notice(s, "thermal.pattern_cleared")

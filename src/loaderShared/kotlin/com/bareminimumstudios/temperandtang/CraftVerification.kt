@@ -1486,6 +1486,18 @@ object CraftVerification {
             check(contents.filter { it.item == Items.STICK }.sumOf { it.count } == 1)
             check(contents.filter { it.item == flux.item }.sumOf { it.count } == 2)
             check(contents.count { it.item == sword.item } == 1)
+            val pack = catalogPlayer.inventory
+            for (i in 0 until 36) pack.setItem(i, ItemStack(Items.DIRT, 64))
+            pack.setItem(0, ItemStack(Items.IRON_INGOT, 62))
+            bench.put(T.grid(1), ItemStack(Items.IRON_INGOT))
+            bench.put(T.grid(4), ItemStack(Items.IRON_INGOT))
+            bench.put(T.grid(7), ItemStack(Items.STICK))
+            bench.press("clear_pattern")
+            check(pack.getItem(0).count == 62 && listOf(1,4,7).all { !bench.state.getItem(T.grid(it)).isEmpty })
+            pack.setItem(1, ItemStack(Items.STICK, 63))
+            repeat(2) { bench.press("clear_pattern") }
+            check(pack.getItem(0).count == 64 && pack.getItem(1).count == 64)
+            check((0..8).all { bench.state.getItem(T.grid(it)).isEmpty })
         }
         val copper = mutableSetOf<String>()
         val cores = mutableMapOf<ForgeMaterial, Int>()

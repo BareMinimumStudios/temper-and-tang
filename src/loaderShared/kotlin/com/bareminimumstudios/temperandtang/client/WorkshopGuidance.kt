@@ -157,6 +157,11 @@ object WorkshopGuidance {
                     else -> Component.translatable("temperandtang.short.blueprint")
                 }
             }
+            status == "worn_hammer" -> {
+                val hammer = state.getItem(FinishingStation.HAMMER)
+                Component.translatable("temperandtang.short.worn_hammer",
+                    (hammer.maxDamage - hammer.damageValue).coerceAtLeast(0), required)
+            }
             action == "strike" && status == "pattern" && data.stringOrEmpty("pattern_id").isEmpty() ->
                 Component.translatable("temperandtang.short.choose_pattern")
             action == "strike" && status == "pattern" && state.getItem(ThermalStations.HAMMER).isEmpty ->

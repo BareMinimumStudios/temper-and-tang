@@ -274,8 +274,8 @@ class HammerPresentation(private val finishing:Boolean) {
             it.rotateTo((angle - 9f*load - 6f*kick)*(1f-rest),0f,90f*rest,0f)
             it.setTint(when {
                 !hint -> 0xFFFFFFFF.toInt()
-                !finishing -> 0xB8FFFFFF.toInt()
-                else -> 0x60FFFFFF
+                // An empty rest is a placement hint, never a second solid hammer.
+                else -> 0x48FFFFFF
             })
         }
         view.node("smith_hand").ifPresent {it.setVisible(false)}

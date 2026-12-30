@@ -111,6 +111,7 @@ object TemperClient {
                 issue != null -> issue
                 blocked != null -> "edge_$blocked"
                 state.getItem(FinishingStation.HAMMER).isEmpty -> "insert_hammer"
+                !FinishingStation.isHammer(state.getItem(FinishingStation.HAMMER)) -> "wrong_hammer"
                 !FinishingStation.hammerReady(state.getItem(FinishingStation.HAMMER),state.getControl("required").toInt()) -> "worn_hammer"
                 !state.getOutput("result").isEmpty && (Minecraft.getInstance().player?.experienceLevel ?: 0) < TemperAndTang.config.finishCost()
                     && Minecraft.getInstance().player?.isCreative != true -> "need_experience"

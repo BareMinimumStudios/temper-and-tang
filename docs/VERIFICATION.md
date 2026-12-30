@@ -2,6 +2,19 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.4 anvil inventory and reconnect checks
+
+Fabric and Forge 1.20.1, Fabric and NeoForge 1.21.1, and Fabric and NeoForge 26.3 used separate copies. Each run used two Survival clients and one local dedicated server with the same mod jar. The test supplied the ingredients and used the station controls to cancel a pattern, strike, pick up items and reopen the anvil.
+
+- With all 36 slots occupied, canceling a sword pattern left the grid intact when only the iron fit. After making room in a stack of sticks, canceling twice returned exactly two ingots and one stick. The hammer stayed on the rest.
+- The Shaping Anvil reported a worn hammer with one use left for a six-strike job. A fresh hammer allowed the first strike. The Finishing Anvil also distinguished a worn hammer from a usable one during a flint repair.
+- The second player could only open the anvil after the first disconnected. They saw the hammer and zero strikes. The original smith rejoined with one strike saved.
+- At disconnect the smith held four diamonds on the cursor with room for two in a stack of 62. The smith recovered 64 in the inventory and the remaining two after freeing a slot. The other player collected none. The test forced a disconnect after saving. Server crash recovery was outside this run.
+
+Before the fix, forced disconnects on Fabric 1.20.1 and 1.21.1 sometimes logged a concurrent modification while Diegesis sent a station update. Item counts still passed, so check the server log as well as the returned stacks. The final runs completed without this error.
+
+Earlier 26.3 clients on both loaders exited with Windows code `0xC0000005` before completing the checks. The cause remains unconfirmed. The Fabric 1.21.1 dedicated test also recorded the same Simply Bows data fixer messages as the baseline.
+
 ## 0.10.4 multiplayer station removal
 
 Two Survival clients connected to a separate local server for each build. Fabric and Forge 1.20.1, Fabric and NeoForge 1.21.1, and Fabric and NeoForge 26.3 all passed. The server and both clients used byte-identical mod jars within each run.
