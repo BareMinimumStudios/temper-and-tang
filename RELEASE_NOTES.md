@@ -1,14 +1,16 @@
-# Temper & Tang 0.10.4
+# Temper & Tang 0.10.5
 
-### Recipe compatibility
+### Multiplayer workshops
 
-- Keep original recipes for specific items, item families or entire mods with **Integration → Smithing exemptions**. In the config file, use `smithingExemptions`. The list starts empty. For example, enter `minecraft:iron_pickaxe, examplemod:*` and restart the game or server.
-- Exemptions match recipe outputs. Ingredients and unlisted equipment follow the usual smithing rules.
+- Nearby players can see workshop animations while another player works.
+- Fixed a disconnect that could interrupt station updates. Breaking and replacing a station now closes the old view before its contents drop.
 
-### Minecraft 1.20.1
+### Shaping and Finishing Anvils
 
-- Fixed a shutdown hang on Fabric and Forge after Temper & Tang created or updated its config. Existing settings carry over automatically.
-- Forge now recognizes metal recipes using Forge ingot, plate and nugget tags. Use the exemption list to keep particular tools at the crafting table.
+- A matching layout suggests a pattern. Press Enter to confirm it or keep placing ingredients. Press X to cancel and return the inputs. Abandoning an active refining attempt still costs materials.
+- Canceling a pattern can now fill matching stacks in a full inventory. If the whole return won’t fit, the ingredients stay on the anvil.
+- Both anvils show how much durability a worn hammer has left and how much the job needs. The empty hammer rest has a fainter outline.
+- The Shaping Anvil explains what you need to write a blueprint, including the required Smithing level for Epic Knights patterns.
 
 ### Installation
 

@@ -421,7 +421,7 @@ Install **Jade** on both the client and server to check fuel, heating progress a
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.10.4.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.10.5.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 

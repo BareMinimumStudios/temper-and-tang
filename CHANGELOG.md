@@ -4,6 +4,20 @@ Notable changes to Temper & Tang are recorded here. Dates for earlier playtests 
 
 This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.5]
+
+### Multiplayer workshops
+
+- Nearby players can see workshop animations while another player works.
+- Fixed a disconnect that could interrupt station updates. Breaking and replacing a station now closes the old view before its contents drop.
+
+### Shaping and Finishing Anvils
+
+- A matching layout suggests a pattern. Press Enter to confirm it or keep placing ingredients. Press X to cancel and return the inputs. Abandoning an active refining attempt still costs materials.
+- Canceling a pattern can now fill matching stacks in a full inventory. If the whole return won’t fit, the ingredients stay on the anvil.
+- Both anvils show how much durability a worn hammer has left and how much the job needs. The empty hammer rest has a fainter outline.
+- The Shaping Anvil explains what you need to write a blueprint, including the required Smithing level for Epic Knights patterns.
+
 ## [0.10.4]
 
 ### Workshop integrations
