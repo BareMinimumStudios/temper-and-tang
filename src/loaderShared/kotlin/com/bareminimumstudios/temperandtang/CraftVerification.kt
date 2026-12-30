@@ -217,6 +217,14 @@ object CraftVerification {
                 check(supply.hammerPause==null)
                 val fresh=open()
                 check(fresh.state.getControl("progress")==0f)
+                if (name == "shaping_anvil") {
+                    // Editing the inputs discarded the job. A new match is only a preview.
+                    fresh.press("strike")
+                    check(fresh.state.getControl("progress") == 0f && supply.hammerPause == null)
+                    val pattern = fresh.state.data().stringOrEmpty("pattern_id")
+                    check(pattern.isNotEmpty())
+                    fresh.press("select_pattern", data = CompoundTag().also { it.putString("pattern", pattern) })
+                }
                 fresh.press("strike")
                 check(fresh.state.getControl("progress")==1f)
                 check(supply.hammerPause!=null)

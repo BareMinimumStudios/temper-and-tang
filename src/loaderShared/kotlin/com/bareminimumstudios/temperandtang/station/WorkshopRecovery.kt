@@ -7,6 +7,7 @@ import com.bareminimumstudios.temperandtang.platform.workshopServer
 import com.bareminimumstudios.temperandtang.mixin.PlayerListSaveAccess
 import com.pockyl.diegesis.api.station.StationContext
 import com.pockyl.diegesis.impl.server.StationManager
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -42,7 +43,7 @@ internal fun StationContext.operatedBy(player: Player): Boolean =
 
 /** Return owned session items before library fallback, after station-specific cancellation settles its costs. */
 object WorkshopRecovery {
-    private val active=WeakHashMap<ServerPlayer,Unit>()
+    private val active = WeakHashMap<ServerPlayer, WeakReference<WorkshopSupply>?>()
     private val pending = WeakHashMap<ServerPlayer, ItemStack>()
 
     // The vanilla inventory save omits the cursor. Persist only the workshop
@@ -72,9 +73,20 @@ object WorkshopRecovery {
             // Observers must resolve handedness and tongs from the smith, never their own player.
             val state = station.state()
             state.setData(state.data().copy().apply { putInt("operator", player.id) })
-            active[player] = Unit
+            active[player] = (station.level().getBlockEntity(station.pos()) as? WorkshopSupply)?.let { WeakReference(it) }
         }
     }
+    // A replacement of the same block type can pass the next tick's position check.
+    // Close only sessions bound to the removed storage, before its items are dropped.
+    fun beforeRemoval(supply: WorkshopSupply) {
+        supply.heating.cancelQueuedStart()
+        val operators = active.entries.filter { it.value?.get() === supply }.map { it.key }
+        for (player in operators) {
+            val server = player.workshopServer() ?: continue
+            StationManager.get(server).close(player, true)
+        }
+    }
+
     fun beforeDeath(player: ServerPlayer) {
         recoverCursor(player)
         if (player !in active || !player.keepsInventory()) return

@@ -25,6 +25,10 @@ Compare a rough piece with a better result from the same material. Poor work sho
 
 Start heating or alloying, close the GUI and confirm the batch keeps working nearby. Try a small amount of fuel, let it run out, then refuel and confirm progress resumes. Save and reload with a finished item and an unfinished workpiece. Confirm their details remain. In a separate multiplayer test, try two people using the workshop, leaving a station mid-process and reconnecting. Check that inputs, outputs and ownership behave normally and that no item appears twice.
 
+In a disposable world, put one ingot, one stick and a hammer on the Shaping Anvil. Keep it open and have a second player try to use it. Disconnect the first player and check that the second can take over. Break the anvil and replace it in the same tick while the second player is working. The old view should close, the replacement should open empty and each original item should drop once. Break the replacement and check the counts again.
+
+Repeat the replacement check on the other stations. Break a side section of each bench and the hearth, then the upper rear section of both forges. Check that a nearby station of the same type stays usable.
+
 For a bug report, include the loader, mod version, relevant config changes, exact item/pattern, station stage and steps to repeat it. Add the latest log or crash report if it failed to load. A screenshot helps with model or slot problems.
 
 [Verification](VERIFICATION.md) lists the automated and recorded workshop checks.

@@ -264,6 +264,7 @@ class WorkshopSupply(pos: BlockPos, state: BlockState) : BlockEntity(TYPE, pos, 
 
     fun drop() {
         val level = level ?: return
+        if (level is ServerLevel) com.bareminimumstudios.temperandtang.station.WorkshopRecovery.beforeRemoval(this)
         for (stack in drainForRemoval()) if (!stack.isEmpty)
             Containers.dropItemStack(level, worldPosition.x + .5, worldPosition.y + .5, worldPosition.z + .5, stack)
     }

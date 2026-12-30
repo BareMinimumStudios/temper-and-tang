@@ -144,6 +144,9 @@ object ThermalStations {
         private var nextPump = 0L
         private var forcedDraft = 0
         private var boosted = false
+        // Closing a dismantled hearth must not start a new batch and spend its fuel.
+        fun cancelQueuedStart() { loadedAt = Long.MAX_VALUE }
+
         private fun tryLoadedBatch(s: StationContext, operator: Player?) {
             loadedAt = Long.MAX_VALUE
             if (viewOpen && !s.isClientSide && operator != null && !operator.isSpectator &&

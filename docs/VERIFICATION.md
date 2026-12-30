@@ -2,6 +2,14 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.4 multiplayer station removal
+
+Two Survival clients connected to a separate local server for each build. Fabric and Forge 1.20.1, Fabric and NeoForge 1.21.1, and Fabric and NeoForge 26.3 all passed. The server and both clients used byte-identical mod jars within each run.
+
+- The Shaping Anvil rejected a second operator while occupied. Disconnecting the first smith let the second take over. Breaking and immediately replacing the loaded anvil closed the old view. The server counted one returned ingot, stick and hammer each, with no extra copies after breaking the replacement.
+- The Finishing Anvil, trough, hearth, both benches and both forges closed on removal and reopened after replacement. The tests removed a secondary block on multiblock stations. A separate neighbor check on both 1.20.1 builds and NeoForge 1.21.1 left the occupied anvil open when the next anvil was removed.
+- The local runs used offline test identities. Earlier Forge 1.20.1 logins timed out and Fabric 26.3 clients exited during startup. The completed runs used staggered launches. These checks do not establish the cause of the earlier client exits.
+
 ## 0.10.4 workshop integrations
 
 A scripted client check used an isolated 284-mod New Test profile on NeoForge 1.21.1. The original profile retained its installed jar and Simply More setting.
@@ -363,4 +371,4 @@ The test client captures the game window directly. The 0.8.6 ring and necklace c
 
 Server diagnostics cover recipe handling, persistence and the tested station interactions. Client captures cover the visible workflow and current models. They do not certify arbitrary combat overhauls, custom resource packs, unusual network loads or every possible third-party item implementation. Foreign special abilities and projectiles remain controlled by their owning systems.
 
-Operator diagnostics include `/temperandtang verify`, `verify_progression`, `verify_workshops`, `verify_station`, `verify_thermal` and `verify_metallurgy`. They are intended for disposable verification worlds.
+Operator diagnostics include `/temperandtang verify`, `verify_progression`, `verify_workshops`, `verify_station`, `verify_thermal` and `verify_metallurgy`. They are intended for disposable verification worlds. For the closed-trough deadline in `verify_thermal`, keep the test chunk ticking. On an empty 26.3 server, use `forceload add -16 -16 16 16` before `execute positioned 0 175 0 run temperandtang verify_thermal` in a fresh world. Remove the test tickets afterward with `forceload remove -16 -16 16 16`. Reopening an unloaded trough checks its saved deadline separately.
