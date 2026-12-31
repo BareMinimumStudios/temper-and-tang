@@ -120,7 +120,6 @@ internal class BowyerView : StationBehavior {
                 held = false
                 view.sendAction(if (active) "cancel" else "work", CompoundTag())
             }
-            InputConstants.KEY_G -> if (!active) PatternPicker.show(view)
             InputConstants.KEY_H -> if (!active) {
                 recipe = (recipe + 1) % (firstCare + carePages.size)
                 if (recipe == 3 && !TemperAndTang.config.bowyerArrows.get()) recipe++

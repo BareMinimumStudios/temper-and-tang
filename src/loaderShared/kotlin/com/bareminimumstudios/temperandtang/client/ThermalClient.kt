@@ -35,9 +35,6 @@ object ThermalClient {
         private val quench=QuenchPresentation()
         private var equipped = false
         private val bellows=BellowsPresentation()
-        private var patterns:PatternPicker?=null
-        private var requestedPatterns = false
-        private var quickSearch = false
         private val ghostIds=arrayOfNulls<String>(9)
         private var lastCaption:Component?=null
         private var notice: Component? = null
@@ -89,11 +86,7 @@ object ThermalClient {
                 bellows.toggle()
                 WorkshopSignals.forView(view).pulse("clank")
             }
-            if (effect == TemperAndTang.id("pattern_list") && requestedPatterns && view.isFocused) {
-                requestedPatterns = false
-                patterns = PatternPicker(view, data, quickSearch)
-                view.showOverlay(patterns)
-            }
+            if (effect == TemperAndTang.id("pattern_list")) HandbookControl.received(view, data)
             if (action == "strike" && view.isFocused && effect == TemperAndTang.id("anvil_notice")) {
                 val key = data.stringOrEmpty("key")
                 val state = view.state().data()
@@ -149,15 +142,11 @@ object ThermalClient {
             if (action == "heat") bellows.fire.leave(view)
             WorkshopHands.close(view)
             view.moveCamera(0f, 0f, 0f)
-            patterns?.close()
-            patterns = null
-            requestedPatterns = false
             if (action == "strike") view.node("pattern_board").ifPresent { it.setVisible(false) }
             if (action == "quench") {
                 quench.close(view)
             }
         }
-        override fun onChar(view:StationView,character:Char,modifiers:Int):Boolean = patterns?.type(character)?:false
         override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
             if (action == "strike" && keyCode == InputConstants.KEY_X && WorkshopHands.active(view)) {
                 WorkshopHands.releaseHammer(view)
@@ -166,17 +155,8 @@ object ThermalClient {
                 if (action == "strike") WorkshopGuidance.aim(view, keyCode)
                 return true
             }
-            patterns?.let {if(it.open)return it.key(keyCode)}
-            if (view.isFocused && (keyCode == InputConstants.KEY_G || action == "strike" && keyCode == InputConstants.KEY_F)) {
-                if (action == "quench" || action == "strike" && view.state().data().booleanOrFalse("reforging")) {
-                    PatternPicker.show(view)
-                    return true
-                }
-                quickSearch = keyCode == InputConstants.KEY_F
-                requestedPatterns = true
-                view.sendAction("list_patterns", CompoundTag())
-                return true
-            }
+            if (action == "strike" && keyCode == InputConstants.KEY_F && view.isFocused)
+                return HandbookControl.open(search = true)
             if (action == "strike" && WorkshopGuidance.aim(view, keyCode)) return true
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             if (action == "quench" && quench.dragging && keyCode == InputConstants.KEY_SPACE) return true

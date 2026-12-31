@@ -4,6 +4,11 @@ Notable changes to Temper & Tang are recorded here. Dates for earlier playtests 
 
 This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Click the book icon at any workstation or change the Smith's Handbook shortcut in Controls. G remains the default.
+- Browse recipes at the Jeweler's Bench and Bowyer's Bench while carrying an item on the cursor. A prompt explains when a task needs to finish first.
+
 ## [0.10.5]
 
 ### Multiplayer workshops

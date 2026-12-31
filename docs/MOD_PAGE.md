@@ -32,7 +32,7 @@ If the beats are hard to read, turn on **Detailed workshop feedback** in the mod
 
 Pick up charcoal to find the hearth in Minecraft’s recipe book. Clay balls reveal the alloy forge, and sticks reveal wooden tongs. Once you have a workstation, look for the hammer in **Advancements** to follow your progress.
 
-Press **G** at a station to open the Smith's Handbook. Hover over an ingredient to check your supply. Drag the spine if the book covers your work.
+At any station, click the **book icon** in the lower left or press **G** to open the Smith's Handbook. To change the shortcut, search for **Smith's Handbook** in **Controls → Key Binds**. Hover over an ingredient to check your supply. Drag the spine if the book covers your work.
 
 At the Shaping Anvil, press **F** to jump straight to search. Click a result or use the arrow keys to preview the ingredients. **Select** or **Enter** sets the pattern on the anvil. **Pin** bookmarks the page for later.
 
@@ -172,7 +172,7 @@ Honing adds damage at the cost of durability. A balance weight adds knockback bu
 
 Choose plating or tempering for armor. If you have Root & Remedy, you can use pressed oil instead of clay in tempering compound.
 
-Press **G** to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
+Open the handbook to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
 
 **Taking a break.** Both anvils remember your strikes and misses if you leave the setup in place. Heat still runs out. When a finishing target becomes impossible, press **R** to retry with the same supplies.
 
@@ -202,7 +202,7 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
-Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
+Open the handbook at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
 
 Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. Each successful pass spends one material and adds one rank to that piece. You only study the sheet once.
 

@@ -1,4 +1,9 @@
 package com.bareminimumstudios.temperandtang.platform
+import com.bareminimumstudios.temperandtang.client.HandbookControl
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.KeyMapping
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
+import net.neoforged.neoforge.client.settings.KeyConflictContext
 import com.bareminimumstudios.temperandtang.client.SwordFinish
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable
 import com.bareminimumstudios.temperandtang.StationVerification
@@ -106,6 +111,11 @@ class TemperNeoForge(bus: IEventBus) {
             event.register({ _, level, pos, _ ->
                 if (level != null && pos != null) BiomeColors.getAverageWaterColor(level, pos) else 0x3F76E4
             }, TemperContent.block("quenching_trough"))
+        }
+        bus.addListener { event: RegisterKeyMappingsEvent ->
+            HandbookControl.binding = KeyMapping("key.temperandtang.handbook", KeyConflictContext.GUI,
+                InputConstants.Type.KEYSYM, InputConstants.KEY_G, "key.categories.inventory")
+            event.register(HandbookControl.binding)
         }
         bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { TemperClient.initialize(); NeoForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
         blocks.register(bus)

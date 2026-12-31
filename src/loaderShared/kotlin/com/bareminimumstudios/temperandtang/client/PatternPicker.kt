@@ -24,7 +24,7 @@ import net.minecraft.sounds.SoundEvents
 import com.bareminimumstudios.temperandtang.TemperAndTang
 
 /** A local reading surface. Only an explicit pattern selection sends a station action. */
-class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boolean) : ScreenOverlay {
+class PatternPicker(internal val view: StationView, data: CompoundTag, quick: Boolean) : ScreenOverlay {
     companion object {
         private const val W = 218
         private const val H = 156
@@ -51,8 +51,9 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
     private val plans = HandbookPages.read(view, data)
     private var filtered = plans
     private var selected = plans.indexOfFirst { it.id == marks.getProperty(station) }.coerceAtLeast(0)
-    private var searching = quick
-    private var openingKey = if (quick) 'f' else 'g'
+    internal var searching = quick
+        private set
+    private var openingKey = if (quick) 'f' else ' '
     private var query = ""
     private var left = 0
     private var positioned = false
@@ -138,12 +139,12 @@ class PatternPicker(private val view: StationView, data: CompoundTag, quick: Boo
         return true
     }
 
-    fun key(key: Int): Boolean {
+    fun key(key: Int, shortcut: Boolean): Boolean {
         if (!open) return false
         openingKey = ' '
+        if (shortcut && !searching) { close(); return true }
         when (key) {
             InputConstants.KEY_ESCAPE -> close()
-            InputConstants.KEY_G -> if (!searching) close()
             InputConstants.KEY_F -> if (!searching) { searching = true; openingKey = 'f' }
             InputConstants.KEY_BACKSPACE -> { query = query.dropLast(1); filter() }
             InputConstants.KEY_DOWN -> move(4)

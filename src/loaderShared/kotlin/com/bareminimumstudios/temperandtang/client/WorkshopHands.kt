@@ -57,6 +57,7 @@ internal object WorkshopHands {
     }
     private val redraws = mutableMapOf<BlockPos, Any>()
     fun close(v: StationView) {
+        HandbookControl.leave(v)
         if (v === view) clear()
         // A section built while the station was hidden can finish after Diegesis
         // restores it. Rebuild just the occupied blocks after the camera settles.

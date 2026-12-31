@@ -239,14 +239,16 @@ internal class JewelerView : StationBehavior {
     private var probe = 0
     private val busy get() = animation != null && !finish.isFinite()
 
+    internal fun bookBlock(view: StationView): String? = when {
+        loupe.active -> "loupe"
+        busy || placing != null || held != null || view.state().getControl("pass") != 0f -> "stone"
+        else -> null
+    }
+
     override fun onKey(view: StationView, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if (!view.isFocused || keyCode == InputConstants.KEY_ESCAPE ||
             Minecraft.getInstance().player?.containerMenu?.carried?.isEmpty != true) return false
         if (busy || placing!=null) return true
-        if (keyCode == InputConstants.KEY_G && held == null && !loupe.active && view.state().getControl("pass") == 0f) {
-            PatternPicker.show(view)
-            return true
-        }
         val state = view.state()
         if (!state.getOutput("result").isEmpty) return false
         val input = state.getItem(JewelerStation.stone)

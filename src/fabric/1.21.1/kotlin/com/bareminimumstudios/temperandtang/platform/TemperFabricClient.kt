@@ -1,4 +1,7 @@
 package com.bareminimumstudios.temperandtang.platform
+import com.bareminimumstudios.temperandtang.client.HandbookControl
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.KeyMapping
 import com.bareminimumstudios.temperandtang.client.SwordFinish
 import com.bareminimumstudios.temperandtang.client.TemperClient
 import com.bareminimumstudios.temperandtang.client.ThermalTooltips
@@ -19,6 +22,9 @@ object TemperFabricClient : ClientModInitializer {
             (com.bareminimumstudios.temperandtang.client.BowFinish.models +
                 com.bareminimumstudios.temperandtang.compat.MeadowDairy.models.values).forEach { context.addModels(it) }
         }
+        HandbookControl.binding = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
+            KeyMapping("key.temperandtang.handbook", InputConstants.KEY_G, "key.categories.inventory")
+        )
         TemperClient.initialize()
         BlockEntityRendererRegistry.register(WorkshopSupply.TYPE, ::DisplayItems)
         val bases = SwordFinish.bases()

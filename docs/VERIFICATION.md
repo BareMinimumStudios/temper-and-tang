@@ -2,6 +2,15 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## Handbook controls (unreleased)
+
+All six Gradle builds passed. The in-game check used a separate New Test profile on NeoForge 21.1.267, Minecraft 1.21.1 and Diegesis beta.37. One automated Survival client joined a local dedicated server with Origins still bound to G.
+
+- Open each of the eight workshops, press G, close with G, click the lower-left book and close with Escape. Check the page is visible and the workshop retains focus.
+- Repeat with an emerald on the cursor at both benches and the Shaping Anvil. The cursor retains one emerald throughout. Shaping allows browsing and pinning while carrying the stack.
+- At the Shaping Anvil, hold G through a key repeat. Rebind to K, verify G no longer opens the book, then use K. Open search with F and press K without dismissing search. Unbind the shortcut and open with the icon.
+- During bow assembly, both controls explain why the book is unavailable. End the job and check the shortcut opens the book again.
+
 ## 0.10.5 release checks
 
 Each build ran in two separate local dedicated server and Survival client pairs with only the required mods. One pair generated a new world on 0.10.5. The other opened a copy of a world and configuration saved by the matching 0.10.4 release. All six 0.10.4 jars matched their release manifests before setup.

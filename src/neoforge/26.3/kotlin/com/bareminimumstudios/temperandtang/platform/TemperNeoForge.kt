@@ -1,4 +1,9 @@
 package com.bareminimumstudios.temperandtang.platform
+import com.bareminimumstudios.temperandtang.client.HandbookControl
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.KeyMapping
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
+import net.neoforged.neoforge.client.settings.KeyConflictContext
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable
 import com.bareminimumstudios.temperandtang.StationVerification
 import com.bareminimumstudios.temperandtang.TemperAndTang
@@ -86,6 +91,11 @@ class TemperNeoForge(bus: IEventBus) {
         }
         bus.addListener { event: RegisterColorHandlersEvent.BlockTintSources ->
             event.register(listOf(BlockTintSources.water()), TemperContent.block("quenching_trough"))
+        }
+        bus.addListener { event: RegisterKeyMappingsEvent ->
+            HandbookControl.binding = KeyMapping("key.temperandtang.handbook", KeyConflictContext.GUI,
+                InputConstants.Type.KEYBOARD, InputConstants.KEY_G, KeyMapping.Category.INVENTORY)
+            event.register(HandbookControl.binding)
         }
         bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { localServerRecipes = { Minecraft.getInstance().singleplayerServer?.recipeManager }; TemperClient.initialize(); NeoForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
         blocks.register(bus)

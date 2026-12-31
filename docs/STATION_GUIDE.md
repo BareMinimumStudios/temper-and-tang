@@ -2,6 +2,8 @@
 
 Start with a bronze pickaxe, a plain bow and a piece of lapis. Each teaches a different skill. Listen for the impact, watch where the tool meets the work, and change one thing on your next attempt.
 
+At any station, click the **book icon** in the lower left or press **G** to open the Smith's Handbook. To change the shortcut, search for **Smith's Handbook** in **Controls → Key Binds**.
+
 For practice, enable **Detailed workshop feedback** in the mod settings. A timing offset tells you how far you were from the beat. For a quieter display, turn detailed feedback off and enable **Compact workshop feedback**. Both settings leave the timing windows and scoring unchanged.
 
 ## Checking progress and trying gear
@@ -46,7 +48,7 @@ Use four netherite scraps and four gold ingots, plus fuel. Save a fifth scrap if
 
 ## Shaping Anvil
 
-Use the crafting table for wood and stone tools. For copper and other metal equipment, press **G** at the anvil to open the book or **F** to search. With Simply Swords installed, try the metal and weapon name together.
+Use the crafting table for wood and stone tools. For copper and other metal equipment, click the book at the anvil or press **F** to search. With Simply Swords installed, try the metal and weapon name together.
 
 Click a result to preview it, then press **Enter** or click **Select** to load the grid. **Pin** only bookmarks the page. During a strike sequence you can browse without changing the active job.
 
@@ -126,7 +128,7 @@ A completed workpiece that cooled on the way to the trough keeps its grade. Heat
 
 ## Finishing Anvil
 
-Press **G** to check the technique, material, trade level and target. Place the equipment, treatment and hammer on their outlines. The same side and timing rules apply here. Check the recipe before the first strike. Honed Edge I lets you practice without a score threshold. Honed Edge II needs a Serviceable or better weapon, Weapons level 2 and 65% accuracy.
+Open the handbook to check the technique, material, trade level and target. Place the equipment, treatment and hammer on their outlines. The same side and timing rules apply here. Check the recipe before the first strike. Honed Edge I lets you practice without a score threshold. Honed Edge II needs a Serviceable or better weapon, Weapons level 2 and 65% accuracy.
 
 If you see **Best 86% / Need 95%**, even perfect remaining hits cannot save the attempt. Press **R** to retry. This only works once the target is unreachable. A retry clears the attempt and leaves the supplies in place. If the target is still reachable, keep going. Leaving and returning keeps your score and mistakes.
 

@@ -63,10 +63,6 @@ object TemperClient {
                 WorkshopGuidance.aim(view, keyCode)
                 return true
             }
-            if (keyCode == InputConstants.KEY_G && view.isFocused) {
-                PatternPicker.show(view)
-                return true
-            }
             if (WorkshopGuidance.aim(view, keyCode)) return true
             if(keyCode==InputConstants.KEY_H && view.isFocused){WorkshopGuidance.toggle(view);refresh(view);return true}
             if(keyCode==InputConstants.KEY_R && view.isFocused) {

@@ -7,6 +7,7 @@ import com.pockyl.diegesis.impl.client.focus.FocusController
 import com.pockyl.diegesis.impl.client.focus.FocusScreen
 import net.minecraft.client.Minecraft
 import com.bareminimumstudios.temperandtang.client.PatternPicker
+import com.bareminimumstudios.temperandtang.client.HandbookControl
 import com.bareminimumstudios.temperandtang.client.WorkshopText
 import com.bareminimumstudios.temperandtang.client.workshopBackdrop
 import com.bareminimumstudios.temperandtang.client.WorkshopGuidance
@@ -22,6 +23,7 @@ abstract class WorkshopCaptionMixin {
     private fun temperCaption(graphics: WorkshopGraphics, original: Operation<Void>) {
         val station=FocusController.get().station()
         if(station==null || station.type().id().namespace!="temperandtang") {original.call(graphics);return}
+        HandbookControl.draw(graphics, station)
         val text=station.caption()?:return
         val look=station.scene()?.definition()?.captions()?:return
         val mc = Minecraft.getInstance()
@@ -51,13 +53,5 @@ abstract class WorkshopCaptionMixin {
             return
         }
         if (!WorkshopGuidance.showingHelp()) com.bareminimumstudios.temperandtang.client.WorkshopSignals.draw(graphics,y)
-        if (station.type().id().path == "lapidary_bench") return
-        val key = if (WorkshopGuidance.showingHelp()) "short.hide" else "short.help"
-        val controls = Component.translatable("temperandtang.$key")
-        val span = font.width(controls)
-        if (span + 14 < width / 2 - 92) {
-            graphics.fill(4, height - 17, span + 12, height - 4, WorkshopText.LEATHER)
-            graphics.workshopText(font, controls, 8, height - 14, WorkshopText.STAGE)
-        }
     }
 }

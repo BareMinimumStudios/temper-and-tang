@@ -8,7 +8,9 @@
 <img src="images/smiths-handbook.webp" alt="Searching for a steel sword in the floating handbook and selecting its pattern" width="736" loading="lazy" decoding="async">
 </p>
 
-Press **G** at any station to see what you can make there. Hover over an ingredient to check how many you have. **Pin** saves a page for your next visit. Drag the spine to move the book.
+At any station, click the **book icon** in the lower left or press **G** to open the Smith's Handbook. To change the shortcut, search for **Smith's Handbook** in **Controls → Key Binds**.
+
+You can browse with an item on your cursor. To select a shaping pattern, put the item down first and reopen the book. If you’re mid-action, the book button tells you what to finish before you can read. Hover over an ingredient to check how many you have. **Pin** saves a page for your next visit. Drag the spine to move the book.
 
 At the shaping anvil, press **F** to search and select a pattern. If a recipe is locked, the book shows which blueprint you need and where to look for it.
 
@@ -64,7 +66,7 @@ Faded icons mark empty hammer and fuel slots. Allow two blocks side by side for 
 
 | Key | What it does |
 | --- | --- |
-| G | Open the handbook for this station. Pin one page per station or drag the spine to move the book. |
+| Book icon or G (default) | Open the handbook for this station. Pin one page per station or drag the spine to move the book. |
 | F | Find a shaping pattern |
 | Enter | Load the recipe in the book or confirm a suggested layout on the anvil |
 | X | Cancel the pattern and return loose inputs |

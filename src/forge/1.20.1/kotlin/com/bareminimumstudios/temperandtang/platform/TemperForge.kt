@@ -1,4 +1,9 @@
 package com.bareminimumstudios.temperandtang.platform
+import com.bareminimumstudios.temperandtang.client.HandbookControl
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.KeyMapping
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent
+import net.minecraftforge.client.settings.KeyConflictContext
 import com.bareminimumstudios.temperandtang.client.SwordFinish
 import net.minecraft.world.level.storage.loot.entries.LootTableReference
 import com.bareminimumstudios.temperandtang.legacy.Attributes
@@ -122,6 +127,11 @@ private object ForgeClientEvents {
             event.register({ _, level, pos, _ ->
                 if (level != null && pos != null) BiomeColors.getAverageWaterColor(level, pos) else 0x3F76E4
             }, TemperContent.block("quenching_trough"))
+        }
+        bus.addListener { event: RegisterKeyMappingsEvent ->
+            HandbookControl.binding = KeyMapping("key.temperandtang.handbook", KeyConflictContext.GUI,
+                InputConstants.Type.KEYSYM, InputConstants.KEY_G, "key.categories.inventory")
+            event.register(HandbookControl.binding)
         }
         bus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { TemperClient.initialize(); MinecraftForge.EVENT_BUS.addListener { tooltip: ItemTooltipEvent -> ThermalTooltips.append(tooltip.itemStack,tooltip.toolTip) } } }
     }
