@@ -87,4 +87,6 @@ internal class FolioPages(private val pose: PoseStack, private val buffers: Mult
     }
 }
 
-internal fun bookRotation() = Minecraft.getInstance().gameRenderer.mainCamera.rotation()
+// In 1.20.1 the camera rotation lives on the world pose stack. PatternPicker
+// clears that stack for camera-space drawing, so no inverse rotation is needed.
+internal fun bookRotation() = org.joml.Quaternionf()

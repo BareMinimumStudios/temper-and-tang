@@ -492,7 +492,7 @@ Use a Netherite Upgrade Smithing Template with your diamond gear and the ingot. 
 
 ## Installation and compatibility
 
-Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.5.
+Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.6.
 
 - **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.36
 - **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.37

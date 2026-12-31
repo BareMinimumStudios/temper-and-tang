@@ -37,8 +37,8 @@ Start one run per Minecraft version. The three versions can run in parallel. Man
 
 ### Choose one release trigger
 
-- **Manual release** — Choose the intended commit, Minecraft version and destination. The channel defaults to **release**. Choose **alpha** or **beta** for a playtest. GitHub gets both JARs in one release. Modrinth and CurseForge get a separate file for each loader, such as `0.10.5+1.20.1-forge`. On a partial failure, retry only the failed destination and storefront loader at the same commit.
-- **Tag push** — A matching tag such as `v0.10.5+1.20.1`, `v0.10.5+1.21.1` or `v0.10.5+26.3` publishes both loaders as a stable release on GitHub, Modrinth and CurseForge. A plain `v0.10.5` tag selects 1.21.1. The version must match `mod_version`. A tag deletion skips the release jobs.
+- **Manual release** — Choose the intended commit, Minecraft version and destination. The channel defaults to **release**. Choose **alpha** or **beta** for a playtest. GitHub gets both JARs in one release. Modrinth and CurseForge get a separate file for each loader, such as `0.10.6+1.20.1-forge`. On a partial failure, retry only the failed destination and storefront loader at the same commit.
+- **Tag push** — A matching tag such as `v0.10.6+1.20.1`, `v0.10.6+1.21.1` or `v0.10.6+26.3` publishes both loaders as a stable release on GitHub, Modrinth and CurseForge. A plain `v0.10.6` tag selects 1.21.1. The version must match `mod_version`. A tag deletion skips the release jobs.
 
 The PowerShell helper dispatches `publish.yml` on remote `main`. Confirm it contains the intended commit first. Select `all` for both loaders, `fabric` for any version, `forge` for 1.20.1 or `neoforge` for 1.21.1 and 26.3.
 

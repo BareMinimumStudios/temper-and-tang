@@ -2,7 +2,17 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
-## Handbook controls (unreleased)
+## 0.10.6 handbook checks
+
+All six jars built cleanly and passed resource, model and artifact checks. The shared test suite passed all 59 tests on each Minecraft target.
+
+Each loader ran in a separate automated Survival client with a copy of its 0.10.5 test world and the required dependencies. The tests used the integrated server. Each tested jar matched its release manifest.
+
+- At the Shaping Anvil, open and close the handbook with G. Rebind to K, confirm G no longer opens it, then open and close with K.
+- Click the lower-left icon and inspect a screenshot for readable pages beside the anvil. Check both the visible book and the input state. On 1.20.1 the input state alone passed even when the pages were out of view. Both loaders passed the visual check after the camera fix.
+- Close and reopen the station, check the hammer and unquenched sword are still present, and reopen the book using K. All six clients saved and exited normally.
+
+### Earlier dedicated server check
 
 All six Gradle builds passed. The in-game check used a separate New Test profile on NeoForge 21.1.267, Minecraft 1.21.1 and Diegesis beta.37. One automated Survival client joined a local dedicated server with Origins still bound to G.
 

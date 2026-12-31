@@ -438,7 +438,7 @@ Use a Netherite Upgrade Smithing Template with your diamond gear and the ingot. 
 
 ## Install and configure
 
-Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.5.
+Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.6.
 
 - **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.36
 - **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.37
@@ -455,7 +455,7 @@ Install **Jade** on both the client and server to check fuel, heating progress a
 
 Pack makers can adjust timing, mastery and hot-metal handling in the [config](docs/CONFIGURATION.md), and change recipes and material tags through [datapacks](docs/WORKSHOP_COMPAT.md) or the [API](docs/API.md).
 
-**Temper & Tang 0.10.5.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
+**Temper & Tang 0.10.6.** See the [release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 ## Project
 
