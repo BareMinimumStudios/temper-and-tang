@@ -168,13 +168,17 @@ Your gear is ready to use after quenching. Bring it back to the **Finishing Anvi
 </table>
 </div>
 
-Honing adds damage at the cost of durability. A balance weight adds knockback but slows your swing. A lightweight grip speeds up attacks or helps you move faster in armor.
+Honing starts costing durability at rank II. A balance weight also adds knockback on melee weapons.
 
 Choose plating or tempering for armor. If you have Root & Remedy, you can use pressed oil instead of clay in tempering compound.
 
-Open the handbook to check the next rank. If you miss the accuracy target, you keep the material. Learn the matching blueprint before your first ranked finish. A lightweight grip and routine repairs are available from the start.
+**Start without a blueprint.** All six finishes above are available at trade level 0. Aim for **45% accuracy** or better. A cleaner pass gives a stronger bonus. Study the matching blueprint for rank II, then use the same material again. The new rank replaces the old one. A lightweight grip has just one rank.
 
-**Taking a break.** Both anvils remember your strikes and misses if you leave the setup in place. Heat still runs out. When a finishing target becomes impossible, press **R** to retry with the same supplies.
+At perfect accuracy with default settings, honing adds **3% damage**, tempering adds **8% durability** and a balance weight adds **5% damage** at the cost of **3% attack speed**. A lightweight grip adds **4% attack speed** on a weapon or **1% movement speed** on armor. A steel nugget adds **0.25 armor**. Leather lets you fall **one block farther** in boots before taking damage.
+
+**Want a cleaner finish?** Put the gear back with fresh material. If you see **R · Improve the current rank**, press **R** before striking. Beat your old score to improve the bonus. You keep your best work and earn no extra mastery for repeating a rank.
+
+**Missed the target?** In Survival, you spend one material and one point of hammer durability. Your gear and its previous finish stay intact. Once the target is out of reach, **R** ends the attempt at the same cost. Leaving either anvil with the setup in place saves your strikes and misses. Hot metal still cools.
 
 **Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. Check the next cue before flipping. A side can repeat. Steel takes one more blow on standard jobs, diamond and netherite take two. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](https://github.com/BareMinimumStudios/temper-and-tang/blob/main/docs/CONFIGURATION.md).
 
@@ -202,9 +206,9 @@ A blade or mining tool missing at most **one-sixth** of its durability can take 
 
 A pattern shows you where the ingots go. A **Smithing Blueprint** teaches a technique. Hold the sheet and use it while looking away from blocks. Survival spends one copy the first time you study it. You keep the knowledge in that world, even after death. Pass duplicates to another smith.
 
-Open the handbook at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
+Open the handbook at the **Finishing Anvil** and search by gear, supply or effect. Click a recipe to keep it in focus as you move the pointer. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
 
-Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. Each successful pass spends one material and adds one rank to that piece. You only study the sheet once.
+Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. A successful upgrade adds one rank to that piece. You only study the sheet once.
 
 <div align="center" style="display: block; width: 100%;">
 <table style="display: table; width: 100%; margin-left: 0; margin-right: 0;">
@@ -212,15 +216,15 @@ Place your cooled gear, a **Smithing Hammer** and **one** of the listed material
 <tr><th width="367" align="center" style="width: 50%; text-align: center;">Blueprint and location</th><th width="367" align="center" style="width: 50%; text-align: center;">What you learn</th></tr>
 </thead>
 <tbody>
-<tr><td align="center" style="text-align: center;"><strong>Advanced Tempering</strong> · Village smithies</td><td align="center" style="text-align: center;"><strong>Reinforced Temper I&#8288;–&#8288;III</strong> · Tempering compound<br>Gear lasts longer</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Advanced Tempering</strong> · Village smithies</td><td align="center" style="text-align: center;"><strong>Reinforced Temper II&#8288;–&#8288;III</strong> · Tempering compound<br>Gear lasts longer</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Precision Cutting</strong> · Mineshafts</td><td align="center" style="text-align: center;"><strong>Precision Cutting I&#8288;–&#8288;III</strong> · Cut quartz<br>Eligible blocks can drop more resources</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Delicate Extraction</strong> · Ancient cities</td><td align="center" style="text-align: center;"><strong>Delicate Extraction</strong> · Cut amethyst<br>Collect eligible blocks intact</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Reinforced Plate</strong> · Strongholds</td><td align="center" style="text-align: center;"><strong>Reinforced Plating I&#8288;–&#8288;IV</strong> · Steel nuggets<br>Each treated piece adds armor</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Reinforced Plate</strong> · Strongholds</td><td align="center" style="text-align: center;"><strong>Reinforced Plating II&#8288;–&#8288;IV</strong> · Steel nuggets<br>Each treated piece adds armor</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Nether Forging</strong> · Bastions</td><td align="center" style="text-align: center;">Unlocks the last rank of Temper, Plating, Honed Edge and Optimized Geometry on netherite</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Honing</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Honed Edge I&#8288;–&#8288;V</strong> · Honing compound<br>More damage at the cost of durability</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Balancing</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Weighted Head I&#8288;–&#8288;II</strong> · Balance weights<br>Hit harder and swing slower</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Honing</strong> · Village weaponsmiths</td><td align="center" style="text-align: center;"><strong>Honed Edge II&#8288;–&#8288;V</strong> · Honing compound<br>More damage at the cost of durability</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Balancing</strong> · Pillager outposts</td><td align="center" style="text-align: center;"><strong>Weighted Head II</strong> · Balance weights<br>Hit harder and swing slower</td></tr>
 <tr><td align="center" style="text-align: center;"><strong>Optimization</strong> · Abandoned mineshafts</td><td align="center" style="text-align: center;"><strong>Optimized Geometry I&#8288;–&#8288;V</strong> · Cut lapis<br>Mine faster at the cost of durability</td></tr>
-<tr><td align="center" style="text-align: center;"><strong>Cushioning</strong> · Village tanneries</td><td align="center" style="text-align: center;"><strong>Cushioned Soles I&#8288;–&#8288;IV</strong> · Leather<br>Fall farther before taking damage</td></tr>
+<tr><td align="center" style="text-align: center;"><strong>Cushioning</strong> · Village tanneries</td><td align="center" style="text-align: center;"><strong>Cushioned Soles II&#8288;–&#8288;IV</strong> · Leather<br>Fall farther before taking damage</td></tr>
 </tbody>
 </table>
 </div>
@@ -492,7 +496,7 @@ Use a Netherite Upgrade Smithing Template with your diamond gear and the ingot. 
 
 ## Installation and compatibility
 
-Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.6.
+Install the same build and libraries on every client and the server. These are the versions we tested for 0.10.7.
 
 - **1.20.1** · Fabric or Forge · Java 17 · Diegesis beta.36
 - **1.21.1** · Fabric or NeoForge · Java 21 · Diegesis beta.37

@@ -63,7 +63,7 @@ object FinishProfile {
     fun effect(entries: List<AppliedFinish>): FinishEffect {
         val balance = TemperAndTang.config.balance()
         return entries.fold(FinishEffect()) { total, entry ->
-            val bonus = FinishRules.effect(entry.finish, balance)
+            val bonus = FinishRules.effect(FinishStep(entry.finish, entry.rank), balance)
             val extra = entry.rank - 1
             val damage = if (entry.finish == Finish.KEEN) extra * .3 else 0.0
             val durability = if (entry.finish == Finish.TEMPERED) extra * 1.2 else 0.0

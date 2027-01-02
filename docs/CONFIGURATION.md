@@ -45,6 +45,8 @@ You can still reforge and finish supported gear. Optional stamped variants remai
 
 - `rhythmPhrases` defaults to `true`. Set it to `false` to play single beats on both anvils. You still need to time each strike. This keeps the accuracy targets and material requirements intact.
 - `directionalStrikes` defaults to `true`. Hard metals and advanced techniques ask players to aim with A or D before timing each burst. Turn this off for timing alone.
+- `allowRefinishing` controls swapping a different technique into an occupied slot. Players can improve the same technique with **R** even when swapping is off. Reworking never awards mastery.
+- Starter rank uses 60% of configured honing damage, 8/15 of tempering durability and half the weight damage with 60% of the speed cost. Lightweight grips default to 4% attack speed and zero durability cost. Existing configs keep their own grip values.
 - `chargeVanillaLevels` defaults to `false`. Enable it to charge the configured `experienceLevels` for finishing.
 - `reserveTechniques` defaults to `true`. On supported equipment, the enchanting table and vanilla anvil reserve Fortune, Silk Touch, Efficiency, Sharpness, Knockback, Protection, Feather Falling, Unbreaking, Mending, Looting, Sweeping Edge, Breach, Fire Protection, Blast Protection, Projectile Protection, Thorns, Respiration, Aqua Affinity, Depth Strider, Swift Sneak, Frost Walker, Soul Speed, Wind Burst and Quick Charge for workshop alternatives. On ordinary wooden crossbows, only Quick Charge is reserved. Existing enchantments remain. Other mods that apply enchantments directly may bypass these menus.
 

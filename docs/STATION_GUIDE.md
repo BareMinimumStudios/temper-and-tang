@@ -128,11 +128,17 @@ A completed workpiece that cooled on the way to the trough keeps its grade. Heat
 
 ## Finishing Anvil
 
-Open the handbook to check the technique, material, trade level and target. Place the equipment, treatment and hammer on their outlines. The same side and timing rules apply here. Check the recipe before the first strike. Honed Edge I lets you practice without a score threshold. Honed Edge II needs a Serviceable or better weapon, Weapons level 2 and 65% accuracy.
+Click a recipe in the handbook to keep it open while you check the material and target. Place the cooled equipment, supply and hammer on their outlines. Tap **A** or **D** to pick a side, then **Space** on the beat.
 
-If you see **Best 86% / Need 95%**, even perfect remaining hits cannot save the attempt. Press **R** to retry. This only works once the target is unreachable. A retry clears the attempt and leaves the supplies in place. If the target is still reachable, keep going. Leaving and returning keeps your score and mistakes.
+**First project.** Try a honing compound on a sword. Score **45%** to get Honed Edge I. Tempering, a balance weight, a lightweight grip, plating and cushioned soles start at the same target. None of these six need a blueprint or a trade level to start.
 
-A missed target costs no finishing material. If you finished the strikes but lack experience, come back with the required levels and collect the result. For routine maintenance use damaged equipment and a compatible repair material.
+**Rank up.** Study Honing, reach Weapons 2 and bring a Serviceable or better sword with Honed Edge I. Use another honing compound and score **65%** to replace it with Honed Edge II. Its other finishes stay put.
+
+**Want a cleaner finish?** Put the gear back with fresh material. If you see **R · Improve the current rank**, press **R** before striking. Beat your old score to improve the bonus. You keep your best work and earn no extra mastery for repeating a rank.
+
+**Missed the target?** In Survival, you spend one material and one point of hammer durability. Your gear and its previous finish stay intact. Once the target is out of reach, **R** ends the attempt at the same cost. Leaving either anvil with the setup in place saves your strikes and misses. Hot metal still cools.
+
+If you finish the strikes but lack the configured experience levels, come back with the required levels to collect the result. Routine maintenance has no accuracy threshold.
 
 ## Jeweler’s Bench
 

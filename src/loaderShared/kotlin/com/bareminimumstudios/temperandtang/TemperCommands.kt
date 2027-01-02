@@ -9,6 +9,7 @@ import com.bareminimumstudios.temperandtang.content.TemperContent
 import com.bareminimumstudios.temperandtang.smithing.Finish
 import com.bareminimumstudios.temperandtang.smithing.FinishProfile
 import com.bareminimumstudios.temperandtang.smithing.Craftsmanship
+import com.bareminimumstudios.temperandtang.smithing.FinishStep
 import com.bareminimumstudios.temperandtang.smithing.FinishRules
 import com.bareminimumstudios.temperandtang.smithing.WeaponFinishes
 import com.mojang.brigadier.CommandDispatcher
@@ -77,7 +78,7 @@ object TemperCommands {
             check(result.get(DataComponents.CUSTOM_NAME) == original.get(DataComponents.CUSTOM_NAME)) { "Custom name lost" }
             check(result.get(DataComponents.CUSTOM_DATA)?.copyTag()?.stringOrEmpty("other_mod") == "preserved") { "Foreign data lost" }
             check(result.get(DataComponents.ENCHANTMENTS) == original.get(DataComponents.ENCHANTMENTS)) { "Enchantment lost" }
-            check(result.get(DataComponents.MAX_DAMAGE) == FinishRules.maximumDurability(original.getOrDefault(DataComponents.MAX_DAMAGE, original.maxDamage), FinishRules.effect(finish, TemperAndTang.config.balance())))
+            check(result.get(DataComponents.MAX_DAMAGE) == FinishRules.maximumDurability(original.getOrDefault(DataComponents.MAX_DAMAGE, original.maxDamage), FinishRules.effect(FinishStep(finish, 1), TemperAndTang.config.balance())))
             val ops = source.server.registryAccess().createSerializationContext(JsonOps.INSTANCE)
             val saved = ItemStack.CODEC.encodeStart(ops, result).getOrThrow()
             val restored = ItemStack.CODEC.parse(ops, saved).getOrThrow()

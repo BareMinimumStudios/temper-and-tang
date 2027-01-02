@@ -19,9 +19,9 @@
 
 Hold a technique blueprint and use it while looking away from a block. You learn it permanently for that world. Survival consumes one copy the first time. Keep extras for another smith. Creative keeps the sheet. A duplicate or a sheet from an unavailable pack costs nothing.
 
-Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
+Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Click a recipe to keep it in focus as you move the pointer. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
 
-Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. Each successful pass spends one material and adds one rank to that piece. You only study the sheet once.
+Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. A successful upgrade adds one rank to that piece. You only study the sheet once.
 
 Finding the recipe in the book or pinning it does not teach it. A pattern you scribed with **B** is still a reusable copy of a layout. You can't scribe a discovery.
 
@@ -35,15 +35,15 @@ A piece has one geometry, one treatment and one fitting. You can raise a rank in
 
 | Blueprint | What it teaches | Look in |
 | --- | --- | --- |
-| Advanced Tempering (Unbreaking) | Reinforced Temper I–III with tempering compound · Gear lasts longer | Village smithies |
+| Advanced Tempering (Unbreaking) | Reinforced Temper II–III with tempering compound · Gear lasts longer | Village smithies |
 | Precision Cutting (Fortune) | Precision Cutting I–III with cut quartz · Eligible blocks can drop more resources | Mineshafts |
 | Delicate Extraction (Silk Touch) | Delicate Extraction with cut amethyst · Collect eligible blocks intact | Ancient cities |
-| Reinforced Plate (Protection) | Reinforced Plating I–IV with steel nuggets · Each treated piece adds armor | Strongholds |
+| Reinforced Plate (Protection) | Reinforced Plating II–IV with steel nuggets · Each treated piece adds armor | Strongholds |
 | Nether Forging | Unlocks the last rank of Temper, Plating, Honed Edge and Optimized Geometry on netherite | Bastions |
-| Honing (Sharpness) | Honed Edge I–V with honing compound · More damage at the cost of durability | Village weaponsmiths |
-| Balancing (Knockback) | Weighted Head I–II with balance weights · Hit harder and swing slower | Pillager outposts |
+| Honing (Sharpness) | Honed Edge II–V with honing compound · More damage at the cost of durability | Village weaponsmiths |
+| Balancing (Knockback) | Weighted Head II with balance weights · Hit harder and swing slower | Pillager outposts |
 | Optimization (Efficiency) | Optimized Geometry I–V with cut lapis · Mine faster at the cost of durability | Abandoned mineshafts |
-| Cushioning (Feather Falling) | Cushioned Soles I–IV with leather · Fall farther before taking damage | Village tanneries |
+| Cushioning (Feather Falling) | Cushioned Soles II–IV with leather · Fall farther before taking damage | Village tanneries |
 
 | Technique | Gear | Bring each time | Effect and vanilla counterpart | Look in |
 | --- | --- | --- | --- | --- |
@@ -83,24 +83,29 @@ Insulated Soles also conflict with Depth Strider. A compatible metal crossbow wi
 
 ## Planning each pass
 
-The matching sheet covers every rank. Start with rank I and spend one material per successful pass. Each number below follows rank order. An asterisk means the item can be ungraded. Open the book with **G** and check your trade with `/temperandtang mastery`.
+Honing, tempering, weighting, plating and cushioning require a sheet from **rank II**. A lightweight grip has one rank and needs no sheet. Study other techniques before rank I. Each number below follows rank order. An asterisk means the item can be ungraded. Open the book with **G** and check your trade with `/temperandtang mastery`.
 
 | Technique | Trade level | Accuracy | Minimum gear grade |
 | --- | --- | --- | --- |
 | Precision Cutting | 2 / 5 / 10 | 65 / 80 / 95% | Any forged mining tool |
 | Delicate Extraction | 5 | 80% | Any forged mining tool |
-| Reinforced Temper | 0 / 5 / 10 | 0 / 75 / 95% | * / Fine / Superior |
-| Honed Edge | 0 / 2 / 5 / 8 / 10 | 0 / 65 / 75 / 85 / 95% | * / Serviceable / Fine / Superior / Superior |
-| Weighted Head | 0 / 8 | 0 / 85% | * / Superior |
+| Lightweight Grip | 0 | 45% | * |
+| Reinforced Temper | 0 / 5 / 10 | 45 / 75 / 95% | * / Fine / Superior |
+| Honed Edge | 0 / 2 / 5 / 8 / 10 | 45 / 65 / 75 / 85 / 95% | * / Serviceable / Fine / Superior / Superior |
+| Weighted Head | 0 / 8 | 45 / 85% | * / Superior |
 | Optimized Geometry | 1 / 2 / 5 / 8 / 10 | 55 / 65 / 75 / 85 / 95% | Rough / Serviceable / Fine / Superior / Superior |
-| Reinforced Plating and Cushioned Soles | 1 / 2 / 5 / 10 | 55 / 65 / 75 / 95% | Rough / Serviceable / Fine / Superior |
+| Reinforced Plating and Cushioned Soles | 0 / 2 / 5 / 10 | 45 / 65 / 75 / 95% | * / Serviceable / Fine / Superior |
 | Diver's Visor | 5 | 80% | Fine |
 | Insulated Soles | 5 / 10 | 80 / 95% | Fine / Superior |
 | Ratchet Lock on a Bowyer crossbow | 2 / 5 / 10 | 65 / 80 / 95% | 60 / 75 / 90% Bowyer quality |
 | Reinforced Treads, Rebound Head and other three-rank specialties | 2 / 5 / 10 | 65 / 80 / 95% | Serviceable / Fine / Superior |
 | Four-rank specializations | 2 / 5 / 8 / 10 | 65 / 80 / 85 / 95% | Serviceable / Fine / Superior / Superior |
 
-For Precision Cutting, Precision Dressing, Diving Apparatus and Hydrodynamic Fins, the cuts need at least 3/5, 4/5 and 5/5 respectively as you advance. Bring 4/5 or better for Delicate Extraction or Diver's Visor. For Optimized Geometry, match the lapis grade to the rank. A miss keeps your material.
+For Precision Cutting, Precision Dressing, Diving Apparatus and Hydrodynamic Fins, the cuts need at least 3/5, 4/5 and 5/5 respectively as you advance. Bring 4/5 or better for Delicate Extraction or Diver's Visor. For Optimized Geometry, match the lapis grade to the rank.
+
+**Want a cleaner finish?** Put the gear back with fresh material. If you see **R · Improve the current rank**, press **R** before striking. Beat your old score to improve the bonus. You keep your best work and earn no extra mastery for repeating a rank.
+
+**Missed the target?** In Survival, you spend one material and one point of hammer durability. Your gear and its previous finish stay intact. Once the target is out of reach, **R** ends the attempt at the same cost. Leaving either anvil with the setup in place saves your strikes and misses. Hot metal still cools.
 
 A tool has room for just one of quartz, amethyst and lapis. Mix clay and coal or charcoal for tempering compound. Honing compound takes flint and sand. Two iron nuggets make a balance weight. Lightweight grips take leather and string. Repairs and grips are free of study requirements.
 

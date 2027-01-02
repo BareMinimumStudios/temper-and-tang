@@ -39,6 +39,8 @@ object FinishingStation {
                 .slots("material",1,SlotRules.DEFAULT.kept().accepts(::acceptsMaterial))
                 .slots("hammer",1,SlotRules.DEFAULT.kept().maxStack(1).accepts(::isHammer))
                 .slots("finished",1,SlotRules.DEFAULT.kept().maxStack(1).accepts {false})
+                .control("rework",ControlSpec.range(0f,1f,0f).locked())
+                .control("unreachable",ControlSpec.range(0f,1f,0f).locked())
                 .control("required",ControlSpec.range(0f,40f,0f).locked())
                 .control("strike",ControlSpec.button()).control("progress",ControlSpec.range(0f,40f,0f).locked())
                 .control("weapon_level", ControlSpec.range(0f, 20f, 0f).locked())
@@ -61,16 +63,20 @@ object FinishingStation {
 
     private class Logic:StationLogic {
         private val progress=AnvilProgress()
+        private var rework = false
+        private val pattern get() = if (rework) "finish_rework" else "finish"
         private val timing=WorkshopRhythm.Measurement()
         override fun onOpen(s:StationContext,player:Player) {
             WorkshopRecovery.opened(s,player)
             timing.begin(s)
             if (!s.isClientSide) {
                 coolEquipment(s)
+                val resume = progress.open(s, player)
+                rework = resume == "finish_rework"
                 syncLevels(s, player)
-                if(progress.open(s,player)!=null) {
+                if (resume != null) {
                     updateOutputs(s)
-                    progress.restore(s,work,"finish")
+                    progress.restore(s,work,pattern)
                     updateOutputs(s)
                 }
             }
@@ -96,10 +102,11 @@ object FinishingStation {
             val state = s.state()
             val gear = state.getItem(WEAPON)
             val locks = CompoundTag()
+            val retry = if (rework) WeaponFinishes.ingredient(state.getItem(MATERIAL)) else null
             val profile = FinishProfile.read(Craftsmanship.root(gear)).associateBy { it.finish }
             for (finish in Finish.entries) {
-                val rank = (profile[finish]?.rank ?: 0) + 1
-                if (rank > finish.ranks) continue
+                val rank = (profile[finish]?.rank ?: 0) + (if (finish == retry) 0 else 1)
+                if (rank !in 1..finish.ranks) continue
                 val step = FinishStep(finish, rank)
                 BlueprintStudies.missing(player, null, step, gear)?.let { locks.putString(finish.key, it) }
             }
@@ -113,7 +120,7 @@ object FinishingStation {
         }
 
         private fun unlocked(player: Player, gear: ItemStack, material: ItemStack): Boolean {
-            val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it) }
+            val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it, rework) }
             return BlueprintStudies.missing(player, MiningEdge.next(gear, material), step, gear) == null
         }
         override fun onClose(s: StationContext, player: Player) {
@@ -132,8 +139,8 @@ object FinishingStation {
             if (!unlocked(player, gear, material)) return false
             val finish = WeaponFinishes.ingredient(material)
             if (finish != null) {
-                val step = WeaponFinishes.step(gear, finish) ?: return false
-                return WeaponFinishes.problem(gear, material, step, state.getControl(levelKey(gear)).toInt()) == null
+                val step = WeaponFinishes.step(gear, finish, rework) ?: return false
+                return WeaponFinishes.problem(gear, material, step, state.getControl(levelKey(gear)).toInt(), rework) == null
             }
             val edge = MiningEdge.next(gear, material) ?: return Maintenance.problem(gear, material) == null
             return edge.problem(gear, material, state.getControl("tool_level").toInt()) == null
@@ -145,29 +152,65 @@ object FinishingStation {
             val finish = WeaponFinishes.ingredient(material)
             if (!unlocked(player, gear, material)) return ItemStack.EMPTY
             val skills = SmithingProgress.get(player.workshopServer() ?: return ItemStack.EMPTY).specialties
-            if (finish != null) return WeaponFinishes.apply(gear, material, skills.level(player.uuid, Specialty.forGear(gear)), accuracy)
+            if (finish != null) return WeaponFinishes.apply(gear, material, skills.level(player.uuid, Specialty.forGear(gear)), accuracy, rework)
             val edge = MiningEdge.next(gear, material) ?: return Maintenance.repair(gear, material, accuracy)
             return edge.apply(gear, material, skills.level(player.uuid, Specialty.TOOLS), accuracy)
         }
         override fun onSlotChanged(s:StationContext,slot:SlotRef) {
+            if (!s.isClientSide && (slot == MATERIAL || slot == WEAPON)) rework = false
             if (!s.isClientSide) s.users().firstOrNull()?.let {
                 syncLevels(s, it)
             }
             if(s.state().getItem(FINISHED).isEmpty) {work=null;s.state().setControl("progress",0f)}
         }
+        private fun unreachable(s: StationContext, job: HammerWork): Boolean {
+            if (job.hits == 0 || job.ready) return false
+            val gear = s.state().getItem(WEAPON)
+            val stock = s.state().getItem(MATERIAL)
+            val finish = WeaponFinishes.ingredient(stock)
+            if (finish == null) {
+                val edge = MiningEdge.next(gear, stock) ?: return false
+                return job.bestPossible < edge.accuracy / 100.0
+            }
+            val step = WeaponFinishes.step(gear, finish, rework) ?: return false
+            val previous = if (rework) WeaponFinishes.reworkable(gear, finish)?.accuracy else null
+            return !step.beats(job.bestPossible, previous)
+        }
+
+        private fun fail(s: StationContext, player: Player) {
+            progress.discard(s)
+            work = null
+            val state = s.state()
+            val improving = rework
+            if (!player.isCreative) {
+                state.setItem(MATERIAL, state.getItem(MATERIAL).copy().also { it.shrink(1) })
+                val hammer = state.getItem(HAMMER).copy().also { it.damageValue++ }
+                state.setItem(HAMMER, if (hammer.damageValue >= hammer.maxDamage) ItemStack.EMPTY else hammer)
+            }
+            rework = improving && !state.getItem(MATERIAL).isEmpty
+            syncStudies(s, player)
+            player.workshopMessage(Component.translatable(if (player.isCreative)
+                "temperandtang.edge.practice" else "temperandtang.edge.retry"), true)
+        }
+
         override fun onCustomAction(s:StationContext,player:Player,action:String,data:CompoundTag) {
             if (action=="retry_finish") {
-                val job=work ?: return
-                if(!progress.current(s) || !s.operatedBy(player) || !player.inventoryMenu.carried.isEmpty ||
-                    !TemperAndTang.config.enabled.get() || !valid(s) || !s.state().getItem(FINISHED).isEmpty ||
-                    job.ready || job.hits==0) return
-                val gear=s.state().getItem(WEAPON)
-                val stock=s.state().getItem(MATERIAL)
-                val target=WeaponFinishes.ingredient(stock)?.let { WeaponFinishes.step(gear,it)?.accuracy }
-                    ?: MiningEdge.next(gear,stock)?.accuracy ?: return
-                if(job.bestPossible>=target/100.0) return
-                progress.discard(s)
-                work=null
+                if (s.isClientSide || !progress.current(s) || !s.operatedBy(player) || !player.isAlive ||
+                    !player.inventoryMenu.carried.isEmpty || !TemperAndTang.config.enabled.get() ||
+                    !s.state().getItem(FINISHED).isEmpty) return
+                val job = work
+                if (job == null || job.hits == 0) {
+                    // Allow switching even when the NEXT rank is locked or already at maximum.
+                    val gear = s.state().getItem(WEAPON)
+                    val finish = WeaponFinishes.ingredient(s.state().getItem(MATERIAL)) ?: return
+                    if (WeaponFinishes.reworkable(gear, finish) == null) return
+                    rework = !rework
+                    work = null
+                    syncStudies(s, player)
+                } else {
+                    if (!valid(s) || !unreachable(s, job)) return
+                    fail(s, player)
+                }
                 updateOutputs(s)
                 return
             }
@@ -183,7 +226,7 @@ object FinishingStation {
             if(job.ready) {commit(s,player);updateOutputs(s);return}
             val score=job.strike(WorkshopRhythm.evaluationTick(s.level().gameTime,player),TemperAndTang.config.strikeIntervalTicks.get(),s.level().gameTime)?:return
             val failed = job.ready && !commit(s,player)
-            if(work===job && s.state().getItem(FINISHED).isEmpty)progress.save(s,job,"finish")
+            if(work===job && s.state().getItem(FINISHED).isEmpty)progress.save(s,job,pattern)
             SmithingFeedback.strike(s,"weapon",score,job,failed)
             updateOutputs(s)
         }
@@ -193,13 +236,12 @@ object FinishingStation {
                 !state.getItem(FINISHED).isEmpty || !job.ready || !valid(s)) return false
             val gear = state.getItem(WEAPON)
             val material = state.getItem(MATERIAL)
-            val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it) }
+            val step = WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it, rework) }
             val edge = if (step == null) MiningEdge.next(gear, material) else null
             val target = step?.accuracy ?: edge?.accuracy ?: 0
-            if (job.accuracy < target / 100.0) {
-                progress.discard(s)
-                work = null
-                player.workshopMessage(Component.translatable("temperandtang.edge.retry", target), true)
+            val previous = if (rework) step?.let { WeaponFinishes.reworkable(gear, it.finish)?.accuracy } else null
+            if (step?.beats(job.accuracy, previous) == false || job.accuracy < target / 100.0) {
+                fail(s, player)
                 return false
             }
             val config=TemperAndTang.config
@@ -213,6 +255,7 @@ object FinishingStation {
                 player.workshopMessage(Component.translatable("temperandtang.short.finish_repair"), true)
                 return false
             }
+            val improving = rework
             progress.discard(s)
             if(!player.isCreative)player.giveExperienceLevels(-config.finishCost())
             state.setItem(WEAPON,ItemStack.EMPTY);state.setItem(MATERIAL,state.getItem(MATERIAL).copy().also {it.shrink(1)})
@@ -223,7 +266,7 @@ object FinishingStation {
             else if (step != null) WorkshopMilestone.FINISH.award(player)
             // Changing a fitting back and forth must not be a source of mastery.
             val advances = edge != null || step != null && FinishProfile.advances(Craftsmanship.root(gear), step)
-            if (!player.isCreative && advances) {
+            if (!player.isCreative && !improving && advances) {
                 val trade = if (edge != null) Specialty.TOOLS else Specialty.forGear(gear)
                 val gain = 4 + target / 5 + (job.accuracy * 6).toInt()
                 player.workshopServer()?.let {
@@ -251,11 +294,13 @@ object FinishingStation {
                 val gear = state.getItem(WEAPON)
                 val material = state.getItem(MATERIAL)
                 val advanced = MiningEdge.accepts(material) ||
-                    (WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it)?.level } ?: 0) >= 2
+                    (WeaponFinishes.ingredient(material)?.let { WeaponFinishes.step(gear, it, rework)?.level } ?: 0) >= 2
                 work = WorkshopRhythm.create(blows(gear),
                     WorkshopRhythm.profile(gear), s.level().gameTime, advanced)
             }
             val job=work
+            state.setControl("rework", if (rework) 1f else 0f)
+            state.setControl("unreachable", if (job != null && unreachable(s, job)) 1f else 0f)
             state.setControl("required",(job?.requiredBlows ?: blows(state.getItem(WEAPON))).toFloat())
             WorkshopRhythm.sync(state,job,WorkshopRhythm.profile(state.getItem(WEAPON)))
             val smith = s.users().firstOrNull()

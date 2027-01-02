@@ -2,6 +2,17 @@
 
 Tests use separate copies for each Minecraft version and loader.
 
+## 0.10.7 finishing and handbook checks
+
+All six builds passed the resource, model and artifact checks. Each Minecraft target passed 61 shared tests. Each packaged JAR was checked against its release manifest and loaded in its own automated client with a disposable world and integrated server.
+
+- All six builds passed checks for the six starter finishes at 44% and 45%, the five rank II blueprint requirements, the single-rank grip and same-rank attempts below, at and above the existing score. The original item stayed intact.
+- On both 1.20.1 loaders, an isolated station test checked a blocked upgrade, switching to rework, conceding an unreachable attempt, one material spent, one point of hammer wear and the previous accuracy retained.
+- On both loaders for 1.21.1 and 26.3, the in-game station scenarios also checked rework after reopening, clearing progress on a tool change, improved accuracy without mastery, failed mining edges, guest actions and single collection.
+- All clients checked handbook selection, rebinding, the book icon and retained anvil contents. A separate NeoForge 1.21.1 test moved the pointer across rendered pages for the Finishing Anvil, Quenching Trough, Jeweler's Bench and Bowyer's Bench using test station views. The selected recipe changed only on deliberate input.
+
+These checks used local integrated servers. They did not include a dedicated multiplayer session.
+
 ## 0.10.6 handbook checks
 
 All six jars built cleanly and passed resource, model and artifact checks. The shared test suite passed all 59 tests on each Minecraft target.

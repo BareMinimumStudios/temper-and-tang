@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ShieldItem
 
 object WorkshopDescriptions {
+    fun score(accuracy: Double) = String.format(Locale.ROOT, "%.1f", kotlin.math.floor(accuracy * 1000) / 10).removeSuffix(".0")
     internal fun effects(values:List<Pair<String,Double>>):MutableComponent {
         val text=Component.empty()
         for((key,value) in values.filter {abs(it.second)>.000001}) {
@@ -46,9 +47,9 @@ object WorkshopDescriptions {
         }
         return effects(if(GearSupport.ranged(stack))values.map {if(it.first=="speed")"loading" to it.second else if(it.first=="damage")"projectile" to it.second else it} else values)
     }
-    fun finish(stack:ItemStack,finish:Finish):Component {
-        val step = WeaponFinishes.step(stack, finish) ?: return Component.translatable("temperandtang.short.finish_maxed")
-        if (!finish.basic || finish == Finish.WEIGHTED) return Component.translatable("temperandtang.finish_benefit." + finish.key)
+    fun finish(stack:ItemStack,finish:Finish,rework:Boolean=false):Component {
+        val step = WeaponFinishes.step(stack, finish, rework) ?: return Component.translatable("temperandtang.short.finish_maxed")
+        if (!finish.basic) return Component.translatable("temperandtang.finish_benefit." + finish.key)
         val effect = FinishProfile.effect(listOf(AppliedFinish(finish, 1.0, step.rank)))
         val values=mutableListOf("durability" to effect.durability)
         if(GearSupport.armor(stack)) {if(finish==Finish.LIGHTENED)values+="movement" to TemperAndTang.config.lightenedArmorSpeed.get()}

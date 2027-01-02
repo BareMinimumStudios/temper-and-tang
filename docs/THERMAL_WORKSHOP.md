@@ -159,7 +159,13 @@ If the workpiece has cooled, reheat it at the hearth first. Reheating and quench
 
 Place your cooled gear on the finishing anvil. Add a hammer and one material. Press **G** to check the next rank. Higher ranks require practice in the matching trade, good craftsmanship and accurate strikes. When a side appears, aim with **A** or **D** and strike on green. The wrong side earns at most 25% for that blow.
 
-**Taking a break.** Both anvils remember your strikes and misses if you leave the setup in place. Heat still runs out. When a finishing target becomes impossible, press **R** to retry with the same supplies.
+**First finishes.** Honing, tempering, weighting, fitting a lightweight grip, plating and cushioning need 45% accuracy and no blueprint to start. Higher ranks use the same material and require study.
+
+At perfect accuracy with default settings, honing adds **3% damage**, tempering adds **8% durability** and a balance weight adds **5% damage** at the cost of **3% attack speed**. A lightweight grip adds **4% attack speed** on a weapon or **1% movement speed** on armor. A steel nugget adds **0.25 armor**. Leather lets you fall **one block farther** in boots before taking damage.
+
+**Want a cleaner finish?** Put the gear back with fresh material. If you see **R · Improve the current rank**, press **R** before striking. Beat your old score to improve the bonus. You keep your best work and earn no extra mastery for repeating a rank.
+
+**Missed the target?** In Survival, you spend one material and one point of hammer durability. Your gear and its previous finish stay intact. Once the target is out of reach, **R** ends the attempt at the same cost. Leaving either anvil with the setup in place saves your strikes and misses. Hot metal still cools.
 
 **Finding the rhythm.** Tap **A** for left or **D** for right and let go. Wait for the marker to reach the center, then tap **Space** on each beat. Keep the same side through a burst. Check the next cue before flipping. A side can repeat. Steel takes one more blow on standard jobs, diamond and netherite take two. If you see a side warning, flip before striking. Use the early or late time to adjust the next hit. Misses count after your first blow. For single strikes, turn off `rhythmPhrases` in the [workshop settings](CONFIGURATION.md).
 
@@ -167,17 +173,17 @@ Place your cooled gear on the finishing anvil. Add a hammer and one material. Pr
 
 **Playing on 1.20.1?** Look for **Hardened Point** in stronghold libraries or bastion treasure chests. This version has 23 blueprints. The 24th, Rebound Head, requires a mace on 1.21.1 or 26.3.
 
-Each item can hold one technique in each slot. For example, a sword can keep its honed edge when you temper it and fit a grip. Ranking up keeps the other two slots intact. Miss the required accuracy and you keep the material for another try. You pay no experience levels by default.
+Each item can hold one technique in each slot. For example, a sword can keep its honed edge when you temper it and fit a grip. Ranking up keeps the other two slots intact. You pay no experience levels by default.
 
 | Slot | Supply | Technique | Effect |
 | --- | --- | --- | --- |
-| Geometry | Honing Compound | Honed Edge I–V | More damage at a cost to durability |
+| Geometry | Honing Compound | Honed Edge I–V | More damage. Durability cost starts at II. |
 | Geometry | Cut lapis | Optimized Geometry I–V | Faster mining at a cost to durability. Cut grade must meet the rank. |
 | Geometry | Cut quartz or amethyst | Mining edges | Quartz can increase drops. Amethyst lifts eligible blocks intact. |
 | Treatment | Tempering Compound | Reinforced Temper I–III | More durability |
 | Treatment | Steel nugget | Reinforced Plating I–IV | More protection on armor |
 | Fittings | Balance Weight | Weighted Head I–II | Slower, harder blows and more melee knockback |
-| Fittings | Lightweight Grip | Lightweight Grip | Faster attacks or movement with armor, at a cost to durability |
+| Fittings | Lightweight Grip | Lightweight Grip | Faster attacks or movement with armor |
 | Fittings | Leather | Cushioned Soles I–IV | Fall farther safely in boots |
 
 | Technique | Gear | Bring each time | What changes | Look in |
@@ -198,7 +204,7 @@ Each item can hold one technique in each slot. For example, a sword can keep its
 | Rebound Head I–III | Mace | Wind charge | Bounce upward after a falling smash | Ominous vaults (1.21.1 and 26.3) |
 | Ratchet Lock I–III | Crossbow | Tripwire hook | Cut charge time by 12%, 24% or 36% | Pillager outposts |
 
-Precision Dressing, Beveled Edge and Hardened Point use geometry. Armor linings, padding and plating use treatment. Helmet, boot and leg upgrades, Rebound Head and Ratchet Lock use fittings. See [every blueprint and rank](BLUEPRINTS.md) before spending a rare material. A lightweight grip needs no study.
+Precision Dressing, Beveled Edge and Hardened Point use geometry. Armor linings, padding and plating use treatment. Helmet, boot and leg upgrades, Rebound Head and Ratchet Lock use fittings. See [every blueprint and rank](BLUEPRINTS.md) before spending a rare material. Specialized techniques require study from rank I.
 
 For repairs, use the matching material to recover 20–40% of maximum durability, depending on accuracy. Flint restores 5–12.5% on a melee weapon or mining tool that has lost at most one sixth of its durability. Repeat with fresh material until fully repaired. No blueprint or minimum score is required. Repairs preserve the smith’s signature, craftsmanship and finishes.
 
@@ -206,9 +212,9 @@ For repairs, use the matching material to recover 20–40% of maximum durability
 
 Use a [smithing blueprint](BLUEPRINTS.md) to learn a technique permanently in this world. Look in mineshafts for Precision Cutting and ancient cities for Delicate Extraction. Scribed layouts remain reusable. Studying a sheet unlocks the technique for the reader, and every new piece still requires the full sequence of passes.
 
-Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
+Press **G** at the **Finishing Anvil** and search by gear, supply or effect. Click a recipe to keep it in focus as you move the pointer. Hover over a locked entry on the right to see which sheet you need and where to find it. Hover over the ingredient to check your stock.
 
-Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. Each successful pass spends one material and adds one rank to that piece. You only study the sheet once.
+Place your cooled gear, a **Smithing Hammer** and **one** of the listed materials on the anvil. Tap **A** for left or **D** for right when prompted, then **Space** on the beat. A successful upgrade adds one rank to that piece. You only study the sheet once.
 
 ### Fitting boots, a mace or a crossbow
 
@@ -237,7 +243,7 @@ Shape and quench a mining tool, then take it to the finishing anvil with a hamme
 
 Work through Precision Cutting in order. Each step improves the chance of extra drops on blocks that support Fortune. Delicate Extraction instead lets you collect blocks that support Silk Touch, without mining XP. You still need the right tool and material tier to harvest a block.
 
-A successful pass costs one cut stone, the usual hammer wear and the configured finishing cost. Miss the target and you can try again with the same materials. The tool keeps its craftsmanship and any existing finish. You can temper it afterward too.
+A successful pass costs one cut stone, the usual hammer wear and the configured finishing cost. A failed pass also consumes the cut stone and wears the hammer by one point. The tool keeps its craftsmanship and any existing finish. You can temper it afterward too.
 
 Choose one path per tool. Tools with Fortune or Silk Touch cannot take either edge. If another system adds either enchantment later, the edge becomes inactive until the conflict is gone.
 

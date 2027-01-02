@@ -89,9 +89,10 @@ object TemperClient {
             val edge = if (finish == null) MiningEdge.next(tool, abrasive) else null
             val blocked = edge?.problem(tool, abrasive, state.getControl("tool_level").toInt())
             val issue = if (finish == null || tool.isEmpty) null else {
-                val step = WeaponFinishes.step(tool, finish)
+                val rework = state.getControl("rework") > 0f
+                val step = WeaponFinishes.step(tool, finish, rework)
                 if (step == null) "maxed" else WeaponFinishes.problem(tool, abrasive, step,
-                    state.getControl(FinishingStation.levelKey(tool)).toInt())
+                    state.getControl(FinishingStation.levelKey(tool)).toInt(), rework)
             }
             val upkeep = if (finish == null && edge == null && !tool.isEmpty && !abrasive.isEmpty)
                 Maintenance.problem(tool, abrasive) else null

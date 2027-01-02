@@ -21,6 +21,13 @@ Compare a rough piece with a better result from the same material. Poor work sho
 3. Have a second player try to use the occupied anvil. Check that only the active smith can select, write, clear or strike. Close and swap roles. Check that both players can also work at separate anvils at the same time.
 4. With Epic Knights, try **Steel Pike** with one blank below the required Smithing level. Check both levels in the message and recover the blank. Have a qualified player write the pattern, leave it in the slot, then let the first player reopen the anvil. The written pattern should load without a level check. One sheet should come back when they clear the pattern.
 
+## Check the Finishing Anvil
+
+1. On a fresh character, put a cooled sword, honing compound and a smithing hammer on the anvil. Check for a 45% target. Finish the run and check the accuracy in the expanded tooltip.
+2. Click Honed Edge in the book, then move across other icons to the right page. The selection should stay put. Check that rank II calls for Honing, Weapons 2, Serviceable gear and 65% accuracy.
+3. Before studying Honing, use fresh compound and press **R** before striking. Beat a nonperfect score. Check that the rank stays at I and mastery stays put. Leave partway through another pass and reopen it with the same setup.
+4. In Survival, miss the target or press **R** when it becomes unreachable. Check that one supply and one hammer durability are spent and the earlier score stays on the sword. Check a routine repair separately.
+
 ## Check persistence and shared stations
 
 Start heating or alloying, close the GUI and confirm the batch keeps working nearby. Try a small amount of fuel, let it run out, then refuel and confirm progress resumes. Save and reload with a finished item and an unfinished workpiece. Confirm their details remain. In a separate multiplayer test, try two people using the workshop, leaving a station mid-process and reconnecting. Check that inputs, outputs and ownership behave normally and that no item appears twice.

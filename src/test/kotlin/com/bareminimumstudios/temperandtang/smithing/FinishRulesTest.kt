@@ -1,6 +1,37 @@
 package com.bareminimumstudios.temperandtang.smithing
 import kotlin.test.*
 class FinishRulesTest {
+    @Test fun starterRequirementsAndRework() {
+        val starters = Finish.entries.map { FinishStep(it, 1) }.filter { it.starter }
+        assertEquals(setOf(Finish.TEMPERED, Finish.KEEN, Finish.WEIGHTED, Finish.LIGHTENED,
+            Finish.PLATED, Finish.CUSHIONED), starters.map { it.finish }.toSet())
+        for (step in starters) {
+            assertEquals(0, step.level)
+            assertNull(step.quality)
+            assertFalse(step.beats(.449, null))
+            assertTrue(step.beats(.45, null))
+            assertFalse(step.beats(.7, .7))
+            assertFalse(step.beats(.6, .7))
+            assertFalse(step.beats(Double.NaN, .7))
+            assertTrue(step.beats(.701, .7))
+            if (step.finish.ranks > 1) {
+                val next = FinishStep(step.finish, 2)
+                assertFalse(next.starter)
+                assertTrue(next.level > 0 && next.accuracy > step.accuracy)
+            }
+        }
+    }
+
+    @Test fun starterBonuses() {
+        fun first(finish: Finish) = FinishRules.effect(FinishStep(finish, 1))
+        assertEquals(.08, first(Finish.TEMPERED).durability, .00001)
+        assertEquals(FinishEffect(damage = .03), first(Finish.KEEN))
+        assertEquals(FinishEffect(damage = .05, speed = -.03), first(Finish.WEIGHTED))
+        assertEquals(.04, first(Finish.LIGHTENED).speed, .00001)
+        assertEquals(0.0, first(Finish.LIGHTENED).durability, .00001)
+        assertEquals(.06, FinishRules.effect(FinishStep(Finish.KEEN, 1), FinishBalance(keenDamage = .1)).damage)
+    }
+
     @Test fun `advanced fittings require progressively better work`() {
         for (finish in listOf(Finish.INSULATED_SOLES, Finish.REINFORCED_TREADS, Finish.REBOUND_HEAD, Finish.RATCHET_LOCK)) {
             assertTrue(finish.specialized)

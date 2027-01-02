@@ -40,6 +40,8 @@ enum class Finish(val key: String, val slot: FinishSlot, val supply: String, val
 
 data class FinishStep(val finish: Finish, val rank: Int) {
     init { require(rank in 1..finish.ranks) }
+    val starter get() = rank == 1 && (finish.basic || finish == Finish.PLATED || finish == Finish.CUSHIONED)
+    fun beats(score: Double, previous: Double?) = qualifies(score) && (previous == null || score > previous)
     val numeral get() = if (finish.ranks == 1) "" else listOf("", " I", " II", " III", " IV", " V")[rank]
     // Shorter tracks reach their final technique at a comparable skill level.
     val bowQuality get() = if (finish == Finish.RATCHET_LOCK) 45 + 15 * rank else 0
@@ -60,10 +62,10 @@ data class FinishStep(val finish: Finish, val rank: Int) {
         4 -> if (rank == 4) 4 else rank - 1
         else -> rank - 1
     }
-    val level get() = when (difficulty) { 0 -> if (finish.basic) 0 else 1; 1 -> 2; 2 -> 5; 3 -> 8; else -> 10 }
-    val accuracy get() = when (difficulty) { 0 -> if (finish.basic) 0 else 55; 1 -> 65; 2 -> if (finish.specialized) 80 else 75; 3 -> 85; else -> 95 }
+    val level get() = when (difficulty) { 0 -> if (starter) 0 else 1; 1 -> 2; 2 -> 5; 3 -> 8; else -> 10 }
+    val accuracy get() = when (difficulty) { 0 -> if (starter) 45 else 55; 1 -> 65; 2 -> if (finish.specialized) 80 else 75; 3 -> 85; else -> 95 }
     val quality get() = when (difficulty) {
-        0 -> if (finish.basic) null else CraftGrade.ROUGH
+        0 -> if (starter) null else CraftGrade.ROUGH
         1 -> CraftGrade.SERVICEABLE
         2 -> CraftGrade.FINE
         else -> CraftGrade.SUPERIOR
@@ -77,8 +79,8 @@ data class FinishBalance(
     val keenDurabilityCost: Double = 0.10,
     val weightedDamage: Double = 0.10,
     val weightedSpeedCost: Double = 0.05,
-    val lightenedSpeed: Double = 0.05,
-    val lightenedDurabilityCost: Double = 0.10,
+    val lightenedSpeed: Double = 0.04,
+    val lightenedDurabilityCost: Double = 0.0,
 )
 
 data class FinishEffect(val damage: Double = 0.0, val speed: Double = 0.0, val durability: Double = 0.0)
@@ -93,6 +95,17 @@ object FinishRules {
             Finish.WEIGHTED -> FinishEffect(damage = safe(balance.weightedDamage), speed = -safe(balance.weightedSpeedCost))
             Finish.LIGHTENED -> FinishEffect(speed = safe(balance.lightenedSpeed), durability = -safe(balance.lightenedDurabilityCost))
             else -> FinishEffect()
+        }
+    }
+    // Rank I uses a fraction of the configured advanced bonus. Higher ranks replace it.
+    fun effect(step: FinishStep, balance: FinishBalance = FinishBalance()): FinishEffect {
+        val full = effect(step.finish, balance)
+        if (!step.starter) return full
+        return when (step.finish) {
+            Finish.TEMPERED -> FinishEffect(durability = full.durability * 8 / 15)
+            Finish.KEEN -> FinishEffect(damage = full.damage * .6)
+            Finish.WEIGHTED -> FinishEffect(damage = full.damage * .5, speed = full.speed * .6)
+            else -> full
         }
     }
     fun maximumDurability(base: Int, effect: FinishEffect): Int =

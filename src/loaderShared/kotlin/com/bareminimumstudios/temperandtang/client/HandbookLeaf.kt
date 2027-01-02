@@ -34,7 +34,7 @@ internal class HandbookLeaf(
         return y + wrapped.size * 10
     }
 
-    fun index(plans: List<BookPage>, selected: Int, query: String, searching: Boolean, hovering: Boolean) {
+    fun index(plans: List<BookPage>, selected: Int, query: String, searching: Boolean, hovered: Int) {
         val input = if (!searching && query.isEmpty()) phrase("book.quick") else query + if (searching) "_" else ""
         if (searching) box(14, 15, 81, 15, 0xFFF6D9)
         box(16, 30, 77, 1, if (searching) RED else 0xCBA875)
@@ -47,8 +47,8 @@ internal class HandbookLeaf(
             val y = 37 + i / 4 * 21
             val focus = start + i == selected
             box(x, y, 20, 20, when {
-                focus && hovering -> 0xDEB86B
                 focus -> 0xEBC883
+                start + i == hovered -> 0xF5DCAA
                 else -> 0xF2E4C4
             })
             box(x, y+19, 20, 1, if(focus) 0x9E582A else 0xCDB485)

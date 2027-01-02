@@ -101,7 +101,7 @@ object ThermalTooltips {
 
         private fun compound(finish: Finish) {
             line("short.treatment_" + finish.key, STAGE)
-            val effect = FinishRules.effect(finish, TemperAndTang.config.balance())
+            val effect = FinishRules.effect(FinishStep(finish, 1), TemperAndTang.config.balance())
             for ((key, value) in listOf("damage" to effect.damage, "speed" to effect.speed,
                 "durability" to effect.durability)) {
                 if (value != 0.0) rows.add(WorkshopDescriptions.effects(listOf(key to value)))
@@ -268,9 +268,13 @@ object ThermalTooltips {
                 if (!details) rows.add(name)
                 else {
                     line("tooltip.finish", MUTED, name, text("slot." + finish.slot.key, MUTED))
-                    val benefit = if (finish == Finish.LIGHTENED && GearSupport.armor(shown))
-                        "tooltip.armor_lightened" else "finish_benefit." + finish.key
+                    val benefit = when {
+                        finish == Finish.LIGHTENED && GearSupport.armor(shown) -> "tooltip.armor_lightened"
+                        finish == Finish.KEEN && entry.rank == 1 -> "book.starter_keen"
+                        else -> "finish_benefit." + finish.key
+                    }
                     line(benefit)
+                    if (!finish.specialized) line("tooltip.finish_score", MUTED, WorkshopDescriptions.score(entry.accuracy))
                 }
             }
             if (edge != null) {

@@ -62,7 +62,13 @@ object WeaponFinishes {
         }
     }
 
-    fun step(gear: ItemStack, finish: Finish): FinishStep? {
+    // Only strength-scaled finishes benefit from a second pass.
+    fun reworkable(gear: ItemStack, finish: Finish): AppliedFinish? =
+        if (finish.specialized || gear.isEmpty) null else FinishProfile.read(Craftsmanship.root(gear))
+            .firstOrNull { it.finish == finish && it.accuracy < 1.0 }
+
+    fun step(gear: ItemStack, finish: Finish, rework: Boolean = false): FinishStep? {
+        if (rework) return reworkable(gear, finish)?.let { FinishStep(finish, it.rank) }
         val previous = FinishProfile.read(Craftsmanship.root(gear)).firstOrNull { it.finish == finish }
         val rank = (previous?.rank ?: 0) + 1
         return if (rank > finish.ranks) null else FinishStep(finish, rank)
@@ -86,14 +92,14 @@ object WeaponFinishes {
         Finish.TEMPERED -> GearSupport.supported(gear)
     }
 
-    fun problem(gear: ItemStack, supply: ItemStack, step: FinishStep, level: Int): String? {
+    fun problem(gear: ItemStack, supply: ItemStack, step: FinishStep, level: Int, rework: Boolean = false): String? {
         val finish = step.finish
         if (!accepts(gear) || ThermalState.pending(gear) || !fits(gear, finish) || ingredient(supply) != finish) return "invalid_weapon"
         if (WorkshopEnchantments.conflicts(gear, finish)) return "overlap"
         val current = FinishProfile.read(Craftsmanship.root(gear)).firstOrNull { it.finish.slot == finish.slot }
         if (finish.slot == FinishSlot.GEOMETRY && MiningEdge.read(gear) != null) return "occupied"
         if (current != null && current.finish != finish && !TemperAndTang.config.allowRefinishing.get()) return "occupied"
-        if (step != step(gear, finish)) return "occupied"
+        if (step != step(gear, finish, rework)) return "occupied"
         val bowyerLock = finish == Finish.RATCHET_LOCK && BowCraft.serviceable(gear)
         if (finish == Finish.RATCHET_LOCK) {
             if (gear.get(DataComponents.CHARGED_PROJECTILES)?.isEmpty == false) return "loaded"
@@ -109,21 +115,22 @@ object WeaponFinishes {
         return null
     }
 
-    fun apply(gear: ItemStack, supply: ItemStack, level: Int, accuracy: Double): ItemStack {
+    fun apply(gear: ItemStack, supply: ItemStack, level: Int, accuracy: Double, rework: Boolean = false): ItemStack {
         val finish = ingredient(supply) ?: return ItemStack.EMPTY
-        val step = step(gear, finish) ?: return ItemStack.EMPTY
-        if (!step.qualifies(accuracy) || problem(gear, supply, step, level) != null) return ItemStack.EMPTY
-        return preview(gear, finish, accuracy, step.rank)
+        val step = step(gear, finish, rework) ?: return ItemStack.EMPTY
+        if (!step.qualifies(accuracy) || problem(gear, supply, step, level, rework) != null) return ItemStack.EMPTY
+        return preview(gear, finish, accuracy, step.rank, rework)
     }
 
-    fun preview(input: ItemStack, finish: Finish, precision: Double = 1.0, rank: Int = 1): ItemStack {
+    fun preview(input: ItemStack, finish: Finish, precision: Double = 1.0, rank: Int = 1, rework: Boolean = false): ItemStack {
         if (!accepts(input) || ThermalState.pending(input) || !fits(input, finish)) return ItemStack.EMPTY
         val custom = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
         val prior = custom.compoundOrEmpty(ROOT)
         val existing = FinishProfile.read(prior).firstOrNull { it.finish.slot == finish.slot }
         if (existing != null && existing.finish != finish && !TemperAndTang.config.allowRefinishing.get()) return ItemStack.EMPTY
         if (finish.slot == FinishSlot.GEOMETRY && MiningEdge.read(input) != null) return ItemStack.EMPTY
-        if (step(input, finish)?.rank != rank) return ItemStack.EMPTY
+        val target = step(input, finish, rework) ?: return ItemStack.EMPTY
+        if (target.rank != rank || rework && !target.beats(precision, existing?.accuracy)) return ItemStack.EMPTY
         val result=input.copy()
         val mark=prior.copy()
         val base=if(prior.contains("origin_durability"))prior.intOrZero("origin_durability") else if(prior.contains("base_durability"))prior.intOrZero("base_durability") else input.getOrDefault(DataComponents.MAX_DAMAGE,input.maxDamage)

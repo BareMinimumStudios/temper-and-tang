@@ -101,8 +101,11 @@ object WorkshopGuidance {
         val required=if(action=="finish" || action=="strike")state.getControl("required").toInt() else 0
         val working=action=="strike" && status=="work" || action=="finish" && status=="instructions"
         val edge = if (action == "finish") MiningEdge.next(input, state.getItem(FinishingStation.MATERIAL)) else null
-        val step = if (action == "finish" && !input.isEmpty) WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))
-            ?.let { WeaponFinishes.step(input, it) } else null
+        val rework = action == "finish" && state.getControl("rework") > 0f
+        val technique = if (action == "finish" && !input.isEmpty)
+            WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL)) else null
+        val previous = technique?.let { WeaponFinishes.reworkable(input, it) }
+        val step = technique?.let { WeaponFinishes.step(input, it, rework) }
         val release = action == "quench" && QuenchGrip.current?.overWater == true && QuenchGrip.current?.held == true
         WorkshopSignals.forView(view).update(view, action, process, status, working, required, waiting || paid, release)
         val trade = when {
@@ -194,8 +197,6 @@ object WorkshopGuidance {
         val title = when {
             action == "strike" && status == "preview" -> Component.translatable("temperandtang.short.suggested", name)
             detail -> header
-            working && step!=null && step.accuracy==0 ->
-                Component.translatable("temperandtang.short.batch", Component.translatable("temperandtang.finish_name."+step.finish.key).append(step.numeral),name)
             working || status=="heating" || status=="quenching" || status=="ready" && action=="heat" -> Component.translatable("temperandtang.short.batch",label,name)
             else -> header
         }
@@ -293,9 +294,16 @@ object WorkshopGuidance {
             if (!fixed.isEmpty) text.append(Component.literal("\n")).append(WorkshopText.style(
                 Component.translatable("temperandtang.short.restore", input.damageValue - fixed.damageValue), WorkshopText.BENEFIT))
         }
-        if (step != null && working && (detail || step.accuracy>0)) {
+        if (previous != null && !paid && !waiting && !help && status != "empty_cursor" && state.getControl("progress") == 0f) {
+            val hint = if (rework) "leave_rework" else "offer_rework"
+            text.append(Component.literal("\n")).append(WorkshopText.style(
+                Component.translatable("temperandtang.short.$hint"), WorkshopText.BENEFIT))
+        }
+        if (step != null && working) {
             val title = Component.translatable("temperandtang.finish_name." + step.finish.key).append(step.numeral)
-            val goal = if (step.accuracy == 0) title else Component.translatable("temperandtang.edge.target", title, step.accuracy)
+            val goal = if (rework && previous != null && previous.accuracy >= step.accuracy / 100.0)
+                Component.translatable("temperandtang.short.beat_score", title, WorkshopDescriptions.score(previous.accuracy))
+            else Component.translatable("temperandtang.edge.target", title, step.accuracy)
             text.append(Component.literal("\n")).append(WorkshopText.style(goal, WorkshopText.QUANTITY))
         }
         if (edge != null && working) {
@@ -318,9 +326,8 @@ object WorkshopGuidance {
             if (state.getControl("progress") == 0f) warn("commit") else if (help) warn("abandon")
         }
         if (working && action=="finish") {
-            val goal = step?.accuracy ?: edge?.accuracy ?: 0
-            val ceiling = data.intOrZero("hammer_ceiling")
-            if (data.contains("hammer_ceiling") && ceiling<goal) warn("blocked",ceiling,goal)
+            if (state.getControl("unreachable") > 0f) warn("blocked", data.intOrZero("hammer_ceiling"))
+            else if (help && (step != null || edge != null)) warn("finish_cost")
         }
         if (status=="ready" || paid || waiting) {
             val out = if (paid) state.getItem(FinishingStation.FINISHED) else state.getOutput("result")
@@ -352,7 +359,7 @@ object WorkshopGuidance {
             }
             text.append(WorkshopText.style(extra,WorkshopText.MUTED))
             if(action=="strike" && !stock.isEmpty)text.append(Component.literal("\n")).append(WorkshopDescriptions.material(stock,true,(0..8).map {i->state.getItem(ThermalStations.grid(i)).takeUnless {it.isEmpty}?:item(data.stringOrEmpty("ghost_$i"))}))
-            if(action=="finish" && !stock.isEmpty)WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.let {finish->text.append(Component.literal("\n")).append(WorkshopDescriptions.finish(stock,finish))}
+            if(action=="finish" && !stock.isEmpty)WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL))?.let {finish->text.append(Component.literal("\n")).append(WorkshopDescriptions.finish(stock,finish,rework))}
         }
         return text
     }

@@ -270,24 +270,18 @@ class PatternPicker(internal val view: StationView, data: CompoundTag, quick: Bo
             lastTick = view.level().gameTime
             stock = HandbookPages.stock(view, station)
         }
-        val open = opening(now)
         if (queuedTurns != 0 && turnProgress(now) == 1f) {
             val direction = queuedTurns.coerceIn(-1, 1)
             queuedTurns -= direction
             turn(direction)
         }
-        val turn = turnProgress(now)
         val pageY = top + lift
         val u = localX(mouseX.toDouble())
         val v = leafY(u, mouseY.toDouble())
-        val hover = cell(u, v)
-        if (station != "shaping_anvil" && hover in filtered.indices && !drag && !searching && turn == 1f && open == 1f &&
-            (mouseX != lastX || mouseY != lastY)) selected = hover
-        lastX = mouseX
-        lastY = mouseY
+        // Hover only highlights the index. Keep the recipe stable on the way to its ingredients.
         pointerX = u
         pointerY = v
-        hovered = hover
+        hovered = cell(u, v)
         tip?.let { value ->
             val wrapped = font.split(value, minOf(sw - 20, 205))
             val width = wrapped.maxOfOrNull { font.width(it) } ?: return
@@ -338,7 +332,7 @@ class PatternPicker(internal val view: StationView, data: CompoundTag, quick: Bo
             pose.scale(90f/103f,120f/139f,1f)
             pose.translate(if(left) -6f else -109f,-4f,0f)
             val live = !turning && !drag && turn==1f && angle==OPEN_ANGLE
-            if (left) page.index(filtered,index,query,searching,live && hovered in filtered.indices)
+            if (left) page.index(filtered,index,query,searching,if (live) hovered else -1)
             else {
                 val detail = page.recipe(filtered.getOrNull(index),if(live) pointerX else -1,pointerY)
                 if(live) tip = detail
@@ -362,8 +356,4 @@ class PatternPicker(internal val view: StationView, data: CompoundTag, quick: Bo
         }
         pose.popPose()
     }
-
-
-    private var lastX = Int.MIN_VALUE
-    private var lastY = Int.MIN_VALUE
 }

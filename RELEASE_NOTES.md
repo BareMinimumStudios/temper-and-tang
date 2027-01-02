@@ -1,10 +1,11 @@
-# Temper & Tang 0.10.6
+# Temper & Tang 0.10.7
+
+### Finishing Anvil
+
+- Start honing, tempering, weighting, fitting a lightweight grip, plating armor or cushioning boots at trade level 0. Aim for 45% accuracy. Study the matching blueprint for higher ranks.
+- Press **R** before striking to improve an existing finish. Beat its accuracy to replace it at the same rank. Reworking earns no extra mastery.
+- In Survival, a missed finish costs one material and one point of hammer durability. The gear and its previous finish stay safe. Once the target is unreachable, **R** concedes at the same cost. Routine repairs still work at any score.
 
 ### Smith's Handbook
 
-- Click the book icon in the lower left of any workshop to browse recipes. Press **G** to open or close the book, or change the shortcut in **Controls**.
-- Browse recipes at the Jeweler's Bench and Bowyer's Bench while carrying an item on the cursor. If you need to finish a task first, the workshop tells you why.
-
-### Minecraft 1.20.1
-
-- Fixed an issue on Fabric and Forge where the handbook opened outside the camera view.
+- Click a recipe to keep it in focus. Moving the pointer across other recipes leaves the selected page in place.

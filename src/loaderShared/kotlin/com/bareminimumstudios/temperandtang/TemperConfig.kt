@@ -126,9 +126,9 @@ class TemperConfig : Config(TemperAndTang.id("config")) {
     var keenDurabilityCost = ValidatedDouble(0.10, 0.5, 0.0)
     var weightedDamage = ValidatedDouble(0.10, 0.5, 0.0)
     var weightedSpeedCost = ValidatedDouble(0.05, 0.5, 0.0)
-    var lightenedSpeed = ValidatedDouble(0.05, 0.5, 0.0)
+    var lightenedSpeed = ValidatedDouble(0.04, 0.5, 0.0)
     var lightenedArmorSpeed = ValidatedDouble(0.01,0.03,0.0)
-    @ConfigGroup.Pop var lightenedDurabilityCost = ValidatedDouble(0.10, 0.5, 0.0)
+    @ConfigGroup.Pop var lightenedDurabilityCost = ValidatedDouble(0.0, 0.5, 0.0)
     override fun fileType() = FileType.JSON5
     fun balance() = FinishBalance(temperedDurability.get(), keenDamage.get(), keenDurabilityCost.get(),
         weightedDamage.get(), weightedSpeedCost.get(), lightenedSpeed.get(), lightenedDurabilityCost.get())

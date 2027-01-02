@@ -146,7 +146,8 @@ internal object HandbookPages {
                 val level = trade?.let { phrase("book.trade", phrase("trade.$it"), state.getControl(it).toInt()) }
                 for (finish in Finish.entries) {
                     val supply = WeaponFinishes.supply(finish)
-                    val next = WeaponFinishes.step(gear, finish)
+                    val rework = state.getControl("rework") > 0f && WeaponFinishes.ingredient(state.getItem(FinishingStation.MATERIAL)) == finish
+                    val next = WeaponFinishes.step(gear, finish, rework)
                     val step = next ?: FinishStep(finish, finish.ranks)
                     val lock = locks.stringOrEmpty(finish.key)
                     val grade = step.quality
@@ -176,10 +177,13 @@ internal object HandbookPages {
                     val note = when {
                         next == null -> phrase("short.finish_maxed")
                         !gear.isEmpty && !WeaponFinishes.fits(gear, finish) -> phrase("book.unsuitable")
+                        rework -> phrase("short.beat_score", target, WorkshopDescriptions.score(requireNotNull(WeaponFinishes.reworkable(gear, finish)).accuracy))
+                        step.starter -> phrase("book.starter", target, step.accuracy)
                         else -> listOfNotNull(target, minimum?.let { phrase("book.rank", step.level, step.accuracy) },
                             minimum).joinToString("\n")
                     }
                     val hint = when {
+                        finish == Finish.KEEN && step.starter -> phrase("book.starter_keen")
                         finish == Finish.INSULATED_SOLES || finish == Finish.REINFORCED_TREADS ||
                             finish == Finish.REBOUND_HEAD || finish == Finish.RATCHET_LOCK -> phrase("book.detail." + finish.key)
                         step.gemGrade > 0 && finish.specialized -> phrase("book.gem_rank", step.gemGrade, phrase("finish_benefit." + finish.key))
@@ -188,6 +192,7 @@ internal object HandbookPages {
                         else -> phrase("finish_benefit." + finish.key)
                     }
                     val effect = when {
+                        finish == Finish.KEEN && step.starter -> phrase("book.starter_keen")
                         finish == Finish.RATCHET_LOCK -> phrase("book.effect.ratchet_lock", RangedCraftsmanship.chargeReductionPercent(step.rank))
                         finish == Finish.LIGHTENED && trade == "armor_level" -> phrase("book.effect.light_armor")
                         else -> phrase("book.effect." + finish.key)

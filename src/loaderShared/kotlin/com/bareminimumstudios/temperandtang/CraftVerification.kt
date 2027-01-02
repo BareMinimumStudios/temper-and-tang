@@ -185,11 +185,11 @@ object CraftVerification {
                     first.press("select_pattern",data=CompoundTag().also {it.putString("pattern",plan.id.toString())})
                     plan.ghosts.forEachIndexed {i,it->first.put(T.grid(i),if(WorkshopPlans.metal(it))ThermalState.heated(it,level)else it)}
                 } else {
-                    BlueprintStudies.study(first.player,BlueprintStudies.sheet("temperandtang:advanced_tempering"))
-                    first.put(F.WEAPON,ItemStack(Items.IRON_CHESTPLATE))
+                    first.put(F.WEAPON, WeaponFinishes.preview(ItemStack(Items.IRON_CHESTPLATE), Finish.TEMPERED, .6))
                     first.put(F.MATERIAL,ItemStack(TemperContent.item("tempering_compound"),2))
                 }
                 first.put(slot,ItemStack(hammer))
+                if (name == "finishing_anvil") first.press("retry_finish")
                 first.press("strike")
                 check(first.state.getControl("progress")==1f) { "$name failed setup" }
                 val score=first.state.getControl("accuracy")
@@ -204,8 +204,10 @@ object CraftVerification {
                 check(pause==supply.hammerPause)
                 repeat(3) {
                     val next=open()
+                    if (name == "finishing_anvil") check(next.state.getControl("rework") == 1f)
                     check(next.state.getControl("progress")==1f && next.state.getControl("accuracy")==score) { "$name lost score" }
                     next.press("strike")
+                    if (name == "finishing_anvil") check(next.state.getControl("rework") == 1f)
                     check(next.state.getControl("progress")==1f && next.take().isEmpty)
                     check(next.state.getItem(slot).damageValue==0)
                     next.close()
@@ -224,6 +226,9 @@ object CraftVerification {
                     val pattern = fresh.state.data().stringOrEmpty("pattern_id")
                     check(pattern.isNotEmpty())
                     fresh.press("select_pattern", data = CompoundTag().also { it.putString("pattern", pattern) })
+                } else {
+                    check(fresh.state.getControl("rework") == 0f)
+                    fresh.press("retry_finish")
                 }
                 fresh.press("strike")
                 check(fresh.state.getControl("progress")==1f)
@@ -956,6 +961,17 @@ object CraftVerification {
             gear.damageValue = 3
             for (rank in 1..finish.ranks) {
                 val step = FinishStep(finish, rank)
+                if (step.starter) {
+                    check(WeaponFinishes.apply(gear, supply, 0, .449).isEmpty)
+                    val starter = WeaponFinishes.apply(gear, supply, 0, .6)
+                    check(!starter.isEmpty)
+                    val snapshot = starter.copy()
+                    for (score in listOf(.5, .6)) check(WeaponFinishes.apply(starter, supply, 0, score, true).isEmpty)
+                    check(ItemStack.matches(starter, snapshot))
+                    val improved = WeaponFinishes.apply(starter, supply, 0, .9, true)
+                    check(FinishProfile.read(Craftsmanship.root(improved)).single() == AppliedFinish(finish, .9))
+                    check(!FinishProfile.advances(Craftsmanship.root(improved), step))
+                }
                 if (step.level > 0) {
                     check(WeaponFinishes.apply(gear, supply, step.level - 1, 1.0).isEmpty)
                     check(WeaponFinishes.apply(gear, supply, 20, step.accuracy / 100.0 - .01).isEmpty)
@@ -1283,7 +1299,7 @@ object CraftVerification {
                 repeat(10) {val rebuilt=GearStats.rebuild(quality);check(rebuilt.maxDamage==max && rebuilt.get(DataComponents.ATTRIBUTE_MODIFIERS)==attrs) {"Quality multiplied itself"}}
                 val finish=WeaponFinishes.preview(quality,Finish.TEMPERED)
                 check(!finish.isEmpty && Craftsmanship.grade(finish)==grade)
-                check(finish.maxDamage==FinishRules.maximumDurability(max,FinishRules.effect(Finish.TEMPERED,TemperAndTang.config.balance())))
+                check(finish.maxDamage==FinishRules.maximumDurability(max,FinishRules.effect(FinishStep(Finish.TEMPERED,1),TemperAndTang.config.balance())))
                 val saved=decodeStack(source.registryAccess(),finish.encodeStack(source.registryAccess()) as CompoundTag)
                 check(Craftsmanship.grade(saved)==grade && saved.maxDamage==finish.maxDamage && saved.damageValue==3)
                 val rerolled=Craftsmanship.apply(finish,CraftRoll(CraftGrade.ROUGH,0.0,0.0,0.0,0),"SmithFixture","fixture")
@@ -1561,9 +1577,28 @@ object CraftVerification {
         val key=source.server to "finishing";check(key !in jobs)
         val f=Fixture(source,"finishing_anvil");val p=Fixture(source,"finishing_anvil")
         val hammer=TemperContent.item("smithing_hammer");val material=TemperContent.item("tempering_compound")
-        for (fixture in listOf(f, p)) {
-            BlueprintStudies.study(fixture.player, BlueprintStudies.sheet("temperandtang:advanced_tempering"))
-        }
+        val retry = Fixture(source, "finishing_anvil")
+        val original = WeaponFinishes.preview(ItemStack(Items.IRON_SWORD), Finish.TEMPERED, .6)
+        retry.put(F.WEAPON, original)
+        retry.put(F.MATERIAL, ItemStack(material, 3))
+        retry.put(F.HAMMER, ItemStack(hammer))
+        retry.press("retry_finish")
+        check(retry.state.getControl("rework") == 1f)
+        var retryDone = false
+        val concede = Fixture(source, "finishing_anvil")
+        val previous = WeaponFinishes.preview(ItemStack(Items.IRON_SWORD), Finish.TEMPERED, .999)
+        concede.put(F.WEAPON, previous)
+        concede.put(F.MATERIAL, ItemStack(material, 2))
+        concede.put(F.HAMMER, ItemStack(hammer))
+        concede.press("retry_finish")
+        concede.press("strike") // Deliberately early. Even perfect remaining hits cannot beat 99.9%.
+        check(concede.state.getControl("unreachable") == 1f)
+        concede.press("retry_finish")
+        check(concede.state.getControl("progress") == 0f && concede.take().isEmpty)
+        check(concede.state.getItem(F.MATERIAL).count == 1 && concede.state.getItem(F.HAMMER).damageValue == 1)
+        check(ItemStack.matches(concede.state.getItem(F.WEAPON), previous))
+        check(SmithingProgress.get(source.server).xp(concede.player.uuid) == 0L)
+        concede.close()
         f.put(F.WEAPON,ItemStack(Items.IRON_CHESTPLATE));f.put(F.MATERIAL,ItemStack(material,2));f.put(F.HAMMER,ItemStack(hammer));f.player.experienceLevel=0
         var phase=0;val start=source.level.gameTime
         val edge = Fixture(source, "finishing_anvil")
@@ -1690,7 +1725,22 @@ object CraftVerification {
         SmithingProgress.get(source.server).award(edge.player.uuid, 100, Specialty.TOOLS)
         edge.put(F.MATERIAL, quartz)
         check(edge.state.getControl("tool_level") == 2f)
-        jobs[key]=Job(source,listOf(f,p,edge)) {
+        jobs[key]=Job(source,listOf(f,p,edge,retry)) {
+            if (!retryDone && retry.aim()) {
+                retry.press("strike")
+                if (retry.state.getControl("progress") == 1f) {
+                    retry.press("retry_finish")
+                    check(retry.state.getControl("progress") == 1f && retry.state.getControl("rework") == 1f)
+                }
+                if (!retry.state.getItem(F.FINISHED).isEmpty) {
+                    val improved = retry.take()
+                    val entry = FinishProfile.read(Craftsmanship.root(improved)).single()
+                    check(entry.finish == Finish.TEMPERED && entry.rank == 1 && entry.accuracy > .6)
+                    check(retry.state.getItem(F.MATERIAL).count == 2 && retry.take().isEmpty)
+                    check(progress.xp(retry.player.uuid) == 0L)
+                    retryDone = true
+                }
+            }
             check(source.level.gameTime-start<1800) {"Finishing scenario timed out"}
             if(phase==0 && f.aim()) {
                 f.rejectGuest(p, "strike")
@@ -1725,7 +1775,8 @@ object CraftVerification {
                 edge.press("strike")
                 if (edge.sparks == TemperAndTang.config.requiredStrikes.get()) {
                     check(edge.take().isEmpty && edge.state.getControl("progress") == 0f)
-                    check(edge.state.getItem(F.MATERIAL).count == 1 && edge.state.getItem(F.HAMMER).damageValue == 0)
+                    check(edge.state.getItem(F.MATERIAL).isEmpty && edge.state.getItem(F.HAMMER).damageValue == 1)
+                    edge.put(F.MATERIAL, quartz)
                     check(edge.player.experienceLevel == 10 && edge.state.getItem(F.WEAPON).item == Items.IRON_PICKAXE)
                     phase = 3
                 }
@@ -1736,13 +1787,13 @@ object CraftVerification {
                     val made = edge.take()
                     check(MiningEdge.read(made) == MiningEdge.PRECISION_I && edge.take().isEmpty)
                     check(edge.state.getItem(F.MATERIAL).isEmpty)
-                    check(edge.state.getItem(F.HAMMER).damageValue == TemperAndTang.config.requiredStrikes.get())
+                    check(edge.state.getItem(F.HAMMER).damageValue == 1 + TemperAndTang.config.requiredStrikes.get())
                     check(edge.player.experienceLevel == 10 - TemperAndTang.config.finishCost())
                     TemperAndTang.logger.info("EDGE_STATION_PASSED: mastery gate, guest rejection, missed run, retry, costs and single collection")
                     phase = 4
                 }
             }
-            phase==4
+            phase==4 && retryDone
         }
         source.sendSuccess({Component.literal("Running isolated scored finishing scenarios...")},false)
     }

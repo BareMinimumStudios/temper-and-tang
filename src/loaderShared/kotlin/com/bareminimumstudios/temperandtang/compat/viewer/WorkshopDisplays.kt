@@ -76,7 +76,7 @@ object WorkshopDisplays {
                 "Cut ${edge.grade}/5 or better. Aim for ${edge.accuracy}%." + if (required.isEmpty()) "" else " Study once.")
             if (edge != MiningEdge.DELICATE) pick = result
         }
-        for (finish in Finish.entries.filter { it != Finish.LIGHTENED }) {
+        for (finish in Finish.entries) {
             val normal = when (finish) {
                 Finish.TEMPERED -> "temperandtang:advanced_tempering"
                 Finish.PLATED -> "temperandtang:reinforced_plate"
@@ -105,7 +105,7 @@ object WorkshopDisplays {
                     val result = WeaponFinishes.preview(base, finish, 1.0, rank)
                     if (rank == finish.ranks || !nether) {
                         val step = FinishStep(finish, rank)
-                        val required = listOfNotNull(normal, "temperandtang:nether_forging".takeIf { nether }).filter(TemplateLoot::studyEnabled)
+                        val required = listOfNotNull(normal.takeUnless { step.starter }, "temperandtang:nether_forging".takeIf { nether }).filter(TemplateLoot::studyEnabled)
                         val suffix = if (nether) "_netherite" else ""
                         val supply = if (step.gemGrade > 0) Lapidary.finished(finish.supply.removePrefix("cut_"), step.gemGrade).stack()
                             else WeaponFinishes.supply(finish)
