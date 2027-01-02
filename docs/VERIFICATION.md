@@ -11,7 +11,17 @@ All six builds passed the resource, model and artifact checks. Each Minecraft ta
 - On both loaders for 1.21.1 and 26.3, the in-game station scenarios also checked rework after reopening, clearing progress on a tool change, improved accuracy without mastery, failed mining edges, guest actions and single collection.
 - All clients checked handbook selection, rebinding, the book icon and retained anvil contents. A separate NeoForge 1.21.1 test moved the pointer across rendered pages for the Finishing Anvil, Quenching Trough, Jeweler's Bench and Bowyer's Bench using test station views. The selected recipe changed only on deliberate input.
 
-These checks used local integrated servers. They did not include a dedicated multiplayer session.
+### Dedicated multiplayer
+
+All six builds passed the following checks. Each ran on its own loopback server with two automated Survival clients, a copied test world and separate player data. The server and both clients used the same 0.10.7 JAR, checked against the release manifest. The tests supplied the equipment, honing compound and experience levels.
+
+- Open the handbook at two Finishing Anvils at once. Choose different recipes, rebind G to K on one client and use the book icon on the other. Check that selections stay independent and neither anvil spends materials while browsing.
+- Try to open the occupied anvil from the opposite side. Verify that the second player stays outside. Strike six times for Honed Edge I, then close and reopen before collecting. Check for one finished iron sword, one compound spent and six points of hammer wear. Reopen after collection and check that the output stays empty.
+- Start with Honed Edge I at 99.9% accuracy. Confirm a player without the unlock cannot strike for rank II. Switch to rework with R, take one strike and let the previous score go out of reach. Disconnect the player, have the other player inspect the same anvil and try to strike, then reconnect the owner. Only the owner resumes the attempt. Conceding with R spends one compound and one point of hammer durability and preserves the original score.
+
+On Fabric 1.20.1, 1.21.1 and 26.3 we also pressed Space and R while reading, moved the selection with the arrow keys and pinned a recipe. The focused book kept those inputs away from the anvil. Reopening restored the bookmark on the client that pinned it and left the other client's bookmarks alone.
+
+**Fabric 26.3 on Windows** — The full test passed with staggered launches and two processors per client. Three attempts with four processors per client ended early when the second client exited. Two exits occurred during rework and before joining (`0xC0000005`). The third came immediately after reconnecting (`0xC0000409`). No Minecraft crash report was produced. The dedicated servers stayed up until stopped. A four-processor control with the same dependencies and Temper & Tang omitted passed initial join and two reconnects. The cause of the intermittent client exits remains unresolved.
 
 ## 0.10.6 handbook checks
 
