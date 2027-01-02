@@ -21,7 +21,24 @@ All six builds passed the following checks. Each ran on its own loopback server 
 
 On Fabric 1.20.1, 1.21.1 and 26.3 we also pressed Space and R while reading, moved the selection with the arrow keys and pinned a recipe. The focused book kept those inputs away from the anvil. Reopening restored the bookmark on the client that pinned it and left the other client's bookmarks alone.
 
-**Fabric 26.3 on Windows** — The full test passed with staggered launches and two processors per client. Three attempts with four processors per client ended early when the second client exited. Two exits occurred during rework and before joining (`0xC0000005`). The third came immediately after reconnecting (`0xC0000409`). No Minecraft crash report was produced. The dedicated servers stayed up until stopped. A four-processor control with the same dependencies and Temper & Tang omitted passed initial join and two reconnects. The cause of the intermittent client exits remains unresolved.
+### Fabric 26.3 on Windows
+
+The two-player station checks passed with two processors exposed to each client. A separate four-processor run under Windows event tracing also passed, including the reconnect during rework. In earlier four-processor attempts, a client exited during play, before joining or after reconnecting. The dedicated servers stayed up.
+
+To isolate the exits, we ran Fabric Loader 0.19.5 and Java 25 with two automated clients per server on fresh worlds. Resource reloads reproduced `0xC0000005` twice with empty mods folders and `0xC0000409` with only the six dependencies installed. Both codes occurred without Temper & Tang. With 0.10.7 installed and two processors per client, both clients completed six reloads each.
+
+The native exits remain unexplained. The same exit code can have different causes, and the hidden-window and input automation remained in place for the controls. The processor limit was a test setting only.
+
+### New Test upgrade on NeoForge 1.21.1
+
+We used a copied New Test world, an automated Survival player and supplied equipment and experience. The profile had 285 enabled mod JARs, including Diegesis 1.0.0-beta.37. The 0.10.7 JAR matched its release manifest. In the final run all 284 other JARs matched the current pack by SHA-256.
+
+- On 0.10.6, we finished an iron sword with a Lightweight Grip in six strikes. We left it on the anvil, saved and exited. We opened separate copies of that save on 0.10.7 with Root & Remedy 1.1.5 and 1.1.6. The first run kept all other mods at the baseline versions. The second used the updated pack.
+- In both runs the complete anvil data matched the saved data before interaction. The sword kept its rank I grip, 100% accuracy, 5% attack speed bonus and 225 maximum durability. Two grips remained and the hammer had six points of wear. Collecting the sword gave one copy. Reopening the anvil showed no output.
+- With Origins and the handbook both bound to G, we opened and closed the book with G and reopened it with the icon. We selected two recipes in turn and checked three recipe cells. The second selection held and browsing left the result available.
+- With Root & Remedy 1.1.6, we applied Honed Edge I to a Farmer's Delight iron knife. Six strikes spent one honing compound and six points of hammer durability. The finished knife survived reopening and could be collected once.
+
+Both runs detected Simply Swords and Epic Knights, loaded the Jade plugin and registered the workshop recipes with EMI. Both clients saved and shut down cleanly. We checked plugin loading and the interactions above. We did not play through every integration in the pack.
 
 ## 0.10.6 handbook checks
 
